@@ -92,6 +92,8 @@
   `key(isSystemInDarkTheme())`로 고쳤다. `MainActivity`는 `App()` 호스팅만 한다.
 - 검증 기록 `docs/06-skeleton-verification.md`, 스크린샷 12장, README 갱신.
 - 보완 검증(검증자 지적 반영): iOS 줄바꿈 100%·200%·굵기 카드, 테마 10개 조합 × 2플랫폼, Android TalkBack 낭독, Android 글꼴 2.0 × 200% 긴 어절.
+- 2차 보완: 시스템 다크 설정을 바꿀 때 남는 카탈로그 상태 기록 정정(Android는 설정별로 따로 남아 돌아오면 되살아남, iOS는 매번 처음 값 — 두 플랫폼 재현),
+  Android 200% 줄바꿈 전/후·굵기 카드 그림 추가, 200% 어절 중간 끊김 목록 보충. 앱 코드는 `App()` 주석만 고침.
 
 ### 검증 근거
 - `./gradlew :core:liturgy:allTests :core:designsystem:allTests :shared:allTests --no-build-cache`(결과 삭제 후): 37·59·5개 × 2타깃 = 202회, 실패 0.
@@ -99,6 +101,8 @@
 - `:androidApp:clean :androidApp:assembleDebug` 2회 모두 18,591,992 B. xcodebuild `** BUILD SUCCEEDED **`, .app 60,616 KB.
 - 에뮬레이터(API 33)·시뮬레이터(iOS 18.5)에 새로 설치해 스크린샷을 찍고 한 장씩 눈으로 확인했다(관찰 내용은 docs/06 §3).
 - 보완 검증: iOS는 임시 XCUITest 4개 `** TEST SUCCEEDED **`(앱 코드 변경 없음), 테마 픽셀 대조 20/20 일치, TalkBack 낭독 76건·U+2060 0개.
+- 2차 보완: Android는 `uiautomator dump`로 라이트→다크→라이트→다크 각 단계의 헤더·선택 칩을 읽음, iOS는 임시 XCUITest 2개 `** TEST SUCCEEDED **`
+  (`XCUIDevice.appearance`로 실행 중 외관 전환). 원인은 runtime-saveable `SaveableStateRegistryImpl.performSave` 소스로 확인.
 
 ### 계획과 다른 점
 - 계획 §6-1의 단일 브랜치 대신 스택 브랜치 5개로 나눴다(위 표).
@@ -106,10 +110,12 @@
 - 접근성 행: Android는 TalkBack을 실제로 켜고 키보드 이벤트로 이동하며 로그로 낭독 문장을 확인했다(음성은 듣지 않음).
   iOS는 시뮬레이터에 VoiceOver가 없어 XCUITest 접근성 스냅샷으로 대신했고, 실기기 VoiceOver·Accessibility Inspector는 사용자 확인 대기.
 - 고대비는 Green만 화면으로 봤다. 고대비 포함 모든 조합의 대비는 단위 테스트가 강제한다.
-- Android 시스템 바는 시스템 다크 설정만 따른다(카탈로그 안 토글은 core API를 늘리지 않고는 호스트에 닿지 않음). 그 대신 시스템 설정이 바뀌면 카탈로그 상태가 초기화된다.
+- Android 시스템 바는 시스템 다크 설정만 따른다(카탈로그 안 토글은 core API를 늘리지 않고는 호스트에 닿지 않음). 그 대신 시스템 설정이 바뀌면 카탈로그는 그 테마로 시작한다.
+  Android는 처음 바꾸는 설정이면 처음 값, 앞서 쓰던 설정으로 돌아오면 그 설정의 이전 상태(카탈로그 안 다크 토글 포함)가 되살아난다. iOS는 매번 처음 값.
   iOS 상태 표시줄은 카탈로그 안 토글에도 따라 바뀌었다(원인은 확인하지 않음).
-- docs 스크린샷 12장 중 7장은 여러 화면을 붙인 합성 이미지다: 2화면 `android-light-dark`·`android-today-accent`·`ios-light-dark`,
-  3화면 `android-fontscale-max`·`ios-linebreak-200`, 10화면 대조표 `android-theme-matrix`·`ios-theme-matrix`. 나머지 5장은 한 화면(또는 그 일부)이다.
+- docs 스크린샷 14장 중 8장은 여러 화면을 붙인 합성 이미지다: 2화면 `android-light-dark`·`android-today-accent`·`ios-light-dark`,
+  3화면 `android-fontscale-max`·`ios-linebreak-200`, 10화면 대조표 `android-theme-matrix`·`ios-theme-matrix`,
+  `android-linebreak-200`(스크롤하며 겹쳐 찍은 화면 5장을 이어 붙여 보정 전/후 두 칸으로 나눔). 나머지 6장은 한 화면(또는 그 일부)이다.
 
 ### 남은 문제 · 후속
 - 테마 설정을 `shared`로 올려(설정 저장소) 카탈로그·제품 화면의 다크 상태로 Android `SystemBarStyle`·iOS 상태 표시줄을 정한다.
