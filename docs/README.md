@@ -11,6 +11,7 @@
 | [03-design-system.md](03-design-system.md) | 원칙, 색 토큰·측정 대비, 전례 테마 규칙, 타이포·한국어 줄바꿈, 컴포넌트 15종 명세, 접근성 기준 | 디자인·구현 |
 | [04-architecture.md](04-architecture.md) | 툴체인, 모듈 구조, 라이브러리, 플랫폼 연동(알림·오디오·위젯), 데이터·프라이버시, 전례력 엔진 명세와 테스트 케이스, 기도 구조 데이터 | 구현 |
 | [05-cbck-license-request.md](05-cbck-license-request.md) | CBCK 저작권 사용 승인 신청서 **초안(제출 전 사용자 검토 필요)** | 사용자(제출) |
+| `06-skeleton-verification.md` | 골격 검증 결과([04-architecture.md](04-architecture.md) §11 표: 단위 테스트, Android·iOS 빌드·실행과 스크린샷, 한글 줄바꿈, 폰트, 테마, 접근성, 앱 크기). **feat/skeleton-integration 브랜치에서 추가**(이 브랜치에는 아직 없음) | 구현·QA |
 
 ## 읽는 순서
 1. 02 → 제품이 무엇이고 무엇을 하지 않는지
