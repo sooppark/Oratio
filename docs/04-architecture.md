@@ -175,6 +175,7 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 }
 ```
 - 담는 값: 전례일명·색·주기·성인·성월(리서치 ③ 권장 항목). 기도 기록·지향은 넣지 않는다.
+- `colorLabel`은 그날의 전례색 이름, `accent`는 테마 accent다. 기념일에는 둘이 다를 수 있다(예: 2026-05-29 → "홍색" / Green, §7-5).
 
 ### 5-4. 햅틱
 - 기본은 `LocalHapticFeedback`(iOS에서 UIFeedbackGenerator로 연결, PR #1255, 2024-04).
@@ -192,7 +193,7 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 
 ### 5-7. 공식 앱·웹 연결 (F1)
 - 매일미사·성경 버튼은 공식 앱 또는 공식 웹으로 연결한다. 본문은 앱에 담지 않는다.
-- Android: 공식 앱 패키지(예: 매일미사 `pk.catholic.missa`, 가톨릭성경 `kr.or.catholic.bible`)가 설치돼 있으면 실행하고, 없으면 웹 또는 스토어로 연다. Android 11+ 패키지 가시성 선언(`<queries>`)이 필요하다.
+- Android: 공식 앱 패키지(예: 매일미사 `pk.catholic.missa`, 가톨릭성경 `kr.or.catholic.bible`)가 설치돼 있으면 실행하고, 없으면 웹 또는 스토어로 연다. Android 11+ 패키지 가시성 선언(`<queries>`)이 필요하다(일반 지식 — 리서치 미수록, 구현 때 확인).
 - iOS: 공식 앱의 URL 스킴은 미확인 → 웹(매일미사: https://missa.cbck.or.kr/) 또는 App Store 링크.
 - 성경 웹 주소는 구현 때 공식 사이트로 확정한다.
 
@@ -210,6 +211,7 @@ App Group JSON (제안, 값은 2026-09-28 예시)
   "category": "sample",
   "locale": "ko-KR",
   "licenseStatus": "placeholder",
+  "copyAllowed": false,
   "blocks": [
     { "type": "rubric",   "text": "자리표시 지시문입니다." },
     { "type": "versicle", "text": "자리표시 선창 문장입니다." },
@@ -227,6 +229,7 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 | copyright | CBCK가 지정하는 저작권 표기 문구. 승인 전에는 null |
 | locale (추가 제안) | 다국어 확장 대비 |
 | licenseStatus (추가 제안) | approved / pending / placeholder. **approved만 본문을 표시**하고, 나머지는 이름·순서만 보여 준다 |
+| copyAllowed (추가 제안) | CBCK 승인 범위에 복사가 들어 있을 때만 true. 기본 false. `licenseStatus = approved`이면서 true일 때만 PrayerText가 "전체 복사" 버튼을 보인다([03-design-system.md](03-design-system.md) §6-2). 허락 여부는 [05-cbck-license-request.md](05-cbck-license-request.md) §9-4에서 문의 중이며, 그 전에는 복사·공유 기능이 없다(05 §4) |
 
 - 본문은 승인 후 탑재한다. 그 전에는 이름과 순서(기도 id 목록)만 번들한다.
 - 묵주기도·54일기도 순서도 같은 방식(기도 id + 반복 횟수 목록)으로 표현하고, 순서 자체는 지도 신부 감수 후 고정한다.
@@ -297,7 +300,7 @@ month=(h+l-7m+114)/31; day=(h+l-7m+114)%31+1
 | 주님 수난 성지 주일 | E−7 | | 3/29 |
 | 성금요일 | E−2 | | 4/3 |
 | 부활 대축일 | E | | 4/5 |
-| 주님 승천 | E+42 | **주일로 옮김** (보편 목요일 E+39 대신) | 5/17 |
+| 주님 승천 | E+42 | **주일로 옮김** (보편 전례력의 목요일 E+39 대신 — E+39는 도출/일반 지식, 감수 대상) | 5/17 |
 | 성령 강림 | E+49 | | 5/24 |
 | 삼위일체 | E+56 | | 5/31 |
 | 성체 성혈 | E+63 | **주일로 옮김** | 6/7 |
@@ -343,12 +346,25 @@ season(d):
 | 주님 수난 성지 주일 (E−7) | 홍 |
 | 성금요일 (E−2) | 홍 |
 | 성령 강림 (E+49) | 홍 |
-| 성목요일 (E−3) | 백 (주님 만찬 미사 기준, CBCK 표기 대조 필요) |
+| 성목요일 (E−3) | 백 (주님 만찬 미사 기준 — 도출/일반 지식, 감수 대상. CBCK 표기 대조 필요) |
 | 성토요일 (E−1) | 낮에는 미사 없음 → 표기 값 미확인. 골격 임시값을 정하고 CBCK 2026 매일미사로 대조 |
 | 대림 제3주일·사순 제4주일 | **자** (장미색은 선택, 엔진 기본값 아님) |
 
 - GIRM 346: 백·홍·녹·자 기본. 장미색은 대림 제3주일·사순 제4주일 선택(2026 매일미사는 사순 제4주일 [자]). 흑색은 위령 미사 가능, 금색은 장엄한 날 대체. 한국 장례 미사 색 특칙 미확인.
-- 다음 단계에서 전례일(대축일·축일·기념일)의 고유 색이 시기 색 위에 덮인다(예: 9/20 홍).
+- 다음 단계에서 전례일(대축일·축일·기념일)의 고유 색이 붙는다. 이때 **그날의 전례색(헤더)과 테마 accent를 나눈다**([03-design-system.md](03-design-system.md) §3-3).
+
+  | 값 | 정하는 곳 | 규칙 |
+  |---|---|---|
+  | `LiturgicalDay.color` — 그날의 전례색 | core:liturgy | 그날 거행하는 전례의 색. 기념일이면 기념일 색. 헤더에 색 이름(텍스트)과 견본으로 표시 |
+  | `LiturgicalDay.seasonColor` — 시기 색 (다음 단계 필드) | core:liturgy | 위 표 '시기 기본' 행의 색(성삼일은 시기 기본 색이 없어 `color`와 같게 둔다). 기념일에 테마가 쓰는 값 |
+  | 테마 accent | shared | 사용자가 고정한 색 > 대축일·축일(그리고 성삼일·성지 주일처럼 그보다 높은 등급의 날)의 `color` > `seasonColor`. **기념일·선택 기념일은 테마를 바꾸지 않는다** |
+
+  | 날짜 | `color` (헤더) | 테마 accent |
+  |---|---|---|
+  | 2026-09-20 한국 순교자 대축일 | 홍 | Red |
+  | 2026-05-29 복자 윤지충 바오로와 동료 순교자 기념일 (연중) | 홍 | **Green** |
+  | 2026-03-29 주님 수난 성지 주일 | 홍 | Red (골격 규칙과 같음) |
+- 골격 엔진은 기념일을 출력하지 않으므로, 골격에서는 테마 accent가 `color`를 매핑한 값과 같다.
 
 ### 7-6. 연중 주간 번호 (다음 단계)
 리서치 ③ 공식(정수 나눗셈). 2026-05-28 = 제8주간으로 CBCK와 일치. 33주만 있는 해 자동 처리.
@@ -416,17 +432,32 @@ enum class LiturgicalColor { GREEN, VIOLET, ROSE, WHITE, RED }
 data class LiturgicalDay(
     val date: LocalDate,
     val season: LiturgicalSeason,
-    val color: LiturgicalColor,
-    // 다음 단계: week, celebration, rank, sundayCycle, weekdayCycle, devotionMonth
+    val color: LiturgicalColor,   // 그날의 전례색(헤더 표시용). 테마 accent는 shared가 정한다(§7-5)
+    // 다음 단계: seasonColor, rank, celebration, week, sundayCycle, weekdayCycle, devotionMonth
 )
 
 object LiturgicalCalendar {
     fun easter(year: Int): LocalDate
+
+    // 이동 축일 날짜(§7-3, 한국 규칙 반영) — §8-1 날짜 픽스처를 이 함수들로 검증
+    fun epiphany(year: Int): LocalDate      // 1/2–8 사이 주일
+    fun baptism(year: Int): LocalDate       // 주님 세례
+    fun ashWednesday(year: Int): LocalDate  // E−46
+    fun palmSunday(year: Int): LocalDate    // E−7
+    fun goodFriday(year: Int): LocalDate    // E−2
+    fun ascension(year: Int): LocalDate     // E+42 (주일)
+    fun pentecost(year: Int): LocalDate     // E+49
+    fun advent1(year: Int): LocalDate       // 대림 제1주일
+
     fun dayOf(date: LocalDate): LiturgicalDay
 }
+
+// shared — 테마 accent 결정(03 §3-3). 골격: pinned ?: day.color 매핑
+fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 ```
 - 시각·시간대는 받지 않는다(날짜만). 기도일 변환은 호출하는 쪽(§6-2)의 책임이다.
 - `ROSE`는 열거형에 두되 골격 엔진은 출력하지 않는다.
+- 골격의 `dayOf()`는 축일 이름(celebration)을 내지 않는다. 그래서 §8-1의 이름 붙은 날짜(공현·세례·재의 수요일·성지 주일·성금요일·승천·성령 강림·대림 제1주일)는 위 날짜 함수로, 시기·색은 `dayOf()`로 검증한다. `advent1`·`baptism`은 §7-4 시기 판정에도 쓴다.
 
 ---
 
@@ -443,7 +474,7 @@ object LiturgicalCalendar {
 | 가장 이른 날짜 | 03-22 (예: 1818, 2285) | 알고리즘 범위 검증(도출) |
 | 가장 늦은 날짜 | 04-25 (예: 1943, 2038) | 알고리즘 범위 검증(도출) |
 
-**2026 CBCK 발표값**
+**2026 CBCK 발표값** — '기대' 열의 날짜는 §7-12의 날짜 함수로, '시기'·'색' 열은 `dayOf()`로 검증한다.
 | 날짜 | 기대 | 시기 | 색 |
 |---|---|---|---|
 | 2026-01-04 | 주님 공현 | 성탄 | 백 |
@@ -473,7 +504,7 @@ object LiturgicalCalendar {
 |---|---|---|
 | 2026-09-20 | 한국 순교자 대축일 [홍] | 주일이어도 대축일 |
 | 2026-07-05 | 신심 미사 [홍], 대축일 **아님** | 2019 결정 반영 |
-| 2026-05-29 | 복자 윤지충 바오로와 동료 순교자 기념일 [홍] | 성 바오로 6세 교황과 함께 표기, gcatholic 6/1 아님 |
+| 2026-05-29 | 복자 윤지충 바오로와 동료 순교자 기념일 [홍] | 성 바오로 6세 교황과 함께 표기, gcatholic 6/1 아님. `color` 홍, 테마 accent는 시기 색 Green 유지(§7-5) |
 | 2026-12-08 | 한국 교회의 수호자 대축일 | 화요일 → 이동 없음 |
 | 2024-12-08 → 2024-12-09 | 대축일 다음 날로 이동 | 12/8이 대림 제2주일 |
 | 2026-02-17 | 설 [백] | 음력 표 |
@@ -545,8 +576,8 @@ Concilium 영문판 기준 구조, 한국어는 통용 명칭. **한국어판 �
 
 | 부분 | 순서 |
 |---|---|
-| ① 시작 기도 | 성호경 → 성령 송가 → 계응 → 기도 → 시작 계응(시편 51,17) → 영광송 → 묵주 기도 5단 + 성모 찬송 → 계응과 기도 → 호칭(예수 성심, 성모 성심, 성 요셉, 성 요한 사도, 성 루도비코 마리아 몽포르) → 성호경 |
-| ② 까떼나 (주회 중간) | 후렴(아가 6,10) → 마니피캇 → 영광송 → 후렴 → 원죄 없으신 잉태 계응 → 중개자 기도 |
+| ① 시작 기도 | 성호경 → 성령 송가 → 계응 → 기도 → 시작 계응(시편 51,17 — 일반 지식, 감수 대상) → 영광송 → 묵주 기도 5단 + 성모 찬송 → 계응과 기도 → 호칭(예수 성심, 성모 성심, 성 요셉, 성 요한 사도, 성 루도비코 마리아 몽포르) → 성호경 |
+| ② 까떼나 (주회 중간) | 후렴(아가 6,10 — 일반 지식, 감수 대상) → 마니피캇 → 영광송 → 후렴 → 원죄 없으신 잉태 계응 → 중개자 기도 |
 | ③ 마침 기도 | 성호경 → 성모님의 보호를 청하는 기도(Sub tuum praesidium) → 호칭(모든 은총의 중재자 또는 쁘레시디움 명칭, 세 대천사, 천사들, 세례자 요한, 베드로·바오로) → 레지오 기도 → 떠난 단원을 위한 기도 → 성호경 |
 
 ---
@@ -556,7 +587,7 @@ Concilium 영문판 기준 구조, 한국어는 통용 명칭. **한국어판 �
 |---|---|---|
 | 한글 줄바꿈 | CMP-10864(2026-09-27 등록, 미해결): iOS에서 한글이 음절 단위로 줄바꿈. SkParagraph가 locale을 받지 않고 Android 외 플랫폼에는 WordBreak 옵션 없음. UIKit에는 hangulWordPriority(iOS 14+) | U+2060 삽입 유틸 스파이크(03 §4-4). 실패 시 UIKitView 네이티브 텍스트(스크롤 interop CMP-10398) |
 | 한글 IME | CMP-7667/7670 자모 분리(1.8.0 수정), CMP-10455 marked text 중 Dialog/BottomSheet 크래시(2026-07 수정), CMP-10746 iOS 26.6 입력 세션 재시작(2026-09 수정, 포함 버전 미확인) | 실기기 BottomSheet/Dialog 한글 입력 회귀 테스트, `usingNativeTextInput(true)`(실험적) 검토 |
-| CJK 선택 | CMP-10584 길게 누르면 1글자만 선택, CMP-10706(미해결) | 기도문 "전체 복사" 버튼 |
+| CJK 선택 | CMP-10584 길게 누르면 1글자만 선택, CMP-10706(미해결) | CBCK 허락 전에는 기도문 복사·텍스트 선택을 제공하지 않는다(05 §4·§9-4). 허락되면 선택 대신 "전체 복사" 버튼(`licenseStatus = approved` + `copyAllowed`, §6-1) |
 | 폰트 | CMP-8542 iOS FontFamily.Default에서 W500/W300 무시(미해결), CMP-10193 iOS '볼드체 텍스트' CJK 미적용(1.13.0-alpha01 수정), CMP-10337 localeList가 CJK 글리프 선택 미반영(미해결) | 한글 폰트 번들, 필요한 굵기 포함 |
 | VoiceOver | CMP-9333 다이얼로그 후 포커스 점프, CMP-10207 TextField 미낭독, CMP-10735 LazyList 과다 안내, CMP-10834 토글 off 미안내, CMP-9822 TabRow semantics 누락(모두 미해결) | VoiceOver 수동 QA 필수(03 §7-2) |
 | Dynamic Type | 1.5.0부터 fontScale 지원, 1.13.0-alpha01 개선(#3306) | 최대 글자 크기 레이아웃 검증 |
