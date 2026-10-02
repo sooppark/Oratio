@@ -27,7 +27,11 @@ import kotlinx.datetime.plus
  */
 object LiturgicalCalendar {
 
-    /** Years accepted by every function: the Gregorian range of the Meeus/Jones/Butcher computus. */
+    /**
+     * Years accepted by every function. The lower bound 1583 is the first full Gregorian year. The upper
+     * bound 4099 is a deliberate, conservative cap, not a limit of the computus: Meeus/Jones/Butcher holds
+     * for every Gregorian year from 1583 on. Widening the range is an API change, so it needs a test update.
+     */
     val supportedYears: IntRange = 1583..4099
 
     /** Easter Sunday (부활 대축일), Gregorian computus of Meeus/Jones/Butcher (docs/04 §7-2). */

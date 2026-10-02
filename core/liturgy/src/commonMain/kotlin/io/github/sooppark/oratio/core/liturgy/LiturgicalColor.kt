@@ -14,7 +14,8 @@ enum class LiturgicalColor {
 
     /**
      * 장미색 — optional on Advent III and Lent IV. Never produced by the engine, which uses [VIOLET]
-     * on those Sundays (CBCK 2026 매일미사 marks Lent IV as violet).
+     * on those Sundays (research ③ reports that the CBCK 2026 매일미사 marks Lent IV violet; not yet
+     * compared by a person, docs/04 §8-4).
      */
     ROSE,
 
