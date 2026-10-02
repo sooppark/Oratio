@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,43 +28,17 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.text
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 // Building blocks of DesignCatalog only. Not product components (docs/03 §6 comes later).
-
-/**
- * Displays [original] with the U+2060 line-break fix when [fixLineBreaks] is on, while
- * accessibility semantics always carry the original text (docs/03 §4-4, §6-2).
- */
-@Composable
-internal fun CatalogText(
-    original: String,
-    style: TextStyle,
-    fixLineBreaks: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val display = remember(original, fixLineBreaks) {
-        if (fixLineBreaks) KoreanLineBreak.insertWordJoiners(original) else original
-    }
-    Box(
-        modifier.clearAndSetSemantics {
-            text = AnnotatedString(original, SpanStyle(localeList = style.localeList))
-        },
-    ) {
-        BasicText(text = display, style = style)
-    }
-}
+// All text goes through OratioText, so Korean breaks only between words (docs/03 §4-4).
 
 @Composable
 internal fun SectionTitle(title: String) {
     val theme = OratioTheme
-    BasicText(
+    OratioText(
         text = title,
         style = theme.typography.titleMedium,
         modifier = Modifier
@@ -78,7 +50,7 @@ internal fun SectionTitle(title: String) {
 @Composable
 internal fun Caption(text: String, modifier: Modifier = Modifier) {
     val theme = OratioTheme
-    BasicText(text = text, style = theme.typography.caption.copy(color = theme.colors.inkMuted), modifier = modifier)
+    OratioText(text, theme.typography.caption, modifier, color = theme.colors.inkMuted)
 }
 
 /** Accent chip: selection shown by check mark + text, never by the container colour alone (§2-3). */
@@ -102,9 +74,10 @@ internal fun AccentChip(
         horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs),
     ) {
         Box(Modifier.size(14.dp).background(swatch, theme.shapes.pill).border(1.dp, colors.inkSubtle, theme.shapes.pill))
-        BasicText(
+        OratioText(
             text = if (selected) "✓ $label" else label,
-            style = theme.typography.label.copy(color = if (selected) colors.onAccentContainer else colors.ink),
+            style = theme.typography.label,
+            color = if (selected) colors.onAccentContainer else colors.ink,
         )
     }
 }
@@ -130,10 +103,11 @@ internal fun ToggleRow(
             .semantics { stateDescription = state },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicText(text = label, style = theme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        BasicText(
+        OratioText(label, theme.typography.bodyLarge, Modifier.weight(1f))
+        OratioText(
             text = state,
-            style = theme.typography.label.copy(color = colors.inkMuted),
+            style = theme.typography.label,
+            color = colors.inkMuted,
             modifier = Modifier
                 .padding(horizontal = theme.spacing.sm)
                 .clearAndSetSemantics {},
@@ -177,13 +151,13 @@ internal fun Stepper(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(theme.spacing.sm),
     ) {
-        BasicText(
+        OratioText(
             text = label,
             style = theme.typography.bodyLarge,
             modifier = Modifier.weight(1f).clearAndSetSemantics {},
         )
         StepButton(symbol = "−", description = "$label 줄이기", enabled = canDecrease, onClick = onDecrease)
-        BasicText(
+        OratioText(
             text = valueText,
             style = theme.typography.titleMedium,
             modifier = Modifier
@@ -213,7 +187,7 @@ private fun StepButton(symbol: String, description: String, enabled: Boolean, on
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(text = symbol, style = theme.typography.titleLarge.copy(color = content))
+        OratioText(symbol, theme.typography.titleLarge, color = content)
     }
 }
 
@@ -236,7 +210,7 @@ internal fun ContrastSample(text: String, content: Color, surface: Color, modifi
             .padding(horizontal = theme.spacing.sm, vertical = theme.spacing.xs),
         contentAlignment = Alignment.CenterStart,
     ) {
-        BasicText(text = "$text ${formatRatio(contrastRatio(content, surface))}", style = theme.typography.label.copy(color = content))
+        OratioText("$text ${formatRatio(contrastRatio(content, surface))}", theme.typography.label, color = content)
     }
 }
 
