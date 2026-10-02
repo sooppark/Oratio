@@ -68,16 +68,20 @@
   - 2026-10-03 → Green. 에뮬레이터 날짜를 바꿔 12-25 → Gold, 04-03 → Red 확인(날짜는 자동으로 되돌림)
 - [x] `:shared` 테스트 — `ThemeAccentTest` 5개 × (androidHost, iosSimulatorArm64), 실패 0(`466b5c5`)
 - [x] Android 시스템 바 아이콘 대비 — 시스템 설정 기준 명시적 `SystemBarStyle` + 카탈로그를 시스템 다크에 key로 묶음(`2c4537f`).
-  카탈로그 안 다크 토글은 바에 전달되지 않음(한계, docs/06 §3-9)
+  카탈로그 안 다크 토글은 Android 바에 전달되지 않음(한계, docs/06 §3-9. iOS 상태 표시줄은 따라 바뀜)
 - [x] Android·iOS 실행, 스크린샷, 한글 줄바꿈·폰트·테마·배율 확인 — `docs/06-skeleton-verification.md`, `docs/assets/skeleton/`
   - Android: 라이트·다크, 고대비 + 배율 200%, 줄바꿈 100%·200%, font_scale 2.0(× 배율 200%), 굵기 카드
   - iOS: 라이트·다크(실행 중 전환), Dynamic Type 최대(재실행 후 반영)
-  - [ ] iOS 이번 빌드로 줄바꿈 비교·굵기 카드 캡처 — 스크롤을 넣을 수단이 없어 못 함(100% 비교는 디자인 단계 캡처 재사용)
-  - [ ] TalkBack·VoiceOver 실제 낭독·포커스 순서, iOS Accessibility Inspector — 하지 않음(Android 접근성 트리만 확인)
+  - [x] iOS 이번 빌드로 줄바꿈 비교(100%·200%, 긴 어절)·굵기 카드 캡처 — 커밋하지 않은 임시 XCUITest 프로젝트가
+    설치된 앱을 bundle id로 구동(docs/06 §3-3, §3-5, §3-6)
+  - [x] 테마 5색 × 라이트/다크 10개 조합을 양 플랫폼에서 캡처, 스위치 트랙·종이 픽셀이 토큰 hex와 20건 일치(docs/06 §3-7)
+  - [x] Android TalkBack 14.2 실행 — 76개 항목 낭독 문장을 TalkBack 로그로 확인(라벨·상태·순서). iOS는 XCUITest 접근성 스냅샷으로 대신(docs/06 §3-10)
+  - [ ] iOS 실기기 VoiceOver 또는 Accessibility Inspector 확인 — 사람이 해야 함(계획 §7 완료 조건, 사용자 확인 대기)
 - [x] 앱 크기 기록, README 빌드 방법
   - debug APK 18,591,992 B, iOS debug .app 60,616 KB(통합 직전 54,276 KB, 차이는 카탈로그·엔진 코드 링크)
 - [x] 리뷰 섹션 작성
 - [ ] 두 플랫폼 스크린샷을 사용자에게 보여 확인받기(계획 §7 완료 기준)
+- [ ] iOS 스크린 리더 사람 확인(위 항목) 또는 사용자의 명시적 면제(계획 §7 완료 기준)
 
 ## 리뷰
 ### 한 일 (`feat/skeleton-integration`)
@@ -86,26 +90,32 @@
 - `:shared`에 `withHostTest {}` + `commonTest`(kotlin-test)를 연결하고 매핑 테스트 5개를 추가했다.
 - Android 시스템 바: 원인(시스템 설정을 따르는 바 vs 저장된 상태를 따르는 카탈로그)을 재현한 뒤, 명시적 `SystemBarStyle`(투명 바)과
   `key(isSystemInDarkTheme())`로 고쳤다. `MainActivity`는 `App()` 호스팅만 한다.
-- 검증 기록 `docs/06-skeleton-verification.md`, 스크린샷 8장, README 갱신.
+- 검증 기록 `docs/06-skeleton-verification.md`, 스크린샷 12장, README 갱신.
+- 보완 검증(검증자 지적 반영): iOS 줄바꿈 100%·200%·굵기 카드, 테마 10개 조합 × 2플랫폼, Android TalkBack 낭독, Android 글꼴 2.0 × 200% 긴 어절.
 
 ### 검증 근거
 - `./gradlew :core:liturgy:allTests :core:designsystem:allTests :shared:allTests --no-build-cache`(결과 삭제 후): 37·59·5개 × 2타깃 = 202회, 실패 0.
 - 매핑을 일부러 틀리게 바꾸면 `ThemeAccentTest` 5개 중 4개 실패 → 테스트가 실제로 검사함을 확인하고 되돌림.
 - `:androidApp:clean :androidApp:assembleDebug` 2회 모두 18,591,992 B. xcodebuild `** BUILD SUCCEEDED **`, .app 60,616 KB.
 - 에뮬레이터(API 33)·시뮬레이터(iOS 18.5)에 새로 설치해 스크린샷을 찍고 한 장씩 눈으로 확인했다(관찰 내용은 docs/06 §3).
+- 보완 검증: iOS는 임시 XCUITest 4개 `** TEST SUCCEEDED **`(앱 코드 변경 없음), 테마 픽셀 대조 20/20 일치, TalkBack 낭독 76건·U+2060 0개.
 
 ### 계획과 다른 점
 - 계획 §6-1의 단일 브랜치 대신 스택 브랜치 5개로 나눴다(위 표).
-- iOS 줄바꿈 비교 스크린샷은 이번 빌드가 아니라 디자인 단계 캡처를 재사용했다. iOS 굵기 카드는 캡처하지 못했다.
-- 접근성 행(TalkBack·VoiceOver·Accessibility Inspector)은 수행하지 않았다.
-- 테마 10개 조합(5색 × 라이트/다크)을 모두 화면으로 보지는 않았다. 대비는 단위 테스트가 모든 조합을 강제한다.
-- 시스템 바는 시스템 다크 설정만 따른다(카탈로그 안 토글은 core API를 늘리지 않고는 호스트에 닿지 않음). 그 대신 시스템 설정이 바뀌면 카탈로그 상태가 초기화된다.
-- docs 스크린샷 중 3장은 두 화면을 나란히 붙인 합성 이미지다(파일 수를 8장으로 유지).
+- iOS 화면 조작은 저장소에 없는 임시 XCUITest 프로젝트로 했다(커밋하지 않음). 정식 UI 테스트 타깃은 후속.
+- 접근성 행: Android는 TalkBack을 실제로 켜고 키보드 이벤트로 이동하며 로그로 낭독 문장을 확인했다(음성은 듣지 않음).
+  iOS는 시뮬레이터에 VoiceOver가 없어 XCUITest 접근성 스냅샷으로 대신했고, 실기기 VoiceOver·Accessibility Inspector는 사용자 확인 대기.
+- 고대비는 Green만 화면으로 봤다. 고대비 포함 모든 조합의 대비는 단위 테스트가 강제한다.
+- Android 시스템 바는 시스템 다크 설정만 따른다(카탈로그 안 토글은 core API를 늘리지 않고는 호스트에 닿지 않음). 그 대신 시스템 설정이 바뀌면 카탈로그 상태가 초기화된다.
+  iOS 상태 표시줄은 카탈로그 안 토글에도 따라 바뀌었다(원인은 확인하지 않음).
+- docs 스크린샷 12장 중 7장은 여러 화면을 붙인 합성 이미지다: 2화면 `android-light-dark`·`android-today-accent`·`ios-light-dark`,
+  3화면 `android-fontscale-max`·`ios-linebreak-200`, 10화면 대조표 `android-theme-matrix`·`ios-theme-matrix`. 나머지 5장은 한 화면(또는 그 일부)이다.
 
 ### 남은 문제 · 후속
 - 테마 설정을 `shared`로 올려(설정 저장소) 카탈로그·제품 화면의 다크 상태로 Android `SystemBarStyle`·iOS 상태 표시줄을 정한다.
 - 날짜는 실행할 때 한 번 읽는다 → F1에서 날짜·시간대 변경 구독.
 - 기념일은 시기 색 유지, 대축일·축일은 자기 색(엔진에 celebration·`seasonColor`가 생긴 뒤 `themeAccent` 확장).
-- 스크린 리더 실사용 QA, iOS UI 자동화(XCUITest 타깃) 검토, 시뮬레이터 Dynamic Type 실시간 미반영의 실기기 확인.
+- iOS 실기기 VoiceOver(완료 조건), 한국어 기기에서 TalkBack 음성 확인, iOS UI 테스트 타깃 정식 추가, 시뮬레이터 Dynamic Type 실시간 미반영의 실기기 확인.
+- 카탈로그 −/+ 버튼·선택 칩이 기호(−, +, ✓)까지 읽힘 → `feat/core-designsystem`의 `StepButton`·`AccentChip`에서 기호를 semantics에서 제외.
 - Xcode ld 경고(ICU 객체 18.5 vs 배포 대상 16.0), release 빌드·IPA 크기 측정은 출시 준비 단계에서.
 - CBCK 2026 픽스처 사람 대조, 성토요일 색 감수(엔진 이월 항목).
