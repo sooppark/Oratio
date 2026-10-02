@@ -1,0 +1,33 @@
+[versions]
+# Toolchain — KGP 2.4.20 official compatibility: Gradle 7.6.3–9.7.0, AGP 8.5.2–9.3.1, Xcode 26.4.
+# AGP 9.3.x requires Gradle >= 9.5.0 (wrapper pinned to 9.5.1). Do not move to AGP 9.4.x while on KGP 2.4.x.
+agp = "9.3.1"
+kotlin = "2.4.20"
+composeMultiplatform = "1.12.1"
+
+# Compose Multiplatform 1.12.x ships androidx.compose 1.12 AARs that require compileSdk >= 37.
+# targetSdk stays at 36 (Google Play requirement; opting in to API 37 runtime behaviour is a separate decision).
+android-compileSdk = "37"
+android-targetSdk = "36"
+android-minSdk = "26"
+
+androidx-activity = "1.13.0"
+kotlinx-datetime = "0.8.0"
+
+[libraries]
+# Compose Multiplatform (declared by coordinates; the `compose.*` plugin accessors are deprecated). No Material/Material3.
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
+compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
+
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+
+[plugins]
+androidApplication = { id = "com.android.application", version.ref = "agp" }
+androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
+composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
