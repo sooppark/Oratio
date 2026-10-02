@@ -1,0 +1,29 @@
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+**/build/
+!src/**/build/
+local.properties
+*.iml
+
+# IDE (Android Studio / IntelliJ / Fleet)
+.idea/
+.fleet/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Xcode — keep only the shared project definition
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+**/xcshareddata/WorkspaceSettings.xcsettings
+xcuserdata/
+*.xcuserstate
+DerivedData/
+iosApp/build/
+
+# OS
+.DS_Store
