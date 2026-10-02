@@ -109,7 +109,10 @@ internal fun AccentChip(
     }
 }
 
-/** Full-row switch: label + explicit 켜짐/꺼짐 text and stateDescription (CMP-10834). */
+/**
+ * Full-row switch: label + visible 켜짐/꺼짐 text. The state is announced once, through
+ * stateDescription (CMP-10834); the visible state text is kept out of the merged node.
+ */
 @Composable
 internal fun ToggleRow(
     label: String,
@@ -131,7 +134,9 @@ internal fun ToggleRow(
         BasicText(
             text = state,
             style = theme.typography.label.copy(color = colors.inkMuted),
-            modifier = Modifier.padding(horizontal = theme.spacing.sm),
+            modifier = Modifier
+                .padding(horizontal = theme.spacing.sm)
+                .clearAndSetSemantics {},
         )
         SwitchTrack(checked)
     }
@@ -153,7 +158,10 @@ private fun SwitchTrack(checked: Boolean) {
     }
 }
 
-/** −/+ stepper with 48dp buttons; the value is announced as it changes. */
+/**
+ * −/+ stepper with 48dp buttons. The value node carries "label value" and is announced as it
+ * changes; the visible label is kept out of semantics so it is not read twice.
+ */
 @Composable
 internal fun Stepper(
     label: String,
@@ -169,7 +177,11 @@ internal fun Stepper(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(theme.spacing.sm),
     ) {
-        BasicText(text = label, style = theme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        BasicText(
+            text = label,
+            style = theme.typography.bodyLarge,
+            modifier = Modifier.weight(1f).clearAndSetSemantics {},
+        )
         StepButton(symbol = "−", description = "$label 줄이기", enabled = canDecrease, onClick = onDecrease)
         BasicText(
             text = valueText,
