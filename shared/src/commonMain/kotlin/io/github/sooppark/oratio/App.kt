@@ -25,8 +25,10 @@ fun App() {
     }
     // The system bar icons follow the system dark setting (MainActivity; the iOS default status bar),
     // and the catalog starts in that setting but keeps its toggles in saved state. Keyed on the
-    // setting, the catalog starts over when it changes, so its paper never keeps the old theme
-    // under icons that switched.
+    // setting, the catalog starts in the new setting's theme when it changes, so its paper never
+    // keeps the old theme under icons that switched. Saved state is kept per key: on Android the
+    // Activity recreation carries the other setting's state along, so switching back restores it
+    // (in-catalog dark toggle included); on iOS each switch starts fresh (docs/06 §3-9).
     key(isSystemInDarkTheme()) {
         DesignCatalog(initialAccent = accent)
     }
