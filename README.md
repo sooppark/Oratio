@@ -57,6 +57,8 @@ Android Studio에서는 `androidApp` 실행 구성을 선택해 실행합니다.
 
 Xcode에서 `iosApp/iosApp.xcodeproj`를 열고 `iosApp` 스킴을 실행합니다.
 빌드 단계의 Run Script가 `./gradlew :shared:embedAndSignAppleFrameworkForXcode`를 호출해 Kotlin 프레임워크를 만듭니다.
+`iosApp` 스킴은 공유 스킴(`iosApp.xcodeproj/xcshareddata/xcschemes/iosApp.xcscheme`)으로 커밋되어 있어,
+스킴 자동 생성이 꺼진 Xcode나 CI에서도 같은 스킴으로 빌드됩니다.
 
 명령줄:
 
