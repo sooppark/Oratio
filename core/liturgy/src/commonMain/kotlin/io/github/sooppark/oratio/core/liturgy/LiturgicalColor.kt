@@ -9,7 +9,7 @@ enum class LiturgicalColor {
     /** 녹색 — Ordinary Time. */
     GREEN,
 
-    /** 자색 — Advent and Lent. */
+    /** 자색 — Advent and Lent; provisionally also Holy Saturday (docs/04 §7-5, under review). */
     VIOLET,
 
     /**
