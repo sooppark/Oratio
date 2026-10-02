@@ -348,7 +348,7 @@ season(d):
 | 성금요일 (E−2) | 홍 |
 | 성령 강림 (E+49) | 홍 |
 | 성목요일 (E−3) | 백 (주님 만찬 미사 기준 — 도출/일반 지식, 감수 대상. CBCK 표기 대조 필요) |
-| 성토요일 (E−1) | 낮에는 미사 없음(일반 지식 — 리서치 미수록, 감수 대상) → 표기 값 미확인. 골격 임시값을 정하고 CBCK 2026 매일미사로 대조 |
+| 성토요일 (E−1) | 낮에는 미사 없음(일반 지식 — 리서치 미수록, 감수 대상) → 표기 값 미확인. 골격 임시값 **자**(낮 미사 없음·부활 성야는 날짜 단위로 부활 주일에 포함, §7-4) — CBCK 2026 매일미사 대조·감수 대상 |
 | 대림 제3주일·사순 제4주일 | **자** (장미색은 선택, 엔진 기본값 아님) |
 
 - GIRM 346: 백·홍·녹·자 기본. 장미색은 대림 제3주일·사순 제4주일 선택(2026 매일미사는 사순 제4주일 [자]). 흑색은 위령 미사 가능, 금색은 장엄한 날 대체. 한국 장례 미사 색 특칙 미확인.
@@ -424,7 +424,7 @@ season(d):
 - 설(음력 1/1), 한가위(음력 8/15).
 - 결정: **미리 계산한 표를 번들**한다. 표는 한국천문연구원 음양력 API(data.go.kr 15012679)로 개발 시점에 만들고, 앱은 런타임에 API를 호출하지 않는다. 번들 범위는 구현 때 정한다.
 
-### 7-12. 공개 API (제안 — 골격 구현에서 확정한 이름으로 갱신)
+### 7-12. 공개 API (골격 구현에서 확정)
 ```kotlin
 // core:liturgy — commonMain, UI 의존 없음
 enum class LiturgicalSeason { ADVENT, CHRISTMAS, ORDINARY, LENT, TRIDUUM, EASTER }
@@ -434,10 +434,12 @@ data class LiturgicalDay(
     val date: LocalDate,
     val season: LiturgicalSeason,
     val color: LiturgicalColor,   // 그날의 전례색(헤더 표시용). 테마 accent는 shared가 정한다(§7-5)
-    // 다음 단계: seasonColor, rank, celebration, week, sundayCycle, weekdayCycle, devotionMonth
+    // 다음 단계(color 뒤에 기본값과 함께 덧붙임): seasonColor, rank, celebration, week, sundayCycle, weekdayCycle, devotionMonth
 )
 
 object LiturgicalCalendar {
+    val supportedYears: IntRange // 1583..4099 — 1583 = 첫 그레고리력 완전 연도, 4099 = 보수적 상한(계산식 한계 아님)
+
     fun easter(year: Int): LocalDate
 
     // 이동 축일 날짜(§7-3, 한국 규칙 반영) — §8-1 날짜 픽스처를 이 함수들로 검증
@@ -455,9 +457,12 @@ object LiturgicalCalendar {
 }
 
 // shared — 테마 accent 결정(03 §3-3). 골격: pinned ?: day.color 매핑
+// (core:liturgy API 아님. shared/ThemeAccent.kt에 구현 — feat/skeleton-integration. 매핑은 fun LiturgicalColor.toOratioAccent(): OratioAccent, WHITE → Gold)
 fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 ```
 - 시각·시간대는 받지 않는다(날짜만). 기도일 변환은 호출하는 쪽(§6-2)의 책임이다.
+- `LiturgicalCalendar`의 모든 함수와 `dayOf(date)`는 `supportedYears` 밖의 연도(`dayOf`는 `date.year`)에 `IllegalArgumentException`을 던진다. 범위를 넓히는 것은 API 변경이므로 테스트도 함께 고친다.
+- `LiturgicalDay` 확장 규칙: 다음 단계 필드는 `color` 뒤에 **기본값과 함께 덧붙인다**. 기존 필드 순서를 바꾸거나 기본값 없는 필드를 넣지 않으므로, 지금의 생성자 호출과 필드 읽기는 그대로 컴파일된다.
 - `ROSE`는 열거형에 두되 골격 엔진은 출력하지 않는다.
 - 골격의 `dayOf()`는 축일 이름(celebration)을 내지 않는다. 그래서 §8-1의 이름 붙은 날짜(공현·세례·재의 수요일·성지 주일·성금요일·승천·성령 강림·성체 성혈·대림 제1주일)는 위 날짜 함수로, 시기·색은 `dayOf()`로 검증한다. `advent1`·`baptism`은 §7-4 시기 판정에도 쓴다.
 
@@ -538,6 +543,8 @@ fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 - 연도별 CBCK 발표(매일미사 일자별 페이지)를 **사람이 대조**해 테스트 케이스로 고정한다.
 - CBCK 정책상 **스크래핑·자동 수집·AI 학습은 하지 않는다**("자동화 도구(AI 학습, 로봇, 매크로, 스파이더, 스크래퍼 등)" 불허).
 - 각 케이스에 출처(CBCK 페이지 URL)와 대조한 날짜를 주석으로 남긴다.
+  - 주석 형식(`core/liturgy` 테스트): `// <축일> — https://missa.cbck.or.kr/DailyMissa/yyyymmdd, not yet compared`. 사람이 그 페이지를 대조하면 `not yet compared`를 `compared YYYY-MM-DD`(대조한 날)로 바꾼다.
+  - 현황(2026-10-03): 2026 CBCK 픽스처는 모두 `not yet compared`다. 리서치 ③이 CBCK 발표와 일치한다고 보고했을 뿐, 사람이 매일미사 일자별 페이지와 대조한 케이스는 아직 없다.
 - 보편 전례력은 romcal·LitCal을 테스트 오라클로 쓰되, 한국 고유 규칙(공현·승천·성체 성혈 주일 이동, 9/20, 12/8, 7/5, 5/29, 설·한가위)은 CBCK만 정답으로 한다.
 - 용어집이 최신이 아니므로 특별 주일 등은 연도별 발표를 우선한다.
 - 지도 신부 감수 결과(시기 경계 단순화, 성토요일 색, 4일 주기 순서 등)는 확정되면 테스트에 반영한다.
@@ -603,7 +610,7 @@ Concilium 영문판 기준 구조, 한국어는 통용 명칭. **한국어판 �
 ## 11. 골격 검증
 | 항목 | 방법 | 기준 |
 |---|---|---|
-| 단위 테스트 | `./gradlew :core:liturgy:allTests :core:designsystem:allTests` | §8-1 픽스처, 대비 4.5:1, 줄바꿈 유틸 모두 통과 |
+| 단위 테스트 | `./gradlew :core:liturgy:allTests :core:designsystem:allTests :shared:allTests` | §8-1 픽스처, 대비 4.5:1, 줄바꿈 유틸 모두 통과 |
 | Android 빌드·실행 | `./gradlew :androidApp:assembleDebug` → `Pixel_3a_API_33_arm64-v8a`에 설치·실행 → `adb exec-out screencap` | 카탈로그가 뜨고 스크린샷 확보 |
 | iOS 빌드·실행 | `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' build` (OS를 빼면 `OS:latest`로 해석되어, iPhone 16이 18.5 런타임에만 있는 개발 머신에서는 실패. `generic/platform=iOS Simulator`도 가능) → `xcrun simctl install/launch` → `xcrun simctl io booted screenshot` | 카탈로그가 뜨고 스크린샷 확보. Xcode 26.6 + Kotlin 2.4.20 조합의 경고는 기록 |
 | 한글 줄바꿈 (핵심) | iOS·Android에서 보정 전/후를 배율 100%·200%로 비교 | 보정 후 어절 단위로 줄바꿈, 200%에서도 넘침 없음 |

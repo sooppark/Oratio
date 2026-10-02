@@ -196,9 +196,12 @@
 | 위치 | `core:designsystem` commonMain의 순수 함수. 표시용 문자열에만 적용 |
 | 멱등성 | 이미 U+2060이 있는 문자열에 다시 적용해도 결과가 같다 |
 | 공백·개행 | 공백·개행은 건드리지 않는다 |
+| 대상 | 한글 또는 한자가 든 어절만. 라틴·숫자·가나만 있는 어절은 그대로. U+200B(ZWSP)·U+00AD(SHY)는 어절 경계로 보고 양옆에 U+2060을 넣지 않는다 |
+| 문자 단위 | 코드 포인트로 읽고 grapheme cluster 사이에만 U+2060을 넣는다 — 서로게이트 쌍, 결합 문자(보조 평면 포함), 이체 선택자, 이모지 ZWJ·피부색·국기·태그 시퀀스, 옛한글 조합 자모를 나누지 않는다 |
+| 적용 범위 | 기도문만이 아니라 **UI 라벨을 포함한 모든 한국어 표시 텍스트**. 화면 코드는 `BasicText`를 직접 쓰지 않고 `OratioText`(§8)로 표시한다 — Android 카탈로그에서 UI 라벨도 어절 중간에서 끊겼다('켜/짐') |
 | 원문 보존 | 복사, 텍스트 선택, 접근성(semantics), 검색에는 **원문**을 쓴다 |
-| 긴 어절 | 한 어절이 한 줄 폭보다 길면(특히 200%) 넘친다 → 그 어절은 음절 줄바꿈을 허용하는 대체 규칙을 스파이크에서 정한다 |
-| 자간 | U+2060 삽입 후 자간 변화 여부를 확인하고 필요하면 보정한다 |
+| 긴 어절 | 골격 검증 결과: 한 줄 폭보다 긴 어절은 넘치거나 잘리지 않고 **글자 단위로 줄바꿈**됐다(Android 100%·200%·시스템 글꼴 2.0×200%, [06-skeleton-verification.md](06-skeleton-verification.md) §3-5). 별도 대체 규칙 없이 이 동작을 기본으로 두고, 실기기에서 다시 확인한다 |
+| 자간 | 골격 검증 결과: U+2060 삽입 전후 자간·행간 차이가 Android(API 33)·iOS 시뮬레이터(18.5) 배율 100%·200%에서 보이지 않았다(§8, `core/designsystem/FONTS.md`). Noto Serif KR에 U+2060 글리프가 없어 대체 폰트로 처리되므로 실기기에서 다시 확인한다 |
 
 **검증(골격 스파이크)**: iOS·Android에서 보정 전/후를 배율 100%·200%로 비교 → 보정 후 어절 단위 줄바꿈, 200%에서도 넘침 없음.
 
@@ -214,7 +217,7 @@
 
 - 폰트는 **번들한다**. iOS 기본 폰트(FontFamily.Default)에서는 W500/W300 굵기가 무시되는 이슈가 있다(CMP-8542, 미해결). 굵기마다 별도 Font 항목으로 등록한다.
 - 형식: TTF/OTF(Compose Resources는 TTF/OTF/TTC/variable을 전 플랫폼 지원, WOFF/WOFF2는 web·macOS만).
-- 한글 폰트는 용량이 커서 굵기를 위 5종으로 최소화한다. 서브셋 크기는 미확인 → 골격 단계에서 앱 크기 증가분을 측정해 서브셋 적용 여부를 정한다(빈 CMP 앱 약 50MB라는 보고가 있음).
+- 한글 폰트는 용량이 커서 굵기를 위 5종으로 최소화한다. 서브셋 크기는 미확인 → 골격 단계에서 앱 크기 증가분을 측정해 서브셋 적용 여부를 정한다(빈 CMP 앱 약 50MB라는 보고가 있음). 골격 결과: Noto Serif KR만 서브셋, 측정값은 §8 구현 현황.
 - 한글 폰트를 번들하면 localeList가 CJK 글리프 선택에 반영되지 않는 이슈(CMP-10337)의 영향도 피한다.
 
 ### 4-6. 그 밖의 CMP 텍스트 이슈
@@ -239,7 +242,7 @@
 
 ## 6. 컴포넌트 명세
 > 이번 단계는 명세만 쓴다. 구현은 다음 단계. 모든 컴포넌트는 foundation 위에 직접 만들고 Material3를 쓰지 않는다.
-> 공통: 터치 영역 48dp 이상 · 상태는 색 + 아이콘/텍스트로 표시 · 스크린 리더 라벨 필수 · 샘플 문장은 자체 작성.
+> 공통: 터치 영역 48dp 이상 · 상태는 색 + 아이콘/텍스트로 표시 · 스크린 리더 라벨 필수 · 한국어 텍스트는 `OratioText`로 표시(§4-4) · 샘플 문장은 자체 작성.
 
 ### 6-1. LiturgicalDayHeader
 | 항목 | 내용 |
@@ -403,9 +406,32 @@
 ## 8. 구현 메모 (core:designsystem)
 | 항목 | 내용 |
 |---|---|
-| 진입점 | `OratioTheme(accent: OratioAccent, darkTheme: Boolean, prayerScale: Float)` + CompositionLocal |
+| 진입점 | `OratioTheme(accent, darkTheme, highContrast, prayerScale, reduceMotion)` + CompositionLocal (시그니처는 아래 구현 현황) |
 | 제공 값 | 색(neutrals + accent 세트), 타이포(§4-2), spacing, shape, prayerScale |
 | 의존 | Compose runtime/foundation/ui/resources만. Material3 없음 |
 | 폰트 | composeResources/font 에 Noto Serif KR 2종, Pretendard 3종 |
 | 테스트 | 대비 4.5:1(§2-5), U+2060 유틸(§4-4) — `allTests` |
 | 카탈로그 | 전례색 5종 전환(라벨 포함), 라이트/다크, 기도문 배율 0.9–2.0, 타이포 견본, 줄바꿈 보정 전/후 비교. 샘플 문장은 직접 쓴 자리표시 텍스트만(CBCK 본문 금지). 검증용 하네스이며 제품 화면이 아니다 |
+
+**구현 현황(골격)** — `core:designsystem` commonMain(패키지 `io.github.sooppark.oratio.core.designsystem`)의 공개 API. 이름은 코드가 정답이고, 이 표는 찾아보기용이다.
+
+| API | 내용 |
+|---|---|
+| `OratioTheme(accent: OratioAccent, darkTheme = isSystemInDarkTheme(), highContrast = false, prayerScale = PrayerScale.DEFAULT, reduceMotion = false, content)` | 테마 루트. `highContrast`는 §2-6, `prayerScale`은 `PrayerScale.coerce`로 0.9–2.0에 맞춘다, `reduceMotion = true`면 색을 애니메이션 없이 즉시 바꾼다(아니면 `OratioMotion.THEME_TRANSITION_MILLIS`) |
+| `object OratioTheme { colors; typography; spacing; shapes; prayerScale }` | 가장 가까운 `OratioTheme`이 제공한 값 |
+| `enum class OratioAccent { Green, Violet, Rose, Gold, Red }` | 시각적 accent 세트(§2-2). 전례색 → accent 매핑은 `shared`(§3-1) |
+| `OratioColors` / `oratioColors(accent, darkTheme, highContrast = false)` | 색 **역할**(paper, paperRaised, paperSunken, line, ink, inkMuted, inkSubtle, accent, onAccent, accentContainer, onAccentContainer, isDark, isHighContrast). 고대비에서는 neutral 역할에 한 단계 진한 토큰이 들어간다 |
+| `OratioTypography` | prayerDisplay, prayerBody, prayerResponse, rubric, titleLarge, titleMedium, bodyLarge, bodyMedium, label, caption(§4-2). 모두 ko-KR, 기도문 스타일 4종(prayer* 3종 + rubric)만 `prayerScale` 적용 |
+| `object PrayerScale { MIN 0.9, MAX 2.0, DEFAULT 1.0, STEP 0.1, coerce() }` | §4-3 기도문 배율 |
+| `OratioSpacing` · `OratioShapes` · `OratioElevation` · `OratioMotion` | §5 값 |
+| `relativeLuminance(color)` · `contrastRatio(a, b)` | §2-4·§2-5 WCAG 대비 계산(대비 테스트와 카탈로그의 측정 표시가 `contrastRatio`를 쓴다) |
+| `object KoreanLineBreak { WORD_JOINER; insertWordJoiners(text); removeWordJoiners(text) }` | §4-4 U+2060 유틸 |
+| `OratioText(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified, maxLines: Int = Int.MAX_VALUE, overflow: TextOverflow = TextOverflow.Clip, keepKoreanWords: Boolean = true)` | `BasicText` 래퍼 — 표시 문자열에 `KoreanLineBreak.insertWordJoiners`를 적용하고, semantics(그리고 허락된 복사)에는 원문을 둔다. 모든 한국어 표시 텍스트의 기본 진입점(§4-4 적용 범위) |
+| `DesignCatalog(initialAccent: OratioAccent, modifier)` | 검증용 카탈로그. 자기 `OratioTheme`과 상태를 갖고, 배경을 칠하고 `safeDrawingPadding`을 직접 적용한다 |
+| `FontLicense` / `suspend fun readFontLicenses()` | 번들 폰트 OFL 원문(`composeResources/files/licenses/`)을 읽는다(오픈소스 라이선스 화면용) |
+
+폰트(상세: `core/designsystem/FONTS.md`)
+- Noto Serif KR Regular·SemiBold — notofonts/noto-cjk Serif2.003 `SubsetOTF/KR`을 **한글 중심으로 서브셋**(한자 제외: CJK 통합 한자 8,138자 등). 굵기당 원본 약 7.6 MB → 4,070,212 B / 3,961,896 B. RFN이 없어 서브셋해도 이름을 바꾸지 않는다(OFL §3). 기도문에 한자가 들어오면 그 글자만 시스템 폰트로 대체된다.
+- Pretendard v1.3.9 Regular·Medium·SemiBold — **원본 그대로**(RFN "Pretendard"라 서브셋하면 이름을 바꿔야 하므로 수정하지 않음). 굵기당 약 1.57 MB.
+- 번들 합계 12,774,232 B(APK 안 압축 9,033,775 B). debug APK 9,486,121 B → 18,591,992 B, iOS debug .app 약 41 MB → 54,272 KB(`du -sk`).
+- 없는 글리프: Noto Serif KR에 U+2060·℟(U+211F)·℣(U+2123) 없음, ✠(U+2720)는 두 서체 모두 없음 → 대체 폰트로 표시. U+2060 대체로 인한 자간·행간 차이는 Android(API 33)·iOS 시뮬레이터(18.5) 배율 100%·200%에서 보이지 않았다.
