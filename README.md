@@ -84,7 +84,8 @@ xcrun simctl launch booted io.github.sooppark.oratio
 - neutral·accent 토큰과 측정 대비, 타이포그래피 견본과 굵기 확인, 줄바꿈 보정 전/후 비교, 간격·모양, 폰트 라이선스
 
 알아 둘 점:
-- 시스템 바 아이콘 색은 **시스템** 다크 설정을 따릅니다. 카탈로그 안의 다크 토글은 시스템 바에 전달되지 않습니다(골격의 한계, `docs/06` §3-9).
+- Android 시스템 바 아이콘 색은 **시스템** 다크 설정을 따릅니다. 카탈로그 안의 다크 토글은 시스템 바에 전달되지 않습니다(골격의 한계, `docs/06` §3-9).
+  iOS 상태 표시줄은 카탈로그 안 다크 토글에도 따라 바뀌는 것을 확인했습니다.
 - 시스템 다크 설정을 바꾸면 카탈로그가 그 테마로 처음부터 다시 시작합니다(토글·배율 선택이 초기화됨).
 - 날짜는 앱을 실행할 때 한 번 읽습니다.
 
@@ -99,7 +100,9 @@ xcrun simctl launch booted io.github.sooppark.oratio
 ```
 
 - 테스트 수(2026-10-03): liturgy 37 · designsystem 59 · shared 5, 각각 두 타깃에서 실행.
-- `BUILD SUCCESSFUL`만 보지 말고 `*/build/test-results/*/*.xml`의 테스트 수를 확인합니다. 테스트 소스가 없으면 `NO-SOURCE`로도 통과합니다.
+- `BUILD SUCCESSFUL`만 보지 말고 테스트 결과 XML(`**/build/test-results/*/*.xml`)의 테스트 수를 확인합니다. 테스트 소스가 없으면 `NO-SOURCE`로도 통과합니다.
+  위치: `core/liturgy/build/test-results/{jvmTest,iosSimulatorArm64Test}/`, `core/designsystem/build/test-results/{testAndroidHostTest,iosSimulatorArm64Test}/`,
+  `shared/build/test-results/{testAndroidHostTest,iosSimulatorArm64Test}/`.
 - iOS 시뮬레이터 테스트(`iosSimulatorArm64Test`)는 시뮬레이터를 자동으로 부팅하므로 시간이 더 걸립니다.
 
 ## 문서
