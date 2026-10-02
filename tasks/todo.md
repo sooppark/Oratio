@@ -28,9 +28,14 @@
 - [ ] `docs/05-cbck-license-request.md` — CBCK 저작권 사용 승인 신청서 초안
 
 ### 3. KMP 골격 (`feat/kmp-scaffold`)
-- [ ] Gradle wrapper, version catalog(Kotlin 2.4.20 / CMP 1.12.1 / AGP 9.3.1), settings
-- [ ] 모듈: `androidApp`, `shared`, `core:designsystem`, `core:liturgy`, `iosApp`(Xcode)
-- [ ] Android·iOS 빌드 및 실행 확인
+- [x] Gradle wrapper, version catalog(Kotlin 2.4.20 / CMP 1.12.1 / AGP 9.3.1), settings
+  - Gradle 9.5.1(AGP 9.3 최소 9.5.0), compileSdk **37**(CMP 1.12 AAR 요구) · targetSdk 36 · minSdk 26
+- [x] 모듈: `androidApp`, `shared`, `core:designsystem`, `core:liturgy`, `iosApp`(Xcode)
+  - iosApp은 kmp.jetbrains.com 위저드 산출물 기반(pbxproj 수작업 없음)
+- [x] Android·iOS 빌드 및 실행 확인
+  - Android: `:androidApp:assembleDebug` → Pixel_3a_API_33 실행, 자리표시 텍스트 렌더링 확인 (debug APK 9.5MB)
+  - iOS: `xcodebuild … -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5'` → 실행 확인 (debug .app 41MB)
+  - 테스트 경로: `:core:liturgy:allTests`(jvm + iOS sim), `:core:designsystem:allTests`(Android host + iOS sim)
 
 ### 4. core:liturgy (`feat/core-liturgy`)
 - [ ] 부활절(Meeus/Jones/Butcher), 이동 축일, 시기 판정, 전례색
