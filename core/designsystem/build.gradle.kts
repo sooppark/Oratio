@@ -30,9 +30,11 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.compose.runtime)
-            implementation(libs.compose.foundation)
-            implementation(libs.compose.ui)
+            // api: the public API exposes Compose types (Color, TextStyle, Shape, Dp, @Composable).
+            api(libs.compose.runtime)
+            api(libs.compose.foundation)
+            api(libs.compose.ui)
+            // implementation: the generated Res class stays internal to this module.
             implementation(libs.compose.components.resources)
         }
         commonTest.dependencies {
