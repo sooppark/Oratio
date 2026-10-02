@@ -7,28 +7,29 @@
 ## 브랜치·PR 구성 (리뷰 편의를 위해 스택 구조)
 | 브랜치 | PR 대상 | 내용 |
 |---|---|---|
-| `docs/poc-plan` | `main` | docs/01~05 (리서치, 제품, 디자인 시스템, 아키텍처, CBCK 신청서 초안) |
-| `feat/kmp-scaffold` | `main` | 이 체크리스트, Gradle·모듈 골격, androidApp/iosApp 진입점 |
-| `feat/core-liturgy` | `feat/kmp-scaffold` | 전례 시기·전례색 엔진 + 테스트 |
+| `docs/poc-plan` | `main` | docs/01~05 (리서치, 제품, 디자인 시스템, 아키텍처, CBCK 신청서 초안) — **PR #1 병합(squash, 2026-10-02)** |
+| `feat/kmp-scaffold` | `main` | 이 체크리스트, Gradle·모듈 골격, androidApp/iosApp 진입점 — **PR #2 병합(squash, 2026-10-02)** |
+| `docs/sync-skeleton` | `main` | 골격 구현에 맞춘 docs/03·04 정정(전례력 API 확정, 디자인 시스템 구현 현황) |
+| `feat/core-liturgy` | `main` | 전례 시기·전례색 엔진 + 테스트 |
 | `feat/core-designsystem` | `feat/core-liturgy` | 토큰, OratioTheme, 폰트, 대비·줄바꿈 테스트, 카탈로그 화면 |
 | `feat/skeleton-integration` | `feat/core-designsystem` | App() 연결, 양 플랫폼 실행 검증 기록 |
 
-병합 순서: docs(아무 때나) / scaffold → liturgy → designsystem → integration
+병합 순서: docs/sync-skeleton(아무 때나) / liturgy → designsystem → integration (#1·#2 squash 병합 후 스택을 main 위로 다시 쌓음)
 
 ## 체크리스트
 ### 1. 준비
 - [x] 브랜치·워크트리 생성
 - [x] 이 체크리스트 작성
 
-### 2. 문서 (`docs/poc-plan`)
-- [ ] `docs/01-research.md` — 국내·해외 앱 비교, 리뷰 인용, 불만·기회, 라이선스, 통계, 출처
-- [ ] `docs/02-product.md` — 포지셔닝, 페르소나, 차별화, 정보 구조, 기능 리스트(P0 수용 기준), 검증 설계, 로드맵, 리스크
-- [ ] `docs/03-design-system.md` — 원칙, 토큰, 전례 테마 규칙, 타이포, 컴포넌트 명세, 접근성 기준
-- [ ] `docs/04-architecture.md` — 툴체인, 모듈, 라이브러리, 플랫폼 연동, 전례력 엔진 명세, 데이터·프라이버시
-  - 골격과 맞출 것: compileSdk **37**(CMP 1.12 AAR 요구) · targetSdk 36, KMP 모듈 DSL은 `kotlin { android { … } }`,
+### 2. 문서 (`docs/poc-plan` → PR #1 병합)
+- [x] `docs/01-research.md` — 국내·해외 앱 비교, 리뷰 인용, 불만·기회, 라이선스, 통계, 출처
+- [x] `docs/02-product.md` — 포지셔닝, 페르소나, 차별화, 정보 구조, 기능 리스트(P0 수용 기준), 검증 설계, 로드맵, 리스크
+- [x] `docs/03-design-system.md` — 원칙, 토큰, 전례 테마 규칙, 타이포, 컴포넌트 명세, 접근성 기준
+- [x] `docs/04-architecture.md` — 툴체인, 모듈, 라이브러리, 플랫폼 연동, 전례력 엔진 명세, 데이터·프라이버시
+  - [x] 골격과 맞춤(PR #1 squash 커밋 d7e54d8에 포함): compileSdk **37**(CMP 1.12 AAR 요구) · targetSdk 36, KMP 모듈 DSL은 `kotlin { android { … } }`,
     iOS 검증 명령의 destination은 `platform=iOS Simulator,name=iPhone 16,OS=18.5` 또는 `generic/platform=iOS Simulator`
     (OS를 빼면 `OS:latest`로 해석되어 이 머신에서 exit 70)
-- [ ] `docs/05-cbck-license-request.md` — CBCK 저작권 사용 승인 신청서 초안
+- [x] `docs/05-cbck-license-request.md` — CBCK 저작권 사용 승인 신청서 초안
 
 ### 3. KMP 골격 (`feat/kmp-scaffold`)
 - [x] Gradle wrapper, version catalog(Kotlin 2.4.20 / CMP 1.12.1 / AGP 9.3.1), settings
@@ -64,10 +65,10 @@
 
 ### 6. 통합·검증 (`feat/skeleton-integration`)
 - [x] `App()` = 오늘의 시기 색 → OratioTheme → 카탈로그
-  - `shared`의 `LiturgicalColor.toOratioAccent()`·`themeAccent(day, pinned)`, 시계는 `App()`에서만 읽음(`2f3ff22`)
+  - `shared`의 `LiturgicalColor.toOratioAccent()`·`themeAccent(day, pinned)`, 시계는 `App()`에서만 읽음(`297d5f2`)
   - 2026-10-03 → Green. 에뮬레이터 날짜를 바꿔 12-25 → Gold, 04-03 → Red 확인(날짜는 자동으로 되돌림)
-- [x] `:shared` 테스트 — `ThemeAccentTest` 5개 × (androidHost, iosSimulatorArm64), 실패 0(`466b5c5`)
-- [x] Android 시스템 바 아이콘 대비 — 시스템 설정 기준 명시적 `SystemBarStyle` + 카탈로그를 시스템 다크에 key로 묶음(`2c4537f`).
+- [x] `:shared` 테스트 — `ThemeAccentTest` 5개 × (androidHost, iosSimulatorArm64), 실패 0(`89cec6f`)
+- [x] Android 시스템 바 아이콘 대비 — 시스템 설정 기준 명시적 `SystemBarStyle` + 카탈로그를 시스템 다크에 key로 묶음(`5bda520`).
   카탈로그 안 다크 토글은 Android 바에 전달되지 않음(한계, docs/06 §3-9. iOS 상태 표시줄은 따라 바뀜)
 - [x] Android·iOS 실행, 스크린샷, 한글 줄바꿈·폰트·테마·배율 확인 — `docs/06-skeleton-verification.md`, `docs/assets/skeleton/`
   - Android: 라이트·다크, 고대비 + 배율 200%, 줄바꿈 100%·200%, font_scale 2.0(× 배율 200%), 굵기 카드
@@ -90,7 +91,7 @@
 - `:shared`에 `withHostTest {}` + `commonTest`(kotlin-test)를 연결하고 매핑 테스트 5개를 추가했다.
 - Android 시스템 바: 원인(시스템 설정을 따르는 바 vs 저장된 상태를 따르는 카탈로그)을 재현한 뒤, 명시적 `SystemBarStyle`(투명 바)과
   `key(isSystemInDarkTheme())`로 고쳤다. `MainActivity`는 `App()` 호스팅만 한다.
-- 검증 기록 `docs/06-skeleton-verification.md`, 스크린샷 12장, README 갱신.
+- 검증 기록 `docs/06-skeleton-verification.md`, 스크린샷 14장, README 갱신.
 - 보완 검증(검증자 지적 반영): iOS 줄바꿈 100%·200%·굵기 카드, 테마 10개 조합 × 2플랫폼, Android TalkBack 낭독, Android 글꼴 2.0 × 200% 긴 어절.
 - 2차 보완: 시스템 다크 설정을 바꿀 때 남는 카탈로그 상태 기록 정정(Android는 설정별로 따로 남아 돌아오면 되살아남, iOS는 매번 처음 값 — 두 플랫폼 재현),
   Android 200% 줄바꿈 전/후·굵기 카드 그림 추가, 200% 어절 중간 끊김 목록 보충. 앱 코드는 `App()` 주석만 고침.

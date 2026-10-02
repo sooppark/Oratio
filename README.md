@@ -111,5 +111,5 @@ xcrun simctl launch booted io.github.sooppark.oratio
 ## 문서
 
 - [`docs/06-skeleton-verification.md`](docs/06-skeleton-verification.md) — 골격 검증 기록: 실행한 명령, 테스트 수, 앱 크기, 스크린샷, 알려진 경고, 남은 문제
-- `docs/01`~`05`(리서치·제품·디자인 시스템·아키텍처·CBCK 신청서 초안)와 `docs/README.md`(문서 목차)는 docs PR(`docs/poc-plan`)로 들어옵니다.
+- `docs/01`~`05`(리서치·제품·디자인 시스템·아키텍처·CBCK 신청서 초안)와 `docs/README.md`(문서 목차)는 PR #1로 main에 병합됐습니다.
 - 진행 체크리스트와 리뷰: [`tasks/todo.md`](tasks/todo.md)

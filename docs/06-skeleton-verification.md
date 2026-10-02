@@ -3,9 +3,9 @@
 > 목적: KMP 골격(shared · core:designsystem · core:liturgy + Android·iOS 진입점)이 실제로 맞물려 빌드·실행되는지,
 > 계획 §7(= [04-architecture.md](04-architecture.md) §11) 표의 항목별로 **실행한 명령과 실제로 본 결과**를 남긴다.
 >
-> - 검증일: 2026-10-03 · 브랜치 `feat/skeleton-integration` · 검증 대상 코드 커밋 `2c4537f`
->   (보완 검증 02:00–02:35는 `a4daa6d`, 2차 보완 03:05–03:20은 `7773a53`에서 빌드. `2c4537f` 이후 커밋은 문서·주석만 바꿔 앱 동작은 같다)
-> - 01~05 문서는 docs PR(`docs/poc-plan`)로 들어온다. 그 전에는 이 문서의 01~05 링크가 열리지 않는다.
+> - 검증일: 2026-10-03 · 브랜치 `feat/skeleton-integration` · 검증 대상 코드 커밋 `5bda520`
+>   (보완 검증 02:00–02:35는 `f2c5bcd`, 2차 보완 03:05–03:20은 `e816a75`에서 빌드. `5bda520` 이후 커밋은 문서·주석만 바꿔 앱 동작은 같다)
+> - 01~05 문서는 PR #1(squash, 2026-10-02)로 main에 병합됐다. 이 문서의 커밋 해시는 main(PR #1·#2 squash) 위로 스택을 다시 쌓은 뒤의 값이다.
 > - 스크린샷은 `assets/skeleton/`에 긴 변 1200px 이하로 줄여 담았다. 테마 대조표 2장만 글자를 읽을 수 있게 가로 2000px다.
 >   원본은 커밋하지 않았다.
 
@@ -319,18 +319,18 @@ VoiceOver와 Accessibility Inspector가 읽는 것과 같은 UIAccessibility 트
 
 ## 4. 앱 크기
 
-| 산출물 | 이번 브랜치 (`2c4537f`) | 통합 직전 (`96d366e`, 같은 명령) | 골격 (scaffold) |
+| 산출물 | 이번 브랜치 (`5bda520`) | 통합 직전 (`883650a`, 같은 명령) | 골격 (scaffold) |
 |---|---|---|---|
 | debug APK (`:androidApp:clean :androidApp:assembleDebug`) | **18,591,992 B** | 18,608,376 B | 9,486,121 B |
 | iOS debug `Oratio.app` (`du -sk`, 위 xcodebuild 명령) | **60,616 KB** | 54,276 KB | 약 41 MB |
 | └ `Oratio.debug.dylib` | 49,090,640 B | 42,600,336 B | — |
 
-- 통합 직전 값은 `git archive 96d366e`로 커밋을 임시 폴더에 풀어 같은 명령으로 빌드해 쟀다.
+- 통합 직전 값은 `git archive 883650a`로 커밋을 임시 폴더에 풀어 같은 명령으로 빌드해 쟀다.
 - APK: 통합 전후 차이는 −16 KiB로 의미 있는 변화가 없다. debug APK는 R8 없이 라이브러리 dex를 모두 담으므로 App()이 무엇을 쓰든 크기가 거의 같다.
 - iOS: +6,340 KB. `App()`이 이제 `DesignCatalog`와 `LiturgicalCalendar`를 부르므로, 전에는 Kotlin/Native가 빼 버리던 카탈로그·엔진·kotlinx-datetime 코드가
   링크된다(dylib +6.5 MB). 폰트는 그 전부터 들어 있었다.
 - 폰트 기여분(`core/designsystem/FONTS.md`): 번들 합계 12,774,232 B. APK 안에서는 deflate로 9,033,775 B,
-  iOS .app에는 압축 없이 들어간다. scaffold → 폰트 추가 시 debug APK 9,486,121 B → 18,591,992 B.
+  iOS .app에는 압축 없이 들어간다. scaffold → 폰트 추가(통합 직전 `883650a`) 시 debug APK 9,486,121 B → 18,608,376 B, 이 브랜치는 18,591,992 B(위 표).
 - 빈 CMP 앱 약 50 MB라는 외부 보고와 비교하면 debug .app 60.6 MB 중 약 12.8 MB가 폰트다. 출시 판단에는 release 빌드·IPA(다운로드) 크기를 따로 재야 한다(§6).
 
 ## 5. 알려진 경고
@@ -370,4 +370,7 @@ VoiceOver와 Accessibility Inspector가 읽는 것과 같은 UIAccessibility 트
 시뮬레이터 `appearance light`, `content_size large`. 최종 빌드를 두 기기에 다시 설치한 뒤 에뮬레이터·시뮬레이터를 종료하고 Gradle 데몬을 멈췄다.
 
 보완 검증 뒤에도 같은 상태로 돌렸다. 추가로 TalkBack을 끄고(`enabled_accessibility_services` 삭제, `accessibility_enabled 0`)
-TalkBack 로그 설정을 지웠으며 `adb unroot`했다. 두 기기에는 `a4daa6d` 빌드(앱 코드는 `2c4537f`와 같음)가 설치된 채로 종료했다.
+TalkBack 로그 설정을 지웠으며 `adb unroot`했다. 두 기기에는 `f2c5bcd` 빌드(앱 코드는 `5bda520`와 같음)가 설치된 채로 종료했다.
+
+2차 보완(`e816a75` 빌드)과 독립 검증 3회차가 끝난 뒤 2026-10-03 03:50에 두 기기를 다시 켜서 상태를 확인했다: 에뮬레이터 `font_scale 1.0`, `Night mode: no`, `auto_time 1`,
+접근성 서비스 없음(`accessibility_enabled 0`), adb 비루트(uid 2000), 앱 설치 시각 03:40. 시뮬레이터 `appearance light`, `content_size large`, 앱 설치됨. 확인 후 두 기기를 종료했다.
