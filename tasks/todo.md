@@ -25,6 +25,9 @@
 - [ ] `docs/02-product.md` — 포지셔닝, 페르소나, 차별화, 정보 구조, 기능 리스트(P0 수용 기준), 검증 설계, 로드맵, 리스크
 - [ ] `docs/03-design-system.md` — 원칙, 토큰, 전례 테마 규칙, 타이포, 컴포넌트 명세, 접근성 기준
 - [ ] `docs/04-architecture.md` — 툴체인, 모듈, 라이브러리, 플랫폼 연동, 전례력 엔진 명세, 데이터·프라이버시
+  - 골격과 맞출 것: compileSdk **37**(CMP 1.12 AAR 요구) · targetSdk 36, KMP 모듈 DSL은 `kotlin { android { … } }`,
+    iOS 검증 명령의 destination은 `platform=iOS Simulator,name=iPhone 16,OS=18.5` 또는 `generic/platform=iOS Simulator`
+    (OS를 빼면 `OS:latest`로 해석되어 이 머신에서 exit 70)
 - [ ] `docs/05-cbck-license-request.md` — CBCK 저작권 사용 승인 신청서 초안
 
 ### 3. KMP 골격 (`feat/kmp-scaffold`)
@@ -36,10 +39,16 @@
   - Android: `:androidApp:assembleDebug` → Pixel_3a_API_33 실행, 자리표시 텍스트 렌더링 확인 (debug APK 9.5MB)
   - iOS: `xcodebuild … -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5'` → 실행 확인 (debug .app 41MB)
   - 테스트 경로: `:core:liturgy:allTests`(jvm + iOS sim), `:core:designsystem:allTests`(Android host + iOS sim)
+    — 골격에는 테스트 소스가 없어 `NO-SOURCE`/`SKIPPED`로 통과한다(실제 실행 여부는 4·5단계에서 확인)
+- [x] iosApp 공유 스킴(`xcshareddata/xcschemes/iosApp.xcscheme`) 커밋 — 스킴 자동 생성이 꺼진 환경에서도 빌드
+- [x] `.gitignore`에 서명 키(`*.jks`, `*.keystore`, `keystore.properties`, `*.p12`)·배포 산출물(`*.apk`, `*.aab`, `*.ipa`) 추가
+- [x] `core:liturgy`는 `kotlinx-datetime`을 `api`로 노출(공개 API가 `LocalDate`를 쓰므로 `:shared` 컴파일 클래스패스에 필요)
 
 ### 4. core:liturgy (`feat/core-liturgy`)
 - [ ] 부활절(Meeus/Jones/Butcher), 이동 축일, 시기 판정, 전례색
 - [ ] 2024~2027 픽스처 테스트 (CBCK 2026 발표값 포함)
+- [ ] `jvmTest`가 테스트를 실제로 실행하는지 확인 — `core/liturgy/build/test-results/jvmTest/*.xml`의 테스트 수 > 0
+  (`BUILD SUCCESSFUL`만으로는 부족: 테스트 소스가 없으면 `NO-SOURCE`로도 통과한다)
 
 ### 5. core:designsystem (`feat/core-designsystem`)
 - [ ] 색 토큰(라이트·다크, 전례색 5종), 폰트 번들(Noto Serif KR, Pretendard)
