@@ -4,8 +4,10 @@
 > 계획 §7(= [04-architecture.md](04-architecture.md) §11) 표의 항목별로 **실행한 명령과 실제로 본 결과**를 남긴다.
 >
 > - 검증일: 2026-10-03 · 브랜치 `feat/skeleton-integration` · 검증 대상 코드 커밋 `2c4537f`
+>   (보완 검증 02:00–02:35는 `a4daa6d`에서 빌드. `2c4537f` 이후 커밋은 문서만 바꿔 앱 코드는 같다)
 > - 01~05 문서는 docs PR(`docs/poc-plan`)로 들어온다. 그 전에는 이 문서의 01~05 링크가 열리지 않는다.
-> - 스크린샷은 `assets/skeleton/`에 `sips -Z 1200`으로 줄여 담았다(긴 변 1200px). 원본은 커밋하지 않았다.
+> - 스크린샷은 `assets/skeleton/`에 긴 변 1200px로 줄여 담았다. 테마 대조표 2장만 글자를 읽을 수 있게 가로 2000px다.
+>   원본은 커밋하지 않았다.
 
 ## 1. 요약
 
@@ -15,15 +17,19 @@
 | Android 빌드·실행 | 통과 | debug APK 18,591,992 B, 에뮬레이터에서 카탈로그 실행·스크린샷 |
 | iOS 빌드·실행 | 통과 | `** BUILD SUCCEEDED **`, debug .app 60,616 KB, 시뮬레이터 실행·스크린샷 |
 | 오늘의 전례색 연결 | 통과 | 2026-10-03 → Green. 에뮬레이터 날짜를 바꾸면 12-25 → Gold, 04-03 → Red |
-| 한글 줄바꿈 (핵심) | Android 통과 · iOS 부분 | Android 100%·200%·글꼴 2.0×배율 200%에서 어절 단위. iOS는 100% 비교 스크린샷만(디자인 단계 캡처 재사용) |
-| 폰트 | Android 통과 · iOS 부분 | Android에서 5종 굵기 구분. iOS 굵기 카드는 이번 실행에서 캡처하지 못함 |
-| 테마 | 부분 | 본 조합: Green 라이트·다크(양 플랫폼), Gold·Red 라이트, Green 고대비. 10개 조합 전체를 눈으로 보지는 않음(대비는 테스트로 강제) |
-| 시스템 바 | 통과(한계 있음) | 시스템 라이트·다크와 실행 중 전환 모두 아이콘이 읽힘. 카탈로그 안 다크 토글은 바 아이콘에 전달되지 않음 |
+| 한글 줄바꿈 (핵심) | 통과 | 양 플랫폼 모두 배율 100%·200%에서 보정 전은 어절 중간, 보정 후는 공백에서만 끊김. 긴 어절은 카드 안에서 글자 단위로 줄바꿈(넘침 없음). Android는 글꼴 2.0×배율 200%도 확인 |
+| 폰트 | 통과 | 굵기 카드 5줄(Serif Regular·SemiBold, Sans Regular·Medium·SemiBold)이 양 플랫폼에서 서로 구분됨. iOS의 Sans Medium도 Regular·SemiBold와 다름(CMP-8542 회피 확인) |
+| 테마 | 통과 | 5색 × 라이트/다크 10개 조합을 양 플랫폼에서 화면으로 확인. 선택 칩 ✓·"현재 색" 라벨이 바뀌고, 픽셀 값이 토큰 hex와 20건 모두 일치 |
+| 시스템 바 | 통과(Android 한계 있음) | 시스템 라이트·다크와 실행 중 전환 모두 아이콘이 읽힘. Android에서는 카탈로그 안 다크 토글이 바 아이콘에 전달되지 않음(iOS 상태 표시줄은 따라 바뀜) |
 | 시스템 글꼴 최대 | 통과 | Android font_scale 2.0, iOS AX 최대에서 앱 콘텐츠 잘림 없음 |
-| 접근성 | 미완 | Android 접근성 트리만 확인. TalkBack·VoiceOver 실제 낭독, Accessibility Inspector는 하지 않음 |
+| 접근성 | Android 통과 · iOS 사용자 확인 대기 | Android: TalkBack 14.2를 켜고 76개 항목을 차례로 이동, 낭독 문장을 TalkBack 로그로 확인(라벨·상태·순서 정상). iOS: 시뮬레이터에는 VoiceOver가 없어 XCUITest 접근성 스냅샷(라벨·특성·순서)으로 대신함. 실기기 VoiceOver·Accessibility Inspector는 사용자 확인 대기 |
 | 앱 크기 | 기록 | 아래 §4 |
 
-완료 기준(계획 §7)의 마지막 조건 "두 플랫폼 스크린샷을 사용자에게 보여 확인받는다"는 아직 남아 있다.
+완료 기준(계획 §7) 중 사람이 해야 하는 두 가지가 남아 있다.
+
+1. 두 플랫폼 스크린샷을 사용자에게 보여 확인받는다.
+2. iOS 실기기 VoiceOver(또는 Mac의 Accessibility Inspector)로 색 칩·견본 라벨 낭독과 포커스 순서를 확인받는다(§3-10).
+   자동화로 본 범위는 §3-10에 적었다. 확인을 생략하려면 사용자가 명시적으로 면제한다.
 
 ## 2. 환경
 
@@ -47,7 +53,7 @@ rm -rf core/liturgy/build/test-results core/designsystem/build/test-results shar
 ```
 
 `BUILD SUCCESSFUL`. 이전 결과를 지우고 빌드 캐시를 끈 뒤 실행해 테스트 태스크 6개가 모두 실제로 돌았다.
-`build/test-results/*/*.xml`을 집계한 결과:
+각 모듈의 `build/test-results/<테스트 태스크>/*.xml`을 집계한 결과:
 
 | 모듈 | 타깃 | XML 파일 | 테스트 | 실패·오류·건너뜀 |
 |---|---|---|---|---|
@@ -99,6 +105,17 @@ xcrun simctl io booted screenshot <파일>.png
 - 오른쪽(다크): 앱을 띄운 채 `xcrun simctl ui booted appearance dark`. 카탈로그가 바로 다크로 바뀌었고 상태 표시줄 글자는 흰색이다.
 - Xcode 26.6 + Kotlin 2.4.20 조합의 경고는 §5.
 
+**iOS 화면 조작 (보완 검증)**: 시뮬레이터에는 스크롤·탭을 스크립트로 넣는 도구가 없어, 커밋하지 않는 UI 테스트 전용
+Xcode 프로젝트를 임시 폴더에 따로 만들었다(CocoaPods에 들어 있는 `xcodeproj` gem으로 생성, 대상 앱 없음).
+테스트는 `XCUIApplication(bundleIdentifier: "io.github.sooppark.oratio")`로 **위 명령으로 설치한 앱을 그대로** 띄우고,
+천천히 끌어 스크롤(`press(forDuration:thenDragTo:)`)·탭·`XCUIScreen.main.screenshot()`·`app.debugDescription`(접근성 스냅샷)을 한다.
+앱 코드와 iosApp 프로젝트는 바꾸지 않았다.
+
+```bash
+TEST_RUNNER_OUT_DIR=<출력 폴더> xcodebuild test -project OratioProbe.xcodeproj -scheme OratioProbe \
+  -destination 'platform=iOS Simulator,id=<UDID>'          # 4개 테스트 ** TEST SUCCEEDED **
+```
+
 ### 3-4. 오늘의 전례색 연결 (이번 브랜치)
 
 `App()`이 시계를 한 번 읽어(`Clock.System.todayIn(TimeZone.currentSystemDefault())`)
@@ -121,16 +138,25 @@ xcrun simctl io booted screenshot <파일>.png
   보정 후(U+2060) 문단은 공백에서만 끊긴다.
 - Android 200%(고대비): 보정 전은 창문/을, 내/려놓고, 너그/럽게, 있/기를로 끊기고, 보정 후는 "저녁 바람이 / 창문을 두드리면 …"처럼 공백에서 끊긴다.
 - Android 시스템 글꼴 2.0 × 기도문 배율 200%: 보정 후 문단은 공백에서만 끊기고, 긴 어절 견본은 카드 안에서 글자 단위로 줄을 바꾸며
-  오른쪽으로 넘치거나 잘리지 않았다(§3-8 오른쪽 그림).
+  오른쪽으로 넘치거나 잘리지 않았다(§3-8 그림의 가운데·오른쪽).
 - 카탈로그 UI 문구(OratioText)도 본 화면 모두에서 공백에서만 끊겼다(예: "자리표시 / 문장입니다.", "보정 / 켜짐").
 - Android 접근성 트리(`uiautomator dump`, 4개 화면)의 텍스트에 U+2060이 0개 → semantics에는 원문이 들어간다.
 
+iOS는 위 §3-3의 UI 테스트로 이번 빌드를 스크롤해 찍었다. 200%는 테스트가 "기도문 배율 키우기" 버튼을 10번 눌러 만들었고,
+헤더에 "기도문 배율 200%"가 뜬 것을 확인한 뒤 내려갔다.
+
 ![iOS 줄바꿈 비교 100%](assets/skeleton/ios-linebreak-100.png)
 
-- iOS 100%: **이번 실행의 캡처가 아니다.** 디자인 시스템 단계(2026-10-03 00:21, 같은 시뮬레이터)에 임시 화면으로 찍은 것을 재사용했다.
-  시뮬레이터에서 스크롤을 스크립트로 넣을 수단(XCUITest 타깃, idb 등)이 없어 이번 빌드의 카탈로그를 줄바꿈 섹션까지 내리지 못했다.
-  그림에서 보정 전은 "고/마웠던"에서 끊기고, 보정 후는 공백에서만 끊긴다.
-- iOS 200%: 디자인 단계 샘플은 차이를 가려내지 못했고, 이번 실행에서도 확인하지 못했다(§6).
+- iOS 100%: 보정 전 문단은 어절 중간에서 끊긴다(동/안, 내려놓/고, 떠올리/며, 서/로를, 바랍/니다 — Android 100%와 같은 자리).
+  보정 후 문단은 공백에서만 끊긴다. 긴 어절 견본은 카드 안에서 글자 단위로 줄을 바꾸고 넘치지 않는다(그림 아래쪽, 끝부분은 다음 화면에서 확인).
+
+![iOS 줄바꿈 비교 200%](assets/skeleton/ios-linebreak-200.png)
+
+- iOS 200% 왼쪽(보정 전): 창문/을, 내/려놓고, 내/일도, 너그/럽게에서 끊긴다.
+- 가운데(보정 후): "저녁 바람이 / 창문을 두드리면 / 하루 동안 마음에 / … / 서로를 너그럽게"처럼 공백에서만 끊긴다.
+  마지막 두 줄은 가운데 그림 맨 아래 "바라볼 수 있기를"(일부 가려짐)과 오른쪽 그림 맨 위 "바랍니다."(일부 가려짐)다.
+- 오른쪽(긴 어절): "기도시간알림설정 / 화면에서한번에길 / … / 니다 그다음 어절" — 카드 안에서 글자 단위로 줄을 바꾸고 오른쪽으로 넘치거나 잘리지 않는다.
+- iOS 접근성 스냅샷(5개 화면)의 라벨에도 U+2060이 0개다.
 - 이번 빌드의 iOS 카탈로그 상단 UI 문구는 기본 글자 크기와 Dynamic Type 최대 모두에서 공백에서만 끊겼다
   (예: "Oratio 디자인 / 카탈로그", "아니며, / 예문은", "기도문 / 배율 100%").
 
@@ -138,7 +164,13 @@ xcrun simctl io booted screenshot <파일>.png
 
 - Android: "굵기 확인" 카드에서 Serif Regular / SemiBold, Sans Regular / Medium / SemiBold 다섯 줄의 굵기가 서로 구분된다(스크린샷 `android-fonts.png`, 커밋하지 않음).
   타이포 견본의 크기 표기(prayerBody 20/34 → 배율 200%에서 40.0/68.0sp)도 화면에서 확인했다.
-- iOS: 상단 화면에서 제목(Sans SemiBold)과 본문(Sans Regular)의 굵기 차이는 보인다. 5종 굵기 카드는 스크롤 수단이 없어 이번 실행에서 캡처하지 못했다.
+- iOS: 같은 카드를 §3-3의 UI 테스트로 스크롤해 찍었다(배율 100%).
+
+![iOS 굵기 카드](assets/skeleton/ios-weights.png)
+
+  다섯 줄의 굵기가 모두 다르다. CMP-8542(iOS `FontFamily.Default`가 W500/W300을 무시)에 걸리는 굵기인 W500 Sans Medium이
+  Sans Regular보다 굵고 Sans SemiBold보다 가늘게 그려진다 → 굵기마다 Font를 따로 등록한 회피책이 iOS에서 동작한다.
+  Serif Regular / SemiBold도 구분된다. (카탈로그에 W300 견본은 없다. 번들 폰트에도 Light 굵기는 넣지 않았다)
 - 폰트 서브셋·라이선스·없는 글리프는 `core/designsystem/FONTS.md`.
 
 ### 3-7. 테마 · 고대비 · 기도문 배율
@@ -147,21 +179,43 @@ xcrun simctl io booted screenshot <파일>.png
 
 - 고대비 토글을 켜고 기도문 배율을 200%까지 올린 뒤(헤더: "라이트 · 고대비 · 기도문 배율 200% · 줄바꿈 보정 켜짐") 타이포그래피 섹션으로 내렸다.
   prayerDisplay 56.0/80.0sp, prayerBody 40.0/68.0sp로 커졌고, UI 스타일(캡션)은 그대로다. 줄은 공백에서만 바뀐다.
-- 이번 실행에서 눈으로 본 accent·모드 조합: Green 라이트·다크(양 플랫폼), Green 고대비(Android), Gold·Red 라이트(Android, 날짜 변경).
-  Violet·Rose와 나머지 다크·고대비 조합은 이번에 화면으로 보지 않았다. 모든 조합의 텍스트 대비 4.5:1은
-  `:core:designsystem`의 대비 테스트(ContrastMatrixTest 등)가 강제한다.
-- 카탈로그 안 다크 토글을 켜면 종이는 다크로 바뀌지만 Android 시스템 바 아이콘은 짙은 색 그대로라 거의 보이지 않았다(아래 §3-9 한계).
+**5색 × 라이트/다크 (보완 검증)**: 새로 실행한 앱에서 칩 5개를 차례로 누르고, 카탈로그 안 다크 토글을 켠 뒤 다시 5개를 눌러
+매번 찍었다. Android는 `uiautomator dump`로 칩 위치를 찾아 `adb shell input tap`, iOS는 §3-3의 UI 테스트로 눌렀다.
+두 그림 모두 위 줄이 라이트, 아래 줄이 다크이고 왼쪽부터 Green · Violet · Rose · Gold · Red다.
+
+![Android 테마 5색 × 라이트/다크](assets/skeleton/android-theme-matrix.png)
+
+![iOS 테마 5색 × 라이트/다크](assets/skeleton/ios-theme-matrix.png)
+
+- 10개 조합 모두 "현재 색: …" 라벨, 선택 칩의 ✓와 테두리·채움이 누른 색으로 바뀌고, 헤더 둘째 줄이 "라이트 …"/"다크 …"로 바뀐다.
+  색 견본 점마다 텍스트 라벨(예: "Rose · 장미색")이 붙어 있어 색만으로 구분하지 않는다.
+- 토큰 대조: 원본 스크린샷에서 켜져 있는 "줄바꿈 보정" 스위치 트랙(= `accent`)과 종이(= `paper`)의 픽셀 값을 `ffmpeg`로 뽑아
+  `ColorTokens.kt`와 비교했다. 양 플랫폼 20건이 모두 정확히 일치했다.
+
+  | accent | 라이트 `accent` | 다크 `accent` |
+  |---|---|---|
+  | Green | `#2F6B4A` | `#7FB592` |
+  | Violet | `#5E3F86` | `#B7A1DA` |
+  | Rose | `#A8506F` | `#E39AB3` |
+  | Gold | `#8A6A1F` | `#D9B75F` |
+  | Red | `#9E2F2F` | `#E08A80` |
+
+  종이는 라이트 `#FAF7F0`, 다크 `#1A1714`로 10개 화면 모두 같다.
+- 고대비는 Green(위 그림)만 화면으로 봤다. 모든 조합(고대비 포함)의 텍스트 대비 4.5:1은 `:core:designsystem`의 대비 테스트가 강제한다.
+- 아래 줄 상태 표시줄: 시스템은 라이트인 채로 카탈로그 안 토글만 켠 상태다. Android는 아이콘이 짙은 색 그대로라 다크 종이 위에서
+  거의 보이지 않는다(§3-9 한계). iOS는 상태 표시줄 글자가 흰색으로 바뀌어 읽힌다.
 
 ### 3-8. 시스템 글꼴 최대
 
 ![Android font_scale 2.0](assets/skeleton/android-fontscale-max.png)
 
 - 왼쪽: `adb shell settings put system font_scale 2.0` 후 재실행한 상단. 칩은 한 줄에 하나·둘씩 다시 배치되고 글자가 잘리지 않는다.
-  상태 표시줄 시계("1:12")는 시스템 UI가 키운 글자라 위쪽이 잘려 보인다(앱과 무관).
+  상태 표시줄 시계("2:25")는 시스템 UI가 키운 글자라 위쪽이 잘려 보인다(앱과 무관).
   스크롤하면 시스템 시계 글자가 상태 표시줄 높이(66px)를 넘어 그 아래로 지나가는 앱 콘텐츠와 겹쳐 보인다.
   앱 콘텐츠 자체는 상태 표시줄 inset(66px)에서 정확히 잘린다(확대해 확인).
-- 오른쪽: 글꼴 2.0 × 기도문 배율 200%의 보정 후 문단. 공백에서만 줄이 바뀌고 넘침이 없다.
-- 끝난 뒤 `font_scale 1.0`으로 되돌렸다.
+- 가운데: 글꼴 2.0 × 기도문 배율 200%의 보정 후 문단. 공백에서만 줄이 바뀌고 넘침이 없다.
+- 오른쪽: 같은 조건의 긴 어절 견본. "기도시간알림설 / 정화면에서한번 / … / 지확인합니다 / 그다음 어절"로 카드 안에서 글자 단위로 줄을 바꾸고 넘치지 않는다.
+- 세 장 모두 보완 검증 때 다시 찍었다(앞 판의 오른쪽 그림에는 긴 어절 카드가 없었다). 끝난 뒤 `font_scale 1.0`으로 되돌렸다.
 
 ![iOS Dynamic Type 최대](assets/skeleton/ios-dynamic-type-max.png)
 
@@ -181,8 +235,10 @@ xcrun simctl io booted screenshot <파일>.png
   - `App()`: 카탈로그를 `key(isSystemInDarkTheme())`로 감쌌다. 시스템 설정이 바뀌면 카탈로그가 그 테마로 새로 시작해 바 아이콘과 어긋나지 않는다.
     대신 그때 accent 선택·배율·스크롤 위치도 처음 값으로 돌아간다(검증용 하네스라 받아들임).
 - 확인: 시스템 라이트로 첫 실행, 실행 중 다크 전환, 다시 라이트 전환 — Android 세 경우 모두 아이콘이 읽혔다. iOS도 실행 중 라이트↔다크 전환에서 상태 표시줄이 읽혔다.
-- **한계**: 카탈로그 안 다크 토글은 `DesignCatalog` 내부 상태라 Activity에 전달되지 않는다. 시스템 라이트에서 토글을 켜면
-  다크 종이 위에 짙은 아이콘이 남는다(Android에서 확인). iOS도 구조가 같아 같은 현상이 예상되지만 입력 도구가 없어 확인하지 못했다.
+- **한계 (Android)**: 카탈로그 안 다크 토글은 `DesignCatalog` 내부 상태라 Activity에 전달되지 않는다. 시스템 라이트에서 토글을 켜면
+  다크 종이 위에 짙은 아이콘이 남는다(§3-7 Android 그림 아래 줄).
+- iOS는 보완 검증에서 확인했다: 시스템 라이트에서 카탈로그 안 토글을 켜면 상태 표시줄 글자가 흰색으로 바뀌어 다크 종이 위에서 읽힌다
+  (§3-7 iOS 그림 아래 줄). 앱 코드는 상태 표시줄 스타일을 정하지 않으므로 Compose의 iOS 호스트가 정한 결과로 보이며, 원인은 확인하지 않았다.
 
 ### 3-10. 접근성
 
@@ -191,7 +247,53 @@ xcrun simctl io booted screenshot <파일>.png
   - 표시 설정 토글 3개는 checkable 노드(켜진 것만 checked)이고 라벨이 함께 있다.
   - 배율 스테퍼: "기도문 배율 줄이기" / "기도문 배율 키우기" / 값 "기도문 배율 100%"가 content-desc로 노출된다.
   - 트리 순서는 화면 위→아래 순서와 같다.
-- 하지 않은 것: TalkBack·VoiceOver를 켜고 실제로 읽히는 문장과 포커스 이동 확인, iOS Accessibility Inspector. → §6 남은 문제.
+
+**Android TalkBack (보완 검증)**: 에뮬레이터에 들어 있는 TalkBack 14.2를 켜고 카탈로그를 새로 띄운 뒤, 처음 포커스(제목)에서 "다음 항목"을 75번 눌러 76개 항목을 읽게 했다.
+
+```bash
+adb shell settings put secure enabled_accessibility_services \
+  com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
+adb shell settings put secure accessibility_enabled 1
+# 다음 항목 = TalkBack 기본 키맵 Alt+→. adb input으로 넣은 키·스와이프는 TalkBack이 받지 않아,
+# 에뮬레이터 키보드 장치에 커널 이벤트로 넣었다(adb root 필요)
+adb shell 'K=/dev/input/event12; sendevent $K 1 56 1; sendevent $K 0 0 0; sendevent $K 1 106 1; sendevent $K 0 0 0;
+           sendevent $K 1 106 0; sendevent $K 0 0 0; sendevent $K 1 56 0; sendevent $K 0 0 0'
+```
+
+낭독 문장은 TalkBack 로그 단계를 verbose로 올려(TalkBack 설정 파일에 `pref_log_level=2`, 끝난 뒤 지움) logcat의 `Actors: act() … text="…"`에서 읽었다.
+음성은 듣지 않았다(기기 언어 en-US, TTS 음성 en-US). 처음 열 때 포커스는 제목에 놓인다. 76개 중 앞부분:
+
+| 순서 | TalkBack이 읽은 문장 |
+|---|---|
+| 1 | Oratio 디자인 카탈로그. Heading |
+| 2–4 | 안내 캡션 → "현재 색: Green · 녹색" → "라이트 · 기본 대비 · 기도문 배율 100% · 줄바꿈 보정 켜짐" |
+| 5 | 전례색 accent. Heading |
+| 6 | Selected. ✓ Green · 녹색. Radio button. 1 of 5. In list. 5 items |
+| 7–10 | Not selected. Violet · 자색. Radio button. 2 of 5 … Not selected. Red · 홍색. Radio button. 5 of 5 |
+| 11 | 표시 설정. Heading. Out of list |
+| 12–14 | 꺼짐. 다크 모드 (밤 기도). Switch / 꺼짐. 고대비 모드. Switch / 켜짐. 줄바꿈 보정 (U+2060). Switch |
+| 16–18 | 기도문 배율 줄이기. −. Button / 기도문 배율 100% / 기도문 배율 키우기. +. Button |
+| 21–27 | 견본 한 줄씩: "paper · 배경. #FAF7F0 · paper 대비 1.00:1" … "inkSubtle · 비활성·경계 전용 (텍스트 금지). #8A8075 · paper 대비 3.62:1" |
+| 30–34 | accent 카드 한 장씩: "Green · 녹색 (현재). onAccent 6.22:1. … accent #2F6B4A · container #E3EFE6 · onAccent #FFFDF8" … Red |
+| 35–70 | 타이포그래피 견본(이름 → 예문), 굵기 카드 5줄, 줄바꿈 비교 캡션·문단(보정 전/후 모두 원문), 긴 어절 |
+
+- 색 칩·견본의 라벨이 모두 읽히고, 선택 상태(Selected/Not selected)와 위치(1 of 5)가 함께 나온다. 스위치는 상태를 한 번만 읽는다.
+- 포커스 순서는 화면 위→아래, 칩은 왼쪽→오른쪽·윗줄→아랫줄이다. 이동하는 동안 TalkBack이 화면을 자동으로 스크롤했다(중간 스크린샷으로 확인).
+- 낭독 문장 76개에 U+2060이 0개다.
+- 발견: −/+ 버튼은 설명 뒤에 기호도 읽는다("기도문 배율 줄이기. −. Button"). 버튼 안 기호 텍스트가 버튼 노드에 합쳐지기 때문이다
+  (`CatalogParts.kt` `StepButton`). 선택된 칩도 "Selected" 뒤에 보이는 ✓를 함께 읽는다(`AccentChip`).
+  카탈로그(검증용 하네스) 문제라 이번 브랜치에서는 고치지 않고 §6에 남긴다.
+- 끝난 뒤 TalkBack을 끄고(`enabled_accessibility_services` 삭제, `accessibility_enabled 0`) 로그 설정을 지우고 `adb unroot`했다.
+
+**iOS (보완 검증, 대체 수단)**: iOS 시뮬레이터에는 VoiceOver가 없다. §3-3의 UI 테스트가 남긴 접근성 스냅샷(`app.debugDescription`,
+VoiceOver와 Accessibility Inspector가 읽는 것과 같은 UIAccessibility 트리)으로 다음을 확인했다.
+
+- 색 칩 5개는 `Button`이고 라벨은 "✓ Green · 녹색", "Violet · 자색" …, 선택된 칩만 `Selected` 특성이 있다.
+- 표시 설정 3개는 `Switch`, 라벨은 "다크 모드 (밤 기도)", 값은 "꺼짐"/"켜짐"으로 한 번씩만 들어 있다.
+- 견본 줄은 화면에 들어오면 한 요소로 합쳐진 라벨을 갖는다(예: "paper · 배경, #FAF7F0 · paper 대비 1.00:1",
+  "Green · 녹색 (현재), onAccent 6.22:1, …"). 요소 순서는 화면 위→아래, 칩은 왼쪽→오른쪽이다.
+- −/+ 버튼 라벨은 "기도문 배율 줄이기, −"로 Android와 같은 이유로 기호가 붙는다.
+- 남은 것: 실기기 VoiceOver의 실제 낭독·스와이프 순서, 또는 Mac Accessibility Inspector로 보는 확인은 사람이 해야 한다 → §1 완료 조건 2.
 
 ### 3-11. 앱 크기 → §4
 
@@ -223,21 +325,28 @@ xcrun simctl io booted screenshot <파일>.png
 
 ## 6. 남은 문제와 후속
 
-1. **카탈로그 안 다크 토글 ↔ 시스템 바**: 토글 상태가 호스트에 닿지 않는다. 다음 단계에서 테마 설정을 `shared`로 올리면(설정 저장소)
-   Android는 그 값으로 `SystemBarStyle`을, iOS는 상태 표시줄 스타일을 정한다.
+1. **카탈로그 안 다크 토글 ↔ 시스템 바**: 토글 상태가 호스트에 닿지 않는다(Android에서 아이콘이 안 보임. iOS는 지금도 따라 바뀜).
+   다음 단계에서 테마 설정을 `shared`로 올리면(설정 저장소) Android는 그 값으로 `SystemBarStyle`을, iOS는 상태 표시줄 스타일을 명시적으로 정한다.
 2. **시스템 테마 변경 시 카탈로그 상태 초기화**: `key(isSystemInDarkTheme())`의 대가. 제품 화면은 저장된 설정을 쓰므로 해당 없음.
 3. **날짜는 실행할 때 한 번만 읽는다**: 앱을 켠 채 자정을 넘기면 다시 실행할 때까지 전날 accent가 남는다. F1(오늘 화면)에서 날짜 변경·시간대 변경을 구독한다.
 4. **기념일·축일 테마 규칙**: 골격 엔진은 전례일(celebration)을 내지 않으므로 테마는 `day.color` 그대로다. 다음 단계에서 기념일은 시기 색(`seasonColor`)을
    유지하고 대축일·축일은 자기 색을 쓴다([03-design-system.md](03-design-system.md) §3-3, [04-architecture.md](04-architecture.md) §7-5).
    예: 2026-09-20 한국 순교자 대축일은 지금은 Green, 다음 단계에서 Red가 되어야 한다.
-5. **스크린 리더 실사용 확인**: TalkBack·VoiceOver 낭독과 포커스 순서, iOS Accessibility Inspector를 사람이 확인해야 한다.
-6. **iOS 자동 스크롤 수단 없음**: 이번 빌드로 iOS 줄바꿈 비교(100%·200%)와 굵기 카드를 캡처하지 못했다. 수동으로 확인하거나 XCUITest 타깃을 추가한다.
-7. **Dynamic Type 실시간 반영**: 시뮬레이터에서 글자 크기 변경이 실행 중인 앱에 바로 반영되지 않았다(재실행 후 반영). 실기기에서 다시 확인한다.
-8. **Android font_scale 2.0 상태 표시줄 겹침**: 시스템 시계 글자가 상태 표시줄 높이를 넘는 시스템 UI 동작. 앱 조치 없음.
-9. **ICU ld 경고**(§5), **release 빌드·IPA 크기 측정**: 출시 준비 단계에서.
-10. 엔진 쪽 이월 항목(이번 브랜치 범위 밖): 성토요일 색은 임시값 자색, 장미색은 엔진이 내지 않음, CBCK 2026 픽스처는 사람 대조 전.
+5. **iOS 스크린 리더 사람 확인 (완료 조건)**: 실기기 VoiceOver 낭독·스와이프 순서 또는 Accessibility Inspector. Android TalkBack은 로그로 확인했지만
+   음성(한국어 TTS 발음)은 듣지 않았다 — 한국어 기기에서 들어 보는 것도 같이 한다.
+6. **iOS UI 자동화를 저장소에 두기**: 이번 iOS 조작은 커밋하지 않은 임시 UI 테스트 프로젝트로 했다(§3-3). 제품 화면이 생기면
+   iosApp에 UI 테스트 타깃을 정식으로 추가해 같은 검증을 반복 가능하게 한다.
+7. **카탈로그 −/+ 버튼·선택 칩의 기호 낭독**: "기도문 배율 줄이기. −", "Selected. ✓ Green · 녹색"처럼 보이는 기호까지 읽힌다(§3-10).
+   `feat/core-designsystem`의 `StepButton`·`AccentChip`에서 기호 텍스트를 semantics에서 빼면 된다(제품 컴포넌트를 만들 때 같은 규칙 적용).
+8. **Dynamic Type 실시간 반영**: 시뮬레이터에서 글자 크기 변경이 실행 중인 앱에 바로 반영되지 않았다(재실행 후 반영). 실기기에서 다시 확인한다.
+9. **Android font_scale 2.0 상태 표시줄 겹침**: 시스템 시계 글자가 상태 표시줄 높이를 넘는 시스템 UI 동작. 앱 조치 없음.
+10. **ICU ld 경고**(§5), **release 빌드·IPA 크기 측정**: 출시 준비 단계에서.
+11. 엔진 쪽 이월 항목(이번 브랜치 범위 밖): 성토요일 색은 임시값 자색, 장미색은 엔진이 내지 않음, CBCK 2026 픽스처는 사람 대조 전.
 
 ## 7. 정리 상태
 
 검증이 끝난 뒤 기기를 원래대로 돌렸다: 에뮬레이터 `font_scale 1.0`, `cmd uimode night no`, `auto_time 1`(시계 = 호스트),
 시뮬레이터 `appearance light`, `content_size large`. 최종 빌드를 두 기기에 다시 설치한 뒤 에뮬레이터·시뮬레이터를 종료하고 Gradle 데몬을 멈췄다.
+
+보완 검증 뒤에도 같은 상태로 돌렸다. 추가로 TalkBack을 끄고(`enabled_accessibility_services` 삭제, `accessibility_enabled 0`)
+TalkBack 로그 설정을 지웠으며 `adb unroot`했다. 두 기기에는 `a4daa6d` 빌드(앱 코드는 `2c4537f`와 같음)가 설치된 채로 종료했다.
