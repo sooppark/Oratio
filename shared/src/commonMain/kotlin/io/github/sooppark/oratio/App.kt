@@ -1,6 +1,8 @@
 package io.github.sooppark.oratio
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import io.github.sooppark.oratio.core.designsystem.DesignCatalog
 import io.github.sooppark.oratio.core.liturgy.LiturgicalCalendar
@@ -21,5 +23,11 @@ fun App() {
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
         themeAccent(LiturgicalCalendar.dayOf(today))
     }
-    DesignCatalog(initialAccent = accent)
+    // The system bar icons follow the system dark setting (MainActivity; the iOS default status bar),
+    // and the catalog starts in that setting but keeps its toggles in saved state. Keyed on the
+    // setting, the catalog starts over when it changes, so its paper never keeps the old theme
+    // under icons that switched.
+    key(isSystemInDarkTheme()) {
+        DesignCatalog(initialAccent = accent)
+    }
 }
