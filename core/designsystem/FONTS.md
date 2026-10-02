@@ -94,20 +94,30 @@ done
 # 이후 noto_serif_kr_regular.otf / noto_serif_kr_semibold.otf 로 이름만 바꿔 복사
 ```
 
-## 5. 앱 크기 측정 (Android debug APK)
+## 5. 앱 크기 측정
+### Android debug APK (`:androidApp:assembleDebug`)
 | 상태 | `androidApp-debug.apk` |
 |---|---|
-| 폰트 없음 (토큰 커밋 시점, 골격 ~9.5 MB와 같음) | 9,486,121 B |
+| 폰트 없음 (토큰 커밋 시점, 이 워크트리의 첫 androidApp 빌드 = clean, 골격 ~9.5 MB와 같음) | 9,486,121 B |
 | 폰트 5종 + 라이선스 번들 (Noto 서브셋) | 18,533,009 B (**+9,046,888 B, 약 +8.6 MiB**) |
+| 최종 (폰트 + 토큰·테마·타이포·줄바꿈 유틸·카탈로그 코드, `shared`는 골격 그대로) | 18,591,992 B (**+9,105,871 B, 약 +8.7 MiB**) |
 | 참고: Noto를 서브셋하지 않았을 때 추정 | 약 24.5 MB (Noto 원본 deflate 5,871,132 + 5,909,122 B → 서브셋보다 약 6.0 MB 더 큼) |
 
 - APK 안에서 폰트는 압축(deflate) 저장되어 원본의 68–73%.
-- iOS는 앱 번들 안에 압축 없이 들어가므로 .app 증가분은 번들 크기 합계(약 12.8 MB)에 가깝다. IPA(zip) 다운로드 크기는 APK와 비슷한 비율로 줄어든다. 실제 .app 크기는 통합 단계에서 측정한다.
+- 측정은 `:androidApp:clean :androidApp:assembleDebug` 기준(두 번 반복해 같은 값). debug 빌드는 증분 dex 때문에 빌드 이력에 따라 수십 KB씩 달라진다. 증가분 중 폰트·라이선스가 약 9.04 MB, 나머지 약 70 KB가 코드다.
+
+### iOS debug .app (`xcodebuild … -destination 'generic/platform=iOS Simulator'`, `shared`는 골격 그대로)
+| 상태 | `Oratio.app` |
+|---|---|
+| 골격 (tasks/todo.md 기록) | 약 41 MB |
+| 최종 | 54,272 KB (`du -sk`), 폰트 5종·라이선스 2종이 `compose-resources/…/designsystem.generated.resources/`에 포함됨을 확인 |
+
+- iOS는 앱 번들 안에 압축 없이 들어가므로 .app 증가분은 번들 크기 합계(약 12.8 MB)와 거의 같다. IPA(zip) 다운로드 크기는 APK와 비슷한 비율로 줄어든다.
 
 ## 6. 글리프 커버리지 확인 결과 (fontTools로 cmap 확인)
 | 문자 | Noto Serif KR | Pretendard | 영향 |
 |---|---|---|---|
-| U+2060 WORD JOINER | **없음** | 있음 | 기도문(Serif)에 줄바꿈 보정(docs/03 §4-4)을 쓰면 U+2060만 시스템 폰트로 대체된다. 폭 0의 기본 무시 문자라 보이지 않지만, 폰트 런이 나뉘므로 자간·행간 변화를 스파이크(배율 100%·200%)에서 확인할 것. 원본에 폭 0 빈 글리프가 없어(CID CFF) 매핑 추가는 하지 않았다 |
+| U+2060 WORD JOINER | **없음** | 있음 | 기도문(Serif)에 줄바꿈 보정(docs/03 §4-4)을 쓰면 U+2060만 시스템 폰트로 대체된다. 폭 0의 기본 무시 문자라 보이지 않지만, 폰트 런이 나뉘므로 자간·행간 변화를 스파이크(배율 100%·200%)에서 확인할 것. 원본에 폭 0 빈 글리프가 없어(CID CFF) 매핑 추가는 하지 않았다. 2026-10-02 육안 확인: Android(Pixel 3a API 33)·iOS 시뮬레이터(iPhone 16, 18.5) 모두 배율 100%·200%에서 보정 전/후 자간·행간 차이가 보이지 않음 |
 | ℟ U+211F, ℣ U+2123 | 없음 | 있음 | 기도문 안에서 쓰면 대체 폰트로 표시. 필요하면 해당 기호만 Sans로 표시 |
 | ✠ U+2720 | 없음 | 없음 | 시스템 폰트로 대체 |
 | ◎ U+25CE | 있음 | 없음 | UI(Sans)에서 쓰면 대체 폰트 |

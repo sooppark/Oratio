@@ -3,9 +3,11 @@ package io.github.sooppark.oratio.core.designsystem
 /**
  * Word-level line breaking for Korean (docs/03 §4-4).
  *
- * Compose Multiplatform on iOS breaks Hangul between syllables (CMP-10864). Inserting
- * U+2060 WORD JOINER between the characters of every whitespace-delimited word that contains
- * Hangul leaves the spaces as the only break opportunities, so lines break between words.
+ * Compose Multiplatform on iOS breaks Hangul between syllables (CMP-10864); with the default
+ * `LineBreak` Android does the same (seen on API 33, CMP 1.12.1). Inserting U+2060 WORD JOINER
+ * between the characters of every whitespace-delimited word that contains Hangul leaves the
+ * spaces as the only break opportunities, so lines break between words on both platforms.
+ * A word longer than the line still wraps by character (no clipping).
  *
  * Apply it to **display strings only**. Copy, selection, accessibility semantics and search use
  * the original text — [removeWordJoiners] restores it.
