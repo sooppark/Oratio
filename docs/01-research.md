@@ -11,7 +11,7 @@
 | 국내 조사 방법 | Play 수치(다운로드 구간, 평점, 평가 수, 업데이트일, 광고/IAP 표기)는 스토어 페이지 JSON-LD에서 직접 추출. iOS 수치는 iTunes Lookup API의 KR 스토어 값. 리뷰는 Play 최신 리뷰 최대 200건(앱별)과 App Store KR 최근 리뷰에서 원문 그대로 인용. 키워드 빈도는 정규식으로 센 근사치 |
 | 해외 조사 방법 | 평점·리뷰 수는 App Store(US/KR) 리스팅 조회 시점 값(별도 표기 없으면 iOS US). Google Play 직접 조회 실패 → 안드로이드 다운로드 수는 제3자 집계(미확인). "Glorious"는 확인 못 함(Glory Be 등 유사명만) |
 | 표기 규칙 | '미확인' = 1차 출처로 확인하지 못한 항목. "자사" = 회사 자체 발표. 수치는 원 리서치 값 그대로 옮김(반올림·추가 없음). 리뷰 인용은 맞춤법 포함 원문 그대로 |
-| 출처 간 차이 | 리서치끼리 수치가 다르면 둘 다 적고 **[출처 간 차이]** 로 표시 |
+| 출처 간 차이 | 리서치끼리 수치나 내용이 다르면 둘 다 적고 **[출처 간 차이]** 로 표시 |
 
 ---
 
@@ -165,7 +165,7 @@
 
 #### 가톨릭 하상
 교적 연동, 가톨릭페이 봉헌, 순례 QR. 가입자 2024-04 약 4만, 2025-03 약 6.2만(검색 요약 기준, 원문 미확인). 저평점(1~2점) 31%로 최고.
-- [출처 간 차이] 리서치 ②는 '가톨릭 하상'(2023, 약 5만 명)으로 기재.
+- **[출처 간 차이]** 리서치 ②는 '가톨릭 하상'(2023, 약 5만 명)으로 기재.
 
 | 구분 | 원문 | 출처 |
 |---|---|---|
@@ -494,12 +494,12 @@
 |---|---|
 | 권리자 | 사단법인 한국천주교중앙협의회(CBCK) / 한국천주교주교회의 |
 | 보호 대상(CBCK 저작권 안내) | 가톨릭 기도서(2017 추계 총회 승인, 2018-04-01 개정판), 가톨릭 성가, 성경(2005), "여러 전례서들"(미사 경본·성무일도·위령기도 등), 문헌, CBCK·주교회의 명의 발행 도서, 103위 성인·124위 복자 초상화(이미지), CBCK 명의 모든 출판물 |
-| 매일미사·성무일도 | '전례서' 포함으로 보이나 명시 문구 미확인(리서치 ①). 리서치 ③은 매일미사·성무일도·성가도 CBCK 권리 대상으로 기재 |
+| 매일미사·성무일도 | **[출처 간 차이]** '전례서' 포함으로 보이나 명시 문구 미확인(리서치 ①). 리서치 ③은 매일미사·성무일도·성가도 CBCK 권리 대상으로 기재 |
 | 일반 원칙 | 일반적 자유 이용 범위 명시 없음, 모든 복제에 사전 서면 승인 |
 
 ### 5-2. 신청 절차
 - 서면으로 내용·목적·이유 제출.
-- 창구: 총무부(02-460-7552, mano@cbck.or.kr). 리서치 ③은 02-460-7552/7553으로 기재.
+- 창구: 총무부(02-460-7552, mano@cbck.or.kr). **[출처 간 차이]** 리서치 ③은 02-460-7552/7553으로 기재.
 - "최종 허락 여부는… 논의를 거치게 되므로 많은 시간을 필요로 할 수도 있습니다."
 - 「전례문의 저작권 사용 절차 규정」(1997)에 따라 서식, 원고 또는 시제품, 출판사 등록증 또는 사업자 등록증 사본 제출.
 - 법인/사업자로 신청, 시간이 걸린다는 전제.
@@ -604,7 +604,7 @@
 |---|---|
 | 일정 | 본대회 2027-08-03(화)~08(주일), 서울. 레오 14세가 2025-08-03 발표. 교구대회 7/29~8/2(15개 교구) |
 | 주제 | 요한 16,33 "Take courage! I have overcome the world!" 주제가 "Confidite, Ego Vici Mundum"(Francis Jiyoon Kim), 2026-08-03 공개. 나무 심기 캠페인 |
-| 등록 | 리서치 ③: 등록 시스템 2026-10 오픈 예정. 리서치 ②: 등록 2026 하반기(10월 말 오픈 보도) |
+| 등록 | **[출처 간 차이]** 리서치 ③: 등록 시스템 2026-10 오픈 예정. 리서치 ②: 등록 2026 하반기(10월 말 오픈 보도) |
 | 패키지 | **[출처 간 차이]** 리서치 ③: 패키지 11종, 기부금 $80–310 / 리서치 ②: 패키지 11종 $70~340 |
 | 자원봉사 | 2026 하반기부터 2.5만+ 모집 |
 | 참가 규모 | 공식 "수십만 명". 언론 추산 "100만+", 해외 목표 60만, 150여 개국(이데일리 2026-08-05). '최대 80만'·'약 50만'은 원출처 미확인. 아주경제(2026-08-17): 예측치와 실제 등록자는 다름 |
@@ -830,7 +830,7 @@
 - 희년 참가자 수(CNA): https://www.catholicnewsagency.com/news/268875/vatican-says-more-than-33-million-pilgrims-took-part-in-jubilee
 - 디지털 트윈: https://www.usccb.org/news/2024/vatican-microsoft-unveil-ai-generated-digital-twin-st-peters
 - Vatican for All: https://www.vaticannews.va/en/vatican-city/news/2021-12/vatican-for-all-app-communication-disorders-asl-lis.html
-- WYD 서울 2027 일정(교황청 평신도가정생명부): https://www.laityfamilylife.va/content/laityfamilylife/en/news/2025/la-gmg-seoul-2027-si-svolgera-dal-3-all8-agosto-2027.html
+- WYD 서울 2027 일정(laityfamilylife.va — 발행처명은 도메인에서 추정): https://www.laityfamilylife.va/content/laityfamilylife/en/news/2025/la-gmg-seoul-2027-si-svolgera-dal-3-all8-agosto-2027.html
 - Vatican News WYD 서울: https://www.vaticannews.va/en/church/news/2026-07/world-youth-day-seoul-preparations-theme-song-tree-planting.html
 - AsiaNews WYD 등록: https://www.asianews.it/en/east-asia/south-korea/seoul-2027-world-youth-day-international-registrations-open-from-late-october
 - HelloKorea: https://hellokr.kr/articles/09-wyd-2027-registration-visa.html
@@ -861,6 +861,6 @@
 - LitCal API: https://github.com/Liturgical-Calendar/LiturgicalCalendarAPI
 - 한국천문연구원 음양력 API: https://www.data.go.kr/data/15012679/openapi.do
 - 레지오 뗏세라(영문): https://legionofmary.ie/images/uploads/files/Legion_of_Mary_Tessera_EN.pdf
-- 가톨릭신문(2024-09-29): https://www.catholictimes.org/article/20240929500019
+- 가톨릭신문(날짜는 URL상 2024-09-29로 추정): https://www.catholictimes.org/article/20240929500019
 
 > 기술 스택(툴체인·라이브러리·플랫폼·CMP 이슈) 출처는 [04-architecture.md](04-architecture.md) 마지막 절에 둔다.
