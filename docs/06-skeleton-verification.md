@@ -179,6 +179,7 @@ iOS는 위 §3-3의 UI 테스트로 이번 빌드를 스크롤해 찍었다. 200
 
 - 고대비 토글을 켜고 기도문 배율을 200%까지 올린 뒤(헤더: "라이트 · 고대비 · 기도문 배율 200% · 줄바꿈 보정 켜짐") 타이포그래피 섹션으로 내렸다.
   prayerDisplay 56.0/80.0sp, prayerBody 40.0/68.0sp로 커졌고, UI 스타일(캡션)은 그대로다. 줄은 공백에서만 바뀐다.
+
 **5색 × 라이트/다크 (보완 검증)**: 새로 실행한 앱에서 칩 5개를 차례로 누르고, 카탈로그 안 다크 토글을 켠 뒤 다시 5개를 눌러
 매번 찍었다. Android는 `uiautomator dump`로 칩 위치를 찾아 `adb shell input tap`, iOS는 §3-3의 UI 테스트로 눌렀다.
 두 그림 모두 위 줄이 라이트, 아래 줄이 다크이고 왼쪽부터 Green · Violet · Rose · Gold · Red다.
@@ -200,7 +201,7 @@ iOS는 위 §3-3의 UI 테스트로 이번 빌드를 스크롤해 찍었다. 200
   | Gold | `#8A6A1F` | `#D9B75F` |
   | Red | `#9E2F2F` | `#E08A80` |
 
-  종이는 라이트 `#FAF7F0`, 다크 `#1A1714`로 10개 화면 모두 같다.
+  종이도 라이트 `#FAF7F0`, 다크 `#1A1714`로 플랫폼마다 10개 화면 모두 토큰과 같다.
 - 고대비는 Green(위 그림)만 화면으로 봤다. 모든 조합(고대비 포함)의 텍스트 대비 4.5:1은 `:core:designsystem`의 대비 테스트가 강제한다.
 - 아래 줄 상태 표시줄: 시스템은 라이트인 채로 카탈로그 안 토글만 켠 상태다. Android는 아이콘이 짙은 색 그대로라 다크 종이 위에서
   거의 보이지 않는다(§3-9 한계). iOS는 상태 표시줄 글자가 흰색으로 바뀌어 읽힌다.
@@ -254,8 +255,8 @@ iOS는 위 §3-3의 UI 테스트로 이번 빌드를 스크롤해 찍었다. 200
 adb shell settings put secure enabled_accessibility_services \
   com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
 adb shell settings put secure accessibility_enabled 1
-# 다음 항목 = TalkBack 기본 키맵 Alt+→. adb input으로 넣은 키·스와이프는 TalkBack이 받지 않아,
-# 에뮬레이터 키보드 장치에 커널 이벤트로 넣었다(adb root 필요)
+# 다음 항목 = TalkBack 기본 키맵 Alt+→. adb `input`으로 넣은 Alt+→ 조합과 스와이프는 TalkBack 이동으로 처리되지 않아,
+# 에뮬레이터 키보드 장치("qwerty2", 번호는 `getevent -i`로 확인)에 커널 이벤트로 넣었다(adb root 필요)
 adb shell 'K=/dev/input/event12; sendevent $K 1 56 1; sendevent $K 0 0 0; sendevent $K 1 106 1; sendevent $K 0 0 0;
            sendevent $K 1 106 0; sendevent $K 0 0 0; sendevent $K 1 56 0; sendevent $K 0 0 0'
 ```
