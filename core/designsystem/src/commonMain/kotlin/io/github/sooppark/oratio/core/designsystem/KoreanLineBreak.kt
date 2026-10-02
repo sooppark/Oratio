@@ -5,8 +5,8 @@ package io.github.sooppark.oratio.core.designsystem
  *
  * Compose Multiplatform on iOS breaks Hangul between syllables (CMP-10864); with the default
  * `LineBreak` Android does the same (seen on API 33, CMP 1.12.1). Inserting U+2060 WORD JOINER
- * between the characters of every whitespace-delimited word that contains Hangul leaves the
- * spaces as the only break opportunities, so lines break between words on both platforms.
+ * between the characters of every space-delimited word (어절) that contains Hangul or Hanja leaves
+ * the spaces as the only break opportunities, so lines break between words on both platforms.
  * A word longer than the line still wraps by character (no clipping).
  *
  * Apply it to **display strings only**. Copy, selection, accessibility semantics and search use
@@ -14,17 +14,21 @@ package io.github.sooppark.oratio.core.designsystem
  */
 object KoreanLineBreak {
 
-    const val WORD_JOINER: Char = '⁠'
+    const val WORD_JOINER: Char = '\u2060'
 
     /**
-     * Returns [text] with [WORD_JOINER] between adjacent characters of each word containing Hangul.
+     * Returns [text] with [WORD_JOINER] between adjacent characters of each word containing
+     * Hangul or Hanja (Han ideographs).
      *
-     * - Words are maximal runs of non-whitespace; whitespace and newlines are copied unchanged.
-     * - Words without Hangul (Latin, digits, emoji only) are copied unchanged.
+     * - Words are maximal runs of characters other than whitespace, U+200B ZERO WIDTH SPACE and
+     *   U+00AD SOFT HYPHEN. Those are copied unchanged with no joiner next to them, so the break
+     *   opportunities they stand for survive.
+     * - Words with neither Hangul nor Hanja (Latin, digits, emoji, kana) are copied unchanged.
+     *   Kana is left alone on purpose: Japanese does not put spaces between words.
      * - Works on code points and keeps grapheme clusters together: surrogate pairs, combining
-     *   marks, variation selectors, emoji ZWJ / modifier / flag / tag sequences and conjoining
-     *   Hangul jamo are never split.
-     * - Idempotent: joiners already inside a Hangul word are normalised, so applying it twice
+     *   marks (also above the BMP), variation selectors, emoji ZWJ / modifier / flag / tag
+     *   sequences and conjoining Hangul jamo are never split.
+     * - Idempotent: joiners already inside a Hangul or Hanja word are normalised, so applying it twice
      *   gives the same result.
      */
     fun insertWordJoiners(text: String): String {
@@ -32,13 +36,13 @@ object KoreanLineBreak {
         val out = StringBuilder(text.length * 2)
         var start = 0
         while (start < text.length) {
-            if (text[start].isWhitespace()) {
+            if (isWordSeparator(text[start])) {
                 out.append(text[start])
                 start++
                 continue
             }
             var end = start
-            while (end < text.length && !text[end].isWhitespace()) end++
+            while (end < text.length && !isWordSeparator(text[end])) end++
             appendWord(text, start, end, out)
             start = end
         }
@@ -49,8 +53,10 @@ object KoreanLineBreak {
     fun removeWordJoiners(text: String): String =
         if (text.indexOf(WORD_JOINER) < 0) text else text.replace(WORD_JOINER.toString(), "")
 
+    private fun isWordSeparator(c: Char): Boolean = c.isWhitespace() || c == ZERO_WIDTH_SPACE || c == SOFT_HYPHEN
+
     private fun appendWord(text: String, start: Int, end: Int, out: StringBuilder) {
-        if (!containsHangul(text, start, end)) {
+        if (!containsHangulOrHanja(text, start, end)) {
             out.appendRange(text, start, end)
             return
         }
@@ -72,11 +78,11 @@ object KoreanLineBreak {
         }
     }
 
-    private fun containsHangul(text: String, start: Int, end: Int): Boolean {
+    private fun containsHangulOrHanja(text: String, start: Int, end: Int): Boolean {
         var i = start
         while (i < end) {
             val codePoint = codePointAt(text, i, end)
-            if (isHangul(codePoint)) return true
+            if (isHangul(codePoint) || isHan(codePoint)) return true
             i += charCount(codePoint)
         }
         return false
@@ -90,12 +96,17 @@ object KoreanLineBreak {
         else -> continuesHangulSyllable(previous, codePoint)
     }
 
+    // Combining marks (Mn / Mc / Me, which includes the variation selectors) plus the other
+    // characters that extend a cluster without being marks.
     private fun isExtend(codePoint: Int): Boolean = when (codePoint) {
         ZERO_WIDTH_NON_JOINER -> true
-        in 0xFE00..0xFE0F, in 0xE0100..0xE01EF -> true // variation selectors
-        in 0x1F3FB..0x1F3FF -> true // emoji skin-tone modifiers
-        in 0xE0020..0xE007F -> true // emoji tag sequences
-        else -> codePoint < 0x10000 && codePoint.toChar().category in COMBINING_CATEGORIES
+        in 0x1F3FB..0x1F3FF -> true // emoji skin-tone modifiers (Sk)
+        in 0xE0020..0xE007F -> true // emoji tag sequences (Cf)
+        else -> if (codePoint < 0x10000) {
+            codePoint.toChar().category in COMBINING_CATEGORIES
+        } else {
+            isSupplementaryCombiningMark(codePoint)
+        }
     }
 
     private fun isRegionalIndicator(codePoint: Int): Boolean = codePoint in 0x1F1E6..0x1F1FF
@@ -129,6 +140,12 @@ object KoreanLineBreak {
             codePoint in 0xD7B0..0xD7FF || // Hangul Jamo Extended-B
             codePoint in 0xFFA0..0xFFDC // Halfwidth Hangul
 
+    private fun isHan(codePoint: Int): Boolean =
+        codePoint in 0x4E00..0x9FFF || // CJK Unified Ideographs
+            codePoint in 0x3400..0x4DBF || // Extension A
+            codePoint in 0xF900..0xFAFF || // CJK Compatibility Ideographs
+            codePoint in 0x20000..0x3FFFF // planes 2 and 3: Extensions B and later, Compatibility Supplement
+
     /** Code point at [index]; an unpaired surrogate is returned as itself. */
     private fun codePointAt(text: String, index: Int, end: Int): Int {
         val high = text[index]
@@ -146,6 +163,8 @@ object KoreanLineBreak {
     private const val NONE = -1
     private const val ZERO_WIDTH_JOINER = 0x200D
     private const val ZERO_WIDTH_NON_JOINER = 0x200C
+    private const val ZERO_WIDTH_SPACE = '\u200B'
+    private const val SOFT_HYPHEN = '\u00AD'
     private val HANGUL_SYLLABLES = 0xAC00..0xD7A3
     private val COMBINING_CATEGORIES = setOf(
         CharCategory.NON_SPACING_MARK,

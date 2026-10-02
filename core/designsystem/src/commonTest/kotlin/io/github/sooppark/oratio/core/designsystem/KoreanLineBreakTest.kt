@@ -38,6 +38,14 @@ class KoreanLineBreakTest {
         "café가",
         "각나",
         "ㅎㅎ 좋아요",
+        "기도${ZWSP}시간",
+        "기도${SHY}해요",
+        "가${COMBINING_STEM}나",
+        "天主",
+        "天主께 Amen",
+        "葛${VS17}城",
+        "𠀀𠀁",
+        "かな",
     )
 
     // --- insertion -----------------------------------------------------------------------------
@@ -65,12 +73,38 @@ class KoreanLineBreakTest {
     }
 
     @Test
-    fun wordsWithoutHangulAreUntouched() {
+    fun wordsWithoutHangulOrHanjaAreUntouched() {
         assertEquals("Hello 2026 world.", insertWordJoiners("Hello 2026 world."))
         assertEquals(j("Amen 아·멘 OK"), insertWordJoiners("Amen 아멘 OK"))
         assertEquals("— … !", insertWordJoiners("— … !"))
         val joinedLatin = "a${WORD_JOINER}b c"
         assertEquals(joinedLatin, insertWordJoiners(joinedLatin))
+        // Kana is out of scope: Japanese does not put spaces between words.
+        assertEquals("かな カナ", insertWordJoiners("かな カナ"))
+    }
+
+    @Test
+    fun hanjaWordsAreJoinedLikeHangulWords() {
+        assertEquals(j("天·主"), insertWordJoiners("天主"))
+        assertEquals(j("天·主·께 Amen"), insertWordJoiners("天主께 Amen"))
+        assertEquals(j("(·聖·堂·)"), insertWordJoiners("(聖堂)"))
+        assertEquals(j("豈·更"), insertWordJoiners("豈更")) // CJK Compatibility Ideographs
+        // Extension B (supplementary plane) ideographs are surrogate pairs.
+        assertEquals(j("𠀀·𠀁"), insertWordJoiners("𠀀𠀁"))
+        // An ideographic variation sequence (base + VS17) stays one character.
+        assertEquals(j("葛${VS17}·城"), insertWordJoiners("葛${VS17}城"))
+    }
+
+    @Test
+    fun explicitBreakOpportunitiesAreKept() {
+        // U+200B and U+00AD exist to allow a break: no joiner may sit next to them.
+        assertEquals("가${ZWSP}나", insertWordJoiners("가${ZWSP}나"))
+        assertEquals(j("기·도${ZWSP}시·간"), insertWordJoiners("기도${ZWSP}시간"))
+        assertEquals(j("기·도${SHY}해·요"), insertWordJoiners("기도${SHY}해요"))
+        assertEquals(j("${ZWSP}기·도${ZWSP}"), insertWordJoiners("${ZWSP}기도${ZWSP}"))
+        // Joiners left around them by older input are dropped.
+        assertEquals("가${ZWSP}나", insertWordJoiners(j("가·${ZWSP}·나")))
+        assertEquals(j("기·도${SHY}해·요"), insertWordJoiners(j("기·도·${SHY}·해·요")))
     }
 
     @Test
@@ -97,6 +131,15 @@ class KoreanLineBreakTest {
         assertEquals("각${WORD_JOINER}나", insertWordJoiners("각나"))
         // Precomposed LV syllable + trailing T jamo is one block too.
         assertEquals("각", insertWordJoiners("각"))
+    }
+
+    @Test
+    fun supplementaryCombiningMarksStayWithTheirBase() {
+        // U+1D165 MUSICAL SYMBOL COMBINING STEM (Mc) and U+11000 BRAHMI SIGN CANDRABINDU (Mc).
+        assertEquals(j("가${COMBINING_STEM}·나"), insertWordJoiners("가${COMBINING_STEM}나"))
+        assertEquals(j("가𑀀·나"), insertWordJoiners("가𑀀나"))
+        // U+1D164 next to it is a symbol (So), not a mark: it is a character of its own.
+        assertEquals(j("가·𝅘𝅥𝅲"), insertWordJoiners("가𝅘𝅥𝅲"))
     }
 
     @Test
@@ -160,5 +203,17 @@ class KoreanLineBreakTest {
             val out = insertWordJoiners(sample)
             assertEquals(sample.length + out.count { it == WORD_JOINER }, out.length, "only U+2060 added to \"$sample\"")
         }
+    }
+
+    @Test
+    fun wordJoinerIsU2060() {
+        assertEquals(0x2060, WORD_JOINER.code)
+    }
+
+    private companion object {
+        const val ZWSP = "​"
+        const val SHY = "­"
+        const val COMBINING_STEM = "𝅥" // U+1D165
+        const val VS17 = "󠄀" // U+E0100
     }
 }
