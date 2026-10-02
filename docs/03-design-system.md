@@ -200,8 +200,8 @@
 | 문자 단위 | 코드 포인트로 읽고 grapheme cluster 사이에만 U+2060을 넣는다 — 서로게이트 쌍, 결합 문자(보조 평면 포함), 이체 선택자, 이모지 ZWJ·피부색·국기·태그 시퀀스, 옛한글 조합 자모를 나누지 않는다 |
 | 적용 범위 | 기도문만이 아니라 **UI 라벨을 포함한 모든 한국어 표시 텍스트**. 화면 코드는 `BasicText`를 직접 쓰지 않고 `OratioText`(§8)로 표시한다 — Android 카탈로그에서 UI 라벨도 어절 중간에서 끊겼다('켜/짐') |
 | 원문 보존 | 복사, 텍스트 선택, 접근성(semantics), 검색에는 **원문**을 쓴다 |
-| 긴 어절 | 한 어절이 한 줄 폭보다 길면(특히 200%) 넘친다 → 그 어절은 음절 줄바꿈을 허용하는 대체 규칙을 스파이크에서 정한다 |
-| 자간 | U+2060 삽입 후 자간 변화 여부를 확인하고 필요하면 보정한다 |
+| 긴 어절 | 골격 검증 결과: 한 줄 폭보다 긴 어절은 넘치거나 잘리지 않고 **글자 단위로 줄바꿈**됐다(Android 100%·200%·시스템 글꼴 2.0×200%, [06-skeleton-verification.md](06-skeleton-verification.md) §3-5). 별도 대체 규칙 없이 이 동작을 기본으로 두고, 실기기에서 다시 확인한다 |
+| 자간 | 골격 검증 결과: U+2060 삽입 전후 자간·행간 차이가 Android(API 33)·iOS 시뮬레이터(18.5) 배율 100%·200%에서 보이지 않았다(§8, `core/designsystem/FONTS.md`). Noto Serif KR에 U+2060 글리프가 없어 대체 폰트로 처리되므로 실기기에서 다시 확인한다 |
 
 **검증(골격 스파이크)**: iOS·Android에서 보정 전/후를 배율 100%·200%로 비교 → 보정 후 어절 단위 줄바꿈, 200%에서도 넘침 없음.
 
@@ -426,7 +426,7 @@
 | `OratioSpacing` · `OratioShapes` · `OratioElevation` · `OratioMotion` | §5 값 |
 | `relativeLuminance(color)` · `contrastRatio(a, b)` | §2-4·§2-5 WCAG 대비 계산(대비 테스트와 카탈로그의 측정 표시가 `contrastRatio`를 쓴다) |
 | `object KoreanLineBreak { WORD_JOINER; insertWordJoiners(text); removeWordJoiners(text) }` | §4-4 U+2060 유틸 |
-| `OratioText` | **feat/core-designsystem에서 추가 중.** `BasicText` 래퍼 — 표시 문자열에 `KoreanLineBreak.insertWordJoiners`를 적용하고, semantics(그리고 허락된 복사)에는 원문을 둔다. 모든 한국어 표시 텍스트의 기본 진입점(§4-4 적용 범위) |
+| `OratioText(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified, maxLines: Int = Int.MAX_VALUE, overflow: TextOverflow = TextOverflow.Clip, keepKoreanWords: Boolean = true)` | `BasicText` 래퍼 — 표시 문자열에 `KoreanLineBreak.insertWordJoiners`를 적용하고, semantics(그리고 허락된 복사)에는 원문을 둔다. 모든 한국어 표시 텍스트의 기본 진입점(§4-4 적용 범위) |
 | `DesignCatalog(initialAccent: OratioAccent, modifier)` | 검증용 카탈로그. 자기 `OratioTheme`과 상태를 갖고, 배경을 칠하고 `safeDrawingPadding`을 직접 적용한다 |
 | `FontLicense` / `suspend fun readFontLicenses()` | 번들 폰트 OFL 원문(`composeResources/files/licenses/`)을 읽는다(오픈소스 라이선스 화면용) |
 

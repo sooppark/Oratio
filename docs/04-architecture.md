@@ -457,7 +457,7 @@ object LiturgicalCalendar {
 }
 
 // shared — 테마 accent 결정(03 §3-3). 골격: pinned ?: day.color 매핑
-// (core:liturgy API 아님. 제안 시그니처 — 골격 통합 브랜치 feat/skeleton-integration에서 확정)
+// (core:liturgy API 아님. shared/ThemeAccent.kt에 구현 — feat/skeleton-integration. 매핑은 fun LiturgicalColor.toOratioAccent(): OratioAccent, WHITE → Gold)
 fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 ```
 - 시각·시간대는 받지 않는다(날짜만). 기도일 변환은 호출하는 쪽(§6-2)의 책임이다.
@@ -610,7 +610,7 @@ Concilium 영문판 기준 구조, 한국어는 통용 명칭. **한국어판 �
 ## 11. 골격 검증
 | 항목 | 방법 | 기준 |
 |---|---|---|
-| 단위 테스트 | `./gradlew :core:liturgy:allTests :core:designsystem:allTests` | §8-1 픽스처, 대비 4.5:1, 줄바꿈 유틸 모두 통과 |
+| 단위 테스트 | `./gradlew :core:liturgy:allTests :core:designsystem:allTests :shared:allTests` | §8-1 픽스처, 대비 4.5:1, 줄바꿈 유틸 모두 통과 |
 | Android 빌드·실행 | `./gradlew :androidApp:assembleDebug` → `Pixel_3a_API_33_arm64-v8a`에 설치·실행 → `adb exec-out screencap` | 카탈로그가 뜨고 스크린샷 확보 |
 | iOS 빌드·실행 | `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' build` (OS를 빼면 `OS:latest`로 해석되어, iPhone 16이 18.5 런타임에만 있는 개발 머신에서는 실패. `generic/platform=iOS Simulator`도 가능) → `xcrun simctl install/launch` → `xcrun simctl io booted screenshot` | 카탈로그가 뜨고 스크린샷 확보. Xcode 26.6 + Kotlin 2.4.20 조합의 경고는 기록 |
 | 한글 줄바꿈 (핵심) | iOS·Android에서 보정 전/후를 배율 100%·200%로 비교 | 보정 후 어절 단위로 줄바꿈, 200%에서도 넘침 없음 |
