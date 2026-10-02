@@ -11,16 +11,18 @@ class MovableFeastsTest {
 
     @Test
     fun matches2026CbckAnnouncement() {
-        // docs/04 §8-1 — every value matches the CBCK 2026 calendar.
-        assertEquals(date("2026-01-04"), LiturgicalCalendar.epiphany(2026))
-        assertEquals(date("2026-01-11"), LiturgicalCalendar.baptism(2026))
-        assertEquals(date("2026-02-18"), LiturgicalCalendar.ashWednesday(2026))
-        assertEquals(date("2026-03-29"), LiturgicalCalendar.palmSunday(2026))
-        assertEquals(date("2026-04-03"), LiturgicalCalendar.goodFriday(2026))
-        assertEquals(date("2026-05-17"), LiturgicalCalendar.ascension(2026))
-        assertEquals(date("2026-05-24"), LiturgicalCalendar.pentecost(2026))
-        assertEquals(date("2026-06-07"), LiturgicalCalendar.corpusChristi(2026))
-        assertEquals(date("2026-11-29"), LiturgicalCalendar.advent1(2026))
+        // docs/04 §8-1. Provenance (docs/04 §8-4): research ③ (2026-09-28), which cites
+        // https://missa.cbck.or.kr/Liturgy/2026 and reports that every value matches the CBCK announcement.
+        // No person has compared them yet; replace "not yet compared" with "compared YYYY-MM-DD" when done.
+        assertEquals(date("2026-01-04"), LiturgicalCalendar.epiphany(2026)) // https://missa.cbck.or.kr/DailyMissa/20260104, not yet compared
+        assertEquals(date("2026-01-11"), LiturgicalCalendar.baptism(2026)) // https://missa.cbck.or.kr/DailyMissa/20260111, not yet compared
+        assertEquals(date("2026-02-18"), LiturgicalCalendar.ashWednesday(2026)) // https://missa.cbck.or.kr/DailyMissa/20260218, not yet compared
+        assertEquals(date("2026-03-29"), LiturgicalCalendar.palmSunday(2026)) // https://missa.cbck.or.kr/DailyMissa/20260329, not yet compared
+        assertEquals(date("2026-04-03"), LiturgicalCalendar.goodFriday(2026)) // https://missa.cbck.or.kr/DailyMissa/20260403, not yet compared
+        assertEquals(date("2026-05-17"), LiturgicalCalendar.ascension(2026)) // https://missa.cbck.or.kr/DailyMissa/20260517, not yet compared
+        assertEquals(date("2026-05-24"), LiturgicalCalendar.pentecost(2026)) // https://missa.cbck.or.kr/DailyMissa/20260524, not yet compared
+        assertEquals(date("2026-06-07"), LiturgicalCalendar.corpusChristi(2026)) // https://missa.cbck.or.kr/DailyMissa/20260607, not yet compared
+        assertEquals(date("2026-11-29"), LiturgicalCalendar.advent1(2026)) // https://missa.cbck.or.kr/DailyMissa/20261129, not yet compared
     }
 
     @Test

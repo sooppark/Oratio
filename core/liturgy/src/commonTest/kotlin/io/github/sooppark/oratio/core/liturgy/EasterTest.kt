@@ -10,9 +10,11 @@ class EasterTest {
 
     @Test
     fun matchesSkeletonFixtures() {
-        // docs/04 §8-1. 2026 matches the CBCK announcement.
+        // docs/04 §8-1. 2024, 2025 and 2027 come from the master plan.
         assertEquals(date("2024-03-31"), LiturgicalCalendar.easter(2024))
         assertEquals(date("2025-04-20"), LiturgicalCalendar.easter(2025))
+        // 2026: research ③ (2026-09-28) reports a match with the CBCK announcement (https://missa.cbck.or.kr/Liturgy/2026).
+        // No person has compared it yet (docs/04 §8-4) — https://missa.cbck.or.kr/DailyMissa/20260405, not yet compared
         assertEquals(date("2026-04-05"), LiturgicalCalendar.easter(2026))
         assertEquals(date("2027-03-28"), LiturgicalCalendar.easter(2027))
     }
