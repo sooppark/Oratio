@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // App root: App() composable for both platforms + the iOS framework ("Shared") consumed by iosApp.
-// Later: screens, DI, navigation, and the LiturgicalColor -> OratioAccent mapping.
+// Holds the LiturgicalColor -> OratioAccent mapping (ThemeAccent.kt). Later: screens, DI, navigation.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
@@ -22,6 +22,8 @@ kotlin {
         androidResources {
             enable = true
         }
+        // Runs commonTest on the JVM: ./gradlew :shared:testAndroidHostTest
+        withHostTest {}
     }
 
     listOf(
@@ -44,6 +46,9 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
     }
 }
