@@ -12,7 +12,7 @@
 | Gradle | AGP 9.3.1 최소 요구 이상, KGP 상한(9.7.0) 이하 | wrapper로 고정 | |
 | JDK | 17 | 로컬 Corretto 17 | |
 | Xcode | 로컬 26.6 (KGP 공식 테스트 버전은 26.4) | 2027-04부터 iOS 27 SDK 필수 → Kotlin 2.5.x로 올릴 계획 필요 | 2026-04-28부터 App Store 업로드에 Xcode 26+/iOS 26 SDK 필수. Xcode 27 지원 Kotlin 버전 미확인 |
-| Android | compileSdk·targetSdk 36 (Play 필수), minSdk 26 | 알림 채널(API 26)을 호환 분기 없이 사용 | Google Play 2026-08-31부터 신규·업데이트 앱 targetSdk 36 필수 |
+| Android | compileSdk 37, targetSdk 36 (Play 필수), minSdk 26 | compileSdk 37은 CMP 1.12.1의 androidx.compose 1.12.1 AAR 메타데이터 요구(36이면 `checkDebugAarMetadata` 실패). 알림 채널(API 26)을 호환 분기 없이 사용 | Google Play 2026-08-31부터 신규·업데이트 앱 targetSdk 36 필수 / 골격(feat/kmp-scaffold) 빌드 결과 |
 | iOS | 최소 16.0 | 잠금화면 위젯(iOS 16+) 대비 | CMP 1.11부터 iOS 최소 14, iosX64 타깃 제거 |
 
 - iOS 타깃: `iosArm64`, `iosSimulatorArm64` (iosX64 없음).
@@ -33,7 +33,7 @@ CMP 1.8.0(2025-05, iOS Stable) 이후 주요 변화 (리서치 ③)
 ### 2-1. AGP 9 규칙
 - AGP 9.0(2026-01)부터 `org.jetbrains.kotlin.multiplatform`과 `com.android.application`/`library`를 한 모듈에 함께 쓸 수 없다.
   - Android 진입점은 `androidApp`으로 분리한다.
-  - KMP 모듈은 `com.android.kotlin.multiplatform.library` 플러그인과 `kotlin { androidLibrary { … } }` 설정을 쓴다.
+  - KMP 모듈은 `com.android.kotlin.multiplatform.library` 플러그인과 `kotlin { android { … } }` 설정을 쓴다(`androidLibrary {}`는 AGP 9.1부터 deprecated). 리소스가 필요한 모듈은 그 안에 `androidResources { enable = true }`, JVM 단위 테스트가 필요하면 `withHostTest {}`를 둔다.
 - AGP 9는 built-in Kotlin이 기본이라 `kotlin-android` 플러그인을 쓰지 않는다.
 - `android.newDsl=false` 같은 임시 opt-out은 AGP 10에서 제거되므로 쓰지 않는다.
 - KMP 라이브러리 모듈 제약
@@ -605,7 +605,7 @@ Concilium 영문판 기준 구조, 한국어는 통용 명칭. **한국어판 �
 |---|---|---|
 | 단위 테스트 | `./gradlew :core:liturgy:allTests :core:designsystem:allTests` | §8-1 픽스처, 대비 4.5:1, 줄바꿈 유틸 모두 통과 |
 | Android 빌드·실행 | `./gradlew :androidApp:assembleDebug` → `Pixel_3a_API_33_arm64-v8a`에 설치·실행 → `adb exec-out screencap` | 카탈로그가 뜨고 스크린샷 확보 |
-| iOS 빌드·실행 | `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 16' build` → `xcrun simctl install/launch` → `xcrun simctl io booted screenshot` | 카탈로그가 뜨고 스크린샷 확보. Xcode 26.6 + Kotlin 2.4.20 조합의 경고는 기록 |
+| iOS 빌드·실행 | `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' build` (OS를 빼면 `OS:latest`로 해석되어, iPhone 16이 18.5 런타임에만 있는 개발 머신에서는 실패. `generic/platform=iOS Simulator`도 가능) → `xcrun simctl install/launch` → `xcrun simctl io booted screenshot` | 카탈로그가 뜨고 스크린샷 확보. Xcode 26.6 + Kotlin 2.4.20 조합의 경고는 기록 |
 | 한글 줄바꿈 (핵심) | iOS·Android에서 보정 전/후를 배율 100%·200%로 비교 | 보정 후 어절 단위로 줄바꿈, 200%에서도 넘침 없음 |
 | 폰트 | 명조·고딕 굵기별 렌더링 | iOS에서도 굵기 차이가 보임(CMP-8542 회피 확인) |
 | 테마 | 전례색 5종 × 라이트/다크 | 모든 조합이 토큰대로 전환되고 텍스트 라벨이 함께 표시됨 |
