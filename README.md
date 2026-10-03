@@ -116,7 +116,7 @@ scripts/test-counts.sh                     # 모듈·타깃별 표. 누락·0개
 
 | 모듈 | 타깃 | 테스트 |
 |---|---|---|
-| core/liturgy | jvmTest · iosSimulatorArm64Test | 37 · 37 |
+| core/liturgy | jvmTest · iosSimulatorArm64Test | 117 · 111 (jvm에만 검수 문서 동기화·출시 게이트 테스트가 더 있음) |
 | core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 64 · 79 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
 | core/data | jvmTest · iosSimulatorArm64Test | 38 · 38 |
 | shared | testAndroidHostTest · iosSimulatorArm64Test | 44 · 44 |

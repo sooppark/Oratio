@@ -19,8 +19,8 @@ cd "$(dirname "$0")/.."
 # Exact counts, kept equal to the README "예상 테스트 수" table: a test class that silently stops
 # running (or a new one) shows up as COUNT. Update both together when tests are added or removed.
 DEFAULT_EXPECTED="
-core/liturgy:jvmTest=37
-core/liturgy:iosSimulatorArm64Test=37
+core/liturgy:jvmTest=117
+core/liturgy:iosSimulatorArm64Test=111
 core/designsystem:testAndroidHostTest=64
 core/designsystem:iosSimulatorArm64Test=79
 core/data:jvmTest=38
