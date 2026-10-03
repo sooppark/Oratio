@@ -8,7 +8,7 @@ import io.github.sooppark.oratio.core.liturgy.LiturgicalCalendar
 import io.github.sooppark.oratio.core.liturgy.LiturgicalColor
 import io.github.sooppark.oratio.core.liturgy.LiturgicalDay
 import io.github.sooppark.oratio.core.liturgy.LiturgicalSeason
-import io.github.sooppark.oratio.toOratioAccent
+import io.github.sooppark.oratio.themeAccent
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,13 +33,12 @@ class ResolveThemeTest {
     }
 
     @Test
-    fun unpinnedAccentFollowsTheCalendarDay() {
-        LiturgicalColor.entries.forEach { color ->
-            val day = ordinaryDay.copy(color = color)
-            assertEquals(color.toOratioAccent(), resolveTheme(AppSettings(), day, systemDark = false).accent, "$color")
+    fun unpinnedAccentIsTheDaysThemeAccent() {
+        // Delegates to themeAccent(day) (ThemeAccent.kt owns the day → accent rule), whatever that rule becomes.
+        listOf("2026-10-03", "2026-12-13", "2026-03-29", "2026-04-05", "2026-05-24", "2026-12-25").forEach { iso ->
+            val day = LiturgicalCalendar.dayOf(LocalDate.parse(iso))
+            assertEquals(themeAccent(day), resolveTheme(AppSettings(), day, systemDark = false).accent, iso)
         }
-        val easter = LiturgicalCalendar.dayOf(LocalDate(2026, 4, 5))
-        assertEquals(OratioAccent.Gold, resolveTheme(AppSettings(), easter, systemDark = false).accent)
     }
 
     @Test
