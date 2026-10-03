@@ -1,0 +1,93 @@
+package io.github.sooppark.oratio.feature.today
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.sooppark.oratio.core.data.records.PrayerRecordRepository
+import io.github.sooppark.oratio.core.data.settings.ChecklistItem
+import io.github.sooppark.oratio.core.data.settings.SettingsRepository
+import io.github.sooppark.oratio.core.data.time.TodayProvider
+import io.github.sooppark.oratio.core.liturgy.LiturgicalCalendar
+import io.github.sooppark.oratio.core.liturgy.LiturgicalDay
+import io.github.sooppark.oratio.platform.LinkTarget
+import io.github.sooppark.oratio.platform.OfficialLink
+import io.github.sooppark.oratio.platform.OfficialLinkLauncher
+import io.github.sooppark.oratio.platform.OpenResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+
+/**
+ * State and actions of the 오늘 screen (F1, docs/02 §8-2).
+ *
+ * [state] follows the clock without a restart: [TodayProvider] emits at midnight (header, theme,
+ * 매일미사 date) and at the prayer-day boundary (checklist), and the records of the shown prayer
+ * day, the settings (which items are on) and a failed link are combined into one [TodayUiState].
+ *
+ * Create it through an explicit initializer (`viewModel { TodayViewModel(graph.today, …) }`): iOS
+ * has no reflection-based default factory.
+ *
+ * @param dayOf the liturgical calendar (a fake in tests).
+ * @param scope becomes `viewModelScope` (cancelled when the ViewModel is cleared); tests pass their own.
+ */
+internal class TodayViewModel(
+    today: TodayProvider,
+    settings: SettingsRepository,
+    private val records: PrayerRecordRepository,
+    private val links: OfficialLinkLauncher,
+    dayOf: (LocalDate) -> LiturgicalDay = LiturgicalCalendar::dayOf,
+    scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+) : ViewModel(scope) {
+
+    private val linkFailure = MutableStateFlow<OfficialLink?>(null)
+
+    /** null until the settings and the prayer day's records are read (a few milliseconds after the first frame). */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val state: StateFlow<TodayUiState?> = today.today
+        .flatMapLatest { snapshot ->
+            combine(settings.settings, records.completedOn(snapshot.prayerDay), linkFailure) { current, done, failure ->
+                buildTodayUiState(snapshot, current, done, dayOf).copy(linkFailure = failure)
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
+
+    /**
+     * Records [item] as prayed (or not) on [prayerDay]. Pass the prayer day of the list on screen,
+     * not "now": a tap just after 03:00 still belongs to the list the user was looking at.
+     */
+    fun setCompleted(prayerDay: LocalDate, item: ChecklistItem, done: Boolean) {
+        viewModelScope.launch { records.setCompleted(prayerDay, item, done) }
+    }
+
+    /**
+     * Opens [link] for the date in the header (the 매일미사 page turns at midnight, not at 03:00).
+     * [LinkTarget.AUTO] tries the official app, then the web, then the store; if nothing opens the
+     * state carries the failure so the screen can offer the web or the store instead.
+     */
+    fun openOfficial(link: OfficialLink, target: LinkTarget = LinkTarget.AUTO) {
+        val date = state.value?.calendarDate ?: return
+        viewModelScope.launch {
+            linkFailure.value = when (links.open(link, date, target)) {
+                is OpenResult.Opened -> null
+                OpenResult.Failed -> link
+            }
+        }
+    }
+
+    fun dismissLinkFailure() {
+        linkFailure.value = null
+    }
+
+    private companion object {
+        // Survives a quick trip to another tab or a configuration change without restarting the flows.
+        const val STOP_TIMEOUT_MILLIS = 5_000L
+    }
+}
