@@ -14,7 +14,7 @@ Kotlin Multiplatform + Compose Multiplatform 공유 UI로 Android와 iOS를 함�
 | `iosApp/` | Xcode 프로젝트 (Gradle 모듈 아님) | SwiftUI 진입점 → `MainViewControllerKt.MainViewController()`(안에서 `App(iosAppGraph)`). 공유 스킴 `iosApp` |
 | `shared/` | KMP 라이브러리 + Compose | `App(graph)`(설정 → 오늘 → `resolveTheme` → `OratioTheme`·`SystemBarsEffect` → `AppShell`), `app/`(직접 작성한 `AppGraph`, 디버그 전용 `DebugControls` 시계 프리셋, `resolveTheme`, `SystemBarsEffect`, 4탭 쉘 `AppShell`과 `navigation/`의 `AppKey`·`TabNavigator` — Navigation 3, 탭별 백스택), `feature/me/`(나 v0: 체크리스트 항목·화면 모드·테마 색, 라이선스, 개발자 메뉴), `feature/placeholder/`(기도·함께 안내, F1 전까지의 오늘), `platform/`(매일미사·성경 공식 앱/웹 바로가기 `launchPlan`), `ThemeAccent.kt`, iOS 프레임워크 `Shared`(static) |
 | `core/designsystem/` | KMP 라이브러리 + Compose (Material 미사용) | 색 토큰(라이트·다크·고대비, accent 5종)·대비 계산, `OratioTheme`, 타이포·간격·모양·모션, `OratioText`·`KoreanLineBreak`(한국어 어절 줄바꿈, U+2060), 번들 폰트(Noto Serif KR 2종·Pretendard 3종)와 OFL 원문, `DesignCatalog`. 폰트 상세는 [`core/designsystem/FONTS.md`](core/designsystem/FONTS.md) |
-| `core/liturgy/` | KMP 라이브러리 (순수 Kotlin, UI 의존 없음) | `LiturgicalCalendar` — 부활절·이동 축일·전례 시기·전례색(한국 규칙, 1583–4099년). 시계를 읽지 않는다. JVM 타깃으로 빠른 테스트 |
+| `core/liturgy/` | KMP 라이브러리 (순수 Kotlin, UI 의존 없음) | `LiturgicalCalendar` — 부활절·이동 축일·시기·주간·독서 주기, 13단계 등급과 이동 규칙, 시간 전례·보편 전례력(대축일·축일·의무 기념일)·한국 고유 전례일, 설·한가위(2020–2050). `ko` 패키지는 한국어 표기(검수 전 초안, [docs/07](docs/07-liturgical-calendar-review.md)). 시계를 읽지 않는다. JVM 타깃으로 빠른 테스트 |
 | `core/data/` | KMP 라이브러리 (Compose 없음, JVM 타깃 포함) | 설정 `SettingsRepository`(DataStore Preferences), 기도 기록 `PrayerRecordRepository`(Room 3 + 번들 SQLite, 스키마 `core/data/schemas/`), 기도일 `PrayerDay`, 오늘 `TodayProvider`(자정·03:00 경계에 갱신), 플랫폼별 `createDataComponents()`. Room·DataStore 타입은 internal |
 | `scripts/test-counts.sh` | 스크립트 | 모듈·타깃별 테스트 수 집계, 누락·0개·실패면 종료 코드 1 |
 
@@ -120,7 +120,7 @@ scripts/test-counts.sh                     # 모듈·타깃별 표. 누락·0개
 | core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 64 · 79 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
 | core/data | jvmTest · iosSimulatorArm64Test | 38 · 38 |
 | shared | testAndroidHostTest · iosSimulatorArm64Test | 44 · 44 |
-| 합계 | | 381 |
+| 합계 | | 535 |
 
 - `BUILD SUCCESSFUL`만 보지 말고 결과 XML의 테스트 수를 확인합니다. 테스트 소스가 없으면 `NO-SOURCE`로도 통과하고, Gradle의 `failOnNoDiscoveredTests`는 iOS 네이티브 테스트를 다루지 않습니다.
   `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=44`처럼 넘깁니다.
