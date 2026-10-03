@@ -241,8 +241,13 @@
 ---
 
 ## 6. 컴포넌트 명세
-> 이번 단계는 명세만 쓴다. 구현은 다음 단계. 모든 컴포넌트는 foundation 위에 직접 만들고 Material3를 쓰지 않는다.
+> 모든 컴포넌트는 foundation 위에 직접 만들고 Material3를 쓰지 않는다.
 > 공통: 터치 영역 48dp 이상 · 상태는 색 + 아이콘/텍스트로 표시 · 스크린 리더 라벨 필수 · 한국어 텍스트는 `OratioText`로 표시(§4-4) · 샘플 문장은 자체 작성.
+> 보이는 기호(✓·−·+·색 견본)는 장식이다 — 스크린 리더에는 라벨·상태 설명만 간다(골격 카탈로그에서 기호까지 읽히던 문제, [06-skeleton-verification.md](06-skeleton-verification.md) §6-7).
+>
+> **구현 현황(P0)**: 6-1·6-4·6-7·6-8·6-9·6-11·6-12·6-14와 6-16을 `core:designsystem`의 `io.github.sooppark.oratio.core.designsystem.component` 패키지에 구현했다.
+> 각 표의 **구현** 줄이 실제 시그니처와 명세와 달라진 점이다(이름은 코드가 정답). 테마 없이도(`OratioTheme` 밖, 시스템 글꼴) 기본값으로 그려진다.
+> 나머지(6-2 PrayerText · 6-3 PrayerListItem · 6-5 BeadCounter · 6-6 NovenaProgress · 6-10 FontScaleSlider · 6-13 ShareCard · 6-15 Sheet)는 명세만 있다.
 
 ### 6-1. LiturgicalDayHeader
 | 항목 | 내용 |
@@ -251,6 +256,7 @@
 | 주요 속성 | `seasonLabel`(예: 연중 시기), `dayLabel`(예: 연중 제26주간 월요일), `celebration`(전례일 이름, 선택), `rankLabel`(대축일/축일/기념일, 선택), `colorLabel`(그날의 전례색 이름, 예: 녹색 — 기념일이면 기념일 색), `colorAccent: OratioAccent`(색 견본 = 그날의 전례색. 테마 accent가 아니다 — 기념일에는 둘이 다를 수 있다, §3-3. 위젯 JSON의 `colorAccent`와 같은 값, [04-architecture.md](04-architecture.md) §5-3), `devotionNote`(성월 문구, 선택) |
 | 상태 | 평일 / 전례일 있음(이름·등급 표시) / 대축일(prayerDisplay 크기 강조) |
 | 접근성 | 한 덩어리로 읽히도록 semantics 병합, heading 역할. 색 견본은 장식(별도 낭독 없음)이고 색 이름은 텍스트로 표시 |
+| 구현 | `LiturgicalDayHeader(seasonLabel, colorLabel, colorAccent: OratioAccent, modifier, dayLabel = null, celebration = null, rankLabel = null, devotionNote = null, emphasis = LiturgicalDayEmphasis.Ordinary)` + 순수 함수 `liturgicalDayHeaderSpokenLabel(seasonLabel, colorLabel, dayLabel, celebration, rankLabel): String`. 줄 구성: 색 견본 + "시기 · 색"(+ `rankLabel` 꼬리표) → 제목 → 둘째 줄 → 성월 문구. `LiturgicalDayEmphasis`: **Ordinary** = dayLabel이 제목(titleLarge), celebration은 둘째 줄 / **Celebration** = celebration이 제목(titleLarge), dayLabel이 둘째 줄 / **Solemnity** = celebration을 prayerDisplay 크기(Serif SemiBold 28/40)로 — 헤더는 UI 텍스트라 기도문 배율은 적용하지 않는다. 낭독: 성월 문구를 뺀 전체가 heading 노드 하나(`clearAndSetSemantics { heading(); contentDescription }`), 내용 = 시기·색·dayLabel·celebration·rankLabel을 ", "로 이은 문장(빈 값 생략, U+2060 제거. 예: "연중 시기, 녹색, 연중 제26주간 월요일"). `devotionNote`는 heading에 넣지 않고 별도 텍스트 노드로 읽힌다 |
 
 ### 6-2. PrayerText
 | 항목 | 내용 |
@@ -276,6 +282,7 @@
 | 주요 속성 | `label`(예: 삼종기도 / 부활 시기엔 부활 삼종기도), `timeLabel`(선택), `checked`, `onCheckedChange`, `detail`(예: 54일기도 12일째, 선택) |
 | 상태 | 미완료 / 완료(체크 아이콘 + 텍스트 상태) / 예정(시각 전) |
 | 접근성 | Checkbox 역할, 상태 "완료됨/완료 안 됨" 낭독. 체크 표시는 아이콘 모양으로도 구분 |
+| 구현 | `TodayChecklistItem(label, checked, onCheckedChange, modifier, detail = null, timeLabel = null, enabled = true, checkedLabel = "완료됨", uncheckedLabel = "완료 안 됨")`. 줄 전체(≥ 48dp)가 `toggleable(Role.Checkbox)` + stateDescription. 완료 = accent 상자 + 체크 아이콘 + 보이는 `checkedLabel` 글자(낭독은 stateDescription 한 번뿐). 둘째 줄 = `timeLabel · detail`. 비활성은 inkSubtle. **'예정(시각 전)' 상태는 미룸**(시각 알림 F5와 함께) |
 
 ### 6-5. BeadCounter
 | 항목 | 내용 |
@@ -302,6 +309,7 @@
 | 변형 | Primary = accent 면 + onAccent 텍스트 / Secondary = inkSubtle 이상 테두리 + accent 텍스트 / Text = accent 텍스트만 |
 | 상태 | 기본 / 눌림 / 비활성(inkSubtle 텍스트 — 대비 예외, §2-4) / 진행 중 |
 | 접근성 | 최소 높이 48dp, Button 역할, 비활성 상태 낭독 |
+| 구현 | `enum class OratioButtonVariant { Primary, Secondary, Text }`, `OratioButton(text, onClick, modifier, variant = Primary, leadingIcon: OratioIcon? = null, trailingIcon: OratioIcon? = null, enabled = true, onClickLabel: String? = null)`. 모양 medium(12), 글자 label 스타일(§4-2), 아이콘 18dp는 장식(낭독 없음). 비활성 = 모든 변형에서 inkSubtle 글자·테두리. `onClickLabel`은 글자만으로 동작이 드러나지 않을 때(다른 앱으로 열기 등) 동작 설명으로 읽힌다. Secondary·Text는 accent 글자라 라이트 paperSunken 위에 두지 않는다(§2-4). 눌림은 foundation 기본 표시. **'진행 중' 상태는 미룸** |
 
 ### 6-8. OratioChip
 | 항목 | 내용 |
@@ -310,6 +318,7 @@
 | 주요 속성 | `label`, `selected`, `onClick`, `icon`(선택) |
 | 상태 | 미선택(inkSubtle 이상 테두리) / 선택(accentContainer + onAccentContainer + 체크 아이콘) / 비활성 |
 | 접근성 | 선택 상태를 체크 아이콘으로도 표시(container는 배경과 1.11–1.17:1이라 색만으로 구분 불가). 선택 상태 낭독. 높이 48dp 이상 |
+| 구현 | `OratioChip(label, selected, onClick, modifier, swatch: Color? = null, enabled = true, role: Role = Role.RadioButton)`. 명세의 `icon` 대신 색 견본 `swatch`(장식 — 라벨이 색 이름을 말해야 한다). `Role.RadioButton`·`Role.Tab`이면 selectable(묶음에 `Modifier.selectableGroup()`은 호출 쪽), `Role.Checkbox`·`Role.Switch`면 toggleable(여러 개 고르기). 선택 = accent 테두리 + accentContainer + 체크 아이콘(장식), pill 모양. 카탈로그의 전례색 칩도 이 컴포넌트를 쓴다 |
 
 ### 6-9. OratioToggle
 | 항목 | 내용 |
@@ -318,6 +327,7 @@
 | 주요 속성 | `checked`, `onCheckedChange`, `label`, `description`(선택) |
 | 상태 | 켜짐(accent 트랙) / 꺼짐(inkSubtle 이상 경계) / 비활성 |
 | 접근성 | 라벨과 스위치를 한 줄 전체로 묶어 탭 가능. 상태를 "켜짐/꺼짐" 텍스트로 명시 지정(CMP-10834: iOS VoiceOver 토글 off 미안내, 미해결) |
+| 구현 | `OratioToggle(label, checked, onCheckedChange, modifier, description: String? = null, enabled = true)`. 줄 전체 `toggleable(Role.Switch)` + stateDescription "켜짐"/"꺼짐". 트랙 옆에 같은 글자를 보이게 쓰되(색·위치만으로 구분하지 않음) 낭독에서는 뺀다. 카탈로그의 표시 설정 토글도 이 컴포넌트를 쓴다 |
 
 ### 6-10. FontScaleSlider
 | 항목 | 내용 |
@@ -335,6 +345,7 @@
 | 주요 속성 | `title`(titleLarge), `onBack`(선택), `actions`(선택) |
 | 상태 | 기본 / 스크롤 시 하단 line 테두리 표시 |
 | 접근성 | 제목은 heading. 뒤로 버튼 라벨 "뒤로". 최대 배율에서 제목이 두 줄로 늘어날 수 있음 |
+| 구현 | `OratioTopBar(title, modifier, onBack: (() -> Unit)? = null, backLabel = "뒤로", showDivider = false, windowInsets = WindowInsets.statusBars, actions: @Composable RowScope.() -> Unit = {})`. paper 면(인셋 아래까지), 최소 높이 56dp, 뒤로 버튼 48dp(Role.Button, contentDescription = `backLabel`, 화살표 아이콘은 장식). 스크롤 시 테두리는 호출 쪽이 `showDivider`로 정한다. `actions`의 버튼은 호출 쪽이 48dp·라벨을 지킨다 |
 
 ### 6-12. OratioBottomBar (4탭)
 | 항목 | 내용 |
@@ -343,6 +354,7 @@
 | 주요 속성 | `items`(아이콘 + 라벨 4개), `selectedIndex`, `onSelect` |
 | 상태 | 선택(accent 아이콘·라벨 + 표시 막대) / 미선택(inkMuted) |
 | 접근성 | 라벨 항상 표시. Tab 역할·선택 상태·"4개 중 1번째"를 직접 지정(CMP-9822: TabRow semantics 누락, 미해결). 빨간 배지 없음 |
+| 구현 | `class OratioBottomBarItem(label, icon: OratioIcon)`, `OratioBottomBar(items, selectedIndex, onSelect: (Int) -> Unit, modifier, windowInsets = WindowInsets.navigationBars)`. paperRaised 면 + 위 line 구분선, 탭 높이 ≥ 64dp. 선택 = 아이콘 위 accent 막대 + accent 아이콘·SemiBold 라벨(막대·굵기로도 구분), 미선택 = inkMuted. 행 = `selectableGroup()` + `CollectionInfo(1, n)`, 탭 = `selectable(Role.Tab)` + `CollectionItemInfo(0, 1, i, 1)`, 아이콘은 장식. 이미 선택된 탭을 눌러도 `onSelect`가 불린다(루트로 돌아가기는 호출 쪽). 참고: Android 접근성 트리는 선택된 탭에 클릭 동작을 주지 않는다(Compose 기본 동작 — TalkBack으로는 현재 탭 재선택 불가) |
 
 ### 6-13. ShareCard
 | 항목 | 내용 |
@@ -359,6 +371,7 @@
 | 주요 속성 | `title`, `message`, `action`(OratioButton, 선택), `illustration`(장식, 선택) |
 | 상태 | 처음 사용 / 결과 없음 / 오프라인(F4) |
 | 접근성 | 장식 이미지는 낭독 제외. 문구는 초대형("~해 볼까요?"), 죄책감 주는 표현 금지 |
+| 구현 | `EmptyState(title, message, modifier, action: (@Composable () -> Unit)? = null)`. 가운데 정렬, 제목 titleMedium(heading), 문구 bodyMedium inkMuted, `action`은 보통 Secondary `OratioButton`. **`illustration`은 미룸** |
 
 ### 6-15. Sheet
 | 항목 | 내용 |
@@ -368,6 +381,14 @@
 | 상태 | 열림 / 닫힘 / 입력 중 |
 | 모양 | shape large 20, paperRaised 면, 그림자 허용, 배경 스크림 |
 | 접근성 | 닫기 버튼을 따로 둔다(끌어 내리기만으로 닫지 않음). 열릴 때 포커스가 시트로 이동, 닫힐 때 원래 위치로 복귀(CMP-9333: 다이얼로그 후 포커스 점프, 미해결 → QA). 시트 안 한글 입력 회귀 테스트(CMP-10455: marked text 중 Dialog/BottomSheet 크래시, 2026-07 수정) |
+
+### 6-16. 기본 부품 — OratioCard · OratioSectionHeader · OratioIcon (P0 추가)
+| 항목 | 내용 |
+|---|---|
+| OratioCard | `OratioCard(modifier, content: @Composable ColumnScope.() -> Unit)` — paperRaised, medium(12) 모양, line 1dp 테두리(그림자 없음, §5), 안쪽 여백 16dp, 자식 간격 8dp. 폭을 스스로 채우지 않는다(전폭이면 `Modifier.fillMaxWidth()`). 클릭 불가 — 동작은 안에 버튼으로 |
+| OratioSectionHeader | `OratioSectionHeader(title, modifier, supporting: String? = null)` — 제목 titleMedium(heading), 보조 줄 bodyMedium inkMuted |
+| OratioIcon | `enum class OratioIcon { Today, Pray, Together, Me, Check, OpenExternal, Back }`, `OratioIconImage(icon, contentDescription: String?, modifier, tint = Color.Unspecified /* → ink */, size: Dp = 24.dp)`. Material Symbols Outlined 24(Apache-2.0)를 Compose XML 벡터로 변환해 `composeResources/drawable`에 번들(출처·변환: `core/designsystem/ICONS.md`). `contentDescription = null`이면 semantics 노드가 없다(장식). 크기는 dp 고정이라 시스템 글꼴 배율을 따르지 않는다 |
+| 라이선스 | `suspend fun readIconLicense(): String` — 번들 Apache-2.0 원문(`files/licenses/MaterialSymbols-Apache-2.0.txt`), 오픈소스 라이선스 화면용 |
 
 ---
 
@@ -408,12 +429,14 @@
 |---|---|
 | 진입점 | `OratioTheme(accent, darkTheme, highContrast, prayerScale, reduceMotion)` + CompositionLocal (시그니처는 아래 구현 현황) |
 | 제공 값 | 색(neutrals + accent 세트), 타이포(§4-2), spacing, shape, prayerScale |
-| 의존 | Compose runtime/foundation/ui/resources만. Material3 없음 |
+| 의존 | Compose runtime/foundation/ui/resources만. Material3 없음 (테스트: kotlin-test, iOS 테스트만 compose ui-test) |
 | 폰트 | composeResources/font 에 Noto Serif KR 2종, Pretendard 3종 |
-| 테스트 | 대비 4.5:1(§2-5), U+2060 유틸(§4-4) — `allTests` |
-| 카탈로그 | 전례색 5종 전환(라벨 포함), 라이트/다크, 기도문 배율 0.9–2.0, 타이포 견본, 줄바꿈 보정 전/후 비교. 샘플 문장은 직접 쓴 자리표시 텍스트만(CBCK 본문 금지). 검증용 하네스이며 제품 화면이 아니다 |
+| 아이콘 | composeResources/drawable 에 Material Symbols 7종(Apache-2.0, 원문 동봉 — `core/designsystem/ICONS.md`) |
+| 컴포넌트 | `component` 패키지 — §6 각 표의 **구현** 줄과 §6-16 |
+| 테스트 | `commonTest`(Android host + iOS 시뮬레이터): 대비 4.5:1(§2-5), U+2060 유틸(§4-4), 헤더 낭독 문장. `iosTest`(iOS 시뮬레이터, `runComposeUiTest`): 컴포넌트 시맨틱스 — 역할·상태 설명·heading·병합 라벨·✓/−/+ 미낭독·48dp — 와 카탈로그의 기호 미낭독. Compose UI 테스트는 Android에서 기기 테스트가 필요해 host 테스트(`withHostTest`)에는 넣지 않는다. 모두 `./gradlew :core:designsystem:allTests` |
+| 카탈로그 | 전례색 5종 전환(라벨 포함), 라이트/다크, 기도문 배율 0.9–2.0, 타이포 견본, 줄바꿈 보정 전/후 비교, **'컴포넌트' 섹션**(§6 구현 컴포넌트 전부를 현재 테마로 — 체크·토글·칩·탭·버튼이 실제로 동작). 샘플 문장은 직접 쓴 자리표시 텍스트만(CBCK 본문 금지). 검증용 하네스이며 제품 화면이 아니다 |
 
-**구현 현황(골격)** — `core:designsystem` commonMain(패키지 `io.github.sooppark.oratio.core.designsystem`)의 공개 API. 이름은 코드가 정답이고, 이 표는 찾아보기용이다.
+**구현 현황** — `core:designsystem` commonMain(패키지 `io.github.sooppark.oratio.core.designsystem`, 컴포넌트는 하위 패키지 `component`)의 공개 API. 이름은 코드가 정답이고, 이 표는 찾아보기용이다.
 
 | API | 내용 |
 |---|---|
@@ -427,7 +450,8 @@
 | `relativeLuminance(color)` · `contrastRatio(a, b)` | §2-4·§2-5 WCAG 대비 계산(대비 테스트와 카탈로그의 측정 표시가 `contrastRatio`를 쓴다) |
 | `object KoreanLineBreak { WORD_JOINER; insertWordJoiners(text); removeWordJoiners(text) }` | §4-4 U+2060 유틸 |
 | `OratioText(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified, maxLines: Int = Int.MAX_VALUE, overflow: TextOverflow = TextOverflow.Clip, keepKoreanWords: Boolean = true)` | `BasicText` 래퍼 — 표시 문자열에 `KoreanLineBreak.insertWordJoiners`를 적용하고, semantics(그리고 허락된 복사)에는 원문을 둔다. 모든 한국어 표시 텍스트의 기본 진입점(§4-4 적용 범위) |
-| `DesignCatalog(initialAccent: OratioAccent, modifier)` | 검증용 카탈로그. 자기 `OratioTheme`과 상태를 갖고, 배경을 칠하고 `safeDrawingPadding`을 직접 적용한다 |
+| `DesignCatalog(initialAccent: OratioAccent, modifier)` | 검증용 카탈로그. 자기 `OratioTheme`과 상태를 갖고, 배경을 칠하고 `safeDrawingPadding`을 직접 적용한다. 칩·토글은 `OratioChip`·`OratioToggle`을 쓰고, '컴포넌트' 섹션이 있다 |
+| `component.*` (P0) | `LiturgicalDayHeader` · `LiturgicalDayEmphasis` · `liturgicalDayHeaderSpokenLabel` · `TodayChecklistItem` · `OratioBottomBar` · `OratioBottomBarItem` · `OratioTopBar` · `OratioButton` · `OratioButtonVariant` · `OratioToggle` · `OratioChip` · `OratioCard` · `OratioSectionHeader` · `EmptyState` · `OratioIcon` · `OratioIconImage` · `readIconLicense` — 시그니처는 §6 각 표의 **구현** 줄과 §6-16 |
 | `FontLicense` / `suspend fun readFontLicenses()` | 번들 폰트 OFL 원문(`composeResources/files/licenses/`)을 읽는다(오픈소스 라이선스 화면용) |
 
 폰트(상세: `core/designsystem/FONTS.md`)
