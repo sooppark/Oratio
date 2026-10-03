@@ -41,6 +41,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:designsystem"))
             implementation(project(":core:liturgy"))
+            implementation(project(":core:data"))
 
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
