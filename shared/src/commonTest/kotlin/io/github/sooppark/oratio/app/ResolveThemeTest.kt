@@ -1,0 +1,79 @@
+package io.github.sooppark.oratio.app
+
+import io.github.sooppark.oratio.core.data.settings.AppSettings
+import io.github.sooppark.oratio.core.data.settings.PinnedAccent
+import io.github.sooppark.oratio.core.data.settings.ThemeMode
+import io.github.sooppark.oratio.core.designsystem.OratioAccent
+import io.github.sooppark.oratio.core.liturgy.LiturgicalCalendar
+import io.github.sooppark.oratio.core.liturgy.LiturgicalColor
+import io.github.sooppark.oratio.core.liturgy.LiturgicalDay
+import io.github.sooppark.oratio.core.liturgy.LiturgicalSeason
+import io.github.sooppark.oratio.toOratioAccent
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ResolveThemeTest {
+    private val ordinaryDay = LiturgicalDay(LocalDate(2026, 10, 3), LiturgicalSeason.ORDINARY, LiturgicalColor.GREEN)
+
+    @Test
+    fun themeModeDecidesDarkness() {
+        val cases = listOf(
+            Triple(ThemeMode.SYSTEM, false, false),
+            Triple(ThemeMode.SYSTEM, true, true),
+            Triple(ThemeMode.LIGHT, false, false),
+            Triple(ThemeMode.LIGHT, true, false),
+            Triple(ThemeMode.DARK, false, true),
+            Triple(ThemeMode.DARK, true, true),
+        )
+        cases.forEach { (mode, systemDark, expected) ->
+            val theme = resolveTheme(AppSettings(themeMode = mode), ordinaryDay, systemDark)
+            assertEquals(expected, theme.darkTheme, "mode $mode, system dark $systemDark")
+        }
+    }
+
+    @Test
+    fun unpinnedAccentFollowsTheCalendarDay() {
+        LiturgicalColor.entries.forEach { color ->
+            val day = ordinaryDay.copy(color = color)
+            assertEquals(color.toOratioAccent(), resolveTheme(AppSettings(), day, systemDark = false).accent, "$color")
+        }
+        val easter = LiturgicalCalendar.dayOf(LocalDate(2026, 4, 5))
+        assertEquals(OratioAccent.Gold, resolveTheme(AppSettings(), easter, systemDark = false).accent)
+    }
+
+    @Test
+    fun pinnedAccentWinsOverEveryDayColour() {
+        PinnedAccent.entries.forEach { pinned ->
+            LiturgicalColor.entries.forEach { color ->
+                val theme = resolveTheme(AppSettings(pinnedAccent = pinned), ordinaryDay.copy(color = color), systemDark = true)
+                assertEquals(pinned.toOratioAccent(), theme.accent, "pinned $pinned on $color")
+            }
+        }
+    }
+
+    @Test
+    fun pinMappingCoversEveryAccentOnce() {
+        assertEquals(
+            mapOf(
+                PinnedAccent.GREEN to OratioAccent.Green,
+                PinnedAccent.VIOLET to OratioAccent.Violet,
+                PinnedAccent.ROSE to OratioAccent.Rose,
+                PinnedAccent.GOLD to OratioAccent.Gold,
+                PinnedAccent.RED to OratioAccent.Red,
+            ),
+            PinnedAccent.entries.associateWith { it.toOratioAccent() },
+        )
+        assertEquals(OratioAccent.entries.toSet(), PinnedAccent.entries.map { it.toOratioAccent() }.toSet())
+    }
+
+    @Test
+    fun contrastAndPrayerScalePassThrough() {
+        val theme = resolveTheme(AppSettings(highContrast = true, prayerScalePercent = 150), ordinaryDay, systemDark = false)
+        assertEquals(true, theme.highContrast)
+        assertEquals(1.5f, theme.prayerScale)
+        assertEquals(1.0f, resolveTheme(AppSettings(), ordinaryDay, systemDark = false).prayerScale)
+        assertEquals(2.0f, resolveTheme(AppSettings(prayerScalePercent = 200), ordinaryDay, systemDark = false).prayerScale)
+        assertEquals(0.9f, resolveTheme(AppSettings(prayerScalePercent = 90), ordinaryDay, systemDark = false).prayerScale)
+    }
+}
