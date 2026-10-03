@@ -1,7 +1,8 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// App root: App() composable for both platforms + the iOS framework ("Shared") consumed by iosApp.
-// Holds the LiturgicalColor -> OratioAccent mapping (ThemeAccent.kt). Later: screens, DI, navigation.
+// App root: App(graph) composable for both platforms + the iOS framework ("Shared") consumed by iosApp.
+// app/: hand-written AppGraph, theme resolution, system bars; platform/: official app/web links;
+// ThemeAccent.kt: LiturgicalColor -> OratioAccent. Later: shell, navigation, feature screens.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
@@ -47,6 +48,12 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
+            // collectAsStateWithLifecycle, LifecycleResumeEffect (iOS: didBecomeActive -> ON_RESUME).
+            implementation(libs.lifecycle.runtime.compose)
+        }
+        androidMain.dependencies {
+            // LocalActivity + enableEdgeToEdge for SystemBarsEffect.
+            implementation(libs.androidx.activity.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
