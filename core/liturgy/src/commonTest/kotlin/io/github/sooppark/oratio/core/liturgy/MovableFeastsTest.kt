@@ -26,6 +26,25 @@ class MovableFeastsTest {
     }
 
     @Test
+    fun matches2026CbckAnnouncementForTheRestOfTheMovableFeasts() {
+        // docs/04 §8-2 "2026 이동 축일 전체(CBCK 일치)" — research ③, https://missa.cbck.or.kr/Liturgy/2026, not yet compared
+        assertEquals(date("2026-05-31"), LiturgicalCalendar.trinity(2026)) // https://missa.cbck.or.kr/DailyMissa/20260531, not yet compared
+        assertEquals(date("2026-06-12"), LiturgicalCalendar.sacredHeart(2026)) // https://missa.cbck.or.kr/DailyMissa/20260612, not yet compared
+        assertEquals(date("2026-11-22"), LiturgicalCalendar.christTheKing(2026)) // https://missa.cbck.or.kr/DailyMissa/20261122, not yet compared
+        assertEquals(date("2026-12-27"), LiturgicalCalendar.holyFamily(2026)) // https://missa.cbck.or.kr/DailyMissa/20261227, not yet compared
+    }
+
+    @Test
+    fun holyFamilyIsDecember30WhenChristmasIsASunday() {
+        // [derived] no Sunday within the octave (design C1). CBCK 2022 to be compared:
+        // [cbck] 성가정 축일 — https://missa.cbck.or.kr/DailyMissa/20221230, not yet compared
+        for (year in listOf(2022, 2033, 2039)) {
+            assertEquals(DayOfWeek.SUNDAY, LocalDate(year, 12, 25).dayOfWeek, "$year")
+            assertEquals(LocalDate(year, 12, 30), LiturgicalCalendar.holyFamily(year), "holyFamily($year)")
+        }
+    }
+
+    @Test
     fun matches2027Fixtures() {
         assertEquals(date("2027-02-10"), LiturgicalCalendar.ashWednesday(2027))
         assertEquals(date("2027-11-28"), LiturgicalCalendar.advent1(2027))
@@ -88,6 +107,18 @@ class MovableFeastsTest {
             assertEquals(DayOfWeek.SUNDAY, LiturgicalCalendar.ascension(year).dayOfWeek, "ascension($year)")
             assertEquals(DayOfWeek.SUNDAY, LiturgicalCalendar.pentecost(year).dayOfWeek, "pentecost($year)")
             assertEquals(DayOfWeek.SUNDAY, LiturgicalCalendar.corpusChristi(year).dayOfWeek, "corpusChristi($year)")
+            assertEquals(DayOfWeek.SUNDAY, LiturgicalCalendar.trinity(year).dayOfWeek, "trinity($year)")
+            assertEquals(DayOfWeek.FRIDAY, LiturgicalCalendar.sacredHeart(year).dayOfWeek, "sacredHeart($year)")
+            val christTheKing = LiturgicalCalendar.christTheKing(year)
+            assertEquals(DayOfWeek.SUNDAY, christTheKing.dayOfWeek, "christTheKing($year)")
+            assertTrue(christTheKing in LocalDate(year, 11, 20)..LocalDate(year, 11, 26), "christTheKing($year) = $christTheKing")
+            val holyFamily = LiturgicalCalendar.holyFamily(year)
+            if (LocalDate(year, 12, 25).dayOfWeek == DayOfWeek.SUNDAY) {
+                assertEquals(LocalDate(year, 12, 30), holyFamily, "holyFamily($year)")
+            } else {
+                assertEquals(DayOfWeek.SUNDAY, holyFamily.dayOfWeek, "holyFamily($year)")
+                assertTrue(holyFamily in LocalDate(year, 12, 26)..LocalDate(year, 12, 31), "holyFamily($year) = $holyFamily")
+            }
         }
     }
 
@@ -101,6 +132,9 @@ class MovableFeastsTest {
             assertEquals(42, easter.daysUntil(LiturgicalCalendar.ascension(year)), "ascension($year)")
             assertEquals(49, easter.daysUntil(LiturgicalCalendar.pentecost(year)), "pentecost($year)")
             assertEquals(63, easter.daysUntil(LiturgicalCalendar.corpusChristi(year)), "corpusChristi($year)")
+            assertEquals(56, easter.daysUntil(LiturgicalCalendar.trinity(year)), "trinity($year)")
+            assertEquals(68, easter.daysUntil(LiturgicalCalendar.sacredHeart(year)), "sacredHeart($year)")
+            assertEquals(-7, LiturgicalCalendar.advent1(year).daysUntil(LiturgicalCalendar.christTheKing(year)), "christTheKing($year)")
         }
     }
 

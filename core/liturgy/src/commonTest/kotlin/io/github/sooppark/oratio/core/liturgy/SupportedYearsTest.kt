@@ -19,6 +19,10 @@ class SupportedYearsTest {
             "pentecost" to ::pentecost,
             "corpusChristi" to ::corpusChristi,
             "advent1" to ::advent1,
+            "trinity" to ::trinity,
+            "sacredHeart" to ::sacredHeart,
+            "christTheKing" to ::christTheKing,
+            "holyFamily" to ::holyFamily,
         )
     }
 
@@ -49,6 +53,17 @@ class SupportedYearsTest {
     fun dayOfRejectsDatesOutsideSupportedYears() {
         assertFailsWith<IllegalArgumentException> { LiturgicalCalendar.dayOf(date("1582-12-31")) }
         assertFailsWith<IllegalArgumentException> { LiturgicalCalendar.dayOf(date("4100-01-01")) }
+        assertFailsWith<IllegalArgumentException> { LiturgicalCalendar.liturgicalYear(date("1582-12-31")) }
+        assertFailsWith<IllegalArgumentException> { LiturgicalCalendar.liturgicalYear(date("4100-01-01")) }
+    }
+
+    @Test
+    fun daysInRejectsUnsupportedYearsAndCoversWholeYears() {
+        assertFailsWith<IllegalArgumentException> { LiturgicalCalendar.daysIn(1582) }
+        assertFailsWith<IllegalArgumentException> { LiturgicalCalendar.daysIn(4100) }
+        assertEquals(365, LiturgicalCalendar.daysIn(1583).size)
+        assertEquals(366, LiturgicalCalendar.daysIn(2028).size)
+        assertEquals(365, LiturgicalCalendar.daysIn(4099).size)
     }
 
     @Test

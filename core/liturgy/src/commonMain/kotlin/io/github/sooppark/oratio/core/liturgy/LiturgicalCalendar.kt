@@ -1,25 +1,19 @@
 package io.github.sooppark.oratio.core.liturgy
 
-import io.github.sooppark.oratio.core.liturgy.LiturgicalColor.GREEN
 import io.github.sooppark.oratio.core.liturgy.LiturgicalColor.RED
 import io.github.sooppark.oratio.core.liturgy.LiturgicalColor.VIOLET
 import io.github.sooppark.oratio.core.liturgy.LiturgicalColor.WHITE
-import io.github.sooppark.oratio.core.liturgy.LiturgicalSeason.ADVENT
-import io.github.sooppark.oratio.core.liturgy.LiturgicalSeason.CHRISTMAS
-import io.github.sooppark.oratio.core.liturgy.LiturgicalSeason.EASTER
-import io.github.sooppark.oratio.core.liturgy.LiturgicalSeason.LENT
-import io.github.sooppark.oratio.core.liturgy.LiturgicalSeason.ORDINARY
-import io.github.sooppark.oratio.core.liturgy.LiturgicalSeason.TRIDUUM
+import io.github.sooppark.oratio.core.liturgy.internal.YearAnchors
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.next
 import kotlinx.datetime.nextOrSame
+import kotlinx.datetime.number
 import kotlinx.datetime.plus
 
 /**
- * Liturgical calendar of the Catholic Church in Korea — skeleton scope (docs/04 §7).
+ * Liturgical calendar of the Catholic Church in Korea (docs/04 §7).
  *
  * Pure and deterministic: no clock, time zone or platform access. Callers pass the civil date.
  * Current Korean rules (Epiphany, Ascension and Corpus Christi on Sundays) are applied to every year.
@@ -64,71 +58,91 @@ object LiturgicalCalendar {
     }
 
     /** Ash Wednesday (재의 수요일), Easter − 46 days. */
-    fun ashWednesday(year: Int): LocalDate = easter(year).plusDays(ASH_WEDNESDAY)
+    fun ashWednesday(year: Int): LocalDate = easter(year).plusDays(YearAnchors.ASH_WEDNESDAY)
 
     /** Palm Sunday of the Passion of the Lord (주님 수난 성지 주일), Easter − 7 days. */
-    fun palmSunday(year: Int): LocalDate = easter(year).plusDays(PALM_SUNDAY)
+    fun palmSunday(year: Int): LocalDate = easter(year).plusDays(YearAnchors.PALM_SUNDAY)
 
     /** Good Friday (성금요일), Easter − 2 days. */
-    fun goodFriday(year: Int): LocalDate = easter(year).plusDays(GOOD_FRIDAY)
+    fun goodFriday(year: Int): LocalDate = easter(year).plusDays(YearAnchors.GOOD_FRIDAY)
 
     /** Ascension (주님 승천), transferred to Sunday in Korea: Easter + 42 days. */
-    fun ascension(year: Int): LocalDate = easter(year).plusDays(ASCENSION)
+    fun ascension(year: Int): LocalDate = easter(year).plusDays(YearAnchors.ASCENSION)
 
     /** Pentecost (성령 강림 대축일), Easter + 49 days. */
-    fun pentecost(year: Int): LocalDate = easter(year).plusDays(PENTECOST)
+    fun pentecost(year: Int): LocalDate = easter(year).plusDays(YearAnchors.PENTECOST)
+
+    /** Most Holy Trinity (삼위일체 대축일), Easter + 56 days. */
+    fun trinity(year: Int): LocalDate = easter(year).plusDays(YearAnchors.TRINITY)
 
     /** Corpus Christi (성체 성혈 대축일), transferred to Sunday in Korea: Easter + 63 days. */
-    fun corpusChristi(year: Int): LocalDate = easter(year).plusDays(CORPUS_CHRISTI)
+    fun corpusChristi(year: Int): LocalDate = easter(year).plusDays(YearAnchors.CORPUS_CHRISTI)
+
+    /** Most Sacred Heart of Jesus (예수 성심 대축일), Easter + 68 days. */
+    fun sacredHeart(year: Int): LocalDate = easter(year).plusDays(YearAnchors.SACRED_HEART)
 
     /** First Sunday of Advent (대림 제1주일): the Sunday between November 27 and December 3. */
     fun advent1(year: Int): LocalDate = dateIn(year, month = 11, day = 27).nextOrSame(DayOfWeek.SUNDAY)
 
-    /** Season and colour of [date] (docs/04 §7-4, §7-5). */
+    /** Christ the King (그리스도왕 대축일), the last Sunday of Ordinary Time: [advent1] − 7 days. */
+    fun christTheKing(year: Int): LocalDate = advent1(year).plusDays(-7)
+
+    /**
+     * Holy Family (성가정 축일): the Sunday within the Christmas octave (December 26–31); December 30 when
+     * Christmas is a Sunday and the octave has no other Sunday (docs/04 §7-3).
+     */
+    fun holyFamily(year: Int): LocalDate {
+        val christmas = dateIn(year, month = 12, day = 25)
+        return if (christmas.dayOfWeek == DayOfWeek.SUNDAY) LocalDate(year, 12, 30) else christmas.next(DayOfWeek.SUNDAY)
+    }
+
+    /**
+     * Liturgical year of [date] (docs/04 §7-7): it begins on Advent Sunday I and is named after the civil year in
+     * which it ends, so dates from [advent1] on carry the next year's number.
+     */
+    fun liturgicalYear(date: LocalDate): Int = if (date >= advent1(date.year)) date.year + 1 else date.year
+
+    /** What the calendar says about [date] (docs/04 §7-4 to §7-10). */
     fun dayOf(date: LocalDate): LiturgicalDay {
-        val daysFromEaster = easter(date.year).daysUntil(date)
-        val season = seasonOf(date, daysFromEaster)
-        val color = colorOf(season, daysFromEaster)
-        return LiturgicalDay(date, season, color, seasonColor = if (season == TRIDUUM) color else seasonColorOf(season))
+        requireSupported(date.year)
+        return resolve(YearAnchors(date.year), date)
     }
 
     /** Every day of [year], January 1 to December 31, in order: `daysIn(y)[i] == dayOf(January 1 + i)`. */
     fun daysIn(year: Int): List<LiturgicalDay> {
         requireSupported(year)
-        return (LocalDate(year, 1, 1)..LocalDate(year, 12, 31)).map(::dayOf)
+        val anchors = YearAnchors(year)
+        return (LocalDate(year, 1, 1)..LocalDate(year, 12, 31)).map { resolve(anchors, it) }
     }
 
-    private fun seasonColorOf(season: LiturgicalSeason): LiturgicalColor = when (season) {
-        ADVENT, LENT -> VIOLET
-        CHRISTMAS, EASTER -> WHITE
-        ORDINARY -> GREEN
-        TRIDUUM -> error("The Triduum has no season colour of its own")
+    private fun resolve(anchors: YearAnchors, date: LocalDate): LiturgicalDay {
+        val base = anchors.temporal(date)
+        val fromEaster = anchors.daysFromEaster(date)
+        val color = if (base.seasonColor == null) triduumColor(fromEaster) else skeletonColor(fromEaster) ?: base.seasonColor
+        val liturgicalYear = if (date >= anchors.advent1) date.year + 1 else date.year
+        return LiturgicalDay(
+            date = date,
+            season = base.season,
+            color = color,
+            seasonColor = base.seasonColor ?: color,
+            rank = base.rank,
+            temporal = base.day,
+            sundayCycle = SundayCycle.entries[(liturgicalYear + 2) % 3],
+            weekdayCycle = if (liturgicalYear % 2 == 1) WeekdayCycle.I else WeekdayCycle.II,
+            devotionMonth = DevotionMonth.of(date.month.number),
+        )
     }
 
-    /** docs/04 §7-4, whole days. January dates up to the Baptism close the Christmas season begun the year before. */
-    private fun seasonOf(date: LocalDate, daysFromEaster: Int): LiturgicalSeason = when {
-        date <= baptism(date.year) -> CHRISTMAS
-        daysFromEaster < ASH_WEDNESDAY -> ORDINARY
-        daysFromEaster < HOLY_THURSDAY -> LENT
-        daysFromEaster < 0 -> TRIDUUM
-        daysFromEaster <= PENTECOST -> EASTER
-        date < advent1(date.year) -> ORDINARY
-        date < LocalDate(date.year, 12, 25) -> ADVENT
-        else -> CHRISTMAS
+    /** Skeleton day colours of the Easter cycle (docs/04 §7-5). */
+    private fun skeletonColor(daysFromEaster: Int): LiturgicalColor? = when (daysFromEaster) {
+        YearAnchors.PALM_SUNDAY, YearAnchors.PENTECOST -> RED
+        else -> null
     }
 
-    /** docs/04 §7-5: the season's colour, except on the days of the Easter cycle that carry their own. */
-    private fun colorOf(season: LiturgicalSeason, daysFromEaster: Int): LiturgicalColor = when (season) {
-        ADVENT -> VIOLET
-        CHRISTMAS -> WHITE
-        ORDINARY -> GREEN
-        LENT -> if (daysFromEaster == PALM_SUNDAY) RED else VIOLET
-        TRIDUUM -> when (daysFromEaster) {
-            HOLY_THURSDAY -> WHITE
-            GOOD_FRIDAY -> RED
-            else -> HOLY_SATURDAY_COLOR
-        }
-        EASTER -> if (daysFromEaster == PENTECOST) RED else WHITE
+    private fun triduumColor(daysFromEaster: Int): LiturgicalColor = when (daysFromEaster) {
+        YearAnchors.HOLY_THURSDAY -> WHITE
+        YearAnchors.GOOD_FRIDAY -> RED
+        else -> HOLY_SATURDAY_COLOR
     }
 
     /**
@@ -137,15 +151,6 @@ object LiturgicalCalendar {
      * docs/04 §7-4). To be reviewed and checked against the CBCK 2026 매일미사.
      */
     private val HOLY_SATURDAY_COLOR = VIOLET
-
-    // Offsets from Easter Sunday, in days (docs/04 §7-3).
-    private const val ASH_WEDNESDAY = -46
-    private const val PALM_SUNDAY = -7
-    private const val HOLY_THURSDAY = -3
-    private const val GOOD_FRIDAY = -2
-    private const val ASCENSION = 42
-    private const val PENTECOST = 49
-    private const val CORPUS_CHRISTI = 63
 
     private fun requireSupported(year: Int) {
         require(year in supportedYears) { "Year $year is outside the supported range $supportedYears" }
