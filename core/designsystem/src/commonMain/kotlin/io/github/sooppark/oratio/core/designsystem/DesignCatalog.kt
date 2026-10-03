@@ -32,6 +32,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.component.OratioCard
+import io.github.sooppark.oratio.core.designsystem.component.OratioChip
+import io.github.sooppark.oratio.core.designsystem.component.OratioToggle
+import io.github.sooppark.oratio.core.designsystem.component.readIconLicense
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 
@@ -40,9 +44,10 @@ import kotlin.math.roundToInt
  *
  * Owns its own state and wraps its own [OratioTheme], so every toggle works without the host:
  * accent (5, with text labels), dark, high contrast, prayer scale 0.9–2.0 in 0.1 steps and the
- * U+2060 line-break fix (type specimens only). Shows neutral and accent swatches with measured
+ * U+2060 line-break fix (type specimens only). Shows every product component of the `component`
+ * package in the current theme (working toggles), neutral and accent swatches with measured
  * contrast, every type style, a line-break before/after comparison, spacing and shape samples and
- * the bundled font licences. All sample sentences are self-written placeholders.
+ * the bundled font and icon licences. All sample sentences are self-written placeholders.
  *
  * All catalog text is drawn with [OratioText], so Korean breaks only between words; the one
  * exception is the "보정 전" side of the comparison.
@@ -78,19 +83,19 @@ fun DesignCatalog(initialAccent: OratioAccent, modifier: Modifier = Modifier) {
                     verticalArrangement = Arrangement.spacedBy(theme.spacing.xs),
                 ) {
                     OratioAccent.entries.forEach { option ->
-                        AccentChip(
+                        OratioChip(
                             label = accentLabel(option),
-                            swatch = oratioColors(option, dark, highContrast).accent,
                             selected = option == accent,
                             onClick = { accent = option },
+                            swatch = oratioColors(option, dark, highContrast).accent,
                         )
                     }
                 }
 
                 SectionTitle("표시 설정")
-                ToggleRow("다크 모드 (밤 기도)", dark) { dark = it }
-                ToggleRow("고대비 모드", highContrast) { highContrast = it }
-                ToggleRow("줄바꿈 보정 (U+2060)", fixLineBreaks) { fixLineBreaks = it }
+                OratioToggle("다크 모드 (밤 기도)", dark, { dark = it })
+                OratioToggle("고대비 모드", highContrast, { highContrast = it })
+                OratioToggle("줄바꿈 보정 (U+2060)", fixLineBreaks, { fixLineBreaks = it })
                 Caption("줄바꿈 보정 토글은 타이포그래피 예문에만 적용된다. 나머지 문구는 늘 어절 단위로 줄을 바꾼다.")
                 Stepper(
                     label = "기도문 배율",
@@ -101,12 +106,13 @@ fun DesignCatalog(initialAccent: OratioAccent, modifier: Modifier = Modifier) {
                     onIncrease = { scalePercent = (scalePercent + STEP_PERCENT).coerceAtMost(MAX_PERCENT) },
                 )
 
+                ComponentShowcase()
                 NeutralSwatches()
                 AccentSets(current = accent)
                 TypeSpecimens(fixLineBreaks)
                 LineBreakComparison()
                 SpacingAndShapes()
-                FontLicenses()
+                Licenses()
             }
         }
     }
@@ -130,7 +136,7 @@ private fun Header(accent: OratioAccent, dark: Boolean, highContrast: Boolean, s
     val theme = OratioTheme
     OratioText("Oratio 디자인 카탈로그", style = theme.typography.titleLarge, modifier = Modifier.semantics { heading() })
     Caption("검증용 하네스입니다. 제품 화면이 아니며, 예문은 모두 직접 쓴 자리표시 문장입니다.")
-    Card {
+    OratioCard(Modifier.fillMaxWidth()) {
         OratioText("현재 색: ${accentLabel(accent)}", style = theme.typography.bodyLarge)
         OratioText(
             listOf(
@@ -186,7 +192,7 @@ private fun AccentSets(current: OratioAccent) {
     Caption("라이트 모드에서 accent 글자를 paperSunken 위에 쓰지 않는다 (Rose 4.45, Gold 4.32:1).")
     OratioAccent.entries.forEach { accent ->
         val c = oratioColors(accent, base.isDark, base.isHighContrast)
-        Card(Modifier.semantics(mergeDescendants = true) { }) {
+        OratioCard(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }) {
             OratioText(
                 accentLabel(accent) + if (accent == current) " (현재)" else "",
                 style = theme.typography.label,
@@ -247,7 +253,7 @@ private fun TypeSpecimens(fixLineBreaks: Boolean) {
     Caption("굵기 확인 (CMP-8542: iOS에서도 굵기 차이가 보여야 한다)")
     val serif = theme.typography.prayerBody
     val sans = theme.typography.bodyLarge
-    Card {
+    OratioCard(Modifier.fillMaxWidth()) {
         OratioText("Serif Regular 가나다 Aa 123", style = serif.copy(fontWeight = FontWeight.Normal))
         OratioText("Serif SemiBold 가나다 Aa 123", style = serif.copy(fontWeight = FontWeight.SemiBold))
         OratioText("Sans Regular 가나다 Aa 123", style = sans.copy(fontWeight = FontWeight.Normal))
@@ -269,15 +275,15 @@ private fun LineBreakComparison() {
     val style = theme.typography.prayerBody
     SectionTitle("줄바꿈 비교")
     Caption("같은 문단을 보정 전/후로 표시한다. 보정 후에는 어절(공백) 경계에서만 줄이 바뀌어야 한다.")
-    Card {
+    OratioCard(Modifier.fillMaxWidth()) {
         Caption("보정 전 (원문)")
         OratioText(ComparisonParagraph, style, keepKoreanWords = false)
     }
-    Card {
+    OratioCard(Modifier.fillMaxWidth()) {
         Caption("보정 후 (U+2060)")
         OratioText(ComparisonParagraph, style)
     }
-    Card {
+    OratioCard(Modifier.fillMaxWidth()) {
         Caption("긴 어절 (보정 후) — 한 줄보다 긴 어절이 잘리거나 넘치지 않는지 확인")
         OratioText(LongWordSample, style)
     }
@@ -315,7 +321,7 @@ private fun SpacingAndShapes() {
             }
         }
     }
-    Card {
+    OratioCard(Modifier.fillMaxWidth()) {
         OratioText("카드: medium 모양 + line 1dp 테두리, 그림자 없음", style = theme.typography.bodyMedium)
         Caption("그림자는 시트·다이얼로그에만 쓴다.")
     }
@@ -336,13 +342,15 @@ private fun SpacingBar(name: String, value: Dp) {
 }
 
 @Composable
-private fun FontLicenses() {
+private fun Licenses() {
     val theme = OratioTheme
     val lines by produceState<List<String>?>(initialValue = null) {
         value = try {
             readFontLicenses().map { license ->
                 val copyright = license.text.lineSequence().firstOrNull { "Copyright" in it || "©" in it }?.trim()
                 "${license.fontName} — OFL 1.1 · ${license.text.length}자\n${copyright.orEmpty()}"
+            } + readIconLicense().let { text ->
+                "Material Symbols 아이콘 — ${text.lineSequence().firstOrNull { it.isNotBlank() }?.trim()} · ${text.length}자"
             }
         } catch (e: CancellationException) {
             throw e
@@ -350,8 +358,8 @@ private fun FontLicenses() {
             listOf("라이선스 파일을 읽지 못했습니다: ${e.message}")
         }
     }
-    SectionTitle("폰트 라이선스 (앱과 함께 배포)")
-    Card {
+    SectionTitle("폰트·아이콘 라이선스 (앱과 함께 배포)")
+    OratioCard(Modifier.fillMaxWidth()) {
         val current = lines
         if (current == null) {
             Caption("읽는 중…")

@@ -1,0 +1,280 @@
+package io.github.sooppark.oratio.core.designsystem
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.component.EmptyState
+import io.github.sooppark.oratio.core.designsystem.component.LiturgicalDayEmphasis
+import io.github.sooppark.oratio.core.designsystem.component.LiturgicalDayHeader
+import io.github.sooppark.oratio.core.designsystem.component.OratioBottomBar
+import io.github.sooppark.oratio.core.designsystem.component.OratioBottomBarItem
+import io.github.sooppark.oratio.core.designsystem.component.OratioButton
+import io.github.sooppark.oratio.core.designsystem.component.OratioButtonVariant
+import io.github.sooppark.oratio.core.designsystem.component.OratioCard
+import io.github.sooppark.oratio.core.designsystem.component.OratioChip
+import io.github.sooppark.oratio.core.designsystem.component.OratioIcon
+import io.github.sooppark.oratio.core.designsystem.component.OratioIconImage
+import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
+import io.github.sooppark.oratio.core.designsystem.component.OratioToggle
+import io.github.sooppark.oratio.core.designsystem.component.OratioTopBar
+import io.github.sooppark.oratio.core.designsystem.component.TodayChecklistItem
+import io.github.sooppark.oratio.core.designsystem.component.liturgicalDayHeaderSpokenLabel
+
+// 컴포넌트 section of DesignCatalog: every product component (docs/03 §6) in the current theme,
+// with working state. Day names are sample data; all other strings are self-written placeholders.
+
+private class HeaderSample(
+    val name: String,
+    val seasonLabel: String,
+    val colorLabel: String,
+    val colorAccent: OratioAccent,
+    val dayLabel: String?,
+    val celebration: String? = null,
+    val rankLabel: String? = null,
+    val devotionNote: String? = null,
+    val emphasis: LiturgicalDayEmphasis = LiturgicalDayEmphasis.Ordinary,
+)
+
+private val HeaderSamples = listOf(
+    HeaderSample(
+        name = "평일 (Ordinary)",
+        seasonLabel = "연중 시기",
+        colorLabel = "녹색",
+        colorAccent = OratioAccent.Green,
+        dayLabel = "연중 제26주간 토요일",
+        devotionNote = "10월은 묵주 기도 성월입니다.",
+    ),
+    HeaderSample(
+        name = "기념일 (Celebration) — 견본은 그날의 색, 테마는 시기 색",
+        seasonLabel = "연중 시기",
+        colorLabel = "백색",
+        colorAccent = OratioAccent.Gold,
+        dayLabel = "연중 제27주간 수요일",
+        celebration = "로사리오의 성모",
+        rankLabel = "기념일",
+        emphasis = LiturgicalDayEmphasis.Celebration,
+    ),
+    HeaderSample(
+        name = "대축일 (Solemnity)",
+        seasonLabel = "연중 시기",
+        colorLabel = "홍색",
+        colorAccent = OratioAccent.Red,
+        dayLabel = "연중 제25주일",
+        celebration = "성 김대건 안드레아 사제와 성 정하상 바오로와 동료 순교자들",
+        rankLabel = "대축일",
+        emphasis = LiturgicalDayEmphasis.Solemnity,
+    ),
+)
+
+private val TabSamples = listOf(
+    OratioBottomBarItem("오늘", OratioIcon.Today),
+    OratioBottomBarItem("기도", OratioIcon.Pray),
+    OratioBottomBarItem("함께", OratioIcon.Together),
+    OratioBottomBarItem("나", OratioIcon.Me),
+)
+
+private val NoInsets = WindowInsets(0.dp)
+
+@Composable
+internal fun ComponentShowcase() {
+    SectionTitle("컴포넌트")
+    Caption("제품 화면이 쓰는 컴포넌트를 현재 테마로 보여 준다. 체크·토글·칩·탭·버튼은 실제로 동작한다.")
+    TopBarSample()
+    HeaderSamples.forEach { HeaderSampleView(it) }
+    ChecklistSample()
+    ButtonSample()
+    ToggleSample()
+    ChipSample()
+    CardSample()
+    EmptyStateSample()
+    BottomBarSample()
+    IconSample()
+}
+
+/** A component name caption above [content], optionally framed with a line border. */
+@Composable
+private fun Specimen(name: String, framed: Boolean = false, content: @Composable () -> Unit) {
+    val theme = OratioTheme
+    Column(Modifier.fillMaxWidth().padding(top = theme.spacing.xs), verticalArrangement = Arrangement.spacedBy(theme.spacing.xxs)) {
+        Caption(name)
+        if (framed) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .border(OratioElevation.CardBorder, theme.colors.line, theme.shapes.medium)
+                    .clip(theme.shapes.medium),
+            ) { content() }
+        } else {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun TopBarSample() {
+    var backCount by rememberSaveable { mutableStateOf(0) }
+    Specimen("OratioTopBar — 뒤로 누른 횟수 $backCount", framed = true) {
+        OratioTopBar(title = "기도 기록", onBack = { backCount++ }, showDivider = true, windowInsets = NoInsets)
+    }
+}
+
+@Composable
+private fun HeaderSampleView(sample: HeaderSample) {
+    val spoken = liturgicalDayHeaderSpokenLabel(sample.seasonLabel, sample.colorLabel, sample.dayLabel, sample.celebration, sample.rankLabel)
+    Specimen("LiturgicalDayHeader · ${sample.name}") {
+        LiturgicalDayHeader(
+            seasonLabel = sample.seasonLabel,
+            colorLabel = sample.colorLabel,
+            colorAccent = sample.colorAccent,
+            dayLabel = sample.dayLabel,
+            celebration = sample.celebration,
+            rankLabel = sample.rankLabel,
+            devotionNote = sample.devotionNote,
+            emphasis = sample.emphasis,
+        )
+        Caption("낭독: $spoken")
+    }
+}
+
+@Composable
+private fun ChecklistSample() {
+    var angelus by rememberSaveable { mutableStateOf(false) }
+    var rosary by rememberSaveable { mutableStateOf(true) }
+    Specimen("TodayChecklistItem — 미완료 / 완료 / 비활성") {
+        OratioCard(Modifier.fillMaxWidth()) {
+            TodayChecklistItem("삼종기도", angelus, { angelus = it }, timeLabel = "정오")
+            TodayChecklistItem("묵주기도", rosary, { rosary = it }, detail = "오늘은 환희의 신비")
+            TodayChecklistItem("저녁 성찰", checked = false, onCheckedChange = {}, detail = "비활성 예시", enabled = false)
+        }
+    }
+}
+
+@Composable
+private fun ButtonSample() {
+    val theme = OratioTheme
+    var lastPressed by rememberSaveable { mutableStateOf("없음") }
+    Specimen("OratioButton — 마지막으로 누른 버튼: $lastPressed") {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(theme.spacing.xs),
+        ) {
+            OratioButton("기도 시작하기", { lastPressed = "Primary" })
+            OratioButton(
+                text = "매일미사",
+                onClick = { lastPressed = "Secondary" },
+                variant = OratioButtonVariant.Secondary,
+                trailingIcon = OratioIcon.OpenExternal,
+                onClickLabel = "공식 앱이나 웹에서 열기",
+            )
+            OratioButton("나중에 할게요", { lastPressed = "Text" }, variant = OratioButtonVariant.Text)
+            OratioButton("비활성", {}, enabled = false)
+            OratioButton("비활성", {}, variant = OratioButtonVariant.Secondary, enabled = false)
+        }
+    }
+}
+
+@Composable
+private fun ToggleSample() {
+    var reminders by rememberSaveable { mutableStateOf(true) }
+    Specimen("OratioToggle — 켜짐·꺼짐을 글자로도 표시") {
+        OratioToggle("기도 알림", reminders, { reminders = it }, description = "정한 시간에 조용히 알려 드립니다.")
+        OratioToggle("비활성 예시", checked = false, onCheckedChange = {}, enabled = false)
+    }
+}
+
+@Composable
+private fun ChipSample() {
+    val theme = OratioTheme
+    var mode by rememberSaveable { mutableStateOf("시스템 설정") }
+    var picked by remember { mutableStateOf(setOf("삼종기도")) }
+    Specimen("OratioChip — 하나 고르기(RadioButton) / 여러 개 고르기(Checkbox)") {
+        FlowRow(
+            modifier = Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(theme.spacing.xs),
+        ) {
+            listOf("시스템 설정", "라이트", "다크").forEach { option ->
+                OratioChip(option, selected = option == mode, onClick = { mode = option })
+            }
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(theme.spacing.xs),
+        ) {
+            listOf("삼종기도", "묵주기도", "저녁 성찰").forEach { option ->
+                OratioChip(
+                    label = option,
+                    selected = option in picked,
+                    onClick = { picked = if (option in picked) picked - option else picked + option },
+                    role = Role.Checkbox,
+                )
+            }
+            OratioChip("비활성", selected = false, onClick = {}, enabled = false)
+        }
+    }
+}
+
+@Composable
+private fun CardSample() {
+    val theme = OratioTheme
+    Specimen("OratioSectionHeader · OratioCard") {
+        OratioSectionHeader("오늘의 기도", supporting = "새벽 3시까지는 어제 기도로 기록돼요")
+        OratioCard(Modifier.fillMaxWidth()) {
+            OratioText("이달의 기도", theme.typography.titleMedium)
+            OratioText("한 달 동안 마음에 품을 기도를 이름으로만 안내하는 카드 예시입니다.", theme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun EmptyStateSample() {
+    Specimen("EmptyState", framed = true) {
+        EmptyState(
+            title = "아직 고른 기도가 없어요",
+            message = "나 탭에서 매일 바칠 기도를 골라 볼까요?",
+            action = { OratioButton("기도 고르기", {}, variant = OratioButtonVariant.Secondary) },
+        )
+    }
+}
+
+@Composable
+private fun BottomBarSample() {
+    var selected by rememberSaveable { mutableStateOf(0) }
+    Specimen("OratioBottomBar — 선택: ${TabSamples[selected].label}", framed = true) {
+        OratioBottomBar(TabSamples, selectedIndex = selected, onSelect = { selected = it }, windowInsets = NoInsets)
+    }
+}
+
+@Composable
+private fun IconSample() {
+    val theme = OratioTheme
+    Specimen("OratioIcon — Material Symbols (Apache-2.0)") {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(theme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(theme.spacing.xs),
+        ) {
+            OratioIcon.entries.forEach { icon ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    OratioIconImage(icon, contentDescription = null)
+                    Caption(icon.name)
+                }
+            }
+        }
+    }
+}
