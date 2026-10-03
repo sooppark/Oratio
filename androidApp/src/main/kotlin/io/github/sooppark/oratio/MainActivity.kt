@@ -12,10 +12,10 @@ import androidx.activity.enableEdgeToEdge
  * Hosts [App] with the process-wide graph from [OratioApplication]. Edge to edge, with transparent
  * system bars over the paper that App() paints behind them. The first bar style follows the system
  * dark setting (covering the frames before App() has read the settings); from then on App()'s
- * SystemBarsEffect keeps the bar icons in the resolved app theme.
+ * SystemBarsEffect keeps the bar icons in the resolved app theme (나 › 화면 모드).
  *
- * Limitation (until the catalog is no longer the root screen): the catalog's own dark toggle is
- * state inside DesignCatalog and does not reach the system bars.
+ * Back is handled inside App() (Navigation 3) until 오늘's root; there it falls through to the
+ * system, which moves the task to the background.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

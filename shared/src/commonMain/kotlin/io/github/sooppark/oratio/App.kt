@@ -5,17 +5,19 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sooppark.oratio.app.AppGraph
+import io.github.sooppark.oratio.app.AppShell
+import io.github.sooppark.oratio.app.LocalThemeAccent
 import io.github.sooppark.oratio.app.SystemBarsEffect
+import io.github.sooppark.oratio.app.rememberReduceMotion
 import io.github.sooppark.oratio.app.resolveTheme
 import io.github.sooppark.oratio.core.data.settings.AppSettings
-import io.github.sooppark.oratio.core.designsystem.DesignCatalog
 import io.github.sooppark.oratio.core.designsystem.OratioAccent
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.oratioColors
@@ -29,7 +31,7 @@ import io.github.sooppark.oratio.core.liturgy.LiturgicalCalendar
  * and applies it to the system bars. Until the settings are read (a few milliseconds) only the
  * paper colour of the system theme is drawn, so a saved dark theme never flashes light.
  *
- * Content for now: the design catalog (a verification harness) in the resolved accent.
+ * Content: the 4-tab shell ([AppShell]).
  */
 @Composable
 fun App(graph: AppGraph) {
@@ -55,6 +57,7 @@ private fun ThemedApp(graph: AppGraph, settings: AppSettings, systemDark: Boolea
 
     val calendarDay = remember(today.calendarDate) { LiturgicalCalendar.dayOf(today.calendarDate) }
     val theme = resolveTheme(settings, calendarDay, systemDark)
+    val reduceMotion = rememberReduceMotion()
     SystemBarsEffect(settings.themeMode, theme.darkTheme)
 
     OratioTheme(
@@ -62,12 +65,11 @@ private fun ThemedApp(graph: AppGraph, settings: AppSettings, systemDark: Boolea
         darkTheme = theme.darkTheme,
         highContrast = theme.highContrast,
         prayerScale = theme.prayerScale,
+        reduceMotion = reduceMotion,
     ) {
-        Box(Modifier.fillMaxSize().background(OratioTheme.colors.paper)) {
-            // The catalog keeps its own theme state, started from the system setting: keyed on the
-            // resolved dark flag so it restarts in the theme the bars now use (docs/06 §3-9).
-            key(theme.darkTheme) {
-                DesignCatalog(initialAccent = theme.accent)
+        CompositionLocalProvider(LocalThemeAccent provides theme.accent) {
+            Box(Modifier.fillMaxSize().background(OratioTheme.colors.paper)) {
+                AppShell(graph, reduceMotion)
             }
         }
     }
