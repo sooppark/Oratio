@@ -225,7 +225,7 @@ private fun ChipSample() {
                     role = Role.Checkbox,
                 )
             }
-            OratioChip("비활성", selected = false, onClick = {}, enabled = false)
+            OratioChip("비활성", selected = false, onClick = {}, enabled = false, role = Role.Checkbox)
         }
     }
 }

@@ -345,18 +345,19 @@ private fun SpacingBar(name: String, value: Dp) {
 private fun Licenses() {
     val theme = OratioTheme
     val lines by produceState<List<String>?>(initialValue = null) {
-        value = try {
+        // Each source is read on its own, so one missing file never hides the others.
+        val fonts = readOrReport("글꼴") {
             readFontLicenses().map { license ->
                 val copyright = license.text.lineSequence().firstOrNull { "Copyright" in it || "©" in it }?.trim()
                 "${license.fontName} — OFL 1.1 · ${license.text.length}자\n${copyright.orEmpty()}"
-            } + readIconLicense().let { text ->
-                "Material Symbols 아이콘 — ${text.lineSequence().firstOrNull { it.isNotBlank() }?.trim()} · ${text.length}자"
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            listOf("라이선스 파일을 읽지 못했습니다: ${e.message}")
         }
+        val icons = readOrReport("아이콘") {
+            readIconLicense().let { text ->
+                listOf("Material Symbols 아이콘 — ${text.lineSequence().firstOrNull { it.isNotBlank() }?.trim()} · ${text.length}자")
+            }
+        }
+        value = fonts + icons
     }
     SectionTitle("폰트·아이콘 라이선스 (앱과 함께 배포)")
     OratioCard(Modifier.fillMaxWidth()) {
@@ -369,3 +370,10 @@ private fun Licenses() {
     }
 }
 
+private suspend fun readOrReport(what: String, read: suspend () -> List<String>): List<String> = try {
+    read()
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    listOf("$what 라이선스 파일을 읽지 못했습니다: ${e.message}")
+}

@@ -76,8 +76,9 @@ fun LiturgicalDayHeader(
     val celebrationName = celebration?.takeIf { it.isNotBlank() }
     val day = dayLabel?.takeIf { it.isNotBlank() }
     val celebrationIsTitle = emphasis != LiturgicalDayEmphasis.Ordinary && celebrationName != null
-    val title = if (celebrationIsTitle) celebrationName else day ?: seasonLabel
-    val secondLine = if (celebrationIsTitle) day else celebrationName
+    // The season already sits on the first line, so it is never repeated as the title.
+    val title = if (celebrationIsTitle) celebrationName else day ?: celebrationName
+    val secondLine = if (celebrationIsTitle || day == null) day else celebrationName
     val titleStyle = if (celebrationIsTitle && emphasis == LiturgicalDayEmphasis.Solemnity) {
         // prayerDisplay at 1.0×: the header is UI text, so the in-app prayer scale does not apply (§4-3).
         typography.prayerDisplay.copy(fontSize = 28.sp, lineHeight = 40.sp)
@@ -118,7 +119,7 @@ fun LiturgicalDayHeader(
                     )
                 }
             }
-            OratioText(title, titleStyle)
+            title?.let { OratioText(it, titleStyle) }
             secondLine?.let {
                 OratioText(it, if (celebrationIsTitle) typography.bodyMedium else typography.bodyLarge, color = colors.inkMuted)
             }
