@@ -79,6 +79,20 @@ class KoreanLiturgicalTextTest {
     }
 
     @Test
+    fun marianMemorialsOfTheProperOfTimeKeepTheWeekdayLine() {
+        // DayTitle.secondary: the two Marian memorials of the Proper of Time keep the weekday line, like a saint's day.
+        // The other Proper of Time celebrations (solemnities, Ash Wednesday, …) have none (2026-04-05 above).
+        assertTitle(
+            "2026-05-25",
+            DayTitle("교회의 어머니 복되신 동정 마리아 기념일", "연중 제8주간 월요일", emptyList()),
+        )
+        assertTitle(
+            "2026-06-13", // Anthony of Padua is left out (docs/07 §F-3), so no note either
+            DayTitle("티 없으신 성모 성심 기념일", "연중 제10주간 토요일", emptyList()),
+        )
+    }
+
+    @Test
     fun notesCarryCommemorationsAndVotives() {
         assertTitle("2026-02-23", DayTitle("사순 제1주간 월요일", null, listOf("성 폴리카르포 주교 순교자 기념")))
         assertTitle("2026-02-17", DayTitle("연중 제6주간 화요일", null, listOf("설 기원 미사")))
