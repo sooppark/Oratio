@@ -1,10 +1,61 @@
-# Oratio POC — 작업 체크리스트
+# Oratio — 작업 체크리스트
+
+# P0 1단계 — 앱 기반 + F1 오늘 (진행 중)
+
+- 기준 계획: `~/.claude/plans/spicy-wishing-rainbow.md` (2026-10-03 승인). 설계 근거는 계획의 §1 결정 사항.
+- 범위: 앱 기반(core:data, 내비게이션 4탭, 설정·테마 상태, 시스템 바, 공식 앱 연결) + **F1 오늘**(docs/02 §8-2).
+  성인력은 대축일·축일·의무 기념일까지(선택 기념일은 P1).
+
+## 브랜치·PR 구성 (경로를 나눠 병렬 개발 → 스택 PR)
+| 브랜치 | PR 대상 | 내용 |
+|---|---|---|
+| `build/p0-catalog` (B0) | `main` | 버전 카탈로그(Nav3·Lifecycle·Room 3·KSP·DataStore·serialization·coroutines·ui-test), 루트 플러그인, 이 체크리스트 |
+| `feat/liturgy-p0` (A) | B0 | 전례력 엔진 P0: 등급·이동, 시간 전례·성인력(대축일·축일·의무 기념일)·한국 고유, 음력 명절, 한국어 포매터, docs/07 검수 문서 |
+| `feat/ds-components` (C) | A | 디자인 시스템 컴포넌트(헤더·체크리스트 항목·하단 탭·상단 바·버튼·토글·칩·카드·빈 화면·아이콘) |
+| `feat/app-foundation` (B) | C | core:data(설정·기록·기도일·TodayProvider), AppGraph, Nav3 4탭 쉘, 나 v0, 시스템 바, 공식 앱 연결 |
+| `feat/today-f1` (D) | B | 오늘 화면, 테마 규칙(rank), docs/08 F1 검증 기록 |
+
+병합 순서: B0 → A → C → B → D (squash 병합 시 다음 브랜치를 main 위로 다시 쌓는다)
+
+## 체크리스트
+### B0. 빌드 카탈로그
+- [x] 라이브러리·플러그인 추가, 좌표 실재 확인(Maven Central·Google Maven), `./gradlew help` 통과
+
+### A. 전례력 엔진 P0
+- [ ] 등급(UNLY 59)·시간 전례 위치(TemporalDay)·주간·독서 주기·성월
+- [ ] 시간 전례 19 + 보편 전례력 P0(약 97) + 한국 고유(9/20 대축일, 5/29 기념일, 12/8, 7/5 신심 미사)
+- [ ] 우선순위·이동(UNLY 60) + 경계 사례 테스트, sweep, 충돌 골든 목록
+- [ ] 음력 명절 표 2020–2050(생성기 + 표)
+- [ ] 한국어 포매터 + docs/07 검수 문서(자동 생성) + 출시 게이트 테스트
+
+### C. 디자인 시스템 컴포넌트
+- [ ] 아이콘, LiturgicalDayHeader, TodayChecklistItem, OratioBottomBar, OratioTopBar, OratioButton, OratioToggle, OratioChip, OratioCard, OratioSectionHeader, EmptyState
+- [ ] 카탈로그 '컴포넌트' 섹션, iOS UI 시맨틱스 테스트
+
+### B. 앱 기반
+- [ ] Room 3 + KSP 스파이크(실패 시 Room 2.8.5)
+- [ ] core:data: 설정(DataStore), 체크 기록(Room), PrayerDay, TodayProvider
+- [ ] AppGraph, resolveTheme, SystemBarsEffect, OfficialLinkLauncher
+- [ ] Nav3 4탭 쉘, 기도·함께 빈 화면, 나 v0(체크리스트 항목·테마 모드·색 고정·개발자 메뉴)
+- [ ] scripts/test-counts.sh
+
+### D. F1 오늘
+- [ ] TodayViewModel·buildTodayUiState, 오늘 화면(헤더·성월·체크리스트·바로가기)
+- [ ] 테마 규칙(rank) 반영, 날짜별 테마 테스트
+- [ ] 양 플랫폼 기기 확인 → docs/08, 사용자 스크린샷 확인
+
+## 리뷰
+(D 단계에서 작성)
+
+---
+
+# (완료) 골격 단계 — 문서 + 빌드되는 KMP 골격 (2026-10-03, PR #1~#6)
 
 - 기준 계획: `~/.claude/plans/spicy-wishing-rainbow.md` 6장(실행 단계)·7장(검증)
 - 이번 범위: **문서 + 빌드되는 KMP 골격**(디자인 토큰·테마·검증용 카탈로그). 제품 화면(P0 F1~F8)은 다음 단계.
 - 패키지·번들 ID: `io.github.sooppark.oratio` (첫 스토어 업로드 전까지 변경 가능)
 
-## 브랜치·PR 구성 (리뷰 편의를 위해 스택 구조)
+### 브랜치·PR 구성 (리뷰 편의를 위해 스택 구조)
 | 브랜치 | PR 대상 | 내용 |
 |---|---|---|
 | `docs/poc-plan` | `main` | docs/01~05 (리서치, 제품, 디자인 시스템, 아키텍처, CBCK 신청서 초안) — **PR #1 병합(squash, 2026-10-02)** |
@@ -16,7 +67,7 @@
 
 병합 순서: docs/sync-skeleton(아무 때나) / liturgy → designsystem → integration (#1·#2 squash 병합 후 스택을 main 위로 다시 쌓음)
 
-## 체크리스트
+### 체크리스트
 ### 1. 준비
 - [x] 브랜치·워크트리 생성
 - [x] 이 체크리스트 작성
@@ -84,7 +135,7 @@
 - [ ] 두 플랫폼 스크린샷을 사용자에게 보여 확인받기(계획 §7 완료 기준)
 - [ ] iOS 스크린 리더 사람 확인(위 항목) 또는 사용자의 명시적 면제(계획 §7 완료 기준)
 
-## 리뷰
+### 리뷰
 ### 한 일 (`feat/skeleton-integration`)
 - `App()`이 오늘 날짜(`kotlin.time.Clock` → 시스템 시간대 → `LocalDate`)로 전례일을 구하고, 그 전례색의 accent로 `DesignCatalog`를 연다.
   매핑(`toOratioAccent`, 백색 → Gold)과 `themeAccent(day, pinned)`는 `shared`에만 있고 core 모듈은 서로 모른다.
