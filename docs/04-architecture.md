@@ -16,7 +16,7 @@
 | iOS | 최소 16.0 | 잠금화면 위젯(iOS 16+) 대비 | CMP 1.11부터 iOS 최소 14, iosX64 타깃 제거 |
 
 - iOS 타깃: `iosArm64`, `iosSimulatorArm64` (iosX64 없음).
-- KSP 2.3.12는 Room을 넣을 때 추가한다.
+- KSP 2.3.12는 core:data의 Room 3 컴파일러에 쓴다(타깃별 `kspAndroid`·`kspJvm`·`kspIosArm64`·`kspIosSimulatorArm64`, §2-1).
 
 CMP 1.8.0(2025-05, iOS Stable) 이후 주요 변화 (리서치 ③)
 | 버전 | 내용 |
@@ -50,9 +50,11 @@ Oratio/
 ├─ androidApp/          com.android.application — MainActivity, Manifest
 ├─ iosApp/              Xcode 프로젝트 (Gradle 모듈 아님) — SwiftUI 진입점 → MainViewController
 ├─ shared/              KMP — App(graph) 루트, iOS 프레임워크 산출
-│   ├─ app/             AppGraph(직접 작성한 DI)·DebugControls·resolveTheme·SystemBarsEffect. 추후 쉘·내비게이션
+│   ├─ app/             AppGraph(직접 작성한 DI)·DebugControls·resolveTheme·SystemBarsEffect·AppShell(4탭 쉘)
+│   │   └─ navigation/  AppKey(NavKey)·TopLevelTab·TabNavigator(탭별 백스택 규칙)
 │   ├─ platform/        공식 앱·웹 바로가기(OfficialLinkLauncher + 순수 함수 launchPlan)
-│   └─ feature/…        기능 화면(F1부터, 패키지 단위 — 기능별 모듈은 1인 개발에 과하다)
+│   └─ feature/…        기능 화면(패키지 단위 — 기능별 모듈은 1인 개발에 과하다): me/(나 v0·라이선스·카탈로그 화면),
+│                       placeholder/(기도·함께 빈 상태, F1 전까지의 오늘), today/(F1)
 ├─ core/designsystem/   KMP — 토큰, OratioTheme, 폰트(composeResources), 카탈로그 화면
 ├─ core/liturgy/        KMP(순수 Kotlin, UI 의존 없음, JVM 타깃 포함) — 전례 시기·전례색 엔진
 ├─ core/data/           KMP(Compose 없음, JVM 타깃 포함) — 설정(DataStore)·기도 기록(Room 3)·기도일·TodayProvider
@@ -97,7 +99,34 @@ internal val iosAppGraph: AppGraph by lazy { … }  // iosMain — 디버그 = P
 ```
 - **Koin 대신 직접 작성**: 의존성이 6개 남짓이라 라이브러리가 줄이는 코드보다 늘리는 의존이 크다. 연결 오류가 컴파일 오류로 잡히고, 리플렉션·시작 비용이 없으며, §3 최소 의존 원칙에 맞는다. F4 즈음이나 의존성이 15개를 넘으면 Koin 4.2.2를 다시 검토한다.
 - 그래프는 프로세스당 하나다(DataStore는 파일당 인스턴스 하나만 허용). Android는 Application이, iOS는 lazy 싱글턴이 갖는다.
-- `DebugControls`(디버그 빌드 전용): 오프셋 시계와 프리셋("오늘 02:59:30", "2026-04-05 02:59:30", "2026-05-24 23:59:30"). iOS 시뮬레이터는 기기 시계를 바꿀 수 없어서 앱의 "지금"을 옮겨 날짜 전환을 확인한다. 메모리에만 있어 앱을 다시 켜면 실제 시각으로 돌아온다.
+- `DebugControls`(디버그 빌드 전용): 오프셋 시계와 프리셋("오늘 02:59:30", "2026-04-05 02:59:30", "2026-05-24 23:59:30"). iOS 시뮬레이터는 기기 시계를 바꿀 수 없어서 앱의 "지금"을 옮겨 날짜 전환을 확인한다. 메모리에만 있어 앱을 다시 켜면 실제 시각으로 돌아온다. 화면에서는 나 › 개발자에서 고른다.
+
+### 2-5. 앱 쉘과 내비게이션 (shared `app/`, Navigation 3)
+```kotlin
+@Serializable internal sealed interface AppKey : NavKey      // TodayKey·PrayKey·TogetherKey·MeKey·DesignCatalogKey·LicensesKey (data object)
+internal val appSavedStateConfiguration                      // polymorphic(NavKey::class) { subclassesOfSealed<AppKey>() }
+internal enum class TopLevelTab(label, icon, root)           // TODAY("오늘") · PRAY("기도") · TOGETHER("함께") · ME("나"), HOME = TODAY
+internal class TabNavigator(stacks: Map<TopLevelTab, MutableList<NavKey>>, selectedTab: MutableState<TopLevelTab>)
+    // selectedTab · select(tab) · push(key) · back(): Boolean · visibleKeys — 순수 규칙, 단위 테스트
+@Composable internal fun rememberTabNavigator(): TabNavigator                 // 탭마다 rememberNavBackStack(appSavedStateConfiguration, root)
+@Composable internal fun TabNavigator.rememberVisibleEntries(provider): List<NavEntry<NavKey>>
+@Composable internal fun AppShell(graph: AppGraph, reduceMotion: Boolean)   // Column { NavDisplay(weight 1); OratioBottomBar }
+internal fun appEntryProvider(graph, navigator): (NavKey) -> NavEntry<NavKey> // 키 → 화면 (entryProvider DSL)
+```
+- **규칙**(`TabNavigator`): 탭마다 루트에서 시작하는 백스택을 갖고, 비지 않는다. 화면에는 오늘 스택 위에 선택한 탭의 스택을 이어 붙여 보여 준다(Navigation 3 "multiple back stacks" 레시피).
+  - 탭 전환은 각 탭의 스택·스크롤·ViewModel을 그대로 둔다. 선택된 탭을 다시 누르면 그 탭의 루트로 돌아간다.
+  - 뒤로: 탭 안에서 한 단계 → 다른 탭의 루트면 오늘로 → 오늘 루트면 `false`(NavDisplay가 뒤로를 받지 않으므로 시스템이 처리: Android는 앱을 백그라운드로). iOS는 왼쪽 가장자리 스와이프가 같은 뒤로다(시뮬레이터 확인).
+  - `push(key)`: 선택된 탭에 연다. 탭 루트 키면 그 탭으로 전환. 같은 키는 스택마다 한 번만(이미 있으면 그 화면까지 돌아감). 같은 비루트 키를 오늘과 다른 탭 스택에 동시에 두지 않는다(둘 다 화면 목록에 올라간다).
+- **상태 저장**: 탭 스택은 `rememberNavBackStack(appSavedStateConfiguration, …)`(kotlinx-serialization, iOS는 리플렉션이 없어 sealed 하위 타입 등록), 선택 탭은 이름으로 `rememberSaveable`. Android 설정 변경·프로세스 종료 후 복원 확인(나 › 디자인 카탈로그와 스크롤까지). iOS는 앱을 다시 켜면 오늘에서 시작한다.
+- **데코레이터**: 탭마다 `rememberSaveableStateHolderNavEntryDecorator()` + `rememberViewModelStoreNavEntryDecorator()`를 `rememberDecoratedNavEntries`로 매 구성마다 적용한다 → 보이지 않는 탭도 상태·ViewModel을 유지하고, 팝된 항목의 ViewModel은 정리된다.
+- **화면 추가 방법**: `AppKey`에 `@Serializable data object`(인자가 있으면 `data class`)를 더하고 `appEntryProvider`에 `entry<Key> { … }` 한 줄을 넣는다. 상태가 있는 화면은 항목 범위의 ViewModel을 **명시적 initializer**로 만든다: `viewModel { SomeViewModel(graph.settings, …) }`(iOS에는 리플렉션 기본 팩토리가 없다). 내비게이션은 `navigator.push(key)`·`navigator.select(tab)`·`navigator.back()`을 콜백으로 넘긴다. F1 오늘 화면은 `entry<TodayKey> { TodayPlaceholder(graph) }`를 바꾼다.
+- **인셋**: 하단 바가 내비게이션 바(iOS 홈 인디케이터)를 패딩하므로 NavDisplay에서는 아래쪽 `navigationBars`를 소비한다. 상태 표시줄은 각 화면이 패딩한다(OratioTopBar, 오늘은 직접).
+- **전환**: 모든 이동(뒤로·예측 뒤로 포함) 200ms 크로스페이드(`OratioMotion.DURATION_MIN_MILLIS`). 시스템 '동작 줄이기'(Android: 애니메이션 삭제 = animator 배율 0, iOS: Reduce Motion)면 전환 없음. 같은 값을 `OratioTheme(reduceMotion)`에도 넘겨 테마 색 전환도 즉시 바뀐다. 앱 복귀 때 다시 읽는다(`rememberReduceMotion()`, expect/actual).
+- **화면**: 기도·함께 = `EmptyState`(초대 문구 + 오늘/나로 가는 버튼). 오늘 = F1 전까지 `feature/placeholder/TodayPlaceholder`(시기·색 헤더). 나 = §2-6. 디자인 카탈로그 = `OratioTopBar("디자인 카탈로그", 뒤로)` + `DesignCatalog`(앱의 현재 accent로 시작, `LocalThemeAccent`).
+
+### 2-6. 나 v0 (shared `feature/me/`)
+- `MeViewModel(settings, debug)` — 상태는 `meUiState(AppSettings)` 순수 매핑(단위 테스트), 변경은 모두 `SettingsRepository.update { … }`(원자적, 정규화) → 저장된 값이 다시 흘러와 화면·테마·오늘 체크리스트가 재시작 없이 바뀐다.
+- 구성: 오늘의 기도(체크리스트 5항목 토글 — `enabledChecklist`, 삼종기도에는 부활 시기 안내), 화면 모드 칩(시스템 설정·라이트·다크), 테마 색 칩(자동 + 녹색·자색·장미색·금색·홍색, 견본 + 텍스트), "다른 설정은 곧 추가됩니다" 안내, 앱 정보(오픈소스 라이선스: 번들 폰트 OFL·아이콘 Apache-2.0 원문), 디버그 빌드에만 개발자(디자인 카탈로그, 시계 프리셋과 1초마다 갱신되는 "앱 시각 · 기도일" 상태 줄, 실제 시각으로).
 
 ---
 
@@ -112,6 +141,9 @@ internal val iosAppGraph: AppGraph by lazy { … }  // iosMain — 디버그 = P
 | DataStore Preferences 1.2.1 (+ kotlinx-serialization-protobuf 1.11.0 고정, serialization BOM) | P0 앱 기반 (core:data) | 설정(§6-2) |
 | lifecycle-runtime-compose 2.11.0 | P0 앱 기반 (shared) | `collectAsStateWithLifecycle`(앱이 백그라운드면 시계 정지), `LifecycleResumeEffect`(복귀 시 갱신) |
 | activity-compose 1.13.0 (shared androidMain) | P0 앱 기반 | `LocalActivity` + `enableEdgeToEdge`(SystemBarsEffect) |
+| navigation3-ui 1.1.2 (JetBrains; navigation3-runtime 1.1.7) | P0 앱 쉘 (shared) | 4탭 쉘·탭별 백스택(§2-5) |
+| lifecycle-viewmodel-compose · lifecycle-viewmodel-navigation3 2.11.0 | P0 앱 쉘 (shared) | 화면 ViewModel, 백스택 항목 범위 ViewModelStore |
+| kotlinx-serialization-core 1.11.0 + serialization 플러그인 (shared) | P0 앱 쉘 | `@Serializable` NavKey 저장·복원. 테스트에만 serialization-json(NavKey JSON 왕복) |
 
 - DI 라이브러리는 넣지 않는다(§2-4).
 
@@ -126,12 +158,12 @@ internal val iosAppGraph: AppGraph by lazy { … }  // iosMain — 디버그 = P
 ## 4. 기능 구현 때 추가할 라이브러리 (선정과 채택 현황)
 | 라이브러리 | 버전 | 용도 | 메모 (리서치 ③ / 채택 결과) |
 |---|---|---|---|
-| Navigation 3 (JetBrains) | 1.1.2 | 내비게이션 | iOS는 reflection 불가 → SavedStateConfiguration에 polymorphic NavKey 등록. Google androidx.navigation3 1.2.0 ui는 Android 전용. 4탭 쉘(P0 B2)에서 채택 |
-| Lifecycle ViewModel | 2.11.0 | 화면 상태 | lifecycle-viewmodel-navigation3 2.11.0. lifecycle-runtime-compose는 앱 기반에서 채택(§3) |
+| Navigation 3 (JetBrains) | **1.1.2 채택** | 내비게이션 | iOS는 reflection 불가 → SavedStateConfiguration에 polymorphic NavKey 등록(`subclassesOfSealed<AppKey>()`). Google androidx.navigation3 1.2.0 ui는 Android 전용. 4탭 쉘(§2-5) |
+| Lifecycle ViewModel | **2.11.0 채택** | 화면 상태 | lifecycle-viewmodel-compose + lifecycle-viewmodel-navigation3(항목 범위 ViewModelStore). lifecycle-runtime-compose는 앱 기반에서 채택(§3) |
 | Koin | 4.2.2 | DI | **보류** — 직접 작성한 AppGraph(§2-4). 대안 Metro 1.4.5(컴파일러 플러그인, Kotlin 버전 민감) |
 | Room 3 + sqlite-bundled | **3.0.3 채택** (androidx.room3, + sqlite-bundled 2.7.1, KSP 2.3.12) | 기도 기록 | 2026-09 stable KMP 계열. 패키지 `androidx.room3`, KSP 전용, DAO는 suspend/Flow만. API 모양은 Room 2.7 KMP와 같다(`Room.databaseBuilder(name, factory)`, `setDriver`, `setQueryCoroutineContext`, `@ConstructedBy`). **스파이크 통과(2026-10-03)**: 4개 타깃 KSP·컴파일, iOS 시뮬레이터 프레임워크 링크, configuration cache 재사용, jvm·iOS 시뮬레이터 DAO 테스트. 그래서 대체안 Room 2.8.5(androidx.room)는 쓰지 않았다. 대안 SQLDelight 2.4.0 |
-| DataStore Preferences | **1.2.1 채택** | 설정 | KMP에서는 Preferences만. protobuf 1.7.3과 (iOS에서) json 1.7.3을 끌고 오므로 protobuf를 1.11.0으로 고정하고 serialization BOM으로 정렬했다. 테스트는 임시 디렉터리의 실제 파일로 한다 — 카탈로그의 okio-fakefilesystem 3.9.1은 kotlinx-datetime 0.7+에서 사라진 `kotlinx.datetime.Clock`에 묶여 있어 `NoSuchMethodError`. 대안 multiplatform-settings 1.3.0(App Group 공유 쉬움, 약 22개월 무릴리스) |
-| kotlinx-serialization | 1.11.0 | 콘텐츠 JSON, NavKey | |
+| DataStore Preferences | **1.2.1 채택** | 설정 | KMP에서는 Preferences만. protobuf 1.7.3과 (iOS에서) json 1.7.3을 끌고 오므로 protobuf를 1.11.0으로 고정하고 serialization BOM으로 정렬했다. 테스트는 임시 디렉터리의 실제 파일로 한다 — okio-fakefilesystem 3.9.1은 kotlinx-datetime 0.7+에서 사라진 `kotlinx.datetime.Clock`에 묶여 있어 `NoSuchMethodError`라 쓰지 않고, 버전 카탈로그에서도 뺐다. 대안 multiplatform-settings 1.3.0(App Group 공유 쉬움, 약 22개월 무릴리스) |
+| kotlinx-serialization | 1.11.0 | 콘텐츠 JSON, NavKey | core와 플러그인은 NavKey에 채택(§3). json은 콘텐츠 JSON 때 |
 | Alarmee | 2.7.1 | 반복 로컬 알림 | Apache-2.0, 반복 알림 지원. KMPNotifier 2.0.0은 단발 예약만 |
 | Glance | 1.2.0 | Android 위젯 | Android 전용 |
 | supabase-kt | — | 영적 예물 | 버전은 F4 구현 때 확정 |
@@ -223,7 +255,8 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 - **시스템 바**: `@Composable expect fun SystemBarsEffect(themeMode, darkTheme)`
   - Android: `LocalActivity` → `enableEdgeToEdge(SystemBarStyle.dark/light(TRANSPARENT…))`를 darkTheme가 바뀔 때마다 다시 호출. MainActivity의 첫 호출(시스템 설정 기준)이 그 전 프레임을 맡는다.
   - iOS: 한 프레임 뒤 `view.window.overrideUserInterfaceStyle` 설정. SYSTEM이면 unspecified로 둔다 — override가 있으면 `isSystemInDarkTheme()`가 기기 설정 대신 override 값을 돌려주기 때문이다. 상태 표시줄은 창의 스타일을 따른다.
-  - 골격의 남은 문제(docs/06 §6-1: 앱 안 테마 ↔ 시스템 바)를 앱 설정 기준으로 해소한다. 카탈로그 안의 다크 토글은 카탈로그 자체 상태라 여전히 바에 닿지 않는다(카탈로그가 루트 화면에서 빠지면 해당 없음).
+  - 골격의 남은 문제(docs/06 §6-1: 앱 안 테마 ↔ 시스템 바)를 앱 설정 기준으로 해소한다. **확인(2026-10-03)**: 앱 모드 3 × 시스템 2를 Android 13 에뮬레이터와 iOS 18.5 시뮬레이터에서 모두 확인 — 상태 표시줄·내비게이션 바(iOS 홈 인디케이터) 아이콘이 종이 위에서 읽힌다. iOS에서 라이트/다크 → 시스템 설정으로 돌아오면 override가 풀려 기기 설정을 다시 따른다.
+  - 디자인 카탈로그(나 › 개발자)는 자체 테마 상태를 갖는 검증 하네스다. 다크 토글 등은 카탈로그 안에만 적용되고 바에 닿지 않으며, 처음 다크 여부는 `isSystemInDarkTheme()`를 따른다 — Android에서 앱 모드가 시스템과 다르면(예: 라이트 기기에서 다크) 카탈로그는 라이트로 시작한다(iOS는 창 override가 `isSystemInDarkTheme()`에 반영되므로 앱 모드로 시작할 것으로 보이나 미확인).
 
 ### 5-6. TTS (P1, 라이선스 확인 후)
 - Android `TextToSpeech`(Locale.KOREAN), iOS `AVSpeechSynthesizer`(ko-KR), 또는 TextToSpeechKt 3.0.0.
