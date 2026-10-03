@@ -88,7 +88,21 @@ object LiturgicalCalendar {
     fun dayOf(date: LocalDate): LiturgicalDay {
         val daysFromEaster = easter(date.year).daysUntil(date)
         val season = seasonOf(date, daysFromEaster)
-        return LiturgicalDay(date, season, colorOf(season, daysFromEaster))
+        val color = colorOf(season, daysFromEaster)
+        return LiturgicalDay(date, season, color, seasonColor = if (season == TRIDUUM) color else seasonColorOf(season))
+    }
+
+    /** Every day of [year], January 1 to December 31, in order: `daysIn(y)[i] == dayOf(January 1 + i)`. */
+    fun daysIn(year: Int): List<LiturgicalDay> {
+        requireSupported(year)
+        return (LocalDate(year, 1, 1)..LocalDate(year, 12, 31)).map(::dayOf)
+    }
+
+    private fun seasonColorOf(season: LiturgicalSeason): LiturgicalColor = when (season) {
+        ADVENT, LENT -> VIOLET
+        CHRISTMAS, EASTER -> WHITE
+        ORDINARY -> GREEN
+        TRIDUUM -> error("The Triduum has no season colour of its own")
     }
 
     /** docs/04 §7-4, whole days. January dates up to the Baptism close the Christmas season begun the year before. */

@@ -136,30 +136,41 @@ class SeasonBoundaryTest {
     }
 
     @Test
-    fun everyDayFollowsTheSkeletonColorRules() {
+    fun everyDayFollowsTheSkeletonSeasonColorRules() {
+        // Migrated from the skeleton's colour sweep: the season colour keeps the skeleton rules, and the day's
+        // colour is the celebration's colour when there is one, else the season colour.
         val seasonColor = mapOf(ADVENT to VIOLET, LENT to VIOLET, CHRISTMAS to WHITE, EASTER to WHITE, ORDINARY to GREEN)
         for (year in LiturgicalCalendar.supportedYears) {
-            val days = daysOf(year).map(LiturgicalCalendar::dayOf)
-            assertTrue(days.none { it.color == ROSE }, "$year: ROSE is never emitted")
+            val days = LiturgicalCalendar.daysIn(year)
+            assertTrue(days.none { it.color == ROSE || it.seasonColor == ROSE }, "$year: ROSE is never emitted")
 
-            val redDays = days.filter { it.color == RED }.map { it.date }
-            val expectedRed = with(LiturgicalCalendar) { listOf(palmSunday(year), goodFriday(year), pentecost(year)) }
-            assertEquals(expectedRed, redDays, "$year: red days")
-
-            assertEquals(listOf(WHITE, RED, VIOLET), days.filter { it.season == TRIDUUM }.map { it.color }, "$year: Triduum")
+            assertEquals(listOf(WHITE, RED, VIOLET), days.filter { it.season == TRIDUUM }.map { it.seasonColor }, "$year: Triduum")
 
             for (day in days) {
-                if (day.season == TRIDUUM || day.date in redDays) continue
-                assertEquals(seasonColor.getValue(day.season), day.color, "dayOf(${day.date})")
+                if (day.season == TRIDUUM) {
+                    assertEquals(day.color, day.seasonColor, "Triduum has no season colour of its own: ${day.date}")
+                } else {
+                    assertEquals(seasonColor.getValue(day.season), day.seasonColor, "seasonColor of ${day.date}")
+                }
             }
+        }
+    }
+
+    @Test
+    fun theEasterCycleKeepsItsRedDays() {
+        // The skeleton's red days, now carried by the days' own celebrations (Palm Sunday, Good Friday, Pentecost).
+        for (year in LiturgicalCalendar.supportedYears) {
+            val days = LiturgicalCalendar.daysIn(year)
+            val expectedRed = with(LiturgicalCalendar) { listOf(palmSunday(year), goodFriday(year), pentecost(year)) }
+            for (red in expectedRed) assertEquals(RED, days[red.dayOfYear - 1].color, "$year: color of $red")
         }
     }
 
     /** Run-length encoding of the seasons of [year]: (season, number of consecutive days). */
     private fun seasonRuns(year: Int): List<Pair<LiturgicalSeason, Int>> {
         val runs = mutableListOf<Pair<LiturgicalSeason, Int>>()
-        for (day in daysOf(year)) {
-            val season = LiturgicalCalendar.dayOf(day).season
+        for (day in LiturgicalCalendar.daysIn(year)) {
+            val season = day.season
             val last = runs.lastOrNull()
             if (last?.first == season) runs[runs.lastIndex] = season to last.second + 1 else runs += season to 1
         }

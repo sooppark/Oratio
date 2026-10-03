@@ -13,9 +13,12 @@ import kotlinx.datetime.LocalDate
  * @property season the liturgical season the date falls in.
  * @property color the colour of the day's liturgy, shown in the header. The theme accent is decided
  *   by `shared` (docs/04 §7-5) and may differ from it once memorials are added.
+ * @property seasonColor the colour of the [season] (docs/04 §7-5): violet in Advent and Lent, white at Christmas
+ *   and Easter, green in Ordinary Time. The Triduum has no season colour of its own, so it equals [color] there.
  */
 data class LiturgicalDay(
     val date: LocalDate,
     val season: LiturgicalSeason,
     val color: LiturgicalColor,
+    val seasonColor: LiturgicalColor = color,
 )

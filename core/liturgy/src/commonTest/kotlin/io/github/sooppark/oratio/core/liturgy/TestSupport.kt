@@ -16,8 +16,14 @@ internal fun LocalDate.minusDays(days: Int): LocalDate = minus(days, DateTimeUni
 /** Every date of [year], January 1 to December 31. */
 internal fun daysOf(year: Int): Iterable<LocalDate> = LocalDate(year, 1, 1)..LocalDate(year, 12, 31)
 
+/**
+ * Checks the season and the day's colour (header colour) of [date]. Only these two properties: the day carries
+ * more (rank, celebration, cycles, …), which the dedicated tests check.
+ */
 internal fun assertDay(date: LocalDate, season: LiturgicalSeason, color: LiturgicalColor) {
-    assertEquals(LiturgicalDay(date, season, color), LiturgicalCalendar.dayOf(date), "dayOf($date)")
+    val day = LiturgicalCalendar.dayOf(date)
+    assertEquals(date, day.date, "dayOf($date).date")
+    assertEquals(season to color, day.season to day.color, "dayOf($date): (season, color)")
 }
 
 internal fun assertDay(iso: String, season: LiturgicalSeason, color: LiturgicalColor) {
