@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Package visibility (Android 11+): lets the 매일미사·가톨릭성경 shortcuts see whether the official apps are installed. -->
+    <queries>
+        <package android:name="pk.catholic.missa" />
+        <package android:name="kr.or.catholic.bible" />
+    </queries>
+
+    <!-- allowBackup: Auto Backup includes prayer records and settings (privacy decision kept open, docs/04 §6-3). -->
     <application
+        android:name=".OratioApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
