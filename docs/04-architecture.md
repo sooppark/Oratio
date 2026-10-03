@@ -670,7 +670,7 @@ fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 - 각 케이스에 출처(CBCK 페이지 URL)와 대조한 날짜를 주석으로 남긴다.
   - 주석 형식(`core/liturgy` 테스트): `// [cbck] <축일> — https://missa.cbck.or.kr/DailyMissa/yyyymmdd, not yet compared`. 사람이 그 페이지를 대조하면 `not yet compared`를 `compared YYYY-MM-DD`(대조한 날)로 바꾼다.
   - 다른 태그: `[derived]` 규칙 + 날짜 계산, `[practice]` 로마의 지난 해 처리, `[oracle] LitCal agrees (checked 2026-10-03)`, `[provisional]` 임시 규칙.
-  - 현황(2026-10-03): CBCK 픽스처는 모두 `not yet compared`다(2026·2027 링크 60곳). 리서치 ③이 CBCK 발표와 일치한다고 보고했을 뿐, 사람이 매일미사 일자별 페이지와 대조한 케이스는 아직 없다.
+  - 현황(2026-10-03): CBCK 픽스처는 모두 `not yet compared`다(2026·2027 링크 61곳 — 일자 페이지 `DailyMissa/yyyymmdd` 60곳, 연간 전례력 `Liturgy/2026` 1곳). 리서치 ③이 CBCK 발표와 일치한다고 보고했을 뿐, 사람이 매일미사 일자별 페이지와 대조한 케이스는 아직 없다.
 - 보편 전례력은 romcal·LitCal을 테스트 오라클로 쓰되, 한국 고유 규칙(공현·승천·성체 성혈 주일 이동, 9/20, 12/8, 7/5, 5/29, 설·한가위)은 CBCK만 정답으로 한다.
 - 용어집이 최신이 아니므로 특별 주일 등은 연도별 발표를 우선한다.
 - 지도 신부 감수 결과(시기 경계 단순화, 성토요일 색, 4일 주기 순서 등)는 확정되면 테스트에 반영한다.
@@ -714,7 +714,7 @@ fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 - **카탈로그**(`CatalogIntegrityTest`): id마다 행 하나, 행 수(시간 전례 19, 보편 대축일 7·위령 1·축일 24·의무 기념일 67, 한국 패치 2), 2/29 없음, 순위 유도, GIRM 346 색.
 - **오라클**(2026-10-03, 개발 시점에만): romcal 3.0.0-dev.140 — 보편 고정 99행 날짜·등급·색 일치. LitCal 5.7(주일 이동 설정, 25개 연도 9,131일) — 차이는 한국 고유(22일), 성모 성심 겹침(9일, LitCal은 둘 다 선택), 재의 수요일 다음 목–토 기념일(LitCal 유지), 2057·2068 이동, 2008 교회의 어머니, LitCal 데이터(마리아 막달레나 기념일·9/20 백색). 상세는 [07](07-liturgical-calendar-review.md) A-5.
 - **검수 문서**(`ReviewDocTest`, jvm): docs/07 생성 구간이 카탈로그·한국어 이름과 같은지. 갱신 `-Poratio.updateReviewDoc=true`. 엔진 파일이 `ko`를 import하지 않는지도 검사.
-- **출시 게이트**(`ReleaseGateTest`, jvm): `./gradlew :core:liturgy:jvmTest -Poratio.releaseGate=true` — 미검수 한국어 문자열(현재 171개)이나 2026·2027 `not yet compared` 픽스처(현재 60곳)가 있으면 실패. 기본 실행에서는 건너뛴다.
+- **출시 게이트**(`ReleaseGateTest`, jvm): `./gradlew :core:liturgy:jvmTest -Poratio.releaseGate=true` — 미검수 한국어 문자열(현재 171개)이나 2026·2027 CBCK 링크(`DailyMissa/…`·`Liturgy/…` 둘 다)에 `not yet compared`가 남은 줄(현재 61곳)이 있으면 실패. 기본 실행에서는 건너뛰고, 링크 형식 판정만 늘 검사한다.
 - **성능**: iOS 시뮬레이터 테스트 약 10초(sweep 메시지는 실패할 때만 만든다).
 
 ---

@@ -31,7 +31,7 @@
 ### A-4. 출시 게이트
 - `./gradlew :core:liturgy:jvmTest -Poratio.releaseGate=true` 는 다음 중 하나라도 있으면 실패한다.
   - `Review.Compared`가 아닌 이름·제목 형식·어휘(출시되는 P0 항목 전체)
-  - 2026·2027 매일미사 링크에 `not yet compared`가 남은 테스트 픽스처
+  - 2026·2027 CBCK 링크(일자 페이지 `DailyMissa/yyyymmdd`, 연간 전례력 `Liturgy/yyyy`)에 `not yet compared`가 남은 테스트 픽스처(2026-10-03 현재 61곳)
 - 개발·베타 빌드는 초안을 그대로 보여 준다. 출시 직전까지 대조가 끝나지 않은 기념일은 카탈로그의 `Tier.HELD`로 내려 표시하지 않는 대안이 있다(열린 질문 F-9).
 
 ### A-5. 기계 대조 기록 (보편 전례력만, 2026-10-03)
