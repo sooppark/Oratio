@@ -29,7 +29,9 @@ import io.github.sooppark.oratio.core.liturgy.LiturgicalCalendar
  * Reads the saved settings, keeps "today" current through [AppGraph]'s TodayProvider (midnight,
  * the prayer-day boundary, time zone changes, returning to the app), resolves the theme from both
  * and applies it to the system bars. Until the settings are read (a few milliseconds) only the
- * paper colour of the system theme is drawn, so a saved dark theme never flashes light.
+ * paper colour of the system theme is drawn, so content never renders in the wrong theme. When the
+ * saved theme differs from the system's, that first paper frame (and the platform window background
+ * before it) still shows the system theme's colour briefly — an accepted start-up flash (docs/04).
  *
  * Content: the 4-tab shell ([AppShell]).
  */

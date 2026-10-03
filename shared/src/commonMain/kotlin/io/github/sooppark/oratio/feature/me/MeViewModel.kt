@@ -9,6 +9,8 @@ import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.settings.PinnedAccent
 import io.github.sooppark.oratio.core.data.settings.SettingsRepository
 import io.github.sooppark.oratio.core.data.settings.ThemeMode
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,7 +25,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * State and actions of the 나 screen (settings v0).
@@ -80,7 +81,17 @@ internal class MeViewModel(
     }
 
     private fun update(transform: (AppSettings) -> AppSettings) {
-        viewModelScope.launch { settings.update(transform) }
+        viewModelScope.launch {
+            // A failed write (e.g. disk full) must not crash the app. The screen observes the stored
+            // settings, so it simply keeps showing the value that is actually saved.
+            try {
+                settings.update(transform)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Nothing to roll back: the stored value is unchanged and already on screen.
+            }
+        }
     }
 
     private companion object {
