@@ -280,6 +280,36 @@ class PrecedenceTest {
         assertEquals(null, LiturgicalCalendar.observedDate(CelebrationId.VISITATION, 2026))
     }
 
+    // ---- Votive and devotional Masses (V1–V2) ----
+
+    @Test
+    fun lunarVotivesAreOfferedOnDaysBelowSolemnities() {
+        // V1 [provisional] votives are offered on days of level >= 5 (GIRM 374 analogy); docs/07 §F.
+        assertEquals(listOf(VotiveMassId.SEOLLAL), day("2023-01-22").votiveMasses.map { it.id }) // OT Sunday
+        assertEquals(LiturgicalRank.SUNDAY, day("2023-01-22").rank)
+        assertEquals(listOf(VotiveMassId.CHUSEOK), day("2023-09-29").votiveMasses.map { it.id }) // Archangels (feast)
+        assertCelebration("2023-09-29", CelebrationId.ARCHANGELS)
+        assertCelebration("2032-02-11", CelebrationId.ASH_WEDNESDAY) // 설 2032 is Ash Wednesday
+        assertEquals(emptyList(), day("2032-02-11").votiveMasses, "no votive on Ash Wednesday")
+    }
+
+    @Test
+    fun july5IsADevotionalMassAndNeverASolemnity() {
+        // V2 docs/04 §7-9 (2019 CBCK decision) — [cbck] 한국 성직자들의 수호자 성 김대건 안드레아 사제 순교자 신심 미사 —
+        // https://missa.cbck.or.kr/DailyMissa/20260705, not yet compared. Header on a Sunday: [provisional], docs/07 §F.
+        for (iso in listOf("2026-07-05", "2037-07-05", "2027-07-05")) {
+            val d = day(iso)
+            assertEquals(null, d.celebration, iso)
+            assertEquals(
+                listOf(VotiveMass(VotiveMassId.ANDREW_KIM_TAEGON_DEVOTIONAL, VotiveKind.DEVOTIONAL, RED)),
+                d.votiveMasses, iso,
+            )
+            assertEquals(GREEN, d.color, "$iso keeps the day's colour")
+        }
+        assertEquals(LiturgicalRank.SUNDAY, day("2026-07-05").rank)
+        assertEquals(LiturgicalRank.WEEKDAY, day("2027-07-05").rank)
+    }
+
     // ---- observedDate ----
 
     @Test

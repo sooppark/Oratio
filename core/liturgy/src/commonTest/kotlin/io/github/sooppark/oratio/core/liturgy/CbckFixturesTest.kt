@@ -28,6 +28,18 @@ class CbckFixturesTest {
     }
 
     @Test
+    fun votiveAndDevotionalMasses2026() {
+        // [cbck] 설 [백] (기원 미사) — https://missa.cbck.or.kr/DailyMissa/20260217, not yet compared
+        assertEquals(listOf(VotiveMass(VotiveMassId.SEOLLAL, VotiveKind.OPTIONAL_VOTIVE, WHITE)), day("2026-02-17").votiveMasses)
+        // [cbck] 한가위 [백] (수확 감사 미사) — https://missa.cbck.or.kr/DailyMissa/20260925, not yet compared
+        assertEquals(listOf(VotiveMass(VotiveMassId.CHUSEOK, VotiveKind.OPTIONAL_VOTIVE, WHITE)), day("2026-09-25").votiveMasses)
+        // [cbck] 한국 성직자들의 수호자 성 김대건 안드레아 사제 순교자 신심 미사 [홍] (대축일 아님) —
+        // https://missa.cbck.or.kr/DailyMissa/20260705, not yet compared
+        expect("2026-07-05", null, LiturgicalRank.SUNDAY, GREEN, theme = GREEN)
+        assertEquals(listOf(VotiveMass(VotiveMassId.ANDREW_KIM_TAEGON_DEVOTIONAL, VotiveKind.DEVOTIONAL, RED)), day("2026-07-05").votiveMasses)
+    }
+
+    @Test
     fun movableSolemnitiesAndFeasts2026() {
         // [cbck] 지극히 거룩하신 삼위일체 대축일 — https://missa.cbck.or.kr/DailyMissa/20260531, not yet compared (Visitation omitted)
         expect("2026-05-31", TRINITY, LiturgicalRank.SOLEMNITY, WHITE, theme = WHITE)

@@ -2,14 +2,21 @@ package io.github.sooppark.oratio.core.liturgy.internal
 
 import io.github.sooppark.oratio.core.liturgy.CelebrationId
 import io.github.sooppark.oratio.core.liturgy.DevotionMonth
+import io.github.sooppark.oratio.core.liturgy.LiturgicalColor
 import io.github.sooppark.oratio.core.liturgy.LiturgicalDay
+import io.github.sooppark.oratio.core.liturgy.LiturgicalRank
 import io.github.sooppark.oratio.core.liturgy.LiturgicalSeason
 import io.github.sooppark.oratio.core.liturgy.SundayCycle
+import io.github.sooppark.oratio.core.liturgy.VotiveKind
+import io.github.sooppark.oratio.core.liturgy.VotiveMass
+import io.github.sooppark.oratio.core.liturgy.VotiveMassId
 import io.github.sooppark.oratio.core.liturgy.WeekdayCycle
 import io.github.sooppark.oratio.core.liturgy.data.CalendarEntry
 import io.github.sooppark.oratio.core.liturgy.data.Catalog
+import io.github.sooppark.oratio.core.liturgy.data.LunarHolidayTable
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
 import kotlinx.datetime.number
 
 /**
@@ -111,8 +118,29 @@ internal class YearContext(val year: Int, private val catalog: Catalog = Catalog
             sundayCycle = SundayCycle.entries[(liturgicalYear + 2) % 3],
             weekdayCycle = if (liturgicalYear % 2 == 1) WeekdayCycle.I else WeekdayCycle.II,
             devotionMonth = DevotionMonth.of(date.month.number),
+            votiveMasses = votiveMasses(date, resolution.rank),
         )
     }
+
+    /**
+     * 설·한가위 votive Masses are offered on days of level >= 5 ([provisional]: GIRM 374 analogy — no votive on
+     * solemnities, Ash Wednesday, Holy Week, the Triduum, the Easter octave or privileged Sundays; docs/07 §F).
+     * 7/5 is a devotional Mass every year (2019 CBCK decision, docs/04 §7-9); it never becomes a solemnity.
+     */
+    private fun votiveMasses(date: LocalDate, rank: LiturgicalRank): List<VotiveMass> {
+        val lunar = when (date) {
+            seollal -> VotiveMass(VotiveMassId.SEOLLAL, VotiveKind.OPTIONAL_VOTIVE, LiturgicalColor.WHITE)
+            chuseok -> VotiveMass(VotiveMassId.CHUSEOK, VotiveKind.OPTIONAL_VOTIVE, LiturgicalColor.WHITE)
+            else -> null
+        }?.takeIf { rank.level >= VOTIVE_MIN_LEVEL }
+        val devotional = if (date.month == Month.JULY && date.day == 5) ANDREW_KIM_TAEGON_DEVOTIONAL else null
+        return listOfNotNull(lunar, devotional)
+    }
+
+    private val seollal: LocalDate? = LunarHolidayTable.seollal.getOrNull(year - LunarHolidayTable.years.first)
+        ?.takeIf { year in LunarHolidayTable.years }
+    private val chuseok: LocalDate? = LunarHolidayTable.chuseok.getOrNull(year - LunarHolidayTable.years.first)
+        ?.takeIf { year in LunarHolidayTable.years }
 
     /** The date [id] is kept on this year (as the celebration or a commemoration), after transfer; null if omitted. */
     fun observedDate(id: CelebrationId): LocalDate? {
@@ -126,5 +154,10 @@ internal class YearContext(val year: Int, private val catalog: Catalog = Catalog
 
     private companion object {
         const val MAX_SHIFT = 31
+
+        /** Lowest precedence level (numerically) on which a lunar votive Mass is offered. */
+        const val VOTIVE_MIN_LEVEL = 5
+
+        val ANDREW_KIM_TAEGON_DEVOTIONAL = VotiveMass(VotiveMassId.ANDREW_KIM_TAEGON_DEVOTIONAL, VotiveKind.DEVOTIONAL, LiturgicalColor.RED)
     }
 }

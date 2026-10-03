@@ -1,5 +1,6 @@
 package io.github.sooppark.oratio.core.liturgy
 
+import io.github.sooppark.oratio.core.liturgy.data.LunarHolidayTable
 import io.github.sooppark.oratio.core.liturgy.internal.YearAnchors
 import io.github.sooppark.oratio.core.liturgy.internal.YearContext
 import kotlinx.datetime.DateTimeUnit
@@ -24,6 +25,12 @@ object LiturgicalCalendar {
      * for every Gregorian year from 1583 on. Widening the range is an API change, so it needs a test update.
      */
     val supportedYears: IntRange = 1583..4099
+
+    /**
+     * Years for which 설·한가위 are known (the bundled lunar table, tools/lunar). Outside them [dayOf] emits no
+     * 설/한가위 votive Mass; the UI can tell the user the table ends.
+     */
+    val lunarHolidayYears: IntRange get() = LunarHolidayTable.years
 
     /** Easter Sunday (부활 대축일), Gregorian computus of Meeus/Jones/Butcher (docs/04 §7-2). */
     fun easter(year: Int): LocalDate {

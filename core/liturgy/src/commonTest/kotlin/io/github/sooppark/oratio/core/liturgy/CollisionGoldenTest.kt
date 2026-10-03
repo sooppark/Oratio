@@ -19,6 +19,11 @@ import kotlin.test.assertEquals
 class CollisionGoldenTest {
 
     @Test
+    fun lunarCollisions2020To2050MatchTheGoldenList() {
+        assertEquals(LUNAR_GOLDEN, lunarCollisions(LiturgicalCalendar.lunarHolidayYears))
+    }
+
+    @Test
     fun collisions2000To2100MatchTheGoldenList() {
         val actual = collisions(2000..2100)
         assertEquals(GOLDEN.size, actual.size, "number of collisions")
@@ -61,6 +66,45 @@ class CollisionGoldenTest {
                 lines.sortedWith(compareBy({ it.first }, { it.second })).forEach { add(it.second) }
             }
         }
+
+        /**
+         * 설·한가위 that fall on a Sunday or a day of level <= 8: `date key on what (RANK) kept|suppressed`.
+         * Suppressed below level 5 ([provisional], docs/07 §F).
+         */
+        internal fun lunarCollisions(years: IntRange): List<String> = buildList {
+            val table = io.github.sooppark.oratio.core.liturgy.data.LunarHolidayTable
+            for (year in years) {
+                val i = year - table.years.first
+                for ((id, date) in listOf(VotiveMassId.SEOLLAL to table.seollal[i], VotiveMassId.CHUSEOK to table.chuseok[i])) {
+                    val day = LiturgicalCalendar.dayOf(date)
+                    if (day.rank.level > LiturgicalRank.PROPER_FEAST.level) continue
+                    val on = day.celebration?.id?.key ?: day.temporal!!::class.simpleName
+                    val kept = day.votiveMasses.any { it.id == id }
+                    add("$date ${id.key} on $on (${day.rank}) ${if (kept) "kept" else "suppressed"}")
+                }
+            }
+        }
+
+        private val LUNAR_GOLDEN: List<String> = listOf(
+            "2020-01-25 seollal on conversion_of_saint_paul_the_apostle (FEAST) kept",
+            "2021-09-21 chuseok on matthew_apostle (FEAST) kept",
+            "2023-01-22 seollal on Ordinary (SUNDAY) kept",
+            "2023-09-29 chuseok on michael_gabriel_and_raphael_archangels (FEAST) kept",
+            "2027-02-07 seollal on Ordinary (SUNDAY) kept",
+            "2030-02-03 seollal on Ordinary (SUNDAY) kept",
+            "2032-02-11 seollal on ash_wednesday (PRINCIPAL) suppressed",
+            "2032-09-19 chuseok on Ordinary (SUNDAY) kept",
+            "2033-09-08 chuseok on nativity_of_the_blessed_virgin_mary (FEAST) kept",
+            "2034-02-19 seollal on Ordinary (SUNDAY) kept",
+            "2035-09-16 chuseok on Ordinary (SUNDAY) kept",
+            "2037-02-15 seollal on Ordinary (SUNDAY) kept",
+            "2039-10-02 chuseok on Ordinary (SUNDAY) kept",
+            "2040-02-12 seollal on Ordinary (SUNDAY) kept",
+            "2040-09-21 chuseok on matthew_apostle (FEAST) kept",
+            "2042-09-28 chuseok on Ordinary (SUNDAY) kept",
+            "2049-02-02 seollal on presentation_of_the_lord (FEAST_OF_THE_LORD) kept",
+            "2050-01-23 seollal on Ordinary (SUNDAY) kept",
+        )
 
         private val GOLDEN: List<String> = listOf(
             "2000-01-02 basil_the_great_and_gregory_nazianzen_bishops (MEMORIAL) omitted | epiphany_of_the_lord",

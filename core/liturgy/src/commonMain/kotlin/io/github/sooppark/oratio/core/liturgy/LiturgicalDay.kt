@@ -27,6 +27,8 @@ import kotlinx.datetime.LocalDate
  * @property sundayCycle Sunday lectionary cycle of the liturgical year the date belongs to. Always set by the engine.
  * @property weekdayCycle weekday lectionary cycle of that liturgical year. Always set by the engine.
  * @property devotionMonth devotion month of the civil month (text only, docs/04 §7-10), or null.
+ * @property votiveMasses votive or devotional Masses of the day (설·한가위 from the lunar table, 7/5). They never
+ *   replace the day's celebration or colours.
  */
 data class LiturgicalDay(
     val date: LocalDate,
@@ -41,6 +43,7 @@ data class LiturgicalDay(
     val sundayCycle: SundayCycle? = null,
     val weekdayCycle: WeekdayCycle? = null,
     val devotionMonth: DevotionMonth? = null,
+    val votiveMasses: List<VotiveMass> = emptyList(),
 ) {
     /** Week number of the [temporal] day, or null where weeks are not numbered (see [TemporalDay.week]). */
     val week: Int? get() = temporal?.week
