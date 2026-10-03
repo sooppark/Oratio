@@ -41,8 +41,8 @@ import io.github.sooppark.oratio.feature.me.DesignCatalogScreen
 import io.github.sooppark.oratio.feature.me.LicensesScreen
 import io.github.sooppark.oratio.feature.me.MeRoute
 import io.github.sooppark.oratio.feature.placeholder.PrayPlaceholder
-import io.github.sooppark.oratio.feature.placeholder.TodayPlaceholder
 import io.github.sooppark.oratio.feature.placeholder.TogetherPlaceholder
+import io.github.sooppark.oratio.feature.today.TodayRoute
 
 /**
  * The 4-tab shell (docs/02 §7): the current screen above the [OratioBottomBar].
@@ -92,8 +92,7 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
  * screens as callbacks into [navigator].
  */
 internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey) -> NavEntry<NavKey> = entryProvider {
-    // F1 Today (feature/today) replaces this placeholder.
-    entry<TodayKey> { TodayPlaceholder(graph) }
+    entry<TodayKey> { TodayRoute(graph, onOpenMe = { navigator.select(TopLevelTab.ME) }) }
     entry<PrayKey> { PrayPlaceholder(onOpenToday = { navigator.select(TopLevelTab.TODAY) }) }
     entry<TogetherKey> { TogetherPlaceholder(onOpenMe = { navigator.select(TopLevelTab.ME) }) }
     entry<MeKey> {
