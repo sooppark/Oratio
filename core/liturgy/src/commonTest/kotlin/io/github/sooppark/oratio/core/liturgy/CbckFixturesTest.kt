@@ -21,7 +21,7 @@ class CbckFixturesTest {
         expect("2026-09-20", KOREAN_MARTYRS, LiturgicalRank.PROPER_SOLEMNITY, RED, theme = RED)
         // [cbck] 복자 윤지충 바오로와 동료 순교자들 기념일 — https://missa.cbck.or.kr/DailyMissa/20260529, not yet compared
         expect("2026-05-29", PAUL_YUN_JI_CHUNG_AND_COMPANIONS, LiturgicalRank.PROPER_MEMORIAL, RED, theme = GREEN)
-        // [cbck] 한국 교회의 수호자 원죄 없이 잉태되신 복되신 동정 마리아 대축일 — https://missa.cbck.or.kr/DailyMissa/20261208, not yet compared
+        // [cbck] 한국 교회의 수호자, 원죄 없이 잉태되신 복되신 동정 마리아 대축일 — https://missa.cbck.or.kr/DailyMissa/20261208, not yet compared
         expect("2026-12-08", IMMACULATE_CONCEPTION, LiturgicalRank.SOLEMNITY, WHITE, theme = WHITE)
         // [cbck] 2024 대림 제2주일과 겹쳐 12/9로 — https://missa.cbck.or.kr/DailyMissa/20241209, not yet compared
         expect("2024-12-09", IMMACULATE_CONCEPTION, LiturgicalRank.SOLEMNITY, WHITE, theme = WHITE, transferredFrom = "2024-12-08")
