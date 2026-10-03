@@ -458,7 +458,7 @@ rank = winner?.rank ?: base 순위;  color = winner?.color ?: seasonColor
 **임시 규칙** (근거가 없거나 한국 결정이 필요한 것 — [07](07-liturgical-calendar-review.md) §F)
 | 규칙 | 지금 값 |
 |---|---|
-| 같은 날 시간 전례 성모 기념일(성모 성심·교회의 어머니)과 다른 의무 기념일 | 성모 기념일(T1/T2). LitCal은 성모 성심의 경우 둘 다 선택 |
+| 같은 날 시간 전례 성모 기념일(성모 성심·교회의 어머니)과 다른 의무 기념일 | 성모 기념일(T1/T2). 교회의 어머니는 경신성사성 2018-03-24 알림 그대로. 성모 성심은 Prot. 2671/98/L 알림(둘 다 선택, LitCal이 따름)과 2018 알림(성모 우선, 성모 성심을 같은 예로 듦)이 엇갈려 임시([07](07-liturgical-calendar-review.md) §F-3) |
 | 성체 성혈(주일)·예수 성심과 겹치는 6/24·6/29 (2057, 2068) | 6/23, 6/28 (선례 없음) |
 | 설·한가위 기원 미사 | 순위 5단계 이하(5–13)인 날만 제시(GIRM 374 유추). 2032 설 = 재의 수요일 → 제시 안 함 |
 | 7/5 신심 미사 | 매년 `votiveMasses`에 넣고, 그날 전례(주일 포함)는 그대로 |
@@ -712,7 +712,7 @@ fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 - **충돌 골든**(`CollisionGoldenTest`): 2000–2100의 대축일 이동, 평범한 주일이 아닌 것에 밀린 축일·대축일, 다른 전례일에 밀린 기념일 425건 + 2020–2050 설·한가위가 주일·축일 이상과 겹친 18건(2032 설 = 재의 수요일 → 제외).
 - **키 스냅샷**(`CelebrationKeysTest`): `CelebrationId.key`·`VotiveMassId.key`는 추가만 된다.
 - **카탈로그**(`CatalogIntegrityTest`): id마다 행 하나, 행 수(시간 전례 19, 보편 대축일 7·위령 1·축일 24·의무 기념일 67, 한국 패치 2), 2/29 없음, 순위 유도, GIRM 346 색.
-- **오라클**(2026-10-03, 개발 시점에만): romcal 3.0.0-dev.140 — 보편 고정 99행 날짜·등급·색 일치. LitCal 5.7(주일 이동 설정, 25개 연도 9,131일) — 차이는 한국 고유(22일), 성모 성심 겹침(9일, LitCal은 둘 다 선택), 재의 수요일 다음 목–토 기념일(LitCal 유지), 2057·2068 이동, 2008 교회의 어머니, LitCal 데이터(마리아 막달레나 기념일·9/20 백색). 상세는 [07](07-liturgical-calendar-review.md) A-5.
+- **오라클**(2026-10-03, 개발 시점에만): romcal 3.0.0-dev.140 — 보편 고정 99행 날짜·등급·색 일치. LitCal 5.7(주일 이동 설정, 25개 연도 9,131일) — 날마다 그날 지내는 전례일(LitCal은 등급 3 이상 최고 행, 엔진은 `celebration`)을 비교해 42일이 다르다(같은 날 먼저 받은 응답으로는 44일): 한국 고유 22, 성모 성심 겹침 7(LitCal은 둘 다 선택), 재의 수요일 다음 목–토 기념일 8(LitCal 유지), 2057·2068 이동 4(먼저 받은 응답 6), 2008 교회의 어머니 1. 색 차이는 예수 성심(LitCal 홍, 엔진 백 — 엔진이 맞다), 성토요일(LitCal 부활 성야 백, 엔진 임시 자), 9/20(LitCal 백). 마리아 막달레나는 LitCal에 아직 기념일. 상세는 [07](07-liturgical-calendar-review.md) A-5.
 - **검수 문서**(`ReviewDocTest`, jvm): docs/07 생성 구간이 카탈로그·한국어 이름과 같은지. 갱신 `-Poratio.updateReviewDoc=true`. 엔진 파일이 `ko`를 import하지 않는지도 검사.
 - **출시 게이트**(`ReleaseGateTest`, jvm): `./gradlew :core:liturgy:jvmTest -Poratio.releaseGate=true` — 미검수 한국어 문자열(현재 171개)이나 2026·2027 CBCK 링크(`DailyMissa/…`·`Liturgy/…` 둘 다)에 `not yet compared`가 남은 줄(현재 61곳)이 있으면 실패. 기본 실행에서는 건너뛰고, 링크 형식 판정만 늘 검사한다.
 - **성능**: iOS 시뮬레이터 테스트 약 10초(sweep 메시지는 실패할 때만 만든다).

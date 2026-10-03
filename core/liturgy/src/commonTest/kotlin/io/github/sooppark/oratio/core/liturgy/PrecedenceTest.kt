@@ -215,8 +215,9 @@ class PrecedenceTest {
 
     @Test
     fun marianMemorialsOfTheProperOfTimeWinOverOtherMemorials() {
-        // M4 [provisional] tie-breaks T1/T2 — CDW 2018 (Mother of the Church prevails). LitCal instead makes both the
-        // Immaculate Heart and the other memorial optional (checked 2026-10-03): open question, docs/07 §F.
+        // M4 [provisional] tie-breaks T1/T2 — CDW notification of 2018-03-24 (Mother of the Church prevails, and it names
+        // the Immaculate Heart as the parallel case). The CDW notification Prot. 2671/98/L instead makes the Immaculate
+        // Heart and the other memorial both optional, and LitCal follows it (checked 2026-10-03): docs/07 §F-3.
         assertCelebration("2026-06-13", CelebrationId.IMMACULATE_HEART) // Anthony of Padua
         assertCelebration("2025-06-28", CelebrationId.IMMACULATE_HEART) // Irenaeus
         assertCelebration("2027-06-05", CelebrationId.IMMACULATE_HEART) // Boniface
