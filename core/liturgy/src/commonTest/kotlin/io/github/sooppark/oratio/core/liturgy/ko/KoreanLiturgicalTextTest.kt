@@ -47,8 +47,15 @@ class KoreanLiturgicalTextTest {
         assertEquals("홍색", text.color(LiturgicalColor.RED))
         assertEquals("대축일", text.grade(io.github.sooppark.oratio.core.liturgy.CelebrationGrade.SOLEMNITY))
         assertEquals("기념일", text.grade(io.github.sooppark.oratio.core.liturgy.CelebrationGrade.MEMORIAL))
-        assertEquals("가해 · 2해", text.cycles(day("2026-09-28")))
-        assertEquals("나해 · 1해", text.cycles(day("2026-11-29")))
+        // Provisional cycle rule (docs/07 F-16): Sunday or solemnity → Sunday cycle; OT weekday → weekday cycle; else none.
+        assertEquals("2해", text.cycles(day("2026-09-28")))   // OT Monday
+        assertEquals("2해", text.cycles(day("2026-10-01")))   // OT weekday with a memorial
+        assertEquals("나해", text.cycles(day("2026-11-29")))  // Advent I Sunday (liturgical year 2027)
+        assertEquals("", text.cycles(day("2026-12-02")))      // Advent weekday
+        assertEquals("가해", text.cycles(day("2026-09-20")))  // Korean martyrs, solemnity on a Sunday
+        assertEquals("가해", text.cycles(day("2026-04-05")))  // Easter Sunday
+        assertEquals("나해", text.cycles(day("2026-12-08")))  // solemnity on a weekday
+        assertEquals("", text.cycles(day("2026-04-08")))      // Easter octave weekday
         assertEquals("순교자 성월", text.devotionNote(day("2026-09-28")))
         assertEquals(null, text.devotionNote(day("2026-04-05")))
     }

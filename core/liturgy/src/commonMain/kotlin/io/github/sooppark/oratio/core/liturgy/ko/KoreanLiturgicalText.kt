@@ -95,11 +95,22 @@ object KoreanLiturgicalText {
         return DayTitle(primary, temporal.takeIf { showTemporal }, notes)
     }
 
-    /** Lectionary cycles: "가해 · 2해". */
+    /**
+     * The lectionary cycle that applies to [day], or "" when none does (provisional rule, docs/07 F-16):
+     * Sundays and days celebrated as solemnities → the Sunday cycle ("가해"); Ordinary Time weekdays →
+     * the weekday cycle ("2해"); everything else → "" — weekdays of the other seasons (Easter octave
+     * and Holy Week included) and feasts or memorials outside Ordinary Time keep the same readings
+     * every year.
+     */
     fun cycles(day: LiturgicalDay): String {
-        val sunday = day.sundayCycle?.let { Label.sundayCycle(it).text }
-        val weekday = day.weekdayCycle?.let { Label.weekdayCycle(it).text }
-        return listOfNotNull(sunday, weekday).joinToString(" · ")
+        val isSunday = day.temporal?.isSunday ?: (day.date.dayOfWeek == DayOfWeek.SUNDAY)
+        val label = when {
+            isSunday || day.celebration?.grade == CelebrationGrade.SOLEMNITY ->
+                day.sundayCycle?.let { Label.sundayCycle(it).text }
+            day.season == LiturgicalSeason.ORDINARY -> day.weekdayCycle?.let { Label.weekdayCycle(it).text }
+            else -> null
+        }
+        return label.orEmpty()
     }
 
     /** What a screen reader reads for the header, as one phrase: "연중 시기, 녹색, 연중 제26주간 월요일" (docs/02 §8-2). */
