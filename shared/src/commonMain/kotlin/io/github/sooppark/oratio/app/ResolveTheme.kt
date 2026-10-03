@@ -1,5 +1,6 @@
 package io.github.sooppark.oratio.app
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import io.github.sooppark.oratio.core.data.settings.AppSettings
 import io.github.sooppark.oratio.core.data.settings.PinnedAccent
 import io.github.sooppark.oratio.core.data.settings.ThemeMode
@@ -30,6 +31,12 @@ internal fun resolveTheme(settings: AppSettings, calendarDay: LiturgicalDay, sys
         highContrast = settings.highContrast,
         prayerScale = settings.prayerScalePercent / 100f,
     )
+
+/**
+ * The resolved theme accent, for screens that need the accent itself rather than its colours
+ * (the design catalog starts in it). Provided by App() next to OratioTheme.
+ */
+internal val LocalThemeAccent = staticCompositionLocalOf { OratioAccent.Green }
 
 /** `core:data` stores its own enum so it stays free of the design system; this is the bridge. */
 internal fun PinnedAccent.toOratioAccent(): OratioAccent = when (this) {
