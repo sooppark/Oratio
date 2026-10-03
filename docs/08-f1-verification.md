@@ -3,8 +3,9 @@
 > 목적: P0 1단계(앱 기반 + F1 오늘)의 마지막 브랜치 `feat/today-f1`에서 오늘 화면이 [02-product.md](02-product.md) §8-2 수용 기준대로 동작하는지,
 > 계획 §4(검증)의 항목별로 **실행한 명령과 실제로 본 결과**를 남긴다. 형식은 [06-skeleton-verification.md](06-skeleton-verification.md)를 따른다.
 >
-> - 검증일: 2026-10-03 · 브랜치 `feat/today-f1`(`feat/app-foundation` 위) · 검증 대상 코드 커밋 `eeb6815`
->   (기기 확인의 앞부분은 `dacf3d6` 빌드로 했고, `eeb6815`은 빈 체크리스트 제목 한 줄만 바꿨다. 빈 체크리스트 화면은 `eeb6815` 빌드로 다시 찍었다)
+> - 검증일: 2026-10-03 · 브랜치 `feat/today-f1`(`feat/app-foundation` 위). 커밋 해시는 적지 않는다(squash 병합으로 바뀐다).
+>   기기 확인은 작성자가 리베이스 전 빌드로 했고, 독립 검증이 리베이스 후 빌드로 핵심 흐름(헤더·기록 유지·부활 삼종기도·자정 전환·매일미사 주소·큰 글자)을 다시 확인했다.
+>   그 뒤의 마무리 수정(독서 주기 표시 규칙, 날짜가 바뀌면 링크 실패 카드 정리, 개발자 메뉴 안내 문구)은 단위 테스트와 최종본 Android 화면으로 확인했다(§6).
 > - 스크린샷은 `assets/f1/`에 여러 화면을 이어 붙인 뒤 긴 변 1200px로 줄여(`sips -Z 1200`) 담았다. 원본은 커밋하지 않았다.
 > - 매일미사·성경 웹 페이지는 열리는지만 확인했다. 본문은 읽거나 저장하지 않았고, 스크린샷에도 넣지 않았다(주소 표시줄만 확인).
 
@@ -12,8 +13,8 @@
 
 | 항목 | 판정 | 한 줄 결과 |
 |---|---|---|
-| 단위 테스트 | 통과 | 4개 모듈 × 2타깃 583개, 실패 0(`scripts/test-counts.sh` OK). shared 68 · 68(오늘 화면 23 + 테마 규칙 4 추가, 자리 화면 3 삭제). 변이 검사 4건 모두 잡힘 |
-| 빌드·크기 | 기록 | debug APK 24,622,708 B(클린 빌드 2회 같음), iOS debug .app 71,236 KB, `** BUILD SUCCEEDED **` |
+| 단위 테스트 | 통과 | 4개 모듈 × 2타깃 585개, 실패 0(`scripts/test-counts.sh` OK, 최종본). shared 69 · 69(오늘 화면 24 + 테마 규칙 4 추가, 자리 화면 3 삭제). 변이 검사 5건 모두 잡힘 |
+| 빌드·크기 | 기록 | 최종본 debug APK 24,676,220 B, iOS debug .app 71,236 KB, `** BUILD SUCCEEDED **` |
 | 오늘 화면 (2026-10-03) | 통과 | 양 플랫폼 라이트·다크: 날짜 줄, "연중 시기 · 녹색 / 연중 제26주간 토요일", 독서 주기, 성월 카드 "10월 묵주 기도 성월", 체크리스트 기본값(삼종기도·묵주기도), 바로가기 2개 |
 | 기도일 경계 03:00 | 통과 | "어제의 기도 · 10월 2일 (금)" + 안내 → 03:00이 지나면 재시작 없이 "오늘의 기도", 날마다 따로 기록(양 플랫폼) |
 | 부활 삼종기도 | 통과 | 2026-04-05 02:59:30 → 부활 헤더 + 4/4 목록 "삼종기도" → 03:00 후 "부활 삼종기도"(양 플랫폼) |
@@ -62,8 +63,8 @@ scripts/test-counts.sh                                    # test-counts: OK
 | `core/liturgy` | jvmTest · iosSimulatorArm64Test | 19 · 17 | 117 · 111 | 0 |
 | `core/designsystem` | testAndroidHostTest · iosSimulatorArm64Test | 8 · 10 | 64 · 79 | 0 |
 | `core/data` | jvmTest · iosSimulatorArm64Test | 4 · 4 | 38 · 38 | 0 |
-| `shared` | testAndroidHostTest · iosSimulatorArm64Test | 10 · 10 | **68 · 68** | 0 |
-| 합계 | | | 583 | 0 |
+| `shared` | testAndroidHostTest · iosSimulatorArm64Test | 10 · 10 | **69 · 69** | 0 |
+| 합계 | | | 585 | 0 |
 
 이번 브랜치에서 바뀐 `shared` 테스트(44 → 68):
 
@@ -89,15 +90,15 @@ scripts/test-counts.sh                                    # test-counts: OK
 ### 3-2. 빌드·크기
 
 ```bash
-./gradlew :androidApp:clean :androidApp:assembleDebug --max-workers=4          # 2회, 두 번 다 24,622,708 B
+./gradlew :androidApp:clean :androidApp:assembleDebug --max-workers=4          # 리베이스 전 2회 24,622,708 B, 최종본 24,676,220 B
 xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
   -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' -derivedDataPath <scratch>/DD build   # ** BUILD SUCCEEDED **
 du -sk <scratch>/DD/Build/Products/Debug-iphonesimulator/Oratio.app                                   # 71236
 ```
 
-| | 골격(docs/06 §4) | 이번(`eeb6815`) |
+| | 골격(docs/06 §4) | 이번(최종본) |
 |---|---|---|
-| Android debug APK | 18,591,992 B | 24,622,708 B |
+| Android debug APK | 18,591,992 B | 24,676,220 B |
 | iOS debug .app (시뮬레이터) | 60,616 KB | 71,236 KB |
 
 늘어난 몫은 앱 기반(B: Room·DataStore·Navigation 3·Lifecycle) + 엔진 P0 데이터(A) + 컴포넌트·아이콘(C) + 오늘 화면이다. 모듈별로 나눠 재지는 않았다. release 빌드 크기는 출시 준비 단계에서 잰다.
@@ -115,7 +116,7 @@ xcrun simctl ui <UDID> appearance dark|light
 
 ![iOS 라이트·다크](assets/f1/ios-today-light-dark.png)
 
-- 위에서부터: "10월 3일 토요일" → 녹색 견본 + "연중 시기 · 녹색" → 제목 "연중 제26주간 토요일" → "독서 주기 가해 · 2해" →
+- 위에서부터: "10월 3일 토요일" → 녹색 견본 + "연중 시기 · 녹색" → 제목 "연중 제26주간 토요일" → "독서 주기 2해"(최종본; 리베이스 전 빌드는 "가해 · 2해") →
   성월 카드("이달의 성월 / 10월 묵주 기도 성월") → "오늘의 기도" 카드(삼종기도·묵주기도, 둘 다 미완료) →
   "바로가기 / 공식 앱이 있으면 앱으로, 없으면 웹으로 열립니다" + 매일미사·성경 버튼(바깥 열기 아이콘).
 - 테마 Green(버튼 글자·선택 탭 막대). 다크에서도 같은 구성이고, 상태 표시줄·내비게이션 아이콘이 배경 위에서 읽힌다(Android 흰 아이콘, iOS 흰 글자).
@@ -176,7 +177,7 @@ app.terminate(); app.launch()                                                   
 - **실패 안내(왼쪽)**: Chrome과 Play 스토어를 잠시 끄고(`pm disable-user --user 0 com.android.chrome`, `com.android.vending`, 웹 VIEW를 받을 앱 없음 확인) 매일미사 →
   오류 화면 대신 카드 "매일미사를 열지 못했어요 / 웹에서 열거나, 스토어에서 공식 앱을 받아 볼 수 있어요." + 웹에서 열기 · 스토어에서 받기 · 닫기.
   Chrome을 다시 켜고 "웹에서 열기" → 같은 날짜 주소가 열렸고, 앱으로 돌아오니 카드가 사라졌다. 끝난 뒤 Play 스토어도 다시 켰다.
-- **빈 체크리스트(가운데, `eeb6815`)**: 나에서 삼종기도·묵주기도를 끄면 "매일 바칠 기도를 골라 볼까요? / 나 탭에서 삼종기도나 묵주기도를 켜면 이곳에서 하루하루 체크할 수 있어요." + "기도 고르기" →
+- **빈 체크리스트(가운데)**: 나에서 삼종기도·묵주기도를 끄면 "매일 바칠 기도를 골라 볼까요? / 나 탭에서 삼종기도나 묵주기도를 켜면 이곳에서 하루하루 체크할 수 있어요." + "기도 고르기" →
   누르면 나 탭. 다시 켜서 기본값으로 돌렸다.
 - 오른쪽은 §3-7의 다음 기도일(10/4) 화면이다.
 
@@ -207,7 +208,7 @@ app.terminate(); app.launch()                                                   
 |---|---|---|
 | 1 | 10월 3일 토요일 | |
 | 2 | **연중 시기, 녹색, 연중 제26주간 토요일. Heading** | |
-| 3 | 독서 주기 가해 · 2해 | |
+| 3 | 독서 주기 2해 (연중 평일은 평일 주기만 — docs/07 F-16) | |
 | 4 | 이달의 성월. 10월 묵주 기도 성월 | |
 | 5 | 오늘의 기도. Heading | |
 | 6 | **완료됨. 삼종기도. Check box** | Press Alt + ENTER to toggle |
@@ -263,13 +264,27 @@ app.terminate(); app.launch()                                                   
 5. **성월 추천 기도**: 카드에 문구만 있다. 기도 콘텐츠(F2·F3)가 들어오면 성월별 추천 기도 이름을 더한다.
 6. **iOS 사람 확인**: 실기기 VoiceOver(§1), 시뮬레이터 Dynamic Type 실시간 반영(docs/06 §6-8)은 이번에도 재실행으로만 봤다.
 7. **iOS UI 자동화**: 이번에도 커밋하지 않은 임시 XCUITest로 했다(docs/06 §6-6). 저장소에 UI 테스트 타깃을 두는 일은 남아 있다.
-8. **커밋 하나가 단독으로 컴파일되지 않음**: `953fd30`(상태·ViewModel)이 미리 스테이징돼 있던 자리 화면 삭제까지 담아, 그 커밋만 보면 `AppShell`이 지워진 함수를 참조한다.
-   다음 커밋 `225159c`에서 맞춰진다. 스택 PR을 squash 병합하면 영향 없음.
-9. docs/04 §2-5의 "F1 오늘 화면은 `entry<TodayKey> { TodayPlaceholder(graph) }`를 바꾼다", "오늘 = F1 전까지 … TodayPlaceholder" 두 문장이 이제 지난 내용이다(이 브랜치 소유 범위 밖이라 남겨 둠).
+8. **커밋 하나가 단독으로 컴파일되지 않음**: '오늘 화면 상태 — buildTodayUiState와 TodayViewModel' 커밋이 미리 스테이징돼 있던 자리 화면 삭제까지 담아, 그 커밋만 보면 `AppShell`이 지워진 함수를 참조한다.
+   다음 커밋 '오늘 화면을 오늘 탭에 연결'에서 맞춰진다. 스택 PR을 squash 병합하면 영향 없음.
+9. (해결) docs/04 §2-5의 오늘 자리 화면 문장은 이 브랜치에서 F1 화면 기준으로 고쳤다.
 
 ## 6. 정리 상태
 
 - Android 전용 AVD(`emulator-5556`): `font_scale 1.0`, `Night mode: no`, `auto_time 1`(시계 = 호스트), 비행기 모드 해제, TalkBack 끔(`accessibility_enabled 0`),
-  TalkBack 설정 파일 원래대로, adb 비루트, Chrome·Play 스토어 다시 켬, 앱 체크리스트 설정은 기본값(삼종기도·묵주기도), `eeb6815` 빌드 설치.
-- iOS 전용 시뮬레이터: `appearance light`, `content_size large`, `eeb6815` 빌드 설치.
+  TalkBack 설정 파일 원래대로, adb 비루트, Chrome·Play 스토어 다시 켬, 앱 체크리스트 설정은 기본값(삼종기도·묵주기도), 리베이스 전 빌드 설치.
+- iOS 전용 시뮬레이터: `appearance light`, `content_size large`, 리베이스 전 빌드 설치.
 - 기존 `emulator-5554`·iPhone 16(C4D26A34…)은 다른 검증자가 쓰고 있어 건드리지 않았다(설정 조회만). 기기는 끄지 않았다.
+
+## 6. 독립 검증과 마무리 수정 (2026-10-03)
+
+- **독립 검증**(작성자가 아닌 에이전트, `feat/today-f1` 새 클론): blocker 없음.
+  - 전체 583개(당시) 통과, 스택 47커밋 순서·trailer 확인.
+  - 별도로 쓴 시험 16개: 성탄 00:10(헤더 성탄·체크리스트 12/24 대림 삼종기도), 2027-01-01 02:00 연도 넘김, 경계 00:00·05:00, 03:00 전후 기록 귀속, 링크 실패 재시도, 테마 14개 날짜.
+  - 변이 6건(기록을 달력 날짜로, 탭 순간 시계로 날짜 재계산, 축일 테마, '어제의 기도' 날짜, 고정 색 무시, 성삼일을 부활 시기로) 모두 기존 테스트가 잡음.
+  - 기기(리베이스 후 빌드): Android 헤더·기록 유지·부활 프리셋·자정 프리셋(글자 2.0)·매일미사 주소·빈 상태, iOS 헤더·기록 유지·부활 프리셋·Safari 주소·AX5.
+- **지적을 반영한 마무리 수정**
+  - 독서 주기는 그날 적용되는 주기만 보인다: 주일·대축일 '가해', 연중 평일 '2해', 다른 시기 평일 없음(임시 규칙, [07](07-liturgical-calendar-review.md) F-16). 최종본 Android 오늘 화면에서 "독서 주기 2해" 확인.
+  - 링크 실패 카드는 실패한 날짜에만 보인다(자정이 지나면 사라짐). 새 테스트 1개, 수정을 되돌리면 그 테스트가 실패함을 확인.
+  - 나 › 개발자에 "전례일·성인 이름은 아직 검수 전 초안" 안내.
+  - 기록의 커밋 해시를 지우고(병합 때 바뀜) 수치를 최종본 기준으로 고침.
+- **최종본 수치**: 585개(liturgy 117 · 111, designsystem 64 · 79, data 38 · 38, shared 69 · 69), 실패 0. debug APK 24,676,220 B, iOS debug .app 71,236 KB.
