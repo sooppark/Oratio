@@ -137,7 +137,7 @@ private fun ChecklistSection(checklist: TodayChecklist, actions: TodayActions) {
         OratioSectionHeader(checklist.title, supporting = checklist.note)
         if (checklist.rows.isEmpty()) {
             EmptyState(
-                title = "오늘 바칠 기도를 골라 볼까요?",
+                title = "매일 바칠 기도를 골라 볼까요?",
                 message = "나 탭에서 삼종기도나 묵주기도를 켜면 이곳에서 하루하루 체크할 수 있어요.",
                 action = {
                     OratioButton("기도 고르기", onClick = actions.onOpenMe, variant = OratioButtonVariant.Secondary)
