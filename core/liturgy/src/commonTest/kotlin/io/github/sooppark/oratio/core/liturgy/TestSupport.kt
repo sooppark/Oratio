@@ -29,3 +29,30 @@ internal fun assertDay(date: LocalDate, season: LiturgicalSeason, color: Liturgi
 internal fun assertDay(iso: String, season: LiturgicalSeason, color: LiturgicalColor) {
     assertDay(date(iso), season, color)
 }
+
+/** Checks the season and the season colour of [date], whatever celebration the day carries. */
+internal fun assertSeason(date: LocalDate, season: LiturgicalSeason, seasonColor: LiturgicalColor) {
+    val day = LiturgicalCalendar.dayOf(date)
+    assertEquals(season to seasonColor, day.season to day.seasonColor, "dayOf($date): (season, seasonColor)")
+}
+
+internal fun day(iso: String): LiturgicalDay = LiturgicalCalendar.dayOf(date(iso))
+
+/** Checks the celebration kept on [iso] (null: none, the temporal day is kept) and, when moved, where it came from. */
+internal fun assertCelebration(iso: String, expected: CelebrationId?, transferredFrom: String? = null) {
+    val celebration = day(iso).celebration
+    assertEquals(expected, celebration?.id, "celebration on $iso")
+    assertEquals(transferredFrom?.let(::date), celebration?.transferredFrom, "transferredFrom of $expected on $iso")
+}
+
+/** The theme rule shared uses (design §0, docs/03 §3-3): feasts and above own the theme, others keep the season colour. */
+internal fun LiturgicalDay.themeColor(): LiturgicalColor = if (rank.isFeastOrHigher) color else seasonColor
+
+/** Assertion for hot sweep loops: the message is only built on failure (eager messages dominate native test time). */
+internal inline fun check(condition: Boolean, message: () -> String) {
+    if (!condition) kotlin.test.fail(message())
+}
+
+internal inline fun <T> checkEquals(expected: T, actual: T, message: () -> String) {
+    if (expected != actual) kotlin.test.fail("${message()} — expected <$expected>, actual <$actual>")
+}

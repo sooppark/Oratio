@@ -1,15 +1,12 @@
 package io.github.sooppark.oratio.core.liturgy
 
-import io.github.sooppark.oratio.core.liturgy.LiturgicalColor.RED
-import io.github.sooppark.oratio.core.liturgy.LiturgicalColor.VIOLET
-import io.github.sooppark.oratio.core.liturgy.LiturgicalColor.WHITE
 import io.github.sooppark.oratio.core.liturgy.internal.YearAnchors
+import io.github.sooppark.oratio.core.liturgy.internal.YearContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.next
 import kotlinx.datetime.nextOrSame
-import kotlinx.datetime.number
 import kotlinx.datetime.plus
 
 /**
@@ -102,55 +99,29 @@ object LiturgicalCalendar {
      */
     fun liturgicalYear(date: LocalDate): Int = if (date >= advent1(date.year)) date.year + 1 else date.year
 
-    /** What the calendar says about [date] (docs/04 §7-4 to §7-10). */
+    /** What the calendar says about [date] (docs/04 §7-4 to §7-10): season, colours, rank, celebration, cycles. */
     fun dayOf(date: LocalDate): LiturgicalDay {
         requireSupported(date.year)
-        return resolve(YearAnchors(date.year), date)
+        return YearContext(date.year).resolve(date)
     }
 
     /** Every day of [year], January 1 to December 31, in order: `daysIn(y)[i] == dayOf(January 1 + i)`. */
     fun daysIn(year: Int): List<LiturgicalDay> {
         requireSupported(year)
-        val anchors = YearAnchors(year)
-        return (LocalDate(year, 1, 1)..LocalDate(year, 12, 31)).map { resolve(anchors, it) }
-    }
-
-    private fun resolve(anchors: YearAnchors, date: LocalDate): LiturgicalDay {
-        val base = anchors.temporal(date)
-        val fromEaster = anchors.daysFromEaster(date)
-        val color = if (base.seasonColor == null) triduumColor(fromEaster) else skeletonColor(fromEaster) ?: base.seasonColor
-        val liturgicalYear = if (date >= anchors.advent1) date.year + 1 else date.year
-        return LiturgicalDay(
-            date = date,
-            season = base.season,
-            color = color,
-            seasonColor = base.seasonColor ?: color,
-            rank = base.rank,
-            temporal = base.day,
-            sundayCycle = SundayCycle.entries[(liturgicalYear + 2) % 3],
-            weekdayCycle = if (liturgicalYear % 2 == 1) WeekdayCycle.I else WeekdayCycle.II,
-            devotionMonth = DevotionMonth.of(date.month.number),
-        )
-    }
-
-    /** Skeleton day colours of the Easter cycle (docs/04 §7-5). */
-    private fun skeletonColor(daysFromEaster: Int): LiturgicalColor? = when (daysFromEaster) {
-        YearAnchors.PALM_SUNDAY, YearAnchors.PENTECOST -> RED
-        else -> null
-    }
-
-    private fun triduumColor(daysFromEaster: Int): LiturgicalColor = when (daysFromEaster) {
-        YearAnchors.HOLY_THURSDAY -> WHITE
-        YearAnchors.GOOD_FRIDAY -> RED
-        else -> HOLY_SATURDAY_COLOR
+        val context = YearContext(year)
+        val first = LocalDate(year, 1, 1).toEpochDays()
+        val last = LocalDate(year, 12, 31).toEpochDays()
+        return (first..last).map { context.resolve(LocalDate.fromEpochDays(it)) }
     }
 
     /**
-     * Holy Saturday has no daytime Mass and docs/04 §7-5 leaves its colour open. Provisional skeleton value:
-     * violet, keeping the day sober and counting the white Easter Vigil with Easter Sunday (whole-day rule,
-     * docs/04 §7-4). To be reviewed and checked against the CBCK 2026 매일미사.
+     * The date [id] is kept on in [year] — as the day's celebration or as a commemoration — after any transfer
+     * (UNLY 5, 60), or null when it is omitted that year (e.g. a feast on a Sunday) or not shipped.
      */
-    private val HOLY_SATURDAY_COLOR = VIOLET
+    fun observedDate(id: CelebrationId, year: Int): LocalDate? {
+        requireSupported(year)
+        return YearContext(year).observedDate(id)
+    }
 
     private fun requireSupported(year: Int) {
         require(year in supportedYears) { "Year $year is outside the supported range $supportedYears" }

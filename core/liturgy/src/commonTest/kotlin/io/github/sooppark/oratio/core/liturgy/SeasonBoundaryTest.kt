@@ -88,16 +88,20 @@ class SeasonBoundaryTest {
         for (a in anchors) {
             assertDay(a.pentecost.minusDays(1), EASTER, WHITE)
             assertDay(a.pentecost, EASTER, RED)
-            assertDay(a.pentecost.plusDays(1), ORDINARY, GREEN)
+            // Pentecost Monday is Mary, Mother of the Church (white memorial): the season colour is green.
+            assertSeason(a.pentecost.plusDays(1), ORDINARY, GREEN)
+            assertDay(a.pentecost.plusDays(1), ORDINARY, WHITE)
         }
     }
 
     @Test
     fun adventBeginsOnItsFirstSunday() {
         for (a in anchors) {
-            assertDay(a.advent1.minusDays(1), ORDINARY, GREEN)
+            // The eve can be a feast (2024-11-30 St Andrew, red): the season colour is what changes here.
+            assertSeason(a.advent1.minusDays(1), ORDINARY, GREEN)
             assertDay(a.advent1, ADVENT, VIOLET)
         }
+        assertDay("2024-11-30", ORDINARY, RED) // St Andrew
     }
 
     @Test
@@ -114,66 +118,81 @@ class SeasonBoundaryTest {
         for (a in anchors) {
             val christmas = LocalDate(a.year - 1, 12, 25)
             assertDay(christmas.minusDays(1), ADVENT, VIOLET)
-            for (day in christmas..a.baptism) assertDay(day, CHRISTMAS, WHITE)
+            // Season colour throughout; the day's colour turns red on St Stephen and the Holy Innocents.
+            for (day in christmas..a.baptism) assertSeason(day, CHRISTMAS, WHITE)
             assertDay(a.baptism.plusDays(1), ORDINARY, GREEN)
         }
+        assertDay("2023-12-26", CHRISTMAS, RED) // St Stephen
+        assertDay("2023-12-28", CHRISTMAS, RED) // Holy Innocents
+        assertDay("2023-12-27", CHRISTMAS, WHITE) // St John
     }
+
+    // The checks below run for every supported year in CalendarSweepTest (one daysIn per year for all sweeps);
+    // here they run on a short range so a failure points at this class.
 
     @Test
     fun everyYearRunsThroughTheSeasonsInOrder() {
-        val order = listOf(CHRISTMAS, ORDINARY, LENT, TRIDUUM, EASTER, ORDINARY, ADVENT, CHRISTMAS)
-        for (year in LiturgicalCalendar.supportedYears) {
-            val runs = seasonRuns(year)
-            assertEquals(order, runs.map { it.first }, "season order of $year")
-            val lengths = runs.map { it.second }
-            assertTrue(lengths[0] in 8..13, "$year: Jan 1 .. Baptism (Jan 8–13) lasted ${lengths[0]} days")
-            assertEquals(43, lengths[2], "$year: Ash Wednesday .. Holy Wednesday")
-            assertEquals(3, lengths[3], "$year: Triduum")
-            assertEquals(50, lengths[4], "$year: Easter Sunday .. Pentecost")
-            assertTrue(lengths[6] in 22..28, "$year: Advent lasted ${lengths[6]} days")
-            assertEquals(7, lengths[7], "$year: Dec 25 .. Dec 31")
-        }
+        for (year in SAMPLE_YEARS) checkSeasonOrder(year, LiturgicalCalendar.daysIn(year))
     }
 
     @Test
     fun everyDayFollowsTheSkeletonSeasonColorRules() {
-        // Migrated from the skeleton's colour sweep: the season colour keeps the skeleton rules, and the day's
-        // colour is the celebration's colour when there is one, else the season colour.
-        val seasonColor = mapOf(ADVENT to VIOLET, LENT to VIOLET, CHRISTMAS to WHITE, EASTER to WHITE, ORDINARY to GREEN)
-        for (year in LiturgicalCalendar.supportedYears) {
-            val days = LiturgicalCalendar.daysIn(year)
-            assertTrue(days.none { it.color == ROSE || it.seasonColor == ROSE }, "$year: ROSE is never emitted")
-
-            assertEquals(listOf(WHITE, RED, VIOLET), days.filter { it.season == TRIDUUM }.map { it.seasonColor }, "$year: Triduum")
-
-            for (day in days) {
-                if (day.season == TRIDUUM) {
-                    assertEquals(day.color, day.seasonColor, "Triduum has no season colour of its own: ${day.date}")
-                } else {
-                    assertEquals(seasonColor.getValue(day.season), day.seasonColor, "seasonColor of ${day.date}")
-                }
-            }
-        }
+        for (year in SAMPLE_YEARS) checkSeasonColors(year, LiturgicalCalendar.daysIn(year))
     }
 
     @Test
     fun theEasterCycleKeepsItsRedDays() {
-        // The skeleton's red days, now carried by the days' own celebrations (Palm Sunday, Good Friday, Pentecost).
-        for (year in LiturgicalCalendar.supportedYears) {
-            val days = LiturgicalCalendar.daysIn(year)
-            val expectedRed = with(LiturgicalCalendar) { listOf(palmSunday(year), goodFriday(year), pentecost(year)) }
-            for (red in expectedRed) assertEquals(RED, days[red.dayOfYear - 1].color, "$year: color of $red")
-        }
+        for (year in SAMPLE_YEARS) checkEasterCycleRedDays(year, LiturgicalCalendar.daysIn(year))
     }
 
-    /** Run-length encoding of the seasons of [year]: (season, number of consecutive days). */
-    private fun seasonRuns(year: Int): List<Pair<LiturgicalSeason, Int>> {
-        val runs = mutableListOf<Pair<LiturgicalSeason, Int>>()
-        for (day in LiturgicalCalendar.daysIn(year)) {
-            val season = day.season
-            val last = runs.lastOrNull()
-            if (last?.first == season) runs[runs.lastIndex] = season to last.second + 1 else runs += season to 1
+    internal companion object {
+        val SAMPLE_YEARS = 2000..2040
+
+        fun checkSeasonOrder(year: Int, days: List<LiturgicalDay>) {
+            val order = listOf(CHRISTMAS, ORDINARY, LENT, TRIDUUM, EASTER, ORDINARY, ADVENT, CHRISTMAS)
+            val runs = seasonRuns(days)
+            checkEquals(order, runs.map { it.first }) { "season order of $year" }
+            val lengths = runs.map { it.second }
+            check(lengths[0] in 8..13) { "$year: Jan 1 .. Baptism (Jan 8–13) lasted ${lengths[0]} days" }
+            checkEquals(43, lengths[2]) { "$year: Ash Wednesday .. Holy Wednesday" }
+            checkEquals(3, lengths[3]) { "$year: Triduum" }
+            checkEquals(50, lengths[4]) { "$year: Easter Sunday .. Pentecost" }
+            check(lengths[6] in 22..28) { "$year: Advent lasted ${lengths[6]} days" }
+            checkEquals(7, lengths[7]) { "$year: Dec 25 .. Dec 31" }
         }
-        return runs
+
+        /**
+         * Migrated from the skeleton's colour sweep: the season colour keeps the skeleton rules, and the day's colour is
+         * the celebration's colour when there is one, else the season colour.
+         */
+        fun checkSeasonColors(year: Int, days: List<LiturgicalDay>) {
+            val seasonColor = mapOf(ADVENT to VIOLET, LENT to VIOLET, CHRISTMAS to WHITE, EASTER to WHITE, ORDINARY to GREEN)
+            check(days.none { it.color == ROSE || it.seasonColor == ROSE }) { "$year: ROSE is never emitted" }
+            checkEquals(listOf(WHITE, RED, VIOLET), days.filter { it.season == TRIDUUM }.map { it.seasonColor }) { "$year: Triduum" }
+            for (day in days) {
+                if (day.season == TRIDUUM) {
+                    checkEquals(day.color, day.seasonColor) { "Triduum has no season colour of its own: ${day.date}" }
+                } else {
+                    checkEquals(seasonColor.getValue(day.season), day.seasonColor) { "seasonColor of ${day.date}" }
+                }
+                checkEquals(day.celebration?.color ?: day.seasonColor, day.color) { "color invariant on ${day.date}" }
+            }
+        }
+
+        /** The skeleton's red days, now carried by the days' own celebrations (Palm Sunday, Good Friday, Pentecost). */
+        fun checkEasterCycleRedDays(year: Int, days: List<LiturgicalDay>) {
+            val expectedRed = with(LiturgicalCalendar) { listOf(palmSunday(year), goodFriday(year), pentecost(year)) }
+            for (red in expectedRed) checkEquals(RED, days[red.dayOfYear - 1].color) { "$year: color of $red" }
+        }
+
+        /** Run-length encoding of the seasons of a year: (season, number of consecutive days). */
+        private fun seasonRuns(days: List<LiturgicalDay>): List<Pair<LiturgicalSeason, Int>> {
+            val runs = mutableListOf<Pair<LiturgicalSeason, Int>>()
+            for (day in days) {
+                val last = runs.lastOrNull()
+                if (last?.first == day.season) runs[runs.lastIndex] = day.season to last.second + 1 else runs += day.season to 1
+            }
+            return runs
+        }
     }
 }

@@ -94,36 +94,39 @@ class TemporalDayTest {
 
     @Test
     fun weeksStayInRangeAndAdvanceOnlyOnSundays() {
-        val ranges = mapOf(
-            Advent::class to 1..4, Lent::class to 0..5, Easter::class to 2..8, Ordinary::class to 1..34,
-        )
-        for (year in LiturgicalCalendar.supportedYears) {
-            val days = LiturgicalCalendar.daysIn(year)
+        // Every supported year runs in CalendarSweepTest; a short range here.
+        for (year in SeasonBoundaryTest.SAMPLE_YEARS) checkWeeks(year, LiturgicalCalendar.daysIn(year))
+    }
+
+    private fun assertTemporal(iso: String, expected: TemporalDay) {
+        assertEquals(expected, LiturgicalCalendar.dayOf(date(iso)).temporal, "temporal($iso)")
+    }
+
+    internal companion object {
+        /** Week ranges (Advent 1–4, Lent 0–5, Easter 2–8, OT 1–34), weeks change only on Sundays, OT ends with week 34. */
+        fun checkWeeks(year: Int, days: List<LiturgicalDay>) {
+            val ranges = mapOf(Advent::class to 1..4, Lent::class to 0..5, Easter::class to 2..8, Ordinary::class to 1..34)
             var previous: TemporalDay? = null
             for (day in days) {
                 val temporal = day.temporal ?: error("no temporal day on ${day.date}")
-                assertEquals(day.date.dayOfWeek, temporal.dayOfWeek, "dayOfWeek on ${day.date}")
+                checkEquals(day.date.dayOfWeek, temporal.dayOfWeek) { "dayOfWeek on ${day.date}" }
                 ranges[temporal::class]?.let { range ->
                     val week = temporal.week!!
-                    kotlin.test.assertTrue(week in range, "week $week on ${day.date}")
+                    check(week in range) { "week $week on ${day.date}" }
                     val prev = previous
                     if (prev != null && prev::class == temporal::class && day.date.dayOfWeek != SUNDAY) {
-                        assertEquals(prev.week, week, "week changes only on Sunday: ${day.date}")
+                        checkEquals(prev.week, week) { "week changes only on Sunday: ${day.date}" }
                     }
                 }
                 previous = temporal
             }
             val advent1 = LiturgicalCalendar.advent1(year)
-            assertEquals(Ordinary(34, SUNDAY), days[advent1.minusDays(7).dayOfYear - 1].temporal, "$year: last OT Sunday")
-            assertEquals(Ordinary(1, LiturgicalCalendar.baptism(year).plusDays(1).dayOfWeek),
-                days[LiturgicalCalendar.baptism(year).dayOfYear].temporal, "$year: day after Baptism")
+            checkEquals(Ordinary(34, SUNDAY), days[advent1.minusDays(7).dayOfYear - 1].temporal) { "$year: last OT Sunday" }
+            val baptism = LiturgicalCalendar.baptism(year)
+            checkEquals(Ordinary(1, baptism.plusDays(1).dayOfWeek), days[baptism.dayOfYear].temporal) { "$year: day after Baptism" }
             val weeksBeforeLent = (days[LiturgicalCalendar.ashWednesday(year).dayOfYear - 2].temporal as Ordinary).week
             val weekAfterPentecost = (days[LiturgicalCalendar.pentecost(year).dayOfYear].temporal as Ordinary).week
-            kotlin.test.assertTrue(weekAfterPentecost - weeksBeforeLent in 1..2, "$year: OT resumes in the next or next-but-one week")
+            check(weekAfterPentecost - weeksBeforeLent in 1..2) { "$year: OT resumes in the next or next-but-one week" }
         }
-    }
-
-    private fun assertTemporal(iso: String, expected: TemporalDay) {
-        assertEquals(expected, LiturgicalCalendar.dayOf(date(iso)).temporal, "temporal($iso)")
     }
 }

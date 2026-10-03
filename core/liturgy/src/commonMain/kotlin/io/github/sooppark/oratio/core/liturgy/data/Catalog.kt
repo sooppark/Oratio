@@ -77,12 +77,16 @@ internal class Catalog(val entries: List<CalendarEntry>) {
 
     private val emitted = entries.filter { it.tier.isEmitted }
 
-    /** Emitted fixed-date rows by `month * 100 + day`. */
-    val fixedByMonthDay: Map<Int, List<CalendarEntry>> =
-        emitted.filter { it.date is DateRule.Fixed }.groupBy { (it.date as DateRule.Fixed).let { d -> d.month * 100 + d.day } }
+    /** Emitted Proper of Time rows (movable, plus Christmas and Mary, Mother of God on fixed dates). */
+    val properOfTime: List<CalendarEntry> = emitted.filter { it.source == CalendarSource.PROPER_OF_TIME }
 
-    /** Emitted movable rows (the Proper of Time). */
-    val movable: List<CalendarEntry> = emitted.filter { it.date is DateRule.Movable }
+    /**
+     * Emitted fixed-date sanctoral rows below the solemnities (rank level > 4: feasts and memorials), by
+     * `month * 100 + day`. They are considered on their own date only — feasts and memorials are never transferred.
+     */
+    val dailyFixed: Map<Int, List<CalendarEntry>> = emitted
+        .filter { it.date is DateRule.Fixed && it.source != CalendarSource.PROPER_OF_TIME && it.rank.level > LiturgicalRank.PROPER_SOLEMNITY.level }
+        .groupBy { (it.date as DateRule.Fixed).let { d -> d.month * 100 + d.day } }
 
     /**
      * Fixed rows placed by the solemnity pass (design §3 placeSolemnities): rank level <= 4, sorted by natural date.

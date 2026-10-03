@@ -21,7 +21,11 @@ import kotlinx.datetime.LocalDate
 
 /**
  * Celebrations of the Proper of Time (시간 전례), Korean rules (Epiphany, Ascension, Corpus Christi on Sundays).
- * Dates per docs/04 §7-3. Holy Saturday's violet is provisional (docs/04 §7-5, docs/07 §F).
+ * Dates per docs/04 §7-3.
+ *
+ * Holy Saturday has no daytime Mass and docs/04 §7-5 leaves its colour open. Provisional value: violet, keeping the
+ * day sober and counting the white Easter Vigil with Easter Sunday (whole-day rule, docs/04 §7-4). To be checked
+ * against the CBCK 2026 매일미사 (docs/07 §F).
  */
 internal val ProperOfTime: List<CalendarEntry> = listOf(
     pot(CHRISTMAS, SOLEMNITY, WHITE, Person.LORD, DateRule.Fixed(12, 25), PRINCIPAL),

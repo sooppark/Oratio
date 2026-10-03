@@ -17,7 +17,13 @@ import kotlinx.datetime.LocalDate
  *   and Easter, green in Ordinary Time. The Triduum has no season colour of its own, so it equals [color] there.
  *   The theme uses it on days whose [rank] is below a feast (docs/03 §3-3).
  * @property rank the day's precedence (UNLY 59): the celebration's rank when one is kept, else the temporal day's.
+ *   Theme rule (shared): `if (rank.isFeastOrHigher) color else seasonColor`.
  * @property temporal the day of the temporal cycle (week and weekday). Always set by the engine.
+ * @property celebration the celebration kept on the day (solemnity, feast, memorial, or a named day of the Proper of
+ *   Time such as Palm Sunday), or null when the temporal day is kept as such.
+ * @property commemorations memorials that may only be commemorated because the day is a privileged weekday
+ *   (Lent, December 17–24, Christmas octave).
+ * @property optionalMemorials optional memorials available on a plain weekday (P1; always empty in P0).
  * @property sundayCycle Sunday lectionary cycle of the liturgical year the date belongs to. Always set by the engine.
  * @property weekdayCycle weekday lectionary cycle of that liturgical year. Always set by the engine.
  * @property devotionMonth devotion month of the civil month (text only, docs/04 §7-10), or null.
@@ -29,6 +35,9 @@ data class LiturgicalDay(
     val seasonColor: LiturgicalColor = color,
     val rank: LiturgicalRank = LiturgicalRank.WEEKDAY,
     val temporal: TemporalDay? = null,
+    val celebration: Celebration? = null,
+    val commemorations: List<Celebration> = emptyList(),
+    val optionalMemorials: List<Celebration> = emptyList(),
     val sundayCycle: SundayCycle? = null,
     val weekdayCycle: WeekdayCycle? = null,
     val devotionMonth: DevotionMonth? = null,
