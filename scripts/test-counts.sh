@@ -5,7 +5,7 @@
 # sources passes as NO-SOURCE, and Gradle's failOnNoDiscoveredTests does not cover iOS native tests.
 #
 # Usage:
-#   scripts/test-counts.sh                      # check the default expectations below
+#   scripts/test-counts.sh                      # check the default expectations below (exact counts = README table)
 #   scripts/test-counts.sh shared:testAndroidHostTest core/data:jvmTest=38   # check these instead
 #   ORATIO_EXPECTED_TESTS="core/data:jvmTest core/data:iosSimulatorArm64Test" scripts/test-counts.sh
 #
@@ -16,15 +16,17 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# Exact counts, kept equal to the README "예상 테스트 수" table: a test class that silently stops
+# running (or a new one) shows up as COUNT. Update both together when tests are added or removed.
 DEFAULT_EXPECTED="
-core/liturgy:jvmTest
-core/liturgy:iosSimulatorArm64Test
-core/designsystem:testAndroidHostTest
-core/designsystem:iosSimulatorArm64Test
-core/data:jvmTest
-core/data:iosSimulatorArm64Test
-shared:testAndroidHostTest
-shared:iosSimulatorArm64Test
+core/liturgy:jvmTest=37
+core/liturgy:iosSimulatorArm64Test=37
+core/designsystem:testAndroidHostTest=64
+core/designsystem:iosSimulatorArm64Test=79
+core/data:jvmTest=38
+core/data:iosSimulatorArm64Test=38
+shared:testAndroidHostTest=44
+shared:iosSimulatorArm64Test=44
 "
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
