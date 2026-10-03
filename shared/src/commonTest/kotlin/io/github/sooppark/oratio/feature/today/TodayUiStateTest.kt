@@ -50,7 +50,7 @@ class TodayUiStateTest {
                     rankLabel = null,
                     emphasis = LiturgicalDayEmphasis.Ordinary,
                     notes = emptyList(),
-                    cycles = "독서 주기 가해 · 2해",
+                    cycles = "독서 주기 2해", // Ordinary Time weekday: the weekday cycle only (docs/07 F-16)
                 ),
                 devotion = "10월 묵주 기도 성월",
                 checklist = TodayChecklist(
@@ -146,7 +146,7 @@ class TodayUiStateTest {
                 rankLabel = "기념일",
                 emphasis = LiturgicalDayEmphasis.Celebration,
                 notes = emptyList(),
-                cycles = "독서 주기 가해 · 2해",
+                cycles = "독서 주기 2해", // Ordinary Time weekday: the weekday cycle only (docs/07 F-16)
             ),
             header,
         )
@@ -169,7 +169,8 @@ class TodayUiStateTest {
         assertEquals("한국 교회의 수호자, 원죄 없이 잉태되신 복되신 동정 마리아", immaculate.celebration)
         assertEquals("대림 제2주간 화요일", immaculate.dayLabel)
         assertEquals(LiturgicalDayEmphasis.Solemnity, immaculate.emphasis)
-        assertEquals("독서 주기 나해 · 1해", immaculate.cycles)
+        assertEquals("독서 주기 나해", immaculate.cycles) // solemnity: the Sunday cycle only
+        assertNull(state("2026-12-02T09:00:00").header.cycles) // Advent weekday: no cycle shown
     }
 
     @Test

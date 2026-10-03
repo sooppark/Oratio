@@ -223,6 +223,19 @@ class TodayViewModelTest {
     }
 
     @Test
+    fun aFailureCardDoesNotOutliveItsDay() = runTest {
+        val today = today("2026-10-03T23:59:00")
+        today.links.result = { OpenResult.Failed }
+        today.viewModel.openOfficial(OfficialLink.DAILY_MISSAL)
+        runCurrent()
+        assertEquals(OfficialLink.DAILY_MISSAL, today.state.linkFailure)
+
+        advance(1.minutes) // midnight: the buttons now open 10/4's page
+        assertEquals(LocalDate(2026, 10, 4), today.state.calendarDate)
+        assertNull(today.state.linkFailure)
+    }
+
+    @Test
     fun aLinkThatOpensLeavesNoFailure() = runTest {
         val today = today("2026-10-03T14:00:00")
         today.viewModel.openOfficial(OfficialLink.BIBLE)

@@ -47,14 +47,17 @@ internal class TodayViewModel(
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : ViewModel(scope) {
 
-    private val linkFailure = MutableStateFlow<OfficialLink?>(null)
+    /** The link that failed and the header date it was opened for: a failure belongs to that day's page only. */
+    private val linkFailure = MutableStateFlow<Pair<OfficialLink, LocalDate>?>(null)
 
     /** null until the settings and the prayer day's records are read (a few milliseconds after the first frame). */
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<TodayUiState?> = today.today
         .flatMapLatest { snapshot ->
             combine(settings.settings, records.completedOn(snapshot.prayerDay), linkFailure) { current, done, failure ->
-                buildTodayUiState(snapshot, current, done, dayOf).copy(linkFailure = failure)
+                // Once the date turns, yesterday's failure no longer describes the page the buttons open.
+                val failedToday = failure?.takeIf { it.second == snapshot.calendarDate }?.first
+                buildTodayUiState(snapshot, current, done, dayOf).copy(linkFailure = failedToday)
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
@@ -77,7 +80,7 @@ internal class TodayViewModel(
         viewModelScope.launch {
             linkFailure.value = when (links.open(link, date, target)) {
                 is OpenResult.Opened -> null
-                OpenResult.Failed -> link
+                OpenResult.Failed -> link to date
             }
         }
     }

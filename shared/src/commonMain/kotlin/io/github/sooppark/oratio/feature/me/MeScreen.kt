@@ -140,7 +140,7 @@ internal fun MeScreen(
 @Composable
 private fun DeveloperSection(actions: DeveloperActions) {
     val theme = OratioTheme
-    Section("개발자", supporting = "디버그 빌드에만 보여요.") {
+    Section("개발자", supporting = "디버그 빌드에만 보여요. 전례일·성인 이름은 아직 검수 전 초안이에요(docs/07).") {
         OratioButton(
             text = "디자인 카탈로그",
             onClick = actions.onOpenDesignCatalog,
