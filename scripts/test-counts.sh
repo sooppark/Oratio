@@ -21,12 +21,12 @@ cd "$(dirname "$0")/.."
 DEFAULT_EXPECTED="
 core/liturgy:jvmTest=117
 core/liturgy:iosSimulatorArm64Test=111
-core/designsystem:testAndroidHostTest=64
-core/designsystem:iosSimulatorArm64Test=79
-core/data:jvmTest=41
-core/data:iosSimulatorArm64Test=41
-shared:testAndroidHostTest=69
-shared:iosSimulatorArm64Test=69
+core/designsystem:testAndroidHostTest=69
+core/designsystem:iosSimulatorArm64Test=89
+core/data:jvmTest=102
+core/data:iosSimulatorArm64Test=97
+shared:testAndroidHostTest=106
+shared:iosSimulatorArm64Test=106
 "
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then

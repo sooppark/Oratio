@@ -31,8 +31,10 @@
 - [ ] PR
 
 ## F3 54일·9일기도 (`feat/f3-novena`)
-- [ ] 설계(일차 계산·신비 주기·빠진 날·가져오기·저장)
-- [ ] 구현 + 단위 테스트
+- [x] 설계(일차 계산·신비 주기·빠진 날·가져오기·저장)
+  - 리뷰 반영: 시작한 날로 가져오기(B1), 오늘 체크 뒤 이어 가기(S1), 예산 3 + 7 + 4·12일(S2), 달력 여러 달(S4), 안내 줄 없음(S5), 보관 단방향(N2) — 임시 규칙 P1–P17은 docs/02 §8-4
+- [x] 구현 + 단위 테스트
+  - 797개 통과(liturgy 117 · 111, designsystem 69 · 89, data 102 · 97, shared 106 · 106) — `NovenaScheduleTest`·오라클·`NovenaInvariantsTest`·`OratioDatabaseMigrationTest`·`NovenaCopyToneTest` 등, 핵심 규칙 변이 14건 모두 검출
 - [ ] 독립 검증(새 클론·독립 오라클·변이 검사)
 - [ ] 기기 검증(Android·iOS, docs/10)
 - [ ] PR
