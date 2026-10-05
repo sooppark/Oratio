@@ -5,6 +5,7 @@
 >
 > - 검증일: 2026-10-05 · 브랜치 `feat/f2-rosary`(독립 검증 지적을 반영한 최종본). 커밋 해시는 적지 않는다(병합 때 바뀐다).
 > - 기기 검증은 구현·수정한 에이전트가 아닌 검증 에이전트가 이 브랜치 빌드를 새로 설치해서 했다. 앱 코드는 바꾸지 않았다.
+> - §8은 그 뒤 §5-1–§5-3을 고친 에이전트가 같은 에뮬레이터와 새로 만든 시뮬레이터에서 다시 확인한 기록이다. §1–§7의 수정 전 기록은 그대로 두고 바뀐 판정만 표시했다.
 > - 스크린샷은 `assets/f2/`에 여러 화면을 이어 붙인 뒤 긴 변 1200px로 줄여 담았다(ffmpeg `hstack`). 원본은 커밋하지 않았다.
 > - 상태 표시줄 시각은 실제 시각이다. 나 › 개발자 시계 프리셋은 앱의 시계만 옮긴다(docs/04 §2-4).
 
@@ -12,7 +13,7 @@
 
 | 항목 | 판정 | 한 줄 결과 |
 |---|---|---|
-| 단위 테스트 | 통과 | 결과 폴더를 지우고 `allTests --no-build-cache` → 717개, 실패 0, `scripts/test-counts.sh` OK(§3-0) |
+| 단위 테스트 | 통과 | 결과 폴더를 지우고 `allTests --no-build-cache` → 717개, 실패 0, `scripts/test-counts.sh` OK(§3-0). 수정 후 724개, 실패 0(§8-7) |
 | 빌드·크기 | 기록 | debug APK 24,947,859 B(F1 대비 +271,639 B, 그중 `kotlinx.serialization.json` dex 119,094 B), iOS debug .app 73,200 KB |
 | 기본 신비·03:00 경계 | 통과 | 월요일 "오늘의 신비 · 환희의 신비", 02:59:30 프리셋 "어제의 신비 · 영광(일요일)" + 경계 안내 → 03:00에 재시작 없이 환희로(양 플랫폼) |
 | 신비 바꾸기·이어하기 카드·새로 시작 확인 | 통과 | 칩을 바꾸면 버튼 문구가 따라 바뀜, "새로 시작하면 이어 바치던 자리(…)는 지워져요" + 네/아니요 |
@@ -24,12 +25,13 @@
 | 화면 꺼짐 방지 | 통과 | Android `FLAG_KEEP_SCREEN_ON`·WindowManager 화면 잠금 유지, 뒤로·홈·완료에 해제, 복귀에 다시 켬, 15초 타임아웃 실험, 빠른 재진입 12/12 유지(S7). iOS `idleTimerDisabled` 로그 8줄이 동작과 일치 |
 | 저장·이어하기 | 통과 | Android `am kill` 후 최근 앱에서 복원 → 같은 알 + 기도일 10/4 → 10/5로 옮김(S4), 강제 종료·통화·재부팅 후 같은 알. iOS 종료·시뮬레이터 재부팅 후 같은 알 |
 | 완료 기록 | 통과 | 02:59:3x 시작·03:00 넘어 완료 → "10월 4일 (일) 기도에 기록했어요", 오늘 탭 10/5는 빈 칸, "어제의 기도 · 10월 4일 (일)"에 완료됨(양 플랫폼). 보통 완료 → 오늘 10/5 완료됨 |
-| TalkBack | **문제 있음** | 탭 영역은 "…위치…. 다음 알. Button"으로 읽힘. 그러나 **진행 안내가 16번 중 8번만 나옴**(TalkBack이 같은 노드의 안내를 번갈아 건너뜀) → §5-1. 중복 낭독(R3)은 없음 |
+| TalkBack | 문제 있음 → **고침** | 탭 영역은 "…위치…. 다음 알. Button"으로 읽힘. 수정 전에는 **진행 안내가 16번 중 8번만 나옴**(§5-1). 수정 후 15초 간격 12/12·짧은 간격 8/8·되돌리기 2/2가 한 번씩 읽히고 완료 안내도 끝까지 읽힘(§8-5) |
 | iOS 접근성 스냅샷 | 통과 | 탭 영역은 Button 하나, 라벨 "다음 알", 값 = 위치·안내. 안쪽 글은 따로 없음 |
 | 큰 글자·다크 | 통과 | Android font_scale 2.0, iOS AX5에서 잘림 없음. 다크 모드 시작·기도·마침·완료 |
-| 시작·이어서 바치기 두 번 탭 | **문제 있음** | Android에서 둘째 탭이 새로 열린 기도 화면에 닿아 한 알 넘어감(9/9) → §5-2 |
+| 시작·이어서 바치기 두 번 탭 | 문제 있음 → **고침** | 수정 전 Android에서 둘째 탭이 새로 열린 기도 화면에 닿아 한 알 넘어감(9/9, §5-2). 수정 후 9/9 위치 그대로, 진동 없음(§8-2) |
+| 뒤로 직후 탭 | 문제 있음 → **고침** | 수정 전 뒤로 뒤 0.05–0.22초의 탭이 나가는 기도 화면에서 한 알(8/8, §5-3). 수정 후 8/8 넘어가지 않음(§8-3) |
 
-수용 기준 반영은 §4, 발견한 문제는 §5, 사람이 해야 할 확인은 §6이다.
+수용 기준 반영은 §4, 발견한 문제는 §5, 사람이 해야 할 확인은 §6, 수정 후 다시 확인한 것은 §8이다.
 
 ## 2. 환경
 
@@ -265,10 +267,10 @@ TalkBack을 처음 켜면 "Allow Android Accessibility Suite to send you notific
 | 15 | 화면 탭(`input tap`, 앱이 바로 받음) | 3단을 마쳤어요. 4단 큰 알, 주님의 기도 … |
 | 16–19 | 두 번 탭 8초 간격 4번(각 한 알) | (없음) / (없음) / (없음) / 4단 4번째 알, 성모송 … |
 | 20–21 | 한 알 되돌리기 2번 | (없음) / 한 알 되돌렸어요. 4단 2번째 알, 성모송 … |
-| 22 | 마침에서 누르기 | 10월 5일 월요일 기도에 기록했어요. → 포커스가 "뒤로. Button"으로 |
+| 22 | 마침에서 누르기 | 10월 5일 월요일 기도에 기록했어요. → 포커스가 "뒤로. Button"으로 (정정: 실제 음성은 0.43초 만에 끊김, §8-5) |
 
 - 탭 영역은 한 노드다: 상태(위치·안내) → 라벨 "다음 알" → "Button" 순서(TalkBack의 기본 순서로, 오늘 탭 체크 상자와 같다). 안쪽 글은 따로 읽히지 않는다.
-- 낭독된 것은 한 번씩만 나왔다(R3 중복 없음). 단 끝("N단을 마쳤어요")과 완료 안내(R4)는 나왔다.
+- 낭독된 것은 한 번씩만 나왔다(R3 중복 없음). 단 끝("N단을 마쳤어요")과 완료 안내(R4)는 나왔다(완료 안내는 정정 — 0.43초 만에 끊김, §8-5).
 - **진행 안내 16번 중 8번, 되돌리기 2번 중 1번만 읽었다.** 읽지 않은 경우에도 앱은 매번 `TYPE_WINDOW_CONTENT_CHANGED`(`CONTENT_CHANGE_TYPE_STATE_DESCRIPTION`)를 보냈고,
   TalkBack 로그는 `EventTypeWindowContentChangedFeedbackRule: windowContentChanged: (노드) , ttsOutput= {}, … nodeLiveRegion=1, nodeNotFrequentAnnounced=false`였다.
   읽은 경우는 같은 규칙이 `nodeNotFrequentAnnounced=true`로 문장을 냈다. 간격(3–20초)과 상관없이 대체로 번갈아 나온다 → §5-1.
@@ -304,35 +306,36 @@ TalkBack을 처음 켜면 "Allow Android Accessibility Suite to send you notific
 | 수용 기준 | 상태 | 근거 |
 |---|---|---|
 | 요일별 신비 자동 선택, 바꿀 수 있음 | 완료(단위 테스트로 이미 체크) | §3-1·3-2, iOS §3-8. `RosaryKey(mystery)` 미리 선택은 화면 경로가 없어 단위 테스트만 |
-| 화면 어디를 탭해도 한 알, 한 알 되돌리기 | **완료(이번에 체크)** | §3-1·3-3(위·가운데·아래·미끄러짐·400ms·되돌리기, 양 플랫폼). 시작 버튼 두 번 탭 문제는 §5-2(탭 영역 자체는 정상) |
+| 화면 어디를 탭해도 한 알, 한 알 되돌리기 | **완료(이번에 체크)** | §3-1·3-3(위·가운데·아래·미끄러짐·400ms·되돌리기, 양 플랫폼). 시작 버튼 두 번 탭(§5-2)·뒤로 직후 탭(§5-3)은 고침(§8-2·§8-3) |
 | 햅틱 light/medium/success, 단마다 다르게 | 부분 — 실기기 대기 | Android 패턴 순서는 §3-4로 확인. 손으로 구분되는지, iOS 진동, HAL에 효과가 없는 기기의 세기(§5-4)는 실기기 |
-| 진동을 쓸 수 없어도 화면·스크린 리더로 위치 | 부분 | 화면 표시는 절전·진동 끔·진동기 없음에서 확인(§3-5). 스크린 리더는 포커스하면 위치를 읽지만, 진행할 때 안내가 절반만 나옴(§5-1) |
+| 진동을 쓸 수 없어도 화면·스크린 리더로 위치 | **완료(수정 후 체크)** | 화면 표시는 절전·진동 끔·진동기 없음에서 확인(§3-5). 스크린 리더는 수정 후 알마다 위치를 읽음(§8-5). 실기기 VoiceOver는 §6 |
 | 탭마다 저장, 종료·전화·재부팅 후 이어하기 | **완료(이번에 체크)** | §3-7(`am kill` 복원·강제 종료·통화·재부팅, iOS 종료·재부팅) |
 | 기도 화면에서 화면이 꺼지지 않고, 벗어나면 해제 | **완료(이번에 체크)** | §3-6(Android 플래그·타임아웃 실험·빠른 재진입, iOS 플래그 로그). 실기기 iPhone 자동 잠금은 §6 |
 | 이름·순서만, 본문 0자 | 완료(단위 테스트로 이미 체크) | 화면에도 기도 이름과 순서만 보임(§3-3 그림) |
 | 순서는 지도 신부 감수 후 콘텐츠 JSON으로 고정 | 대기 | 감수 전 |
 | 완료하면 기도일 기준으로 오늘 체크리스트에 기록 | 완료(단위 테스트로 이미 체크) | §3-8에서 기기로도 확인(03:00을 넘긴 경우 포함, 양 플랫폼) |
-| 스크린 리더: 탭 영역이 "다음 알" 버튼, 진행 때마다 위치 안내 | **미충족(Android)** | 버튼·라벨은 맞음(§3-9). 진행 안내가 절반만 나옴 → §5-1을 고친 뒤 다시 |
+| 스크린 리더: 탭 영역이 "다음 알" 버튼, 진행 때마다 위치 안내 | **완료(수정 후 체크)** | 버튼·라벨은 맞음(§3-9). 수정 후 TalkBack이 진행·되돌리기·단 끝·완료를 한 번씩 읽음(§8-5). iOS는 스냅샷과 라이브 영역(§3-9, §8-6), 실기기 VoiceOver는 §6 |
 | §8-1 큰 글자 잘림 없음 | 완료 | §3-10 |
-| §8-1 TalkBack/VoiceOver | 부분 | §3-9, §5-1, 실기기 VoiceOver는 §6 |
+| §8-1 TalkBack/VoiceOver | 부분 | §3-9, §8-5(TalkBack 수정 후), 실기기 VoiceOver·TalkBack은 §6 |
 
 ## 5. 발견한 문제
 
-1. **TalkBack이 진행 안내를 절반쯤 읽지 않음 (Android, AC9)** — §3-9. 탭 영역 노드의 `stateDescription`이 바뀔 때마다 앱은 접근성 이벤트를 보내지만,
+1. **(고침, §8-5) TalkBack이 진행 안내를 절반쯤 읽지 않음 (Android, AC9)** — §3-9. 탭 영역 노드의 `stateDescription`이 바뀔 때마다 앱은 접근성 이벤트를 보내지만,
    TalkBack 14.2의 `EventTypeWindowContentChangedFeedbackRule`이 같은 노드의 변경을 번갈아 "자주 바뀌는 노드"로 보고 문장을 만들지 않는다(`nodeNotFrequentAnnounced=false`, `ttsOutput= {}`).
    간격을 15초(성모송 한 번)로 벌려도 같았다. 진동을 끈 TalkBack 사용자는 두 알에 한 번만 위치를 듣는다.
    - 고칠 방향(설계 R3·R4의 대안 자리): Android에서만 위치 안내를 포커스된 버튼의 상태 변경이 아닌 별도의 안내로 내보내기(예: 탭 영역 밖의 보이지 않는 Polite 라이브 영역 글, 또는 플랫폼 announce),
      iOS는 지금처럼 둔다. 고친 뒤 같은 방법으로 15초 간격 10번 이상을 다시 센다.
    - 실기기 TalkBack에서도 같은지 확인한다(§6).
-2. **시작·이어서 바치기를 두 번 누르면 첫 알이 넘어감 (Android)** — 시작 화면 "이어서 바치기"를 50–150ms 간격으로 두 번(5/5), 기도 탭 카드 "이어서 바치기"(2/2),
+2. **(고침, §8-2) 시작·이어서 바치기를 두 번 누르면 첫 알이 넘어감 (Android)** — 시작 화면 "이어서 바치기"를 50–150ms 간격으로 두 번(5/5), 기도 탭 카드 "이어서 바치기"(2/2),
    "환희의 신비로 시작하기"(1/1), "네, 새로 시작해요"(1/1): 둘째 탭이 막 열린 기도 화면의 탭 영역에 닿아 한 알(진동 포함)이 넘어갔다. 새로 시작하면 십자가가 아니라 "시작 큰 알"에서 시작한다.
    iOS는 XCUITest `doubleTap()`으로 2/2 넘어가지 않았다. 독립 검증이 짐작한 대로, 기도 화면을 연 뒤 약 400ms는 탭을 받지 않게(예: 열 때 두 번 탭 방지 시각을 지금으로) 하면 된다.
-3. **뒤로 직후 약 220ms 동안 나가는 기도 화면이 탭을 받음 (Android, NIT)** — 뒤로 키 뒤 0.05–0.22초에 누른 탭이 사라지는 중인 기도 화면에서 한 알을 넘겼다(8/8). 화면을 떠나려던 사람이
+3. **(고침, §8-3) 뒤로 직후 약 220ms 동안 나가는 기도 화면이 탭을 받음 (Android, NIT)** — 뒤로 키 뒤 0.05–0.22초에 누른 탭이 사라지는 중인 기도 화면에서 한 알을 넘겼다(8/8). 화면을 떠나려던 사람이
    한 알을 더 세게 된다(위치는 저장되고 시작 화면에 보임). 2와 같은 자리에서 "화면이 떠나는 중에는 넘기지 않기"를 함께 다루면 된다.
 4. **효과가 없는 기기에서 MEDIUM이 LIGHT보다 짧음 (확인 필요, NIT)** — 에뮬레이터 진동기는 HEAVY_CLICK이 없어 대체 파형(31–37ms)으로, TICK(약 100ms)보다 짧게 울렸다.
    진동기마다 다르므로 앱 결함으로 단정하지 않는다. 실기기(특히 HEAVY_CLICK을 지원하지 않는 기기)에서 단 끝이 더 강하게 느껴지는지 확인하고, 아니면 MEDIUM을 원샷·파형으로 바꾸는 것을 검토한다(P14).
 5. (참고, 문제 아님) TalkBack은 상태를 라벨보다 먼저 읽는다("…, 성모송. 다음 알. Button"). 오늘 탭 체크 상자("완료됨. 삼종기도. Check box")와 같은 TalkBack 기본 순서다.
 6. (참고) 완료 화면이 나타나면 TalkBack 포커스가 "뒤로"로 옮겨 간다(탭 영역 노드가 사라지므로). 완료 안내는 그 전에 읽혔다.
+   — 정정(§8-5): TalkBack 동작 로그로는 읽혔지만 음성(TTS) 로그로는 0.43초 만에 "뒤로. Button"에 끊겼다. 완료 안내도 알림으로 바꿔 고쳤다.
 
 ## 6. 사람이 실기기에서 확인해야 할 것
 
@@ -340,7 +343,8 @@ TalkBack을 처음 켜면 "Allow Android Accessibility Suite to send you notific
    VoiceOver로 두 번 탭할 때마다 위치가 읽히는지(Android §5-1과 같은 누락이 없는지), 완료 안내가 나오는지.
 2. **Android 실기기(API 33 이상, 삼성 One UI 권장)**: TICK이 느껴지는지(P14), 단 끝 HEAVY_CLICK이 TICK보다 강한지(§5-4), 터치 진동을 꺼도 울리는지(P11).
 3. **Android API 26–32 실기기**: 시스템 터치 진동을 끄면 알 진동이 꺼지는지(S6, P11의 33 미만 범위). 에뮬레이터 API 29에는 진동기가 없어 못 쟀다.
-4. **TalkBack 실기기**: §5-1이 실기기에서도 나는지, 고친 뒤 15초 간격으로 모든 알이 읽히는지.
+4. **TalkBack 실기기**: §5-1이 실기기에서도 나는지, 고친 뒤 15초 간격으로 모든 알이 읽히는지(에뮬레이터는 12/12, §8-5).
+   알림을 읽을 때마다 TalkBack이 자기 진동(TICK+CLICK)을 내는데, 앱의 알 진동과 섞여 헷갈리지 않는지(docs/02 §8-3 P17).
 5. **두 번 탭(§5-2)**: 실제 손가락으로 "이어서 바치기"를 빠르게 두 번 눌러 보기(양 플랫폼).
 6. 이 문서의 스크린샷 확인, 지도 신부의 순서·기도 이름 감수(AC7 둘째 항목, P1–P4).
 
@@ -352,3 +356,110 @@ TalkBack을 처음 켜면 "Allow Android Accessibility Suite to send you notific
 - Android `emulator-5564`(API 29): `haptic_feedback_enabled 1`로 되돌리고 껐다. 이 브랜치 빌드가 설치되어 있다.
 - iOS `Oratio-F2`: `content_size large`, `appearance light`로 되돌린 뒤 종료하고 삭제했다(`xcrun simctl shutdown` · `delete`).
 - 임시 XCUITest 프로젝트·init 스크립트·원본 스크린샷·로그는 검증 폴더(scratch)에만 있고 커밋하지 않았다.
+
+## 8. 수정 후 다시 확인
+
+§5-1–§5-3을 고친 뒤, 고친 에이전트가 같은 Android 에뮬레이터와 새로 만든 iOS 시뮬레이터에서 다시 확인했다(독립 검증이 아님). 2026-10-05.
+
+### 8-0. 고친 것
+
+| 문제 | 원인 | 고친 내용 | 단위 테스트 |
+|---|---|---|---|
+| §5-1 TalkBack이 진행 안내를 절반만 읽음 | TalkBack은 같은 노드의 잦은 내용 변경을 거른다(공개 소스의 `WindowContentChangeAnnouncementFilter`). 알마다 상태가 바뀌는 탭 영역 라이브 영역이 그 대상이었다 | Android에서는 탭 영역을 라이브 영역으로 두지 않고, 상태가 바뀔 때마다 알림 이벤트(`View.announceForAccessibility`, `TYPE_ANNOUNCEMENT`)로 알린다 — `BeadCounter(announce = …)`, `platform/ProgressAnnouncer`(iOS는 `null`이라 지금처럼 라이브 영역). 완료 문구도 같은 알림으로(§8-5 정정) | `BeadCounterSemanticsTest.withAnAnnouncerEachNewStateIsSpokenOnceInsteadOfALiveRegion` |
+| §5-2 시작·이어서 바치기 두 번 탭 | 둘째 탭이 막 열린 기도 화면에 닿았다 | 기도 화면은 resumed일 때만 탭을 세고, resumed가 된 뒤 400ms는 받지 않는다(`RosaryTapGate.hold`). Navigation 3은 화면 전환(200ms 페이드) 동안 화면을 STARTED로 두므로 열리는 화면은 전환이 끝난 뒤 400ms까지 탭을 세지 않는다 | `RosaryPrayingViewModelTest.theSecondTapOfTheDoubleTapThatOpenedTheScreenMovesNoBead`, `RosaryTapGateTest.holdStartsTheGapWithoutATap` |
+| §5-3 뒤로 직후 탭 | 나가는 화면이 사라지는 동안 탭을 받았다 | 같은 규칙. 뒤로를 누르면 뒤 스택에서 빠진 화면은 곧바로 resumed가 아니게 된다(`onPause`) | `RosaryPrayingViewModelTest.aScreenThatIsLeavingOrInTheBackgroundTakesNoBeads` |
+
+변이 검사: 넘기기의 resumed 확인 제거, `hold()` 제거, 되돌리기의 resumed 확인 제거 → `RosaryPrayingViewModelTest`가 각각 실패.
+알림이 있어도 라이브 영역 유지, 알림을 부르지 않음, 첫 상태도 알림 → `BeadCounterSemanticsTest`가 각각 실패. 6건 모두 잡혔다.
+
+### 8-1. 환경
+
+- Android `Pixel_3a_API_33_arm64-v8a`(`emulator-5560`, 콜드 부팅), §2와 같은 TalkBack 14.2. 이 브랜치 debug APK를 덮어 설치했다(앱 데이터 유지).
+- iOS 새 `Oratio-F2`(iPhone 16 · iOS 18.5). 확인 뒤 삭제했다.
+- API 29 에뮬레이터(S6)는 띄우지 않았다: 햅틱 코드는 바뀌지 않았고 그 에뮬레이터에는 진동기가 없어 결과가 같다(§3-5). 실기기 확인이 남는다(§6).
+
+### 8-2. 두 번 탭 (§5-2)
+
+```bash
+adb -s emulator-5560 shell "input tap X Y & (sleep G; input tap X Y) & wait"   # 둘째 탭이 G초 뒤에 시작
+```
+
+| 버튼 | 간격 G | 결과 |
+|---|---|---|
+| 기도 탭 카드 '이어서 바치기' | 0.1 · 0.05초 | 2/2 기도 화면이 열리고 위치 그대로(시작 큰 알), 진동 기록 없음 |
+| (대조) 같은 카드 | 1.0초 | 기도 화면에서 한 알(시작 1번째 작은 알, TICK 1) — 둘째 탭이 기도 화면에 닿는다는 대조 |
+| 시작 화면 '이어서 바치기' | 0.05 · 0.08 · 0.1 · 0.12 · 0.15초 | 5/5 위치 그대로, 진동 없음 |
+| '네, 새로 시작해요' | 0.1초 | 고른 신비(고통)의 십자가에서 시작, 진동 없음 |
+| '고통의 신비로 시작하기'(진행 없음) | 0.1초 | 십자가에서 시작, 진동 없음 |
+
+### 8-3. 뒤로 직후 탭 (§5-3) · 빠른 재진입 (S7)
+
+`input keyevent 4 & (sleep d; input tap 540 510)`(§3-6과 같은 방법, 매번 기도 화면에서 시작):
+
+- d = 0.05 · 0.08 · 0.1 · 0.12 · 0.15 · 0.18 · 0.2 · 0.22초: **8/8 한 알도 넘어가지 않고 진동도 없이** 시작 화면에 남았다. d = 0.23초도 넘어가지 않았다.
+- d = 0.25 · 0.3 · 0.35 · 0.4 · 0.5초: 탭이 시작 화면 '이어서 바치기'에 닿아 기도 화면에 다시 들어갔고, 5/5 `fl=KEEP_SCREEN_ON`·`mHoldScreenWindow`가 앱 창, 위치 그대로였다.
+
+### 8-4. 회귀 확인 (탭·햅틱)
+
+- 위(`input tap 540 450`)·아래(`540 1950`)·5dp 미끄러짐(`swipe 540 1200 545 1225 120`)이 각각 한 알, 되돌리기 한 알 + DOUBLE_CLICK, 0.6초 간격 두 탭 = 두 알.
+- 0.6초 간격으로 30번 탭 → 정확히 30번째에 완료(진행 키 지워짐). 진동 기록은 HEAVY_CLICK 사이마다 TICK 10개, 마침에 세 번 커지는 파형(진폭 0.43·0.71·1.0).
+- 0.3초 쉬며 `input tap` 61번은 32알만 셌다. `input` 실행 시간이 들쭉날쭉해 400ms보다 가까운 탭이 생긴 것으로, P13대로다.
+
+### 8-5. TalkBack (§5-1, AC4·AC9)
+
+§3-9와 같은 방법(로그 단계 verbose, `qwerty2` 키 이벤트). 이번에는 실제로 소리 낸 문장을 TTS 로그 `SpeechControllerImpl: Speaking fragment text "…"`로 셌다(동작 로그 `Actors … SPEAK`만으로는 끊긴 낭독을 알 수 없다).
+
+| 구간 | 방법 | 결과 |
+|---|---|---|
+| 15초 간격 12번(1단 1번째 → 1단 10번째 → "1단을 마쳤어요. 2단 큰 알" → 2단 1번째) | Alt+Enter | **12/12** 한 번씩 읽음 |
+| 3초 간격 5번 + 1초 간격 3번(2단 5번째 → "2단을 마쳤어요. 3단 큰 알" → 3단 1번째) | 화면 탭(`input tap`, TalkBack 포커스는 탭 영역 그대로) | **8/8** 읽음. 1초 간격은 에뮬레이터 음성이 느려 밀렸지만 빠짐없이 차례로 나왔다 |
+| 한 알 되돌리기 2번(6초 간격) | Alt+Enter | **2/2** "한 알 되돌렸어요. 3단 큰 알, 주님의 기도", "한 알 되돌렸어요. 2단 10번째 알, …" |
+| 마침에서 누르기 | Alt+Enter | "10월 5일 월요일 기도에 기록했어요."를 끝까지 읽은 뒤(19:47:56) "뒤로. Button"(19:48:04) |
+
+- 중복 없음: 포커스된 탭 영역의 상태 설명 변경도 두 알에 한 번꼴로 TalkBack 규칙을 통과하지만(`EventTypeWindowContentChangedFeedbackRule … nodeLiveRegion=0, nodeNotFrequentAnnounced=true`), 같은 문장을 아직 읽는 중이라 TalkBack이 중복으로 버렸다(그 문장의 `Speaking fragment` 줄이 없다).
+- **정정(§3-9 22번)**: 수정 전 로그를 TTS 줄로 다시 보니 완료 문장은 시작한 지 0.43초 만에 "뒤로. Button"에 끊겼다. 라이브 영역 낭독은 끊길 수 있는 순서(QUEUE)로 들어가고, 탭 영역이 사라지며 옮겨 간 포커스 낭독이 끊었다. 알림 이벤트는 끊기지 않는 순서(`QUEUE/UNINTERRUPTIBLE`)로 쌓이므로 완료 문구도 알림으로 바꿨다.
+- **TalkBack 자체 진동**: 알림을 읽기 시작할 때마다 TalkBack(opPkg `com.google.android.marvin.talkback`)이 `PRIMITIVE_TICK` + 50ms 뒤 `PRIMITIVE_CLICK`(usage TOUCH)을 냈다(27건). TalkBack '진동 피드백' 설정을 따르고, 앱의 알 진동(MEDIA)과는 따로다. 라이브 영역 때는 없었다 → docs/02 §8-3 P17, §6.
+- 시험 도구 문제(앱 결함 아님): 처음 3초 간격 키 입력에서 TalkBack이 늦어 Alt 키 놓기가 앱으로 전달되었고(`InputDispatcher: Dispatching key to … MainActivity`, `KeyEvent … keyCode=ALT_LEFT … action=UP`),
+  창이 키보드 모드가 되며 첫 포커스 대상인 '뒤로'로 포커스가 옮겨 갔다. 이어진 키 입력이 '뒤로'와 시작 화면을 눌러 진동 스위치가 꺼졌다(다시 켬). 그 앞 3번은 모두 읽혔다. 손가락으로 쓰는 TalkBack에는 키 이벤트가 없으므로 이 구간은 화면 탭으로 다시 쟀다.
+
+### 8-6. iOS (Oratio-F2)
+
+§2와 같은 커밋하지 않는 임시 XCUITest로 확인했다.
+
+| 단계 | 결과(탭 영역 라벨 · 값) |
+|---|---|
+| 새 시뮬레이터, '환희의 신비로 시작하기' `doubleTap()` | 다음 알 · "환희의 신비를 시작해요. 시작 십자가, 성호경, 사도신경"(넘어가지 않음) |
+| 1.5초 뒤 탭 | "시작 큰 알, 주님의 기도" — 열린 뒤에는 탭을 센다(iOS에서도 resumed가 온다) |
+| 시작 화면 '이어서 바치기' `doubleTap()`, 기도 탭 카드 '이어서 바치기' `doubleTap()` | 각각 위치 그대로(시작 2번째 작은 알) |
+| 그 뒤 탭 1번 + 56번 | 56번째에 정확히 마침(모든 탭을 셈), 마침 탭 → "10월 5일 월요일 기도에 기록했어요." |
+
+iOS 탭 영역은 그대로 Polite 라이브 영역이다(`BeadCounterSemanticsTest.tapAreaIsAPoliteLiveRegion`). VoiceOver 낭독은 실기기 확인(§6).
+
+### 8-7. 단위 테스트 · 빌드
+
+```bash
+find . -path ./.git -prune -o -type d -path '*/build/test-results' -prune -exec rm -rf {} +
+./gradlew allTests --no-build-cache --init-script <scratch>/sim-device.init.gradle   # BUILD SUCCESSFUL (iOS 테스트는 Oratio-F2에서)
+scripts/test-counts.sh                                                              # test-counts: OK
+./gradlew :androidApp:assembleDebug :shared:linkDebugFrameworkIosSimulatorArm64      # BUILD SUCCESSFUL
+xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -destination 'platform=iOS Simulator,id=<Oratio-F2>' build   # ** BUILD SUCCEEDED **
+```
+
+| 모듈 | 타깃 | 테스트 | 실패·건너뜀 |
+|---|---|---|---|
+| `core/liturgy` | jvmTest · iosSimulatorArm64Test | 117 · 111 | 0 |
+| `core/designsystem` | testAndroidHostTest · iosSimulatorArm64Test | 64 · 85 | 0 |
+| `core/data` | jvmTest · iosSimulatorArm64Test | 51 · 51 | 0 |
+| `shared` | testAndroidHostTest · iosSimulatorArm64Test | 124 · 121 | 0 |
+| 합계 | | 724 | 0 |
+
+### 8-8. 다시 하지 않은 것
+
+- S6(API 26–32에서 터치 진동 끔): 햅틱 코드가 바뀌지 않았고 API 29 에뮬레이터에는 진동기가 없다. 실기기 대기(§6).
+- 화면 꺼짐 타임아웃 실험·iOS `idleTimerDisabled` 로그, 저장·이어하기, 큰 글자·다크: 해당 코드와 화면 배치가 바뀌지 않았다. 빠른 재진입에서 화면 꺼짐 방지가 유지되는 것은 §8-3에서 다시 봤다.
+
+### 8-9. 정리 상태
+
+- Android `emulator-5560`: TalkBack 끔(`enabled_accessibility_services` 없음, `accessibility_enabled 0`), TalkBack 설정 파일은 원래 파일과 같음(9,684 B), 알림 권한은 다시 거두고 user-set·user-fixed 표시를 지움, adb 비루트,
+  `font_scale 1.0`·`low_power 0`·`haptic_feedback_enabled 1`·`screen_off_timeout 2147483647`·`stay_on_while_plugged_in 1`·라이트 모드(바꾸지 않음). 앱 진동 켬, 진행 중인 묵주기도 없음. `adb emu kill`로 껐다.
+- iOS `Oratio-F2`: 종료하고 삭제했다. 임시 XCUITest·init 스크립트·로그는 검증 폴더(scratch)에만 있다.

@@ -245,7 +245,7 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 - 담는 값: 전례일명·색·주기·성인·성월(리서치 ③ 권장 항목). 기도 기록·지향은 넣지 않는다.
 - `colorLabel`·`colorAccent`는 그날의 전례색(이름·견본), `themeAccent`는 테마 accent다. 기념일에는 둘이 다를 수 있다(예: 2026-05-29 → `colorLabel` "홍색" · `colorAccent` Red · `themeAccent` Green, §7-5). 위젯의 색 견본은 `colorAccent`, 위젯 테마는 `themeAccent`를 쓴다(헤더 `colorAccent`와 같은 규칙, [03-design-system.md](03-design-system.md) §6-1).
 
-### 5-4. 햅틱·화면 꺼짐 방지
+### 5-4. 햅틱·화면 꺼짐 방지·스크린 리더 안내
 F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화면 유지 없음).
 
 **햅틱** — shared `platform/Haptics`(인터페이스, `AppGraph.haptics`): `play(pattern)`, `prepare()`, `availability()`(진동기 없음·절전 모드). ViewModel 테스트는 가짜로 재생을 확인한다.
@@ -262,6 +262,8 @@ F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화�
 - 쓰지 않는 것: `View.performHapticFeedback`·Compose `LocalHapticFeedback`(터치 진동 스위치를 따르고, API 30 미만에 CONFIRM이 없고, 연속 패턴을 못 냄), Core Haptics(`Shared`가 static 프레임워크라 Xcode 앱이 `-framework CoreHaptics`를 링크해야 함 — 필요 없는 위험).
 
 **화면 꺼짐 방지** — `KeepScreenOnEffect()`(shared commonMain, `LifecycleResumeEffect`): 재개되면 켜고 일시정지·이탈 때 해제한다. 기도 화면이 기도 중일 때만 부른다(완료 화면·시작 화면은 아님). 플랫폼 깃발은 하나라 보유 수를 commonMain에서 센다(`KeepAwakeHolders` — 빠르게 나갔다 다시 들어오면 이전 화면의 해제가 새 화면의 보유보다 늦게 올 수 있다). 화면마다 `hold(apply)`로 보유하고 그것이 돌려준 해제만 부른다. Android는 Compose 뷰의 `keepScreenOn`(보이는 동안 창의 `FLAG_KEEP_SCREEN_ON`), iOS는 `UIApplication.idleTimerDisabled`(디버그 빌드는 `Oratio keepScreenOn=true/false` 로그 — 시뮬레이터 확인용). CMP iOS는 `didBecomeActive`/`willResignActive`를 RESUME/PAUSE로 보내므로 전화·제어 센터 뒤에도 다시 켜진다.
+
+**스크린 리더 안내** — `rememberProgressAnnouncer()`(shared `platform/`, expect/actual): Android는 `View.announceForAccessibility`, iOS는 `null`. 기도 화면은 이것을 `BeadCounter(announce = …)`와 완료 문구에 넘긴다. Android에서는 둘 다 라이브 영역이 아니고 바뀔 때마다 알림 이벤트로 읽힌다 — TalkBack이 같은 노드의 잦은 내용 변경을 걸러 라이브 영역은 두 알에 한 번만 읽혔고, 완료 문구는 포커스 낭독에 끊겼다(docs/09 §5-1·§8-5). 알림 이벤트는 API 36에서 deprecated지만 대신 권하는 라이브 영역이 바로 이 제한을 받는다. iOS는 CMP가 라이브 영역 변경마다 VoiceOver 알림을 내므로 그대로 둔다.
 
 ### 5-5. 테마
 - 전례 시기별 색 세트 + `animateColorAsState`.

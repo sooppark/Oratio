@@ -123,13 +123,13 @@ scripts/test-counts.sh                     # 모듈·타깃별 표. 누락·0개
 | 모듈 | 타깃 | 테스트 |
 |---|---|---|
 | core/liturgy | jvmTest · iosSimulatorArm64Test | 117 · 111 (jvm에만 검수 문서 동기화·출시 게이트 테스트가 더 있음) |
-| core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 64 · 84 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
+| core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 64 · 85 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
 | core/data | jvmTest · iosSimulatorArm64Test | 51 · 51 |
-| shared | testAndroidHostTest · iosSimulatorArm64Test | 121 · 118 (Android host에만 진동 계획 테스트가 더 있음) |
-| 합계 | | 717 |
+| shared | testAndroidHostTest · iosSimulatorArm64Test | 124 · 121 (Android host에만 진동 계획 테스트가 더 있음) |
+| 합계 | | 724 |
 
 - `BUILD SUCCESSFUL`만 보지 말고 결과 XML의 테스트 수를 확인합니다. 테스트 소스가 없으면 `NO-SOURCE`로도 통과하고, Gradle의 `failOnNoDiscoveredTests`는 iOS 네이티브 테스트를 다루지 않습니다.
-  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=121`처럼 넘깁니다.
+  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=124`처럼 넘깁니다.
 - core:data는 Android host 테스트 대신 `jvm()` 타깃으로 테스트합니다(번들 SQLite 네이티브 라이브러리가 Android host 테스트에서는 로드되지 않음).
 - iOS 시뮬레이터 테스트(`iosSimulatorArm64Test`)는 시뮬레이터를 자동으로 부팅하므로 시간이 더 걸립니다.
 
