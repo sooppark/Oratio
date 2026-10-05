@@ -1,0 +1,225 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "210ef8a4606230805038279bae8dfa84",
+    "entities": [
+      {
+        "tableName": "prayer_check",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`prayer_day` TEXT NOT NULL, `item_id` TEXT NOT NULL, `checked_at_ms` INTEGER NOT NULL, PRIMARY KEY(`prayer_day`, `item_id`))",
+        "fields": [
+          {
+            "fieldPath": "prayerDay",
+            "columnName": "prayer_day",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "itemId",
+            "columnName": "item_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "checkedAtMs",
+            "columnName": "checked_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "prayer_day",
+            "item_id"
+          ]
+        }
+      },
+      {
+        "tableName": "novena",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kind` TEXT NOT NULL, `start_date` TEXT NOT NULL, `mystery_cycle` TEXT NOT NULL, `imported_through` INTEGER NOT NULL, `intention` TEXT, `reminder_minutes` INTEGER, `missed_ack_through` INTEGER NOT NULL, `archived_at_ms` INTEGER, `created_at_ms` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startDate",
+            "columnName": "start_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mysteryCycle",
+            "columnName": "mystery_cycle",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "importedThrough",
+            "columnName": "imported_through",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "intention",
+            "columnName": "intention",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "reminderMinutes",
+            "columnName": "reminder_minutes",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "missedAckThrough",
+            "columnName": "missed_ack_through",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "archivedAtMs",
+            "columnName": "archived_at_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "createdAtMs",
+            "columnName": "created_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "novena_shift",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`novena_id` INTEGER NOT NULL, `seq` INTEGER NOT NULL, `from_day` INTEGER NOT NULL, `new_date` TEXT NOT NULL, `created_at_ms` INTEGER NOT NULL, PRIMARY KEY(`novena_id`, `seq`), FOREIGN KEY(`novena_id`) REFERENCES `novena`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "novenaId",
+            "columnName": "novena_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seq",
+            "columnName": "seq",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fromDay",
+            "columnName": "from_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "newDate",
+            "columnName": "new_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtMs",
+            "columnName": "created_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "novena_id",
+            "seq"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "novena",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "novena_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "novena_day",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`novena_id` INTEGER NOT NULL, `day` INTEGER NOT NULL, `kind` TEXT NOT NULL, `prayed_on` TEXT NOT NULL, `checked_at_ms` INTEGER NOT NULL, PRIMARY KEY(`novena_id`, `day`), FOREIGN KEY(`novena_id`) REFERENCES `novena`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "novenaId",
+            "columnName": "novena_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "day",
+            "columnName": "day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "prayedOn",
+            "columnName": "prayed_on",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "checkedAtMs",
+            "columnName": "checked_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "novena_id",
+            "day"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "novena",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "novena_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '210ef8a4606230805038279bae8dfa84')"
+    ]
+  }
+}

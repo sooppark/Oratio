@@ -4,6 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import io.github.sooppark.oratio.core.data.novena.NovenaRepository
+import io.github.sooppark.oratio.core.data.novena.RoomNovenaRepository
 import io.github.sooppark.oratio.core.data.records.OratioDatabase
 import io.github.sooppark.oratio.core.data.records.PrayerRecordRepository
 import io.github.sooppark.oratio.core.data.records.RoomPrayerRecordRepository
@@ -22,12 +24,14 @@ import kotlinx.coroutines.SupervisorJob
 class DataComponents internal constructor(
     val settings: SettingsRepository,
     val prayerRecords: PrayerRecordRepository,
+    val novenas: NovenaRepository,
 )
 
 internal fun dataComponents(database: OratioDatabase, settingsStore: DataStore<Preferences>): DataComponents =
     DataComponents(
         settings = DataStoreSettingsRepository(settingsStore),
         prayerRecords = RoomPrayerRecordRepository(database.prayerCheckDao()),
+        novenas = RoomNovenaRepository(database.novenaDao()),
     )
 
 /** Same driver on every platform (bundled SQLite), queries off the main thread. */
