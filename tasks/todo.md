@@ -1,8 +1,9 @@
 # Oratio — 작업 체크리스트
 
-# P0 1단계 — 앱 기반 + F1 오늘 (진행 중)
+# P0 1단계 — 앱 기반 + F1 오늘 (구현·검증 완료, 사용자 확인 대기)
 
 - 기준 계획: `~/.claude/plans/spicy-wishing-rainbow.md` (2026-10-03 승인). 설계 근거는 계획의 §1 결정 사항.
+- 커밋 해시는 적지 않는다(PR을 squash 병합하면 바뀐다). 근거는 브랜치·PR과 docs/07·08로 찾는다.
 - 범위: 앱 기반(core:data, 내비게이션 4탭, 설정·테마 상태, 시스템 바, 공식 앱 연결) + **F1 오늘**(docs/02 §8-2).
   성인력은 대축일·축일·의무 기념일까지(선택 기념일은 P1).
 
@@ -22,30 +23,67 @@
 - [x] 라이브러리·플러그인 추가, 좌표 실재 확인(Maven Central·Google Maven), `./gradlew help` 통과
 
 ### A. 전례력 엔진 P0
-- [ ] 등급(UNLY 59)·시간 전례 위치(TemporalDay)·주간·독서 주기·성월
-- [ ] 시간 전례 19 + 보편 전례력 P0(약 97) + 한국 고유(9/20 대축일, 5/29 기념일, 12/8, 7/5 신심 미사)
-- [ ] 우선순위·이동(UNLY 60) + 경계 사례 테스트, sweep, 충돌 골든 목록
-- [ ] 음력 명절 표 2020–2050(생성기 + 표)
-- [ ] 한국어 포매터 + docs/07 검수 문서(자동 생성) + 출시 게이트 테스트
+- [x] 등급(UNLY 59)·시간 전례 위치(TemporalDay)·주간·독서 주기·성월 — `LiturgicalRankTest`·`TemporalDayTest`·`LectionaryCycleTest`·`DevotionMonthTest`
+- [x] 시간 전례 19 + 보편 전례력 P0(약 97) + 한국 고유(9/20 대축일, 5/29 기념일, 12/8, 7/5 신심 미사) — `CatalogIntegrityTest`·`CbckFixturesTest`(CBCK 사람 대조 전)
+- [x] 우선순위·이동(UNLY 60) + 경계 사례 테스트, sweep, 충돌 골든 목록 — `PrecedenceTest`·`CalendarSweepTest`·`CollisionGoldenTest`
+- [x] 음력 명절 표 2020–2050(생성기 + 표) — `tools/lunar/`, `LunarHolidayTest`
+- [x] 한국어 포매터 + docs/07 검수 문서(자동 생성) + 출시 게이트 테스트 — `-Poratio.releaseGate=true`로 돌리면 `ReleaseGateTest` 2개(미검수 한국어 문자열·미대조 2026/2027 CBCK 픽스처)가 실패 — 사용자 검수 전에는 정상(2026-10-03 확인)
 
 ### C. 디자인 시스템 컴포넌트
-- [ ] 아이콘, LiturgicalDayHeader, TodayChecklistItem, OratioBottomBar, OratioTopBar, OratioButton, OratioToggle, OratioChip, OratioCard, OratioSectionHeader, EmptyState
-- [ ] 카탈로그 '컴포넌트' 섹션, iOS UI 시맨틱스 테스트
+- [x] 아이콘, LiturgicalDayHeader, TodayChecklistItem, OratioBottomBar, OratioTopBar, OratioButton, OratioToggle, OratioChip, OratioCard, OratioSectionHeader, EmptyState
+- [x] 카탈로그 '컴포넌트' 섹션, iOS UI 시맨틱스 테스트 (`ComponentSemanticsTest`, designsystem iOS 79개)
 
 ### B. 앱 기반
-- [ ] Room 3 + KSP 스파이크(실패 시 Room 2.8.5)
-- [ ] core:data: 설정(DataStore), 체크 기록(Room), PrayerDay, TodayProvider
-- [ ] AppGraph, resolveTheme, SystemBarsEffect, OfficialLinkLauncher
-- [ ] Nav3 4탭 쉘, 기도·함께 빈 화면, 나 v0(체크리스트 항목·테마 모드·색 고정·개발자 메뉴)
-- [ ] scripts/test-counts.sh
+- [x] Room 3 + KSP 스파이크(실패 시 Room 2.8.5) — 통과, Room 3.0.3 채택(docs/04 §4)
+- [x] core:data: 설정(DataStore), 체크 기록(Room), PrayerDay, TodayProvider — core:data 38 · 38
+- [x] AppGraph, resolveTheme, SystemBarsEffect, OfficialLinkLauncher
+- [x] Nav3 4탭 쉘, 기도·함께 빈 화면, 나 v0(체크리스트 항목·테마 모드·색 고정·개발자 메뉴)
+- [x] scripts/test-counts.sh — 이번 단계 끝 585개, 실패 0(docs/08 §3-1)
 
 ### D. F1 오늘
-- [ ] TodayViewModel·buildTodayUiState, 오늘 화면(헤더·성월·체크리스트·바로가기)
-- [ ] 테마 규칙(rank) 반영, 날짜별 테마 테스트
-- [ ] 양 플랫폼 기기 확인 → docs/08, 사용자 스크린샷 확인
+- [x] TodayViewModel·buildTodayUiState, 오늘 화면(헤더·성월·체크리스트·바로가기) — shared 69 · 69, 변이 검사 4건 + 링크 실패 카드 1건
+- [x] 테마 규칙(rank) 반영, 날짜별 테마 테스트 — `ThemeAccentTest` 9개(05-29 Green, 09-20 Red, 05-31·06-07·12-08 Gold, 11-02 Violet …)
+- [x] 양 플랫폼 기기 확인 → [docs/08](../docs/08-f1-verification.md)(스크린샷 10장 `docs/assets/f1/`)
+- [ ] 사용자 스크린샷 확인(계획 §4 완료 기준)
+- [ ] iOS 실기기 VoiceOver — 헤더 한 덩어리·체크 상태(사람 확인)
 
 ## 리뷰
-(D 단계에서 작성)
+
+### 한 일
+- **A 전례력 엔진 P0**(`feat/liturgy-p0`): 등급·시간 전례·보편 전례력 P0·한국 고유 전례일, 우선순위·이동, 음력 명절 표, 한국어 포매터, docs/07 검수 문서와 출시 게이트.
+- **C 디자인 시스템 컴포넌트**(`feat/ds-components`): 헤더·체크리스트 항목·하단 탭·상단 바·버튼·토글·칩·카드·섹션 제목·빈 상태·아이콘 7종, 카탈로그 컴포넌트 섹션, iOS 시맨틱스 테스트.
+- **B 앱 기반**(`feat/app-foundation`): core:data(DataStore 설정·Room 3 기록·기도일·TodayProvider), AppGraph, 테마 결정·시스템 바, 공식 앱/웹 실행기, Navigation 3 4탭 쉘, 나 v0, 개발자 시계 프리셋, 테스트 수 집계 스크립트.
+- **D F1 오늘**(`feat/today-f1`):
+  - `themeAccent`를 등급 규칙으로(`pinned ?: (rank.isFeastOrHigher ? color : seasonColor)`) — 기념일은 시기 색 유지.
+  - `buildTodayUiState`(순수) + `TodayViewModel`(TodayProvider × 설정 × 그 기도일 기록 × 링크 실패) + 오늘 화면(날짜 줄 → 헤더 → 기념·기원 미사·독서 주기 줄 → 성월 카드 → 체크리스트/빈 상태 → 바로가기·실패 카드).
+  - 00:00–02:59 규칙 구현과 docs/02 §8-2 열린 질문 해소, 오늘 자리 화면 삭제, 테스트 수 기대값(shared 69 · 69, 합계 585), docs/08 검증 기록, docs/06 §6 해소 항목 표시.
+
+### 검증
+- `./gradlew allTests --no-build-cache`(결과 삭제 후) → `scripts/test-counts.sh` OK: liturgy 117 · 111, designsystem 64 · 79, data 38 · 38, shared 69 · 69 = 585, 실패 0(최종본, 2026-10-03).
+  오늘 화면 핵심 규칙 4개를 일부러 틀리게 바꾸면 각각 테스트가 실패(docs/08 §3-1).
+- 기기(전용 Android API 33 AVD·iOS 18.5 시뮬레이터, 이 브랜치 빌드를 새로 설치): 오늘 화면 라이트·다크, 03:00 경계(어제의 기도 → 오늘의 기도, 날마다 따로 기록),
+  2026-04-05 03:00 부활 삼종기도, 2026-05-24 자정(헤더만 연중으로, 체크리스트는 5/24 부활 삼종기도, 테마 Red → Green), 체크 → 종료 → 재실행 유지,
+  기기 시계를 다음 날로 → 45초 안에 빈 목록, 비행기 모드, 매일미사 날짜 주소(Chrome·Safari), 실패 카드와 웹에서 열기, 빈 체크리스트, font_scale 2.0·AX5, TalkBack 로그·iOS 접근성 스냅샷.
+- 크기(최종본): debug APK 24,676,220 B(골격 18,591,992 B, 증가분 대부분은 내장 SQLite와 Room), iOS debug .app 71,236 KB(골격 60,616 KB).
+
+- 독립 검증(작성자가 아닌 에이전트, 새 클론): A·C·B·D 각각 blocker 없이 통과. A는 규칙으로만 만든 별도 계산기와 1583–4099년 919,316일 대조 불일치 0, D는 별도 시험 16개와 변이 6건을 모두 잡음.
+- 마무리 수정(독립 검증 지적 반영): 독서 주기 표시 규칙(A), 헤더 제목 중복·라이선스 읽기 분리(C), 설정 저장 실패 시 앱 종료 방지(B), 날짜가 바뀌면 링크 실패 카드 정리·개발자 메뉴에 "이름은 검수 전 초안" 안내(D).
+
+### 계획과 다른 점
+- 기기: 같은 시각에 다른 검증 에이전트가 기존 `emulator-5554`·iPhone 16을 쓰고 있어, 같은 기기 프로필·시스템 이미지로 전용 AVD(`Oratio_D_Pixel_3a_API_33`)와 시뮬레이터(`Oratio-D iPhone 16`)를 새로 만들어 검증했다. API 36 에뮬레이터 화면 검증은 하지 않았다(인증서 저장소만 확인).
+- 헤더: 전례일 이름은 등급 없이(`celebrationName(withGrade = false)`) 쓰고 등급은 꼬리표로 보인다. 등급이 없는 전례일(재의 수요일·성금요일·위령의 날)도 `Celebration` 강조로 둔다(위령의 날이 주간 아래로 밀리지 않게).
+  낭독 문장은 컴포넌트 규칙("시기, 색, 주간, 이름, 등급")이라 엔진의 `accessibilitySummary`와 전례일이 있는 날 순서가 다르다(docs/08 §5-4).
+- 설·한가위·7/5는 기원·신심 미사 이름 줄만 보이고 그 미사의 색은 쓰지 않는다(헤더 색은 그날 전례). 독서 주기는 그날 적용되는 주기만 캡션으로 보인다(주일·대축일 '가해', 연중 평일 '2해', 다른 시기 평일은 없음 — 임시 규칙, docs/07 F-16).
+- 성월 카드는 문구만 있다(추천 기도 목록은 기도 콘텐츠가 들어온 뒤).
+- 커밋 이 미리 스테이징된 자리 화면 삭제까지 담아 단독으로는 컴파일되지 않는다(다음 커밋 에서 맞춰짐, squash 병합이면 영향 없음).
+
+### 남은 일
+- **사용자**: docs/08 스크린샷 확인 · iOS 실기기 VoiceOver(또는 Accessibility Inspector) 확인 · **docs/07 한국어 이름·제목 형식 검수**와 **CBCK 2026 매일미사 대조**(끝나야 출시 게이트 통과) ·
+  **기기 백업 개인정보 결정**(Android 자동 백업·iCloud에 기도 기록 포함, docs/04 §6-3) · 임시 규칙 확인(설·한가위 표시, 7/5가 주일일 때, 성토요일 색, 위령의 날 테마 등 — 계획 §5).
+- Android 13 이하 기기에서 CBCK 웹 인증서 경고(Sectigo R46 루트 없음, docs/08 §5-1) — 실기기 재확인, 필요하면 CBCK에 알림.
+- 공식 앱이 설치된 기기에서 앱 우선 열기 확인(Android), iOS 유니버설 링크 여부.
+- iOS UI 테스트 타깃 정식 추가, Dynamic Type 실시간 반영 실기기 확인, API 36 에뮬레이터 화면 확인.
+- 디자인 카탈로그가 앱의 테마 모드가 아니라 시스템 다크 설정을 따른다(디버그 전용, 디자인 시스템에 매개변수 추가 필요).
 
 ---
 

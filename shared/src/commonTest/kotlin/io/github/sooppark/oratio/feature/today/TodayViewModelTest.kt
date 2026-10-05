@@ -1,0 +1,246 @@
+package io.github.sooppark.oratio.feature.today
+
+import io.github.sooppark.oratio.core.data.records.PrayerRecordRepository
+import io.github.sooppark.oratio.core.data.settings.AppSettings
+import io.github.sooppark.oratio.core.data.settings.ChecklistItem
+import io.github.sooppark.oratio.core.data.settings.SettingsRepository
+import io.github.sooppark.oratio.core.data.time.TodayProvider
+import io.github.sooppark.oratio.platform.LaunchStep
+import io.github.sooppark.oratio.platform.LinkTarget
+import io.github.sooppark.oratio.platform.OfficialLink
+import io.github.sooppark.oratio.platform.OfficialLinkLauncher
+import io.github.sooppark.oratio.platform.OpenResult
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+
+@OptIn(ExperimentalCoroutinesApi::class) // test dispatchers, advanceTimeBy, runCurrent
+class TodayViewModelTest {
+    private val seoul = TimeZone.of("Asia/Seoul")
+
+    /** Wall clock = start + the scheduler's virtual time + [jump] (a clock change the provider has not seen yet). */
+    private class SchedulerClock(private val scheduler: TestCoroutineScheduler, private val start: Instant) : Clock {
+        var jump: Duration = Duration.ZERO
+
+        override fun now(): Instant = start + scheduler.currentTime.milliseconds + jump
+    }
+
+    /** In-memory settings that, like the real repository, store only normalized values. */
+    private class FakeSettings(initial: AppSettings = AppSettings()) : SettingsRepository {
+        val stored = MutableStateFlow(initial)
+        override val settings: Flow<AppSettings> = stored
+        override suspend fun update(transform: (AppSettings) -> AppSettings) = stored.update { transform(it).normalized() }
+    }
+
+    /** In-memory records: (prayer day, item) pairs, like the Room table's primary key. */
+    private class FakeRecords : PrayerRecordRepository {
+        val stored = MutableStateFlow<Set<Pair<LocalDate, ChecklistItem>>>(emptySet())
+        val writes = mutableListOf<Triple<LocalDate, ChecklistItem, Boolean>>()
+
+        override fun completedOn(prayerDay: LocalDate): Flow<Set<ChecklistItem>> =
+            stored.map { rows -> rows.filter { it.first == prayerDay }.map { it.second }.toSet() }.distinctUntilChanged()
+
+        override suspend fun setCompleted(prayerDay: LocalDate, item: ChecklistItem, done: Boolean) {
+            writes += Triple(prayerDay, item, done)
+            stored.update { if (done) it + (prayerDay to item) else it - (prayerDay to item) }
+        }
+    }
+
+    /** Answers with [result]; remembers what was asked. */
+    private class FakeLinks : OfficialLinkLauncher {
+        var result: (LinkTarget) -> OpenResult = { OpenResult.Opened(LaunchStep.Web("https://example.invalid/")) }
+        val opened = mutableListOf<Triple<OfficialLink, LocalDate, LinkTarget>>()
+
+        override suspend fun open(link: OfficialLink, date: LocalDate, target: LinkTarget): OpenResult {
+            opened += Triple(link, date, target)
+            return result(target)
+        }
+    }
+
+    private class Fixture(
+        val viewModel: TodayViewModel,
+        val clock: SchedulerClock,
+        val settings: FakeSettings,
+        val records: FakeRecords,
+        val links: FakeLinks,
+    ) {
+        val state: TodayUiState get() = assertNotNull(viewModel.state.value)
+    }
+
+    /** A ViewModel whose clock starts at the Seoul local time [start]; its state is collected like the screen does. */
+    private fun TestScope.today(start: String, settings: FakeSettings = FakeSettings()): Fixture {
+        val clock = SchedulerClock(testScheduler, LocalDateTime.parse(start).toInstant(seoul))
+        val provider = TodayProvider(clock, { seoul }, settings.stored.map { it.prayerDayBoundary })
+        val records = FakeRecords()
+        val links = FakeLinks()
+        val viewModel = TodayViewModel(provider, settings, records, links, scope = backgroundScope)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+        runCurrent()
+        return Fixture(viewModel, clock, settings, records, links)
+    }
+
+    private fun TestScope.advance(duration: Duration) {
+        advanceTimeBy(duration)
+        runCurrent()
+    }
+
+    @Test
+    fun checklistTurnsToTodayAtTheBoundaryWithoutARestart() = runTest {
+        val today = today("2026-10-03T02:59:00")
+        assertEquals("연중 제26주간 토요일", today.state.header.dayLabel)
+        assertEquals("어제의 기도 · 10월 2일 (금)", today.state.checklist.title)
+        val header = today.state.header
+
+        advance(1.minutes)
+        assertEquals(LocalDate(2026, 10, 3), today.state.checklist.prayerDay)
+        assertEquals("오늘의 기도", today.state.checklist.title)
+        assertEquals(header, today.state.header)
+    }
+
+    @Test
+    fun aCheckGoesToTheDisplayedPrayerDayEvenAfterTheClockPassesTheBoundary() = runTest {
+        val today = today("2026-10-03T02:59:59")
+        val shown = today.state.checklist
+        assertEquals(LocalDate(2026, 10, 2), shown.prayerDay)
+
+        // The user taps as the clock passes 03:00, before the screen has turned to the new day.
+        today.clock.jump = 2.seconds
+        today.viewModel.setCompleted(shown.prayerDay, ChecklistItem.ANGELUS, done = true)
+        runCurrent()
+        assertEquals(listOf(Triple(LocalDate(2026, 10, 2), ChecklistItem.ANGELUS, true)), today.records.writes)
+        assertTrue(today.state.checklist.rows.first { it.item == ChecklistItem.ANGELUS }.done)
+
+        // Then the screen turns: the new prayer day starts empty, yesterday keeps its record.
+        advance(1.seconds)
+        assertEquals(LocalDate(2026, 10, 3), today.state.checklist.prayerDay)
+        assertTrue(today.state.checklist.rows.none { it.done })
+        assertEquals(setOf(LocalDate(2026, 10, 2) to ChecklistItem.ANGELUS), today.records.stored.value)
+    }
+
+    @Test
+    fun uncheckingRemovesTheRecord() = runTest {
+        val today = today("2026-10-03T21:00:00")
+        val day = today.state.checklist.prayerDay
+        today.viewModel.setCompleted(day, ChecklistItem.ROSARY, done = true)
+        runCurrent()
+        assertTrue(today.state.checklist.rows.first { it.item == ChecklistItem.ROSARY }.done)
+
+        today.viewModel.setCompleted(day, ChecklistItem.ROSARY, done = false)
+        runCurrent()
+        assertTrue(today.state.checklist.rows.none { it.done })
+        assertTrue(today.records.stored.value.isEmpty())
+    }
+
+    @Test
+    fun easterNightTurnsTheAngelusAtThree() = runTest {
+        // Debug preset "2026-04-05 02:59:30".
+        val today = today("2026-04-05T02:59:30")
+        assertEquals("주님 부활", today.state.header.celebration)
+        assertEquals("삼종기도", today.state.checklist.rows.first().label)
+
+        advance(30.seconds)
+        assertEquals("오늘의 기도", today.state.checklist.title)
+        assertEquals("부활 삼종기도", today.state.checklist.rows.first().label)
+    }
+
+    @Test
+    fun pentecostMidnightTurnsTheHeaderButNotTheChecklist() = runTest {
+        // Debug preset "2026-05-24 23:59:30".
+        val today = today("2026-05-24T23:59:30")
+        assertEquals("부활 시기", today.state.header.seasonLabel)
+        assertEquals("성령 강림", today.state.header.celebration)
+        assertEquals("부활 삼종기도", today.state.checklist.rows.first().label)
+
+        advance(30.seconds) // midnight
+        assertEquals("연중 시기", today.state.header.seasonLabel)
+        assertEquals("5월 25일 월요일", today.state.dateLabel)
+        assertEquals("어제의 기도 · 5월 24일 (일)", today.state.checklist.title)
+        assertEquals("부활 삼종기도", today.state.checklist.rows.first().label)
+
+        advance(3.hours) // 03:00
+        assertEquals("오늘의 기도", today.state.checklist.title)
+        assertEquals("삼종기도", today.state.checklist.rows.first().label)
+    }
+
+    @Test
+    fun turningItemsOnInMeShowsThemWithoutARestart() = runTest {
+        val today = today("2026-10-03T21:00:00", FakeSettings(AppSettings(enabledChecklist = emptySet())))
+        assertTrue(today.state.checklist.rows.isEmpty())
+
+        today.settings.update { it.copy(enabledChecklist = setOf(ChecklistItem.EXAMEN)) }
+        runCurrent()
+        assertEquals(listOf("성찰"), today.state.checklist.rows.map { it.label })
+    }
+
+    @Test
+    fun aFailedLinkOffersTheWebAndTheStoreUntilOneOpensOrItIsDismissed() = runTest {
+        // 01:00: the prayer day is 10/2, but 매일미사 opens the calendar date's page.
+        val today = today("2026-10-03T01:00:00")
+        today.links.result = { target -> if (target == LinkTarget.AUTO) OpenResult.Failed else OpenResult.Opened(LaunchStep.Web("w")) }
+
+        today.viewModel.openOfficial(OfficialLink.DAILY_MISSAL)
+        runCurrent()
+        assertEquals(OfficialLink.DAILY_MISSAL, today.state.linkFailure)
+        assertEquals(Triple(OfficialLink.DAILY_MISSAL, LocalDate(2026, 10, 3), LinkTarget.AUTO), today.links.opened.last())
+
+        today.viewModel.openOfficial(OfficialLink.DAILY_MISSAL, LinkTarget.WEB) // 웹에서 열기
+        runCurrent()
+        assertNull(today.state.linkFailure)
+        assertEquals(Triple(OfficialLink.DAILY_MISSAL, LocalDate(2026, 10, 3), LinkTarget.WEB), today.links.opened.last())
+
+        today.viewModel.openOfficial(OfficialLink.BIBLE)
+        runCurrent()
+        assertEquals(OfficialLink.BIBLE, today.state.linkFailure)
+        today.viewModel.dismissLinkFailure()
+        runCurrent()
+        assertNull(today.state.linkFailure)
+    }
+
+    @Test
+    fun aFailureCardDoesNotOutliveItsDay() = runTest {
+        val today = today("2026-10-03T23:59:00")
+        today.links.result = { OpenResult.Failed }
+        today.viewModel.openOfficial(OfficialLink.DAILY_MISSAL)
+        runCurrent()
+        assertEquals(OfficialLink.DAILY_MISSAL, today.state.linkFailure)
+
+        advance(1.minutes) // midnight: the buttons now open 10/4's page
+        assertEquals(LocalDate(2026, 10, 4), today.state.calendarDate)
+        assertNull(today.state.linkFailure)
+    }
+
+    @Test
+    fun aLinkThatOpensLeavesNoFailure() = runTest {
+        val today = today("2026-10-03T14:00:00")
+        today.viewModel.openOfficial(OfficialLink.BIBLE)
+        runCurrent()
+        assertNull(today.state.linkFailure)
+        assertEquals(listOf(Triple(OfficialLink.BIBLE, LocalDate(2026, 10, 3), LinkTarget.AUTO)), today.links.opened)
+    }
+}

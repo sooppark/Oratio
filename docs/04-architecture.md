@@ -16,7 +16,7 @@
 | iOS | 최소 16.0 | 잠금화면 위젯(iOS 16+) 대비 | CMP 1.11부터 iOS 최소 14, iosX64 타깃 제거 |
 
 - iOS 타깃: `iosArm64`, `iosSimulatorArm64` (iosX64 없음).
-- KSP 2.3.12는 Room을 넣을 때 추가한다.
+- KSP 2.3.12는 core:data의 Room 3 컴파일러에 쓴다(타깃별 `kspAndroid`·`kspJvm`·`kspIosArm64`·`kspIosSimulatorArm64`, §2-1).
 
 CMP 1.8.0(2025-05, iOS Stable) 이후 주요 변화 (리서치 ③)
 | 버전 | 내용 |
@@ -40,6 +40,8 @@ CMP 1.8.0(2025-05, iOS Stable) 이후 주요 변화 (리서치 ③)
   - 빌드 variant 없음 → `debugImplementation` 대신 `androidRuntimeClasspath`
   - 리소스를 쓰려면 `androidResources { enable = true }`를 명시 (core:designsystem의 폰트)
   - namespace는 앱 모듈과 달라야 한다(§12)
+- KSP(Room)는 KMP 모듈에서 타깃별 설정으로 넣는다: `kspAndroid`·`kspJvm`·`kspIosArm64`·`kspIosSimulatorArm64` (catch-all `ksp(...)`는 deprecated).
+- 번들 SQLite처럼 JVM에서 네이티브 라이브러리를 읽어야 하는 모듈은 `withHostTest` 대신 `jvm()` 타깃으로 테스트한다(core:data: Android host 테스트에서는 번들 SQLite 네이티브 라이브러리가 로드되지 않는다).
 - 2026-05부터 JetBrains 위저드 기본 구조: 전부 Compose인 앱 = `shared`(UI+로직 KMP 라이브러리) + `androidApp` + `iosApp`(Xcode 프로젝트, Gradle 모듈 아님). Oratio는 이 구조를 따른다.
 
 ### 2-2. 디렉터리
@@ -47,9 +49,16 @@ CMP 1.8.0(2025-05, iOS Stable) 이후 주요 변화 (리서치 ③)
 Oratio/
 ├─ androidApp/          com.android.application — MainActivity, Manifest
 ├─ iosApp/              Xcode 프로젝트 (Gradle 모듈 아님) — SwiftUI 진입점 → MainViewController
-├─ shared/              KMP — App() 루트, iOS 프레임워크 산출. 추후 화면·DI·내비게이션
+├─ shared/              KMP — App(graph) 루트, iOS 프레임워크 산출
+│   ├─ app/             AppGraph(직접 작성한 DI)·DebugControls·resolveTheme·SystemBarsEffect·AppShell(4탭 쉘)
+│   │   └─ navigation/  AppKey(NavKey)·TopLevelTab·TabNavigator(탭별 백스택 규칙)
+│   ├─ platform/        공식 앱·웹 바로가기(OfficialLinkLauncher + 순수 함수 launchPlan)
+│   └─ feature/…        기능 화면(패키지 단위 — 기능별 모듈은 1인 개발에 과하다): me/(나 v0·라이선스·카탈로그 화면),
+│                       placeholder/(기도·함께 빈 상태), today/(F1 오늘)
 ├─ core/designsystem/   KMP — 토큰, OratioTheme, 폰트(composeResources), 카탈로그 화면
 ├─ core/liturgy/        KMP(순수 Kotlin, UI 의존 없음, JVM 타깃 포함) — 전례 시기·전례색 엔진
+├─ core/data/           KMP(Compose 없음, JVM 타깃 포함) — 설정(DataStore)·기도 기록(Room 3)·기도일·TodayProvider
+├─ scripts/test-counts.sh  모듈·타깃별 테스트 수 집계(누락·0개·실패면 종료 코드 1)
 ├─ docs/
 └─ gradle/libs.versions.toml
 ```
@@ -59,28 +68,84 @@ Oratio/
 ```
 androidApp ──▶ shared ◀── iosApp (프레임워크)
                 │
-       ┌────────┴────────┐
-       ▼                 ▼
-core:designsystem    core:liturgy
-(OratioAccent만 앎)   (LiturgicalColor만 앎)
+       ┌────────┼──────────────────┐
+       ▼        ▼                  ▼
+core:designsystem  core:liturgy     core:data
+(OratioAccent만 앎) (LiturgicalColor만 앎) (설정·기록·시간만 앎)
 ```
 | 모듈 | 아는 것 | 모르는 것 |
 |---|---|---|
 | core:designsystem | 시각 개념 `OratioAccent`(Green/Violet/Rose/Gold/Red), 토큰, 테마 | 전례 개념 전부 |
 | core:liturgy | `LiturgicalColor`, 시기, 전례일 | Compose·UI 전부 |
-| shared | 둘 다 | — |
+| core:data | 설정 모델(`AppSettings`·자체 enum `PinnedAccent`), 기도 기록, 기도일·오늘(`PrayerDay`·`TodayProvider`) | Compose, designsystem, liturgy |
+| shared | 셋 다 | — |
 
-- `LiturgicalColor` → `OratioAccent` 매핑은 **shared의 함수 하나**가 맡는다(백색 → Gold 포함, [03-design-system.md](03-design-system.md) §3-1).
-- 진입점: `androidApp`의 MainActivity와 `iosApp`의 SwiftUI는 `App()`을 호스팅만 한다.
+- `LiturgicalColor` → `OratioAccent` 매핑은 **shared의 함수 하나**가 맡는다(백색 → Gold 포함, [03-design-system.md](03-design-system.md) §3-1). 고정 색 `PinnedAccent` → `OratioAccent`도 shared(`app/ResolveTheme.kt`)가 맡는다.
+- core:data의 Room·DataStore 타입은 `internal`이고 공개 API는 `SettingsRepository`·`PrayerRecordRepository` 인터페이스와 `DataComponents`다.
+- 진입점: `androidApp`(`OratioApplication`이 AppGraph를 보유, MainActivity)와 `iosApp`의 SwiftUI는 `App(graph)`를 호스팅만 한다. iOS는 `MainViewController()` 안에서 그래프를 꺼내므로 Swift 코드는 바뀌지 않는다.
+
+### 2-4. 앱 객체 그래프 (AppGraph, 직접 작성한 DI)
+```kotlin
+class AppGraph internal constructor(            // shared/app — 멤버는 internal(호스트·iOS 헤더에는 불투명 타입)
+    internal val settings: SettingsRepository,
+    internal val prayerRecords: PrayerRecordRepository,
+    internal val today: TodayProvider,
+    internal val officialLinks: OfficialLinkLauncher,
+    internal val config: AppConfig,               // isDebugBuild
+    internal val debug: DebugControls?,           // 릴리스 빌드에서는 null
+)
+fun createAppGraph(context: Context): AppGraph    // androidMain — OratioApplication.graph(lazy). 디버그 = FLAG_DEBUGGABLE
+internal val iosAppGraph: AppGraph by lazy { … }  // iosMain — 디버그 = Platform.isDebugBinary
+```
+- **Koin 대신 직접 작성**: 의존성이 6개 남짓이라 라이브러리가 줄이는 코드보다 늘리는 의존이 크다. 연결 오류가 컴파일 오류로 잡히고, 리플렉션·시작 비용이 없으며, §3 최소 의존 원칙에 맞는다. F4 즈음이나 의존성이 15개를 넘으면 Koin 4.2.2를 다시 검토한다.
+- 그래프는 프로세스당 하나다(DataStore는 파일당 인스턴스 하나만 허용). Android는 Application이, iOS는 lazy 싱글턴이 갖는다.
+- `DebugControls`(디버그 빌드 전용): 오프셋 시계와 프리셋("오늘 02:59:30", "2026-04-05 02:59:30", "2026-05-24 23:59:30"). iOS 시뮬레이터는 기기 시계를 바꿀 수 없어서 앱의 "지금"을 옮겨 날짜 전환을 확인한다. 메모리에만 있어 앱을 다시 켜면 실제 시각으로 돌아온다. 화면에서는 나 › 개발자에서 고른다.
+
+### 2-5. 앱 쉘과 내비게이션 (shared `app/`, Navigation 3)
+```kotlin
+@Serializable internal sealed interface AppKey : NavKey      // TodayKey·PrayKey·TogetherKey·MeKey·DesignCatalogKey·LicensesKey (data object)
+internal val appSavedStateConfiguration                      // polymorphic(NavKey::class) { subclassesOfSealed<AppKey>() }
+internal enum class TopLevelTab(label, icon, root)           // TODAY("오늘") · PRAY("기도") · TOGETHER("함께") · ME("나"), HOME = TODAY
+internal class TabNavigator(stacks: Map<TopLevelTab, MutableList<NavKey>>, selectedTab: MutableState<TopLevelTab>)
+    // selectedTab · select(tab) · push(key) · back(): Boolean · visibleKeys — 순수 규칙, 단위 테스트
+@Composable internal fun rememberTabNavigator(): TabNavigator                 // 탭마다 rememberNavBackStack(appSavedStateConfiguration, root)
+@Composable internal fun TabNavigator.rememberVisibleEntries(provider): List<NavEntry<NavKey>>
+@Composable internal fun AppShell(graph: AppGraph, reduceMotion: Boolean)   // Column { NavDisplay(weight 1); OratioBottomBar }
+internal fun appEntryProvider(graph, navigator): (NavKey) -> NavEntry<NavKey> // 키 → 화면 (entryProvider DSL)
+```
+- **규칙**(`TabNavigator`): 탭마다 루트에서 시작하는 백스택을 갖고, 비지 않는다. 화면에는 오늘 스택 위에 선택한 탭의 스택을 이어 붙여 보여 준다(Navigation 3 "multiple back stacks" 레시피).
+  - 탭 전환은 각 탭의 스택·스크롤·ViewModel을 그대로 둔다. 선택된 탭을 다시 누르면 그 탭의 루트로 돌아간다.
+  - 뒤로: 탭 안에서 한 단계 → 다른 탭의 루트면 오늘로 → 오늘 루트면 `false`(NavDisplay가 뒤로를 받지 않으므로 시스템이 처리: Android는 앱을 백그라운드로). iOS는 왼쪽 가장자리 스와이프가 같은 뒤로다(시뮬레이터 확인).
+  - `push(key)`: 선택된 탭에 연다. 탭 루트 키면 그 탭으로 전환. 같은 키는 스택마다 한 번만(이미 있으면 그 화면까지 돌아감). 같은 비루트 키를 오늘과 다른 탭 스택에 동시에 두지 않는다(둘 다 화면 목록에 올라간다).
+- **상태 저장**: 탭 스택은 `rememberNavBackStack(appSavedStateConfiguration, …)`(kotlinx-serialization, iOS는 리플렉션이 없어 sealed 하위 타입 등록), 선택 탭은 이름으로 `rememberSaveable`. Android 설정 변경·프로세스 종료 후 복원 확인(나 › 디자인 카탈로그와 스크롤까지). iOS는 앱을 다시 켜면 오늘에서 시작한다.
+- **데코레이터**: 탭마다 `rememberSaveableStateHolderNavEntryDecorator()` + `rememberViewModelStoreNavEntryDecorator()`를 `rememberDecoratedNavEntries`로 매 구성마다 적용한다 → 보이지 않는 탭도 상태·ViewModel을 유지하고, 팝된 항목의 ViewModel은 정리된다.
+- **화면 추가 방법**: `AppKey`에 `@Serializable data object`(인자가 있으면 `data class`)를 더하고 `appEntryProvider`에 `entry<Key> { … }` 한 줄을 넣는다. 상태가 있는 화면은 항목 범위의 ViewModel을 **명시적 initializer**로 만든다: `viewModel { SomeViewModel(graph.settings, …) }`(iOS에는 리플렉션 기본 팩토리가 없다). 내비게이션은 `navigator.push(key)`·`navigator.select(tab)`·`navigator.back()`을 콜백으로 넘긴다. 예: F1 오늘 화면은 `entry<TodayKey> { TodayRoute(graph, onOpenMe = { navigator.select(TopLevelTab.ME) }) }`이다.
+- **인셋**: 하단 바가 내비게이션 바(iOS 홈 인디케이터)를 패딩하므로 NavDisplay에서는 아래쪽 `navigationBars`를 소비한다. 상태 표시줄은 각 화면이 패딩한다(OratioTopBar, 오늘은 직접).
+- **전환**: 모든 이동(뒤로·예측 뒤로 포함) 200ms 크로스페이드(`OratioMotion.DURATION_MIN_MILLIS`). 시스템 '동작 줄이기'(Android: 애니메이션 삭제 = animator 배율 0, iOS: Reduce Motion)면 전환 없음. 같은 값을 `OratioTheme(reduceMotion)`에도 넘겨 테마 색 전환도 즉시 바뀐다. 앱 복귀 때 다시 읽는다(`rememberReduceMotion()`, expect/actual).
+- **화면**: 기도·함께 = `EmptyState`(초대 문구 + 오늘/나로 가는 버튼). 오늘 = F1 `feature/today/TodayScreen`(전례일 헤더·성월·체크리스트·바로가기, [08-f1-verification.md](08-f1-verification.md)). 나 = §2-6. 디자인 카탈로그 = `OratioTopBar("디자인 카탈로그", 뒤로)` + `DesignCatalog`(앱의 현재 accent로 시작, `LocalThemeAccent`).
+
+### 2-6. 나 v0 (shared `feature/me/`)
+- `MeViewModel(settings, debug)` — 상태는 `meUiState(AppSettings)` 순수 매핑(단위 테스트), 변경은 모두 `SettingsRepository.update { … }`(원자적, 정규화) → 저장된 값이 다시 흘러와 화면·테마·오늘 체크리스트가 재시작 없이 바뀐다.
+- 구성: 오늘의 기도(체크리스트 5항목 토글 — `enabledChecklist`, 삼종기도에는 부활 시기 안내), 화면 모드 칩(시스템 설정·라이트·다크), 테마 색 칩(자동 + 녹색·자색·장미색·금색·홍색, 견본 + 텍스트), "다른 설정은 곧 추가됩니다" 안내, 앱 정보(오픈소스 라이선스: 번들 폰트 OFL·아이콘 Apache-2.0 원문), 디버그 빌드에만 개발자(디자인 카탈로그, 시계 프리셋과 1초마다 갱신되는 "앱 시각 · 기도일" 상태 줄, 실제 시각으로).
 
 ---
 
-## 3. 골격 의존성 최소 원칙
-| 넣는 것 | 이유 |
-|---|---|
-| Compose runtime / foundation / ui / resources | 디자인 시스템과 카탈로그 화면 |
-| kotlinx-datetime 0.8.0 | 전례력 날짜 계산. 0.7에서 Instant/Clock이 kotlin.time으로 이동, dayOfMonth→day. 0.8에서 다음/이전 요일 함수 추가 |
-| kotlin-test | 단위 테스트 |
+## 3. 의존성 최소 원칙
+| 넣는 것 | 시점 | 이유 |
+|---|---|---|
+| Compose runtime / foundation / ui / resources | 골격 | 디자인 시스템과 카탈로그 화면 |
+| kotlinx-datetime 0.8.0 | 골격 | 전례력 날짜 계산. 0.7에서 Instant/Clock이 kotlin.time으로 이동, dayOfMonth→day. 0.8에서 다음/이전 요일 함수 추가 |
+| kotlin-test | 골격 | 단위 테스트 |
+| kotlinx-coroutines 1.11.0 (+ -test) | P0 앱 기반 | 저장소·TodayProvider의 Flow, 가상 시계 테스트 |
+| Room 3.0.3 + sqlite-bundled 2.7.1 + KSP 2.3.12 | P0 앱 기반 (core:data) | 기도 기록(§4, §6-2) |
+| DataStore Preferences 1.2.1 (+ kotlinx-serialization-protobuf 1.11.0 고정, serialization BOM) | P0 앱 기반 (core:data) | 설정(§6-2) |
+| lifecycle-runtime-compose 2.11.0 | P0 앱 기반 (shared) | `collectAsStateWithLifecycle`(앱이 백그라운드면 시계 정지), `LifecycleResumeEffect`(복귀 시 갱신) |
+| activity-compose 1.13.0 (shared androidMain) | P0 앱 기반 | `LocalActivity` + `enableEdgeToEdge`(SystemBarsEffect) |
+| navigation3-ui 1.1.2 (JetBrains; navigation3-runtime 1.1.7) | P0 앱 쉘 (shared) | 4탭 쉘·탭별 백스택(§2-5) |
+| lifecycle-viewmodel-compose · lifecycle-viewmodel-navigation3 2.11.0 | P0 앱 쉘 (shared) | 화면 ViewModel, 백스택 항목 범위 ViewModelStore |
+| kotlinx-serialization-core 1.11.0 + serialization 플러그인 (shared) | P0 앱 쉘 | `@Serializable` NavKey 저장·복원. 테스트에만 serialization-json(NavKey JSON 왕복) |
+
+- DI 라이브러리는 넣지 않는다(§2-4).
 
 - **Material3는 쓰지 않는다.**
   - JetBrains Material3는 1.9.0 이후 stable이 없다(1.9.0 stable / 1.12.0-alpha03이 CMP 1.12.1 페어, 최신 CMP 혼용 호환성 미확인).
@@ -90,15 +155,15 @@ core:designsystem    core:liturgy
 
 ---
 
-## 4. 기능 구현 때 추가할 라이브러리 (선정만 해 둠)
-| 라이브러리 | 버전 | 용도 | 메모 (리서치 ③) |
+## 4. 기능 구현 때 추가할 라이브러리 (선정과 채택 현황)
+| 라이브러리 | 버전 | 용도 | 메모 (리서치 ③ / 채택 결과) |
 |---|---|---|---|
-| Navigation 3 (JetBrains) | 1.1.2 | 내비게이션 | iOS는 reflection 불가 → SavedStateConfiguration에 polymorphic NavKey 등록. Google androidx.navigation3 1.2.0 ui는 Android 전용 |
-| Lifecycle ViewModel | 2.11.0 | 화면 상태 | lifecycle-viewmodel-navigation3 2.11.0 |
-| Koin | 4.2.2 | DI | Nav3 지원. 대안 Metro 1.4.5(컴파일러 플러그인, Kotlin 버전 민감) |
-| Room + sqlite-bundled | 2.8.5 (+ sqlite-bundled 2.7.1) | 기도 기록 | 2.7.0부터 KMP. iOS BundledSQLiteDriver. KSP 2.3.12. 대안 SQLDelight 2.4.0 |
-| DataStore Preferences | 1.2.1 | 설정 | KMP에서는 Preferences만. 대안 multiplatform-settings 1.3.0(App Group 공유 쉬움, 약 22개월 무릴리스) |
-| kotlinx-serialization | 1.11.0 | 콘텐츠 JSON | |
+| Navigation 3 (JetBrains) | **1.1.2 채택** | 내비게이션 | iOS는 reflection 불가 → SavedStateConfiguration에 polymorphic NavKey 등록(`subclassesOfSealed<AppKey>()`). Google androidx.navigation3 1.2.0 ui는 Android 전용. 4탭 쉘(§2-5) |
+| Lifecycle ViewModel | **2.11.0 채택** | 화면 상태 | lifecycle-viewmodel-compose + lifecycle-viewmodel-navigation3(항목 범위 ViewModelStore). lifecycle-runtime-compose는 앱 기반에서 채택(§3) |
+| Koin | 4.2.2 | DI | **보류** — 직접 작성한 AppGraph(§2-4). 대안 Metro 1.4.5(컴파일러 플러그인, Kotlin 버전 민감) |
+| Room 3 + sqlite-bundled | **3.0.3 채택** (androidx.room3, + sqlite-bundled 2.7.1, KSP 2.3.12) | 기도 기록 | 2026-09 stable KMP 계열. 패키지 `androidx.room3`, KSP 전용, DAO는 suspend/Flow만. API 모양은 Room 2.7 KMP와 같다(`Room.databaseBuilder(name, factory)`, `setDriver`, `setQueryCoroutineContext`, `@ConstructedBy`). **스파이크 통과(2026-10-03)**: 4개 타깃 KSP·컴파일, iOS 시뮬레이터 프레임워크 링크, configuration cache 재사용, jvm·iOS 시뮬레이터 DAO 테스트. 그래서 대체안 Room 2.8.5(androidx.room)는 쓰지 않았다. 대안 SQLDelight 2.4.0 |
+| DataStore Preferences | **1.2.1 채택** | 설정 | KMP에서는 Preferences만. protobuf 1.7.3과 (iOS에서) json 1.7.3을 끌고 오므로 protobuf를 1.11.0으로 고정하고 serialization BOM으로 정렬했다. 테스트는 임시 디렉터리의 실제 파일로 한다 — okio-fakefilesystem 3.9.1은 kotlinx-datetime 0.7+에서 사라진 `kotlinx.datetime.Clock`에 묶여 있어 `NoSuchMethodError`라 쓰지 않고, 버전 카탈로그에서도 뺐다. 대안 multiplatform-settings 1.3.0(App Group 공유 쉬움, 약 22개월 무릴리스) |
+| kotlinx-serialization | 1.11.0 | 콘텐츠 JSON, NavKey | core와 플러그인은 NavKey에 채택(§3). json은 콘텐츠 JSON 때 |
 | Alarmee | 2.7.1 | 반복 로컬 알림 | Apache-2.0, 반복 알림 지원. KMPNotifier 2.0.0은 단발 예약만 |
 | Glance | 1.2.0 | Android 위젯 | Android 전용 |
 | supabase-kt | — | 영적 예물 | 버전은 F4 구현 때 확정 |
@@ -106,7 +171,6 @@ core:designsystem    core:liturgy
 P1 이후 후보
 | 라이브러리 | 버전 | 용도 | 메모 |
 |---|---|---|---|
-| kotlinx-coroutines | 1.11.0 | 비동기 | |
 | Media3 | 1.11.1 | Android 오디오 | MediaSessionService |
 | TextToSpeechKt | 3.0.0 | TTS | MIT, Android/iOS/macOS/web |
 | Coil 3 | 3.6.3 | 이미지 | coil-network-ktor3(Ktor 3.6.0) |
@@ -186,6 +250,13 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 - 전례 시기별 색 세트 + `animateColorAsState`.
 - Material You 동적 색은 전례색과 충돌하므로 쓰지 않는다.
 - 위젯은 GlanceTheme / SwiftUI에서 같은 토큰 값을 따로 쓴다.
+- **테마 결정(구현)**: `resolveTheme(settings, calendarDay, systemDark)` 순수 함수(shared `app/`). accent = `themeAccent(day, pinned)`(고정 색이 이긴다), 다크 = 테마 모드(SYSTEM이면 시스템 설정), 고대비·기도문 배율은 설정값. 테마와 헤더는 **달력 날짜**를 따른다(기도일 아님).
+- `App(graph)`는 설정을 읽기 전(수 ms)에는 시스템 테마의 종이색만 그린다. 시스템과 다른 모드(예: 라이트 기기에서 DARK)를 저장한 사용자는 첫 몇 프레임에 시스템 테마 종이가 보일 수 있다(남은 위험, values-night 창 배경 등은 쉘 단계에서 판단).
+- **시스템 바**: `@Composable expect fun SystemBarsEffect(themeMode, darkTheme)`
+  - Android: `LocalActivity` → `enableEdgeToEdge(SystemBarStyle.dark/light(TRANSPARENT…))`를 darkTheme가 바뀔 때마다 다시 호출. MainActivity의 첫 호출(시스템 설정 기준)이 그 전 프레임을 맡는다.
+  - iOS: 한 프레임 뒤 `view.window.overrideUserInterfaceStyle` 설정. SYSTEM이면 unspecified로 둔다 — override가 있으면 `isSystemInDarkTheme()`가 기기 설정 대신 override 값을 돌려주기 때문이다. 상태 표시줄은 창의 스타일을 따른다.
+  - 골격의 남은 문제(docs/06 §6-1: 앱 안 테마 ↔ 시스템 바)를 앱 설정 기준으로 해소한다. **확인(2026-10-03)**: 앱 모드 3 × 시스템 2를 Android 13 에뮬레이터와 iOS 18.5 시뮬레이터에서 모두 확인 — 상태 표시줄·내비게이션 바(iOS 홈 인디케이터) 아이콘이 종이 위에서 읽힌다. iOS에서 라이트/다크 → 시스템 설정으로 돌아오면 override가 풀려 기기 설정을 다시 따른다.
+  - 디자인 카탈로그(나 › 개발자)는 자체 테마 상태를 갖는 검증 하네스다. 다크 토글 등은 카탈로그 안에만 적용되고 바에 닿지 않으며, 처음 다크 여부는 `isSystemInDarkTheme()`를 따른다 — Android에서 앱 모드가 시스템과 다르면(예: 라이트 기기에서 다크) 카탈로그는 라이트로 시작한다(iOS는 창 override가 `isSystemInDarkTheme()`에 반영되므로 앱 모드로 시작할 것으로 보이나 미확인).
 
 ### 5-6. TTS (P1, 라이선스 확인 후)
 - Android `TextToSpeech`(Locale.KOREAN), iOS `AVSpeechSynthesizer`(ko-KR), 또는 TextToSpeechKt 3.0.0.
@@ -194,9 +265,17 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 
 ### 5-7. 공식 앱·웹 연결 (F1)
 - 매일미사·성경 버튼은 공식 앱 또는 공식 웹으로 연결한다. 본문은 앱에 담지 않는다.
-- Android: 공식 앱 패키지(예: 매일미사 `pk.catholic.missa`, 가톨릭성경 `kr.or.catholic.bible`)가 설치돼 있으면 실행하고, 없으면 웹 또는 스토어로 연다. Android 11+ 패키지 가시성 선언(`<queries>`)이 필요하다(일반 지식 — 리서치 미수록, 구현 때 확인).
-- iOS: 공식 앱의 URL 스킴은 미확인 → 웹(매일미사: https://missa.cbck.or.kr/) 또는 App Store 링크.
-- 성경 웹 주소는 구현 때 공식 사이트로 확정한다.
+- 구현(shared `platform/`): `OfficialLinkLauncher.open(link, date, target = AUTO): OpenResult` 인터페이스 + 순수 함수 `launchPlan(link, date, platform, target)`(단위 테스트). `target`이 WEB·STORE면 그 단계만 시도한다(실패 안내 카드의 '웹에서 열기 / 스토어에서 받기').
+
+| | Android 순서 | iOS 순서 |
+|---|---|---|
+| 매일미사 | 앱 `pk.catholic.missa` → 웹 `https://missa.cbck.or.kr/DailyMissa/{yyyyMMdd}` → `market://details?id=…` → Play 웹 | 웹(같은 주소) → App Store `https://apps.apple.com/kr/app/id346753847` |
+| 성경 | 앱 `kr.or.catholic.bible` → 웹 `https://bible.cbck.or.kr/` → `market://` → Play 웹 | 웹(같은 주소) → App Store `…/id351056793` |
+
+- 매일미사 날짜는 헤더와 같은 **달력 날짜**다(매일미사 페이지가 자정에 바뀐다). 사이트 루트 `https://missa.cbck.or.kr/`는 상수로 둔다(주소 형식이 바뀔 때 대비).
+- Android: `getLaunchIntentForPackage`로 설치 여부를 보므로 앱 manifest에 `<queries><package …/></queries>`(Android 11+ 패키지 가시성)를 선언했다. 웹·스토어는 `ACTION_VIEW`, `ActivityNotFoundException`이면 다음 단계. 애플리케이션 컨텍스트에서 `FLAG_ACTIVITY_NEW_TASK`로 연다.
+- iOS: 공식 앱의 URL 스킴은 미확인이라 앱을 직접 열지 않는다. 웹 주소가 공식 앱의 유니버설 링크라면 iOS가 앱으로 연다. `UIApplication.openURL` completion이 false면 다음 단계.
+- 주소 확인(2026-10-03): 각 주소에 HEAD 요청 1회 — CBCK 두 주소와 Play 두 주소는 200, App Store 두 id는 앱 이름 주소(매일미사·가톨릭성경)로 301. 본문은 가져오지 않았다.
 
 ---
 
@@ -248,6 +327,17 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 - 순수 함수로 commonMain에 두고 단위 테스트한다(자정 전후 기록 오류 방지).
 - 전례일 표시(달력 날짜)와 기도 기록(기도일)은 서로 다른 기준이다. 00:00–02:59 표시 방식은 F1에서 정한다.
 
+**구현 (core:data)**
+| 항목 | 내용 |
+|---|---|
+| 기도 기록 테이블 | `prayer_check(prayer_day TEXT 'yyyy-MM-dd', item_id TEXT, checked_at_ms INTEGER, PRIMARY KEY(prayer_day, item_id))`. 체크 해제는 행 삭제. 타입 변환기 없음. `item_id`는 체크리스트 항목의 저장 id(`angelus`…)이고 나중에 `novena:{id}` 같은 id도 받는다. 스키마는 `core/data/schemas/`에 커밋(v1) |
+| 기록 API | `PrayerRecordRepository.completedOn(prayerDay): Flow<Set<ChecklistItem>>`(모르는 id는 제외), `setCompleted(prayerDay, item, done)`. 화면에 보이던 기도일을 넘긴다(03:00 직후 체크도 그 목록의 날에 기록) |
+| 설정 키 | `theme_mode`(system/light/dark), `pinned_accent`(green/violet/rose/gold/red, 없으면 자동), `high_contrast`, `prayer_scale_percent`(90–200, 10 단위), `prayer_day_boundary_minutes`(0–300, 기본 180), `enabled_checklist`(저장 id 집합, 기본 angelus·rosary; 키가 없으면 기본값, 빈 집합이면 모두 끔). 서수는 저장하지 않는다. 모르는 값은 기본값, 범위 밖 값은 읽기·쓰기 때 보정. `update(transform)`은 원자적. 파일 손상은 기본값으로 교체 |
+| 파일 위치 | Android: DB `getDatabasePath("oratio.db")`, 설정 `files/datastore/oratio_settings.preferences_pb`. iOS: 둘 다 `Library/Application Support/`(create=true). 드라이버는 모든 플랫폼 `BundledSQLiteDriver` |
+| 기도일 | `PrayerDay.of(LocalDateTime, boundary)` — 현지 벽시계 비교 |
+| 오늘 | `TodayProvider(clock, zone, boundary: Flow<LocalTime>, recheck = 1분)`. `today: Flow<TodaySnapshot(calendarDate, prayerDay, zone, boundary)>`는 지금 값을 내고, 다음 자정·경계 시각(그 사이 UTC 오프셋이 바뀌면 그 순간)까지 자다가 정확히 갱신한다. 최대 1분마다 다시 확인(시간대·수동 시계 변경), `refresh()`는 즉시(앱 복귀 시 — Android는 기기가 잠들면 타이머가 멈춘다), 경계 설정이 바뀌면 다시 시작, 같은 스냅샷은 반복하지 않는다. 수집 중일 때만 돈다(`collectAsStateWithLifecycle`) |
+| 서머타임 | 경계가 공백 안에 있으면(예: 뉴욕 3월 둘째 일요일 02:30) 시계가 03:00으로 건너뛰는 순간 기도일이 바뀐다. 반복되는 시간(가을)에는 기본 경계 03:00에서 아무것도 다시 내지 않는다. 경계가 반복 구간 안에 있으면(예: 01:30) 벽시계 규칙대로 기도일이 한 번 되돌아갔다가 다시 바뀐다(한국은 서머타임 없음) |
+
 ### 6-3. 프라이버시
 - 종교 정보는 개인정보보호법 제23조 '사상·신념' 민감정보로 보는 해석이 일반적이다(법률 검토 필요).
 - 원칙: 로컬 우선 저장, 계정 없이 시작, 분석은 익명·동의 기반, 지향(청원 내용)은 서버로 보내지 않는다, 광고·추적 SDK 없음.
@@ -264,6 +354,7 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 | 앱 안 피드백 | 서버(도구 미정) | 사용자가 보낼 때 | 연락처 없음 |
 
 - 스토어 개인정보 표기(Apple 개인정보 라벨, Play 데이터 보안)는 위 표와 일치시킨다.
+- **기기 백업(개인정보 결정 필요, 기본값 유지)**: Android 자동 백업(`android:allowBackup="true"`, Google 계정 백업)과 iOS iCloud·기기 백업(Application Support 포함)에 기도 기록 DB와 설정 파일이 들어간다. 사용자가 기기를 바꿔도 기록이 이어지는 장점이 있지만, 종교 활동 기록이 사용자 계정의 클라우드 백업에 남는다. 지금은 플랫폼 기본값을 유지하고 열린 결정으로 둔다. 빼기로 하면 Android는 `dataExtractionRules`/`fullBackupContent`로 `oratio.db`·`datastore/`를 제외하고, iOS는 파일에 `NSURLIsExcludedFromBackupKey`를 설정한다.
 
 ---
 
@@ -271,20 +362,21 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 
 ### 7-1. 원칙과 범위
 - 한국 전례력을 담은 라이브러리나 API가 없다 → **순수 Kotlin(commonMain) + kotlinx-datetime으로 직접 구현**한다.
-- romcal·LitCal은 보편 전례력 테스트 대조용으로만 참고한다.
+- romcal·LitCal은 보편 전례력 테스트 대조용(개발 시점 오라클)으로만 참고한다. 앱은 실행 중에 네트워크를 쓰지 않는다.
 
 | 참고 구현체 | 라이선스 | 메모 |
 |---|---|---|
-| romcal | MIT, TS, 3.0.0-dev.140 | 국가 전례력 약 60개, 한국 없음·ko 로케일 없음 |
-| LitCal API | Apache-2.0, PHP, v5.7(2025-12-16) | VA/CA/IT/NL/US + dev HR |
+| romcal | MIT, TS, 3.0.0-dev.140 | 국가 전례력 약 60개, 한국 없음·ko 로케일 없음. 2026-10-03 보편 전례력 99행 대조(§8-6) |
+| LitCal API | Apache-2.0, PHP, v5.7(2025-12-16) | VA/CA/IT/NL/US + dev HR. 2026-10-03 25개 연도 대조(§8-6) |
 | calendarium-romanum | LGPL-3/MIT, Ruby | |
 | paranSaeu/LiturgicalCalendar | 라이선스 없음 | Kotlin 한국어 취미 프로젝트 — **재사용 불가, 참고만** |
 | Java/Kotlin 라이브러리 | — | 유지보수 중인 것 없음 |
 
 | 구분 | 범위 |
 |---|---|
-| **골격 (이번 작업)** | ① 부활절(Meeus/Jones/Butcher) ② 이동 축일: 재의 수요일(E−46), 성지 주일(E−7), 성령 강림(E+49), 한국은 공현·승천·성체 성혈을 주일로 ③ 시기 판정: 대림·성탄·연중·사순·파스카 성삼일·부활 ④ 전례색: 시기 색 + 성지 주일·성금요일·성령 강림은 홍색 |
-| **다음 단계 (P0 F1 구현 전에 완료)** | 연중 주간 번호, 주일 독서 주기(가·나·다해)와 평일 1·2해, 성인력 + CBCK 13단계 우선순위·이동 규칙, 성월, 한국 고유 전례일(9/20, 12/8, 5/29, 설·한가위) |
+| **골격** (PR #4) | ① 부활절(Meeus/Jones/Butcher) ② 이동 축일 ③ 시기 판정 ④ 시기 색 + 성지 주일·성금요일·성령 강림 홍색 |
+| **P0** (feat/liturgy-p0) | 13단계 순위(§7-8), 시간 전례 주간·요일(`TemporalDay`), 독서 주기, 성월, 성인력 P0(대축일·축일·의무 기념일) + 한국 고유(9/20 대축일, 5/29, 12/8 칭호), 이동·생략·기념(commemoration), 설·한가위 기원 미사와 7/5 신심 미사, 한국어 표기(`core.liturgy.ko`), 검수 문서([07](07-liturgical-calendar-review.md))와 출시 게이트 |
+| **P1** | 선택 기념일(카탈로그 `Tier.P1` 행 추가만 하면 되도록 구조는 P0에 있음), 토요일 성모 기념, 특별 주일(군인 주일 등 연도별 발표 데이터) |
 
 ### 7-2. 부활절 (Meeus/Jones/Butcher)
 리서치 ③ 원문 그대로(정수 나눗셈). 2026년 적용 시 4/5, CBCK 발표와 일치.
@@ -303,17 +395,19 @@ month=(h+l-7m+114)/31; day=(h+l-7m+114)%31+1
 | 부활 대축일 | E | | 4/5 |
 | 주님 승천 | E+42 | **주일로 옮김** (보편 전례력의 목요일 E+39 대신 — E+39는 도출/일반 지식, 감수 대상) | 5/17 |
 | 성령 강림 | E+49 | | 5/24 |
+| 교회의 어머니 복되신 동정 마리아 기념일 | E+50 | | 5/25 |
 | 삼위일체 | E+56 | | 5/31 |
 | 성체 성혈 | E+63 | **주일로 옮김** | 6/7 |
 | 예수 성심 | E+68 | | 6/12 |
+| 티 없으신 성모 성심 기념일 | E+69 | | 6/13 |
 | 주님 공현 | 1/2–8 사이 주일 | **주일로 옮김** | 1/4 |
 | 주님 세례 | 공현 다음 주일. 공현이 1/7이나 1/8이면 그다음 월요일 | | 1/11 |
 | 그리스도왕 | 대림 제1주일 −7일 | | 11/22 |
 | 대림 제1주일 | 11/27–12/3 사이 주일(11/30에 가장 가까운 주일) | | 11/29 |
-| 성가정 | 성탄 팔일 축제 안의 주일 | | 12/27 |
+| 성가정 | 성탄 팔일 축제 안의 주일. 성탄이 주일이면 **12/30**(도출, 감수 대상 — 2022-12-30 대조) | | 12/27 |
 
 - 2026년 값은 모두 CBCK와 일치(리서치 ③).
-- 성탄이 주일이라 팔일 축제 안에 주일이 없는 해의 성가정 처리는 리서치에 없다 → 다음 단계에서 CBCK 규정 확인(미확인).
+- 함수: `trinity`, `sacredHeart`, `christTheKing`, `holyFamily`가 P0에서 추가됐다(§7-12).
 
 ### 7-4. 시기 경계와 판정 (v0)
 | 시기 | 시작 | 끝 | 기본 색 |
@@ -340,109 +434,205 @@ season(d):
 ```
 - **날짜 단위 단순화**: 실제 성삼일은 성목요일 저녁 주님 만찬 미사부터 부활 주일 저녁기도까지다(일반 지식 — 리서치 미수록, 감수 대상). 엔진은 날짜 단위로 판정하므로 성목요일~성토요일을 성삼일로, 부활 주일을 부활 시기 첫날로 둔다(감수 대상).
 
-### 7-5. 전례색 (골격)
+### 7-5. 전례색과 테마
 | 날 | 색 |
 |---|---|
-| 시기 기본 | 대림·사순 자 / 성탄·부활 백 / 연중 녹 |
-| 주님 수난 성지 주일 (E−7) | 홍 |
+| 시기 기본 (`seasonColor`) | 대림·사순 자 / 성탄·부활 백 / 연중 녹. 성삼일은 시기 색이 없어 그날 색과 같다 |
+| 전례일이 있는 날 (`color`) | 그 전례일의 색(GIRM 346): 순교자·사도·복음사가(요한 제외)·수난·성 십자가 현양·성령 강림은 **홍**, 위령의 날·재의 수요일·성토요일은 **자**, 그 밖은 **백** |
+| 주님 수난 성지 주일 (E−7) | 홍 (전례일 `palm_sunday…`) |
+| 성목요일 (E−3) | 백 (주님 만찬 미사 기준 — 도출/일반 지식, 감수 대상) |
 | 성금요일 (E−2) | 홍 |
-| 성령 강림 (E+49) | 홍 |
-| 성목요일 (E−3) | 백 (주님 만찬 미사 기준 — 도출/일반 지식, 감수 대상. CBCK 표기 대조 필요) |
-| 성토요일 (E−1) | 낮에는 미사 없음(일반 지식 — 리서치 미수록, 감수 대상) → 표기 값 미확인. 골격 임시값 **자**(낮 미사 없음·부활 성야는 날짜 단위로 부활 주일에 포함, §7-4) — CBCK 2026 매일미사 대조·감수 대상 |
-| 대림 제3주일·사순 제4주일 | **자** (장미색은 선택, 엔진 기본값 아님) |
+| 성토요일 (E−1) | **자 (임시)** — 낮 미사 없음, 부활 성야는 날짜 단위로 부활 주일에 포함(§7-4). CBCK 2026 매일미사 대조 대상([07](07-liturgical-calendar-review.md) F-8) |
+| 대림 제3주일·사순 제4주일 | **자** (장미색은 선택, 엔진은 내지 않는다) |
 
 - GIRM 346: 백·홍·녹·자 기본. 장미색은 대림 제3주일·사순 제4주일 선택(2026 매일미사는 사순 제4주일 [자]). 흑색은 위령 미사 가능, 금색은 장엄한 날 대체. 한국 장례 미사 색 특칙 미확인.
-- 다음 단계에서 전례일(대축일·축일·기념일)의 고유 색이 붙는다. 이때 **그날의 전례색(헤더)과 테마 accent를 나눈다**([03-design-system.md](03-design-system.md) §3-3).
+- 불변식: `color == celebration?.color ?: seasonColor` (전 범위 sweep으로 검사, §8-6).
+- **그날의 전례색(헤더)과 테마 accent를 나눈다**([03-design-system.md](03-design-system.md) §3-3).
 
   | 값 | 정하는 곳 | 규칙 |
   |---|---|---|
   | `LiturgicalDay.color` — 그날의 전례색 | core:liturgy | 그날 거행하는 전례의 색. 기념일이면 기념일 색. 헤더에 색 이름(텍스트)과 견본으로 표시 |
-  | `LiturgicalDay.seasonColor` — 시기 색 (다음 단계 필드) | core:liturgy | 위 표 '시기 기본' 행의 색(성삼일은 시기 기본 색이 없어 `color`와 같게 둔다). 기념일에 테마가 쓰는 값 |
-  | 테마 accent | shared | 사용자가 고정한 색 > 대축일·축일(그리고 성삼일·성지 주일처럼 그보다 높은 등급의 날)의 `color` > `seasonColor`. **기념일·선택 기념일은 테마를 바꾸지 않는다** |
+  | `LiturgicalDay.seasonColor` — 시기 색 | core:liturgy | 위 표 '시기 기본' |
+  | 테마 accent | shared | `pinned ?: (if (day.rank.isFeastOrHigher) day.color else day.seasonColor)` — UNLY 59의 1–8단계(대축일·축일·주일과 그보다 높은 날)만 테마를 바꾼다. **기념일(10–12)·특전 평일(9)·평일(13)은 시기 색을 유지한다** |
 
   | 날짜 | `color` (헤더) | 테마 accent |
   |---|---|---|
-  | 2026-09-20 한국 순교자 대축일 | 홍 | Red |
+  | 2026-09-20 한국 순교자 대축일 (주일) | 홍 | Red |
   | 2026-05-29 복자 윤지충 바오로와 동료 순교자 기념일 (연중) | 홍 | **Green** |
-  | 2026-03-29 주님 수난 성지 주일 | 홍 | Red (골격 규칙과 같음) |
-- 골격 엔진은 기념일을 출력하지 않으므로, 골격에서는 테마 accent가 `color`를 매핑한 값과 같다.
+  | 2026-05-25 교회의 어머니 기념일 | 백 | Green |
+  | 2025-05-29 같은 기념일 (부활 시기) | 홍 | Gold (부활 시기 백색) |
+  | 2026-03-29 주님 수난 성지 주일 | 홍 | Red |
+  | 2026-05-31·06-07·06-12·11-22·11-01·12-08·12-27 | 백 | Gold |
+  | 2027-02-22 성 베드로 사도좌 축일 (사순 평일) | 백 | Gold |
+  | 2026-11-02 위령의 날 | 자 | Violet (순위 3 — [07](07-liturgical-calendar-review.md) F-6) |
+  | 2026-02-17 설 (기원 미사는 테마를 바꾸지 않음) | 녹 | Green |
 
-### 7-6. 연중 주간 번호 (다음 단계)
+### 7-6. 주간 번호 (`TemporalDay`)
 리서치 ③ 공식(정수 나눗셈). 2026-05-28 = 제8주간으로 CBCK와 일치. 33주만 있는 해 자동 처리.
 ```
-전반부 (주님 세례 ~ 재의 수요일 전날):
+연중 전반부 (주님 세례 ~ 재의 수요일 전날):
   B' = 주님 세례 당일(주일인 경우) 또는 그 이전 주일
   week = (d − B') / 7 + 1
-후반부 (성령 강림 다음 날 ~ 대림 제1주일 전날):
+연중 후반부 (성령 강림 다음 날 ~ 대림 제1주일 전날):
   S = d 당일 또는 그 이전 주일
   week = 35 − (대림 제1주일 − S) / 7
+대림: (d − 대림 제1주일) / 7 + 1                       // 1–4
+사순: 재의 수요일 ~ 그 토요일 = 0, 이후 (d − 사순 제1주일) / 7 + 1   // 0–5
+부활: (d − E) / 7 + 1                                   // 팔일 축제 1, 부활 제2주일부터 2–8
 ```
-- 2026은 전반부가 제6주간(2/17)에서 끝나고 성령 강림 다음 날(5/25)이 제8주간이다 — 제7주간 생략(공식에서 도출, CBCK 대조 필요). 리서치 표기: 2026 연중 시기 34주간.
-- 그리스도왕 대축일 = 연중 제34주일.
 
-### 7-7. 독서 주기 (다음 단계)
+| `TemporalDay` | 날짜 | 한국어 형식(초안, [07](07-liturgical-calendar-review.md) B) |
+|---|---|---|
+| `Advent(week, dayOfWeek, decemberDay)` | 대림 제1주일 ~ 12/24 (`decemberDay`는 12/17–24 평일) | 대림 제{w}주일 / 대림 제{w}주간 {요일} |
+| `ChristmasOctave(day, dayOfWeek)` | 12/25(1) ~ 1/1(8) | 성탄 팔일 축제 제{n}일 |
+| `ChristmasTime(januaryDay, afterEpiphany, dayOfWeek)` | 1/2 ~ 주님 세례 | 1월 {n}일 / 주님 공현 대축일 후 {요일} |
+| `Lent(week, dayOfWeek)` | 재의 수요일 ~ 성지 주일 전 토요일 | 재의 수요일 후 {요일} / 사순 제{w}주일 / 사순 제{w}주간 {요일} |
+| `HolyWeek(dayOfWeek)` | 성지 주일 ~ 성토요일 | 성주간 {요일} |
+| `EasterOctave(dayOfWeek)` | E ~ E+6 | 부활 팔일 축제 {요일} |
+| `Easter(week, dayOfWeek)` | E+7 ~ E+49 | 부활 제{w}주일(제2주일은 "(하느님의 자비 주일)") / 부활 제{w}주간 {요일} |
+| `Ordinary(week, dayOfWeek)` | 연중 두 부분 | 연중 제{w}주일 / 연중 제{w}주간 {요일} |
+
+- 2026은 전반부가 제6주간(2/17)에서 끝나고 성령 강림 다음 날(5/25)이 제8주간이다 — 제7주간 생략(공식에서 도출, CBCK 대조 필요). 리서치 표기: 2026 연중 시기 34주간.
+- 그리스도왕 대축일 = 연중 제34주일. `LiturgicalDay.week`는 `temporal?.week`(성주간·성탄 팔일 축제·성탄 시기는 null).
+
+### 7-7. 독서 주기
 | 구분 | 공식 | 2026 |
 |---|---|---|
-| 전례년 Y | 대림 제1주일부터 시작하는 해 = 대림 이후 해의 연도 | 2025-11-30 ~ 2026-11-28 = 전례년 2026 |
-| 주일 | Y % 3: 1 = 가해, 2 = 나해, 0 = 다해 | 가해 (CBCK 일치) |
-| 평일(연중) | 홀수해 1해, 짝수해 2해 | 짝수해 = 2해 (CBCK 일치) |
+| 전례년 Y (`liturgicalYear(date)`) | 대림 제1주일부터 시작하는 해 = 대림 이후 해의 연도 | 2025-11-30 ~ 2026-11-28 = 전례년 2026 |
+| 주일 (`SundayCycle`) | Y % 3: 1 = 가해(A), 2 = 나해(B), 0 = 다해(C) | 가해 (CBCK 일치) |
+| 평일 (`WeekdayCycle`) | 홀수해 1해(I), 짝수해 2해(II) | 짝수해 = 2해 (CBCK 일치) |
 
-- 도출: 2026-11-29(대림 제1주일)부터는 전례년 2027 → 나해·1해(CBCK 대조 필요).
+- 도출: 2026-11-29(대림 제1주일)부터는 전례년 2027 → 나해·1해(CBCK 대조 필요). 모든 날에 두 주기를 넣는다.
 
-### 7-8. 우선순위와 이동 (다음 단계)
-- 기준: CBCK '전례력의 이해' **13개 등급 순위표**.
-- 이동 예: 2024 주님 탄생 예고 → 4/8, 원죄 없이 잉태되신 동정 마리아 대축일 → 12/9.
-- 한국 규칙 예: 9/20 한국 순교자 대축일은 연중 주일과 겹쳐도 대축일로 거행(2026). 12/8은 대림 주일과 겹치면 다음 날.
+### 7-8. 우선순위와 이동
+**순위표** (`LiturgicalRank`, UNLY 59 = CBCK '전례력의 이해' 13단계. `level = ordinal + 1`, 순서는 테스트로 고정)
+
+| 단계 | 값 | 해당 |
+|---|---|---|
+| 1 | `TRIDUUM` | 성목·성금·성토(날짜 단위), 부활 대축일 |
+| 2 | `PRINCIPAL` | 성탄·공현·승천·성령 강림, 대림·사순·부활 주일, 재의 수요일, 성주간 월–수, 부활 팔일 축제 |
+| 3 | `SOLEMNITY` | 보편 전례력 대축일, 위령의 날 |
+| 4 | `PROPER_SOLEMNITY` | 고유 대축일 — 한국: 9/20 |
+| 5 | `FEAST_OF_THE_LORD` | 주님 축일(2/2·8/6·9/14·11/9 라테라노, 주님 세례, 성가정) |
+| 6 | `SUNDAY` | 성탄 시기·연중 주일 |
+| 7 | `FEAST` | 성모·성인 축일 |
+| 8 | `PROPER_FEAST` | 고유 축일 (한국 P0 없음) |
+| 9 | `PRIVILEGED_WEEKDAY` | 12/17–24 평일, 성탄 팔일 축제, 사순 평일(재의 수요일 다음 목–토 포함) |
+| 10 | `MEMORIAL` | 보편 의무 기념일 |
+| 11 | `PROPER_MEMORIAL` | 고유 의무 기념일 — 한국: 5/29 |
+| 12 | `OPTIONAL_MEMORIAL` | 선택 기념일 (P1) |
+| 13 | `WEEKDAY` | 그 밖의 평일 |
+
+`isFeastOrHigher` = 1–8단계(테마 규칙, §7-5).
+
+**카탈로그 → 순위**: 대축일 = 3(한국 고유 4), 축일 = 7(주님 축일 5), 의무 기념일 = 10(한국 고유 11), 선택 기념일 = 12. 성탄·공현·승천·성령 강림·재의 수요일·성지 주일은 2, 성삼일·부활은 1, 위령의 날은 3(등급 없음).
+
+**하루 결정** (`YearContext.resolve`)
+```
+base = 그날의 시간 전례(시기, TemporalDay, 순위 1·2·6·9·13, seasonColor)
+pool = 그날의 시간 전례 전례일 + 그날로 배치된 대축일 + 그날 날짜의 축일·기념일(이동하지 않는다)
+정렬 = (순위, 출처 [시간 전례 < 보편 < 한국], 대상 [주님 < 성모 < 성인], id 순)   // 동순위 판정 T1·T2·T3
+winner = 1등이 base 순위 이하(같으면 전례일이 이긴다)이고 선택 기념일이 아니면 그 전례일, 아니면 없음
+rank = winner?.rank ?: base 순위;  color = winner?.color ?: seasonColor
+특전 평일(9)이면 진 기념일은 commemorations, 평일(13)이면 진 선택 기념일은 optionalMemorials(P1), 그 밖에는 생략
+```
+
+**대축일 배치** (`placeSolemnities`, 연도별 한 번. 3/19, 3/25, 6/24, 6/29, 8/15, 9/20, 11/1, 11/2, 12/8을 날짜순으로)
+1. 제날짜의 모든 경쟁자(시간 전례 순위, 시간 전례 전례일, 이미 배치된 대축일)를 이기면 제날짜.
+2. 아니면 이동:
+   - 주님 탄생 예고가 성지 주일 ~ 부활 제2주일이면 → **부활 제2주일 다음 월요일**(UNLY 60, 팔일 축제 뒤) — 2024 → 4/8
+   - 성 요셉이 성주간(성지 주일 포함)이면 → **성지 주일 전 토요일**(2008 관행) — 2008 → 3/15
+   - 대림·사순·부활 주일(성지 주일·부활 제외)이면 → **다음 월요일**(UNLY 5, 개정) — 12/8 → 12/9
+   - 그 밖에는 **가장 가까운 빈 날**(UNLY 60). 빈 날 = 순위 9 이상인 평일이고 1–8단계 전례일·배치가 없는 날. 거리가 같으면 **앞날**(2022 세례자 요한 → 6/23)
+3. 배치는 그해 안에서 끝난다(sweep으로 검사, 최대 15일).
+
+**임시 규칙** (근거가 없거나 한국 결정이 필요한 것 — [07](07-liturgical-calendar-review.md) §F)
+| 규칙 | 지금 값 |
+|---|---|
+| 같은 날 시간 전례 성모 기념일(성모 성심·교회의 어머니)과 다른 의무 기념일 | 성모 기념일(T1/T2). 교회의 어머니는 경신성사성 2018-03-24 알림 그대로. 성모 성심은 Prot. 2671/98/L 알림(둘 다 선택, LitCal이 따름)과 2018 알림(성모 우선, 성모 성심을 같은 예로 듦)이 엇갈려 임시([07](07-liturgical-calendar-review.md) §F-3) |
+| 성체 성혈(주일)·예수 성심과 겹치는 6/24·6/29 (2057, 2068) | 6/23, 6/28 (선례 없음) |
+| 설·한가위 기원 미사 | 순위 5단계 이하(5–13)인 날만 제시(GIRM 374 유추). 2032 설 = 재의 수요일 → 제시 안 함 |
+| 7/5 신심 미사 | 매년 `votiveMasses`에 넣고, 그날 전례(주일 포함)는 그대로 |
+| 위령의 날 테마 | 순위 3이라 자색 |
+| 성토요일 색 | 자색 |
+| 성탄이 주일인 해의 성가정 | 12/30 |
+| 규칙의 시대 | 현재 규칙을 모든 연도(1583–4099)에 적용(예: 2008년에도 교회의 어머니 기념일) |
 
 ### 7-9. 한국 전례력 사실 (CBCK 매일미사 기준)
-| 날짜 | 전례일 | 등급/비고 |
-|---|---|---|
-| 9/20 | [홍] 성 김대건 안드레아 사제와 성 정하상 바오로와 동료 순교자들 | 대축일. 2026년은 주일인데도 대축일로 거행 |
-| 7/5 | [홍] 한국 성직자들의 수호자 성 김대건 안드레아 사제 순교자 | **현재 대축일 아님.** 2019 추계 총회 결정으로 "과거 대축일이었던 7월 5일에 신심 미사를 성대하게". 2026 표기도 "신심 미사" |
-| 5/29 | [홍] 복자 윤지충 바오로와 동료 순교자들 | 한국 고유 기념일(2014 시복). 2026은 성 바오로 6세 교황과 함께 표기. gcatholic 6/1 표기는 CBCK와 불일치 → CBCK 따름 |
-| 12/8 | 한국 교회의 수호자, 원죄 없이 잉태되신 복되신 동정 마리아 | 대축일. 대림 주일과 겹치면 다음 날(예: 2024 12/9) |
-| 음력 1/1 | [백] 설 | 2026-02-17, 기원 미사 선택 |
-| 음력 8/15 | [백] 한가위 | 2026-09-25, 수확 감사 미사 선택 |
+| 날짜 | 전례일 | 등급/비고 | 엔진 |
+|---|---|---|---|
+| 9/20 | [홍] 성 김대건 안드레아 사제와 성 정하상 바오로와 동료 순교자들 | 대축일. 2026년은 주일인데도 대축일로 거행 | 보편 의무 기념일을 한국 패치로 대축일(순위 4)로 올림 |
+| 7/5 | [홍] 한국 성직자들의 수호자 성 김대건 안드레아 사제 순교자 | **현재 대축일 아님.** 2019 추계 총회 결정으로 "과거 대축일이었던 7월 5일에 신심 미사를 성대하게". 2026 표기도 "신심 미사" | `VotiveMass(ANDREW_KIM_TAEGON_DEVOTIONAL, DEVOTIONAL, RED)` |
+| 5/29 | [홍] 복자 윤지충 바오로와 동료 순교자들 | 한국 고유 기념일(2014 시복). 2026은 성 바오로 6세 교황과 함께 표기. gcatholic 6/1 표기는 CBCK와 불일치 → CBCK 따름 | 고유 의무 기념일(순위 11). 바오로 6세(선택 기념일)는 P1 |
+| 12/8 | 한국 교회의 수호자, 원죄 없이 잉태되신 복되신 동정 마리아 | 대축일. 대림 주일과 겹치면 다음 날(예: 2024 12/9) | 순위 변화 없음, 한국어 칭호만 다름 |
+| 음력 1/1 | [백] 설 | 2026-02-17, 기원 미사 선택 | `VotiveMass(SEOLLAL, OPTIONAL_VOTIVE, WHITE)` |
+| 음력 8/15 | [백] 한가위 | 2026-09-25, 수확 감사 미사 선택 | `VotiveMass(CHUSEOK, OPTIONAL_VOTIVE, WHITE)` |
 
 - 의무 축일: 모든 주일, 성탄(12/25), 천주의 성모 마리아(1/1), 성모 승천(8/15). 공현·승천·성체 성혈은 주일로.
 - 성령 강림 후 목요일 '영원한 대사제 축일'은 한국 전례력에 없음(2026-05-28은 연중 제8주간 목요일).
 - 특별 주일(용어집): 해외 원조 1월 마지막 주일, 성소 부활 제4주일, 홍보 주님 승천, 생명 5월 첫째 주일, 청소년 5월 마지막 주일, 교황 성 베드로·바오로 근처 주일, 농민 7월 셋째 주일, 조부모와 노인 7월 넷째 주일, 전교 10월 마지막 주일 전 주일, 평신도 연중 제32주일, 인권 대림 제2주일, 자선 대림 제3주일.
-- 군인 주일은 용어집 "10월 첫 주일"이지만 2026 매일미사는 10/11(한가위 연휴 회피). **용어집이 최신이 아니므로 연도별 CBCK 발표를 정답으로 한다.**
+- 군인 주일은 용어집 "10월 첫 주일"이지만 2026 매일미사는 10/11(한가위 연휴 회피). **용어집이 최신이 아니므로 연도별 CBCK 발표를 정답으로 한다.** 특별 주일은 P0 엔진에 없다(P1: 연도별 발표 데이터).
 
 ### 7-10. 성월
-| 월 | 성월 |
+| 월 | 성월 (`DevotionMonth`) |
 |---|---|
-| 3월 | 성 요셉 |
-| 5월 | 성모 |
-| 6월 | 예수 성심 |
-| 9월 | 순교자 |
-| 10월 | 묵주 기도(전교의 달) |
-| 11월 | 위령 (11/1~8 전대사) |
-- 성월은 색이 아니라 문구·추천 기도로만 반영한다([03-design-system.md](03-design-system.md) §3-4).
+| 3월 | 성 요셉 (`ST_JOSEPH`) |
+| 5월 | 성모 (`MARY`) |
+| 6월 | 예수 성심 (`SACRED_HEART`) |
+| 9월 | 순교자 (`MARTYRS`) |
+| 10월 | 묵주 기도(전교의 달) (`ROSARY`) |
+| 11월 | 위령 (`HOLY_SOULS`, 11/1~8 전대사) |
+- 성월은 색이 아니라 문구·추천 기도로만 반영한다([03-design-system.md](03-design-system.md) §3-4). `KoreanLiturgicalText.devotionNote(day)`가 문구를 낸다.
 
 ### 7-11. 음력 명절
-- 설(음력 1/1), 한가위(음력 8/15).
-- 결정: **미리 계산한 표를 번들**한다. 표는 한국천문연구원 음양력 API(data.go.kr 15012679)로 개발 시점에 만들고, 앱은 런타임에 API를 호출하지 않는다. 번들 범위는 구현 때 정한다.
+- 설(음력 1/1), 한가위(음력 8/15). 윤달이 아닌 달 기준.
+- **개발 시점에 생성한 표를 번들**한다(`data/LunarHolidayTable.kt`, 2020–2050). 앱은 런타임에 음력을 계산하거나 API를 호출하지 않는다.
+  - 생성기: `tools/lunar/generate.py` + `korean_lunar_calendar==0.4.0`(MIT — 설치된 패키지 메타데이터 `License-Expression: MIT`로 확인, KASI 기준 표). 실행일 2026-10-03, 재실행 시 바이트 동일.
+  - KASI 음양력 API(data.go.kr 15012679) 대조는 `--kasi-key`로 실행한다. **아직 실행하지 않았다**(키 없음). 헤더에 대조 여부가 기록된다.
+  - 라이브러리 데이터가 2050년에 끝나므로 표도 2050년까지다. 범위 밖 연도는 기원 미사를 내지 않는다(`LiturgicalCalendar.lunarHolidayYears`).
 
-### 7-12. 공개 API (골격 구현에서 확정)
+### 7-12. 공개 API
 ```kotlin
 // core:liturgy — commonMain, UI 의존 없음
 enum class LiturgicalSeason { ADVENT, CHRISTMAS, ORDINARY, LENT, TRIDUUM, EASTER }
 enum class LiturgicalColor { GREEN, VIOLET, ROSE, WHITE, RED }
+enum class LiturgicalRank { TRIDUUM, PRINCIPAL, SOLEMNITY, PROPER_SOLEMNITY, FEAST_OF_THE_LORD, SUNDAY, FEAST,
+    PROPER_FEAST, PRIVILEGED_WEEKDAY, MEMORIAL, PROPER_MEMORIAL, OPTIONAL_MEMORIAL, WEEKDAY;
+    val level: Int; val isFeastOrHigher: Boolean }                       // level 1..13, 1–8 = 축일 이상
+enum class CelebrationGrade { SOLEMNITY, FEAST, MEMORIAL, OPTIONAL_MEMORIAL }
+enum class CalendarSource { PROPER_OF_TIME, GENERAL_ROMAN, KOREA }
+enum class CelebrationId(val key: String) { CHRISTMAS("nativity_of_the_lord"), /* … 119개 */ }  // key 추가만, romcal id
+data class Celebration(val id: CelebrationId, val grade: CelebrationGrade?, val rank: LiturgicalRank,
+    val color: LiturgicalColor, val source: CalendarSource, val transferredFrom: LocalDate? = null)
+sealed interface TemporalDay { val dayOfWeek: DayOfWeek; val week: Int?
+    /* Advent, ChristmasOctave, ChristmasTime, Lent, HolyWeek, EasterOctave, Easter, Ordinary — §7-6 */ }
+enum class SundayCycle { A, B, C }; enum class WeekdayCycle { I, II }
+enum class DevotionMonth { ST_JOSEPH, MARY, SACRED_HEART, MARTYRS, ROSARY, HOLY_SOULS }
+enum class VotiveKind { OPTIONAL_VOTIVE, DEVOTIONAL }
+enum class VotiveMassId(val key: String) { SEOLLAL("seollal"), CHUSEOK("chuseok"),
+    ANDREW_KIM_TAEGON_DEVOTIONAL("andrew_kim_taegon_devotional") }
+data class VotiveMass(val id: VotiveMassId, val kind: VotiveKind, val color: LiturgicalColor)
 
 data class LiturgicalDay(
     val date: LocalDate,
     val season: LiturgicalSeason,
-    val color: LiturgicalColor,   // 그날의 전례색(헤더 표시용). 테마 accent는 shared가 정한다(§7-5)
-    // 다음 단계(color 뒤에 기본값과 함께 덧붙임): seasonColor, rank, celebration, week, sundayCycle, weekdayCycle, devotionMonth
-)
+    val color: LiturgicalColor,                        // 그날의 전례색(헤더). == celebration?.color ?: seasonColor
+    val seasonColor: LiturgicalColor = color,          // 시기 색(기념일·평일의 테마)
+    val rank: LiturgicalRank = LiturgicalRank.WEEKDAY,
+    val temporal: TemporalDay? = null,                 // 엔진은 항상 채운다
+    val celebration: Celebration? = null,              // 지내는 전례일(없으면 시간 전례의 날)
+    val commemorations: List<Celebration> = emptyList(),   // 특전 평일에 기념만 하는 기념일
+    val optionalMemorials: List<Celebration> = emptyList(), // P1
+    val sundayCycle: SundayCycle? = null,
+    val weekdayCycle: WeekdayCycle? = null,
+    val devotionMonth: DevotionMonth? = null,
+    val votiveMasses: List<VotiveMass> = emptyList(),  // 설·한가위 기원 미사, 7/5 신심 미사
+) { val week: Int? get() = temporal?.week }
 
 object LiturgicalCalendar {
-    val supportedYears: IntRange // 1583..4099 — 1583 = 첫 그레고리력 완전 연도, 4099 = 보수적 상한(계산식 한계 아님)
-
+    val supportedYears: IntRange      // 1583..4099
+    val lunarHolidayYears: IntRange   // 2020..2050 (음력 표 범위)
     fun easter(year: Int): LocalDate
-
-    // 이동 축일 날짜(§7-3, 한국 규칙 반영) — §8-1 날짜 픽스처를 이 함수들로 검증
     fun epiphany(year: Int): LocalDate      // 1/2–8 사이 주일
     fun baptism(year: Int): LocalDate       // 주님 세례
     fun ashWednesday(year: Int): LocalDate  // E−46
@@ -450,27 +640,51 @@ object LiturgicalCalendar {
     fun goodFriday(year: Int): LocalDate    // E−2
     fun ascension(year: Int): LocalDate     // E+42 (주일)
     fun pentecost(year: Int): LocalDate     // E+49
+    fun trinity(year: Int): LocalDate       // E+56
     fun corpusChristi(year: Int): LocalDate // E+63 (한국은 주일)
+    fun sacredHeart(year: Int): LocalDate   // E+68
     fun advent1(year: Int): LocalDate       // 대림 제1주일
-
+    fun christTheKing(year: Int): LocalDate // advent1 − 7
+    fun holyFamily(year: Int): LocalDate    // 12/26–31 주일, 없으면 12/30
+    fun liturgicalYear(date: LocalDate): Int
     fun dayOf(date: LocalDate): LiturgicalDay
+    fun daysIn(year: Int): List<LiturgicalDay>                     // 1/1–12/31, 연도 계산 한 번
+    fun observedDate(id: CelebrationId, year: Int): LocalDate?     // 이동 반영, 생략이면 null
 }
 
-// shared — 테마 accent 결정(03 §3-3). 골격: pinned ?: day.color 매핑
-// (core:liturgy API 아님. shared/ThemeAccent.kt에 구현 — feat/skeleton-integration. 매핑은 fun LiturgicalColor.toOratioAccent(): OratioAccent, WHITE → Gold)
+// core.liturgy.ko — 한국어 표기(엔진은 이 패키지를 import하지 않는다)
+data class DayTitle(val primary: String, val secondary: String?, val notes: List<String>)
+object KoreanLiturgicalText {
+    fun season(season: LiturgicalSeason): String          // "연중 시기"
+    fun color(color: LiturgicalColor): String             // "녹색"
+    fun grade(grade: CelebrationGrade): String            // "대축일"
+    fun temporalTitle(temporal: TemporalDay): String      // "연중 제26주간 월요일"
+    fun celebrationName(celebration: Celebration, withGrade: Boolean = true): String
+    fun votiveName(votive: VotiveMass): String            // "설 기원 미사"
+    fun devotionNote(day: LiturgicalDay): String?         // "순교자 성월"
+    fun title(day: LiturgicalDay): DayTitle
+    fun cycles(day: LiturgicalDay): String                // "가해 · 2해"
+    fun accessibilitySummary(day: LiturgicalDay): String  // "연중 시기, 녹색, 연중 제26주간 월요일"
+}
+
+// shared — 테마 accent(03 §3-3). 구현은 shared/ThemeAccent.kt (매핑 WHITE → Gold)
 fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
+// = pinned ?: (if (day.rank.isFeastOrHigher) day.color else day.seasonColor).toOratioAccent()
 ```
 - 시각·시간대는 받지 않는다(날짜만). 기도일 변환은 호출하는 쪽(§6-2)의 책임이다.
-- `LiturgicalCalendar`의 모든 함수와 `dayOf(date)`는 `supportedYears` 밖의 연도(`dayOf`는 `date.year`)에 `IllegalArgumentException`을 던진다. 범위를 넓히는 것은 API 변경이므로 테스트도 함께 고친다.
-- `LiturgicalDay` 확장 규칙: 다음 단계 필드는 `color` 뒤에 **기본값과 함께 덧붙인다**. 기존 필드 순서를 바꾸거나 기본값 없는 필드를 넣지 않으므로, 지금의 생성자 호출과 필드 읽기는 그대로 컴파일된다.
-- `ROSE`는 열거형에 두되 골격 엔진은 출력하지 않는다.
-- 골격의 `dayOf()`는 축일 이름(celebration)을 내지 않는다. 그래서 §8-1의 이름 붙은 날짜(공현·세례·재의 수요일·성지 주일·성금요일·승천·성령 강림·성체 성혈·대림 제1주일)는 위 날짜 함수로, 시기·색은 `dayOf()`로 검증한다. `advent1`·`baptism`은 §7-4 시기 판정에도 쓴다.
+- 모든 연도 함수와 `dayOf(date)`·`daysIn`·`liturgicalYear`·`observedDate`는 `supportedYears` 밖에서 `IllegalArgumentException`을 던진다. 범위를 넓히는 것은 API 변경이므로 테스트도 함께 고친다.
+- `LiturgicalDay` 확장 규칙: 새 필드는 **기본값과 함께 덧붙인다**(골격의 3인자 생성자 호출이 그대로 컴파일된다).
+- `ROSE`는 열거형에 두되 엔진은 출력하지 않는다.
+- 내부 구성(`internal`): `internal/YearAnchors`(연도 기준일, 일수 계산은 epoch day), `internal/YearContext`(연도별 배치·하루 결정), `internal/Precedence`, `data/ProperOfTime`(19)·`GeneralRomanCalendar`(99)·`KoreaProperCalendar`(패치 2)·`LunarHolidayTable`(생성), `ko/KoreanNames`(이름 + 검수 상태). 캐시나 가변 상태는 없다.
+- 한국어 이름·형식은 모두 검수 상태(`Draft`/`ResearchCited`/`Compared`)를 가지며, 검수는 [07-liturgical-calendar-review.md](07-liturgical-calendar-review.md)에서 한다.
 
 ---
 
 ## 8. 테스트 케이스
 
-### 8-1. 골격 픽스처 (`./gradlew :core:liturgy:allTests`)
+`./gradlew :core:liturgy:allTests` (jvm·iosSimulatorArm64; android 타깃은 테스트 없음). 검수 문서·출시 게이트 테스트는 jvm에서만 돈다.
+
+### 8-1. 골격 픽스처
 **부활절**
 | 연도 | 기대값 | 근거 |
 |---|---|---|
@@ -492,7 +706,7 @@ fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 | 2026-04-05 | 부활 대축일 | 부활 | 백 |
 | 2026-05-17 | 주님 승천(주일) | 부활 | 백 |
 | 2026-05-24 | 성령 강림 | 부활 | **홍** |
-| 2026-06-07 | 성체 성혈 대축일(주일) | 연중 | — (골격은 축일 고유 색을 내지 않으므로 검증하지 않는다. 색은 다음 단계 §8-2) |
+| 2026-06-07 | 성체 성혈 대축일(주일) | 연중 | 백 (§8-2) |
 | 2026-11-29 | 대림 제1주일 | 대림 | 자 |
 
 **2027**
@@ -507,32 +721,34 @@ fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 | 2026-09-28 | 연중 시기, 녹색 |
 | 2026-12-13 (대림 제3주일) | 대림, **자색** (장미색 아님) |
 
-### 8-2. 다음 단계 — 한국 고유 전례일·주간·주기
-| 날짜 | 기대 | 확인 포인트 |
-|---|---|---|
-| 2026-09-20 | 한국 순교자 대축일 [홍] | 주일이어도 대축일 |
-| 2026-07-05 | 신심 미사 [홍], 대축일 **아님** | 2019 결정 반영 |
-| 2026-05-29 | 복자 윤지충 바오로와 동료 순교자 기념일 [홍] | 성 바오로 6세 교황과 함께 표기, gcatholic 6/1 아님. `color` 홍, 테마 accent는 시기 색 Green 유지(§7-5) |
-| 2026-12-08 | 한국 교회의 수호자 대축일 | 화요일 → 이동 없음 |
-| 2024-12-08 → 2024-12-09 | 대축일 다음 날로 이동 | 12/8이 대림 제2주일 |
-| 2026-02-17 | 설 [백] | 음력 표 |
-| 2026-09-25 | 한가위 [백] | 음력 표 |
-| 2026-05-28 | 연중 제8주간 목요일 | 영원한 대사제 축일 없음 |
-| 2026-05-31 | 삼위일체 대축일 | E+56 |
-| 2026-06-07 | 성체 성혈 대축일(주일) | E+63 |
-| 2026-06-12 | 예수 성심 대축일 | E+68 |
-| 2026-11-22 | 그리스도왕 대축일 | 대림1 −7 |
-| 2026-12-27 | 성가정 축일 | 팔일 축제 안 주일 |
-| 2026-10-11 | 군인 주일 | 용어집과 다름 → 연도별 데이터 |
-| 2026 주일 | 가해 / 평일 2해 | 독서 주기 |
-| 2024 주님 탄생 예고 | 04-08로 이동 | 우선순위 |
+- 골격 테스트 이전(P0): `assertDay`는 시기·색만 비교한다. 전 범위 색 sweep은 `seasonColor` 규칙 + 불변식 `color == celebration?.color ?: seasonColor`로 옮겼다. 축일과 겹치는 경계 날짜(12/26 성 스테파노, 11/30 성 안드레아, 성령 강림 다음 날 교회의 어머니)는 시기 색으로 비교하고, 그날 색은 따로 검사한다.
 
-2026 이동 축일 전체(CBCK 일치): 공현 1/4, 세례 1/11, 재의 수요일 2/18, 성지 주일 3/29, 부활 4/5, 승천 5/17, 성령 강림 5/24, 삼위일체 5/31, 성체 성혈 6/7, 예수 성심 6/12, 그리스도왕 11/22, 대림 제1주일 11/29, 성가정 12/27.
+### 8-2. 한국 고유 전례일·주간·주기 (P0 구현, `CbckFixturesTest` 등)
+| 날짜 | 기대 | 확인 포인트 | 상태 |
+|---|---|---|---|
+| 2026-09-20 | 한국 순교자 대축일 [홍], 순위 4 | 주일이어도 대축일, 테마 Red | 통과 |
+| 2026-07-05 | 신심 미사 [홍], 대축일 **아님** | 2019 결정 반영: 연중 제14주일 + `votiveMasses` | 통과 |
+| 2026-05-29 | 복자 윤지충 바오로와 동료 순교자 기념일 [홍] | `color` 홍, 테마는 Green(§7-5). 바오로 6세(선택)는 P1 | 통과 |
+| 2026-12-08 | 한국 교회의 수호자 대축일 | 화요일 → 이동 없음 | 통과 |
+| 2024-12-08 → 2024-12-09 | 대축일 다음 날로 이동 | 12/8이 대림 제2주일 | 통과 |
+| 2026-02-17 | 설 [백] | 음력 표, 기원 미사 줄, 테마 Green | 통과 |
+| 2026-09-25 | 한가위 [백] | 음력 표 | 통과 |
+| 2026-05-28 | 연중 제8주간 목요일 | 영원한 대사제 축일 없음 | 통과 |
+| 2026-05-31 | 삼위일체 대축일 | E+56, 엘리사벳 방문 축일 생략 | 통과 |
+| 2026-06-07 | 성체 성혈 대축일(주일) | E+63 | 통과 |
+| 2026-06-12 | 예수 성심 대축일 | E+68 | 통과 |
+| 2026-11-22 | 그리스도왕 대축일 | 대림1 −7 | 통과 |
+| 2026-12-27 | 성가정 축일 | 팔일 축제 안 주일, 성 요한 사도 생략 | 통과 |
+| 2026-10-11 | 군인 주일 | 용어집과 다름 → 연도별 데이터 | **P1로 미룸**(특별 주일 데이터 없음) |
+| 2026 주일 | 가해 / 평일 2해 | 독서 주기 | 통과 |
+| 2024 주님 탄생 예고 | 04-08로 이동 | 우선순위 | 통과 |
+
+그 밖의 2026 CBCK 대조 대상: 02-22(사순 제1주일, 베드로 사도좌 생략), 02-23·03-07(사순 평일 기념), 04-07·04-11(부활 팔일 축제, 기념일 생략), 05-03(부활 제5주일), 05-25(교회의 어머니), 06-13(성모 성심 vs 성 안토니오), 07-26(주일), 10-18(주일, 성 루카 생략), 11-01·11-02, 01-02(성 바실리오·그레고리오). 지난해: 2022-12-30, 2023-05-29, 2024-04-08, 2025-04-25, 2025-05-29, 2025-11-09, 2025-11-30. 모두 `// [cbck] … not yet compared`.
 
 ### 8-3. 공식에서 도출한 경계 케이스 (CBCK 대조 후 확정)
 | 케이스 | 기대(도출) |
 |---|---|
-| 2024 공현 1/7 → 주님 세례 | 2024-01-08(월) |
+| 2024 공현 1/7 → 주님 세례 | 2024-01-08(월), 1/9 연중 제1주간 화요일 |
 | 2030-12-08(주일, 대림 제2주일) | 12/9로 이동 |
 | 2026-09-28 주간 | 연중 제26주간 월요일 |
 | 2026 연중 전반부 마지막 | 2026-02-17 = 제6주간 |
@@ -540,14 +756,57 @@ fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 | 2026-11-29 독서 주기 | 나해 · 1해 |
 
 ### 8-4. 정답 데이터 원칙
-- 연도별 CBCK 발표(매일미사 일자별 페이지)를 **사람이 대조**해 테스트 케이스로 고정한다.
-- CBCK 정책상 **스크래핑·자동 수집·AI 학습은 하지 않는다**("자동화 도구(AI 학습, 로봇, 매크로, 스파이더, 스크래퍼 등)" 불허).
+- 연도별 CBCK 발표(매일미사 일자별 페이지)를 **사람이 대조**해 테스트 케이스로 고정한다. 방법과 대상 목록은 [07-liturgical-calendar-review.md](07-liturgical-calendar-review.md).
+- CBCK 정책상 **스크래핑·자동 수집·AI 학습은 하지 않는다**("자동화 도구(AI 학습, 로봇, 매크로, 스파이더, 스크래퍼 등)" 불허). URL은 사람이 열어 보라고 테스트 주석과 docs/07에 둔다.
 - 각 케이스에 출처(CBCK 페이지 URL)와 대조한 날짜를 주석으로 남긴다.
-  - 주석 형식(`core/liturgy` 테스트): `// <축일> — https://missa.cbck.or.kr/DailyMissa/yyyymmdd, not yet compared`. 사람이 그 페이지를 대조하면 `not yet compared`를 `compared YYYY-MM-DD`(대조한 날)로 바꾼다.
-  - 현황(2026-10-03): 2026 CBCK 픽스처는 모두 `not yet compared`다. 리서치 ③이 CBCK 발표와 일치한다고 보고했을 뿐, 사람이 매일미사 일자별 페이지와 대조한 케이스는 아직 없다.
+  - 주석 형식(`core/liturgy` 테스트): `// [cbck] <축일> — https://missa.cbck.or.kr/DailyMissa/yyyymmdd, not yet compared`. 사람이 그 페이지를 대조하면 `not yet compared`를 `compared YYYY-MM-DD`(대조한 날)로 바꾼다.
+  - 다른 태그: `[derived]` 규칙 + 날짜 계산, `[practice]` 로마의 지난 해 처리, `[oracle] LitCal agrees (checked 2026-10-03)`, `[provisional]` 임시 규칙.
+  - 현황(2026-10-03): CBCK 픽스처는 모두 `not yet compared`다(2026·2027 링크 61곳 — 일자 페이지 `DailyMissa/yyyymmdd` 60곳, 연간 전례력 `Liturgy/2026` 1곳). 리서치 ③이 CBCK 발표와 일치한다고 보고했을 뿐, 사람이 매일미사 일자별 페이지와 대조한 케이스는 아직 없다.
 - 보편 전례력은 romcal·LitCal을 테스트 오라클로 쓰되, 한국 고유 규칙(공현·승천·성체 성혈 주일 이동, 9/20, 12/8, 7/5, 5/29, 설·한가위)은 CBCK만 정답으로 한다.
 - 용어집이 최신이 아니므로 특별 주일 등은 연도별 발표를 우선한다.
 - 지도 신부 감수 결과(시기 경계 단순화, 성토요일 색, 4일 주기 순서 등)는 확정되면 테스트에 반영한다.
+
+### 8-5. P0 경계 사례 (`PrecedenceTest`)
+| # | 날짜 | 기대 | 근거 |
+|---|---|---|---|
+| A1 | 2024-03-25 (성주간 월) | 주님 탄생 예고 → 04-08 | UNLY 60, LitCal 일치 |
+| A2 | 2027·2032-03-25 (성목요일) | → 04-05 | 〃 |
+| A3 | 2029·2040-03-25 (성지 주일) | → 04-09 | 〃 |
+| A4 | 2035-03-25 (부활), 2008-03-25 (부활 화) | → 2035-04-02, 2008-03-31 | 〃, 2008 관행 |
+| A5 | 2057-03-25 (사순 제3주일) | → 03-26 | UNLY 5 |
+| J1 | 2023·2028·2034-03-19 (사순 주일) | 성 요셉 → 03-20 | UNLY 5, LitCal 일치 |
+| J2 | 2008-03-19 (성주간 수), 2035 (성주간 월), 2062 (성지 주일) | → 03-15, 03-17, 03-18 | 2008 관행, LitCal 일치 |
+| I1 | 2024·2030·2041-12-08 (대림 제2주일) | → 12-09, 12/8은 순위 2·전례일 없음 | UNLY 5 |
+| S1 | 2022·2033-06-24 | 예수 성심, 세례자 요한 → 06-23 | CDW 2022, LitCal 일치 |
+| S2 | 2057·2068 | 세례자 요한 → 06-23, 베드로 바오로 → 06-28 | 임시(LitCal: 미정·6/30) |
+| L1 | 2025·2031-02-02, 2028·2034-08-06, 2025·2031-09-14, 2025·2031-11-09 | 주님 축일이 연중 주일 대체, 테마는 축일 색 | UNLY 59 |
+| L2 | 2026-11-01, 2026-09-20, 2027-08-15, 2025-06-29, 2029-06-24, 2025-11-02 | 대축일·위령의 날이 주일 대체 | 〃 |
+| F1 | 2026-02-22, 05-03, 10-18, 2025-11-30, 2026-12-27, 2025-12-28, 2027-12-26 | 주일·성가정과 겹친 축일 생략 | 〃 |
+| F2 | 2025·2038-04-25 | 성 마르코 생략(팔일 축제) | 〃 |
+| F3 | 2027-02-22 | 사순 평일의 축일 유지, 테마 Gold | 〃 |
+| M1 | 2026-02-23, 03-07 (+ 2023-02-23, 2025-03-07 재의 수요일 다음 목–토) | 기념만(commemorations), 자색 | UNLY 16b. LitCal은 목–토에 기념일 유지 |
+| M2 | 2027-02-10, 2026-04-07·04-11, 2033-04-11, 2026-07-26, 2022·2028-01-02 | 기념일 생략, 기념도 없음 | UNLY 59 |
+| M3 | 2026-01-02 | 성 바실리오·그레고리오 유지(성탄 평일 13) | 〃 |
+| M4 | 2026-06-13, 2025-06-28, 2027-06-05, 2028-06-05 | 시간 전례 성모 기념일 우선 | 임시(T1/T2) |
+| M5 | 2023·2034-05-29 | 교회의 어머니, 5/29 생략 | 순위 10 > 11 |
+| M6 | 2028-06-24, 2030-06-29, 2038-07-03, 2035-05-14, 2021-06-11 | 낮은 쪽 생략 | UNLY 59 |
+| K1 | 2025-05-29 (부활 제6주간 목) | 5/29 유지, 홍, 테마 Gold | 한국 승천은 주일 |
+| K2 | 2033-05-29 (승천), 2039-05-29 (성령 강림) | 5/29 생략 | |
+| C1 | 2022·2033·2039 (성탄이 주일) | 성가정 12/30 | 도출 |
+| T1 | 2026-05-31 | 삼위일체, 엘리사벳 방문 생략 | |
+| V1 | 2023-01-22 (주일), 2023-09-29 (대천사 축일), 2032-02-11 (재의 수요일) | 설·한가위 기원 미사 제시, 제시, 제외 | 임시 |
+| V2 | 2026·2037-07-05 (주일) | 주일 + 신심 미사, 대축일 아님 | 2019 결정 |
+
+### 8-6. 불변식·골든·오라클·게이트
+- **전 범위(1583–4099) 한 번의 sweep**(`CalendarSweepTest`, 연도마다 `daysIn` 한 번): 시기 순서·길이, 시기 색, 성삼일 색, 장미색 없음, `color` 불변식, 주간 범위(대림 1–4, 사순 0–5, 부활 2–8, 연중 1–34)와 주일에만 바뀜, 대림 전 주일 = 제34주일, 독서 주기, 기념은 9단계 날에만, 선택 기념일 없음(P0), 시간 전례 전례일은 해마다 한 번, 고정 대축일 9개는 해마다 정확히 한 번·그해 안·15일 이내 이동.
+- **1900–2200 매일** `dayOf(d) == daysIn(y)[i]`.
+- **충돌 골든**(`CollisionGoldenTest`): 2000–2100의 대축일 이동, 평범한 주일이 아닌 것에 밀린 축일·대축일, 다른 전례일에 밀린 기념일 425건 + 2020–2050 설·한가위가 주일·축일 이상과 겹친 18건(2032 설 = 재의 수요일 → 제외).
+- **키 스냅샷**(`CelebrationKeysTest`): `CelebrationId.key`·`VotiveMassId.key`는 추가만 된다.
+- **카탈로그**(`CatalogIntegrityTest`): id마다 행 하나, 행 수(시간 전례 19, 보편 대축일 7·위령 1·축일 24·의무 기념일 67, 한국 패치 2), 2/29 없음, 순위 유도, GIRM 346 색.
+- **오라클**(2026-10-03, 개발 시점에만): romcal 3.0.0-dev.140 — 보편 고정 99행 날짜·등급·색 일치. LitCal 5.7(주일 이동 설정, 25개 연도 9,131일) — 날마다 그날 지내는 전례일(LitCal은 등급 3 이상 최고 행, 엔진은 `celebration`)을 비교해 42일이 다르다(같은 날 먼저 받은 응답으로는 44일): 한국 고유 22, 성모 성심 겹침 7(LitCal은 둘 다 선택), 재의 수요일 다음 목–토 기념일 8(LitCal 유지), 2057·2068 이동 4(먼저 받은 응답 6), 2008 교회의 어머니 1. 색 차이는 예수 성심(LitCal 홍, 엔진 백 — 엔진이 맞다), 성토요일(LitCal 부활 성야 백, 엔진 임시 자), 9/20(LitCal 백). 마리아 막달레나는 LitCal에 아직 기념일. 상세는 [07](07-liturgical-calendar-review.md) A-5.
+- **검수 문서**(`ReviewDocTest`, jvm): docs/07 생성 구간이 카탈로그·한국어 이름과 같은지. 갱신 `-Poratio.updateReviewDoc=true`. 엔진 파일이 `ko`를 import하지 않는지도 검사.
+- **출시 게이트**(`ReleaseGateTest`, jvm): `./gradlew :core:liturgy:jvmTest -Poratio.releaseGate=true` — 미검수 한국어 문자열(현재 171개)이나 2026·2027 CBCK 링크(`DailyMissa/…`·`Liturgy/…` 둘 다)에 `not yet compared`가 남은 줄(현재 61곳)이 있으면 실패. 기본 실행에서는 건너뛰고, 링크 형식 판정만 늘 검사한다.
+- **성능**: iOS 시뮬레이터 테스트 약 10초(sweep 메시지는 실패할 때만 만든다).
 
 ---
 

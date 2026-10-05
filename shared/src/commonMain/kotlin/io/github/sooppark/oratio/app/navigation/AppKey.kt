@@ -1,0 +1,55 @@
+package io.github.sooppark.oratio.app.navigation
+
+import androidx.navigation3.runtime.NavKey
+import androidx.savedstate.serialization.SavedStateConfiguration
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
+import kotlinx.serialization.modules.subclassesOfSealed
+
+/**
+ * Every destination of the app. Back stacks hold these keys and are saved through
+ * kotlinx-serialization ([appSavedStateConfiguration]), so a key must be `@Serializable` and
+ * carry only serializable arguments. Add new destinations here: the sealed hierarchy registers
+ * them automatically.
+ */
+@Serializable
+internal sealed interface AppKey : NavKey
+
+/** Root of the 오늘 tab (F1 Today). */
+@Serializable
+internal data object TodayKey : AppKey
+
+/** Root of the 기도 tab (F2·F3 later). */
+@Serializable
+internal data object PrayKey : AppKey
+
+/** Root of the 함께 tab (F4 later). */
+@Serializable
+internal data object TogetherKey : AppKey
+
+/** Root of the 나 tab: settings v0. */
+@Serializable
+internal data object MeKey : AppKey
+
+/** Design-system catalog (debug builds; reached from 나 › 개발자). */
+@Serializable
+internal data object DesignCatalogKey : AppKey
+
+/** Open-source licences of the bundled fonts and icons (reached from 나). */
+@Serializable
+internal data object LicensesKey : AppKey
+
+/**
+ * Saves and restores back stacks of [AppKey]s. iOS has no reflection, so every key type is
+ * registered for `NavKey` polymorphism here; `rememberNavBackStack` requires this configuration.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+internal val appSavedStateConfiguration: SavedStateConfiguration = SavedStateConfiguration {
+    serializersModule = SerializersModule {
+        polymorphic(NavKey::class) {
+            subclassesOfSealed<AppKey>()
+        }
+    }
+}

@@ -25,9 +25,8 @@ room3 = "3.0.3"
 sqlite = "2.7.1"
 # KSP versions no longer carry a Kotlin prefix; 2.3.x pairs with Kotlin 2.4.20 (kotlinlang KSP quickstart).
 ksp = "2.3.12"
-# DataStore pulls kotlinx-serialization-protobuf 1.7.3 and okio 3.9.1: protobuf is pinned below to match serialization-core.
+# DataStore pulls kotlinx-serialization-protobuf 1.7.3 (and okio 3.9.1): protobuf is pinned below to match serialization-core.
 datastore = "1.2.1"
-okio = "3.9.1"
 
 [libraries]
 # Compose Multiplatform (declared by coordinates; the `compose.*` plugin accessors are deprecated). No Material/Material3.
@@ -58,7 +57,6 @@ sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sql
 
 datastore-preferences-core = { module = "androidx.datastore:datastore-preferences-core", version.ref = "datastore" }
 datastore-core = { module = "androidx.datastore:datastore-core", version.ref = "datastore" }
-okio-fakefilesystem = { module = "com.squareup.okio:okio-fakefilesystem", version.ref = "okio" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
