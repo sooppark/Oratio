@@ -2,6 +2,7 @@ package io.github.sooppark.oratio.core.data.novena
 
 import androidx.room3.useReaderConnection
 import io.github.sooppark.oratio.core.data.records.inMemoryOratioDatabase
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -100,6 +101,22 @@ class NovenaRepositoryTest {
         repository.clearPrayed(id, 1)
         assertTrue(read(id).records.isEmpty())
         repository.clearPrayed(id, 1) // harmless
+    }
+
+    @Test
+    fun aWriteFinishesWhenItsCallerIsCancelledBetweenTheReadAndTheWrite() = runTest {
+        val id = start()
+        // The screen is closed right after the tap: its scope is cancelled while the write is still
+        // reading the novena (the launch runs until that read suspends, then is cancelled).
+        val tap = launch(start = CoroutineStart.UNDISPATCHED) { repository.markPrayed(id, 1, date("2026-07-03"), RecordKind.ON_DAY) }
+        tap.cancel()
+        tap.join()
+        assertNotNull(read(id).records[1], "the tap still counts")
+
+        val created = launch(start = CoroutineStart.UNDISPATCHED) { repository.create(fiftyFour, date("2026-07-03")) }
+        created.cancel()
+        created.join()
+        assertEquals(2, repository.novenas.first().size)
     }
 
     @Test

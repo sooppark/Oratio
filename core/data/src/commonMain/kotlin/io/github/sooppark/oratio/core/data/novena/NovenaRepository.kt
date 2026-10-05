@@ -1,9 +1,11 @@
 package io.github.sooppark.oratio.core.data.novena
 
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.parseOrNull
@@ -25,7 +27,8 @@ sealed interface CreateResult {
  *
  * Every `prayerDay` argument is the prayer day **shown on screen** (03:00 rule), not "now": a tap
  * just after the boundary still belongs to the day the user was looking at. Writes that the rules
- * refuse (a future day, nothing to continue, …) return false and change nothing.
+ * refuse (a future day, nothing to continue, …) return false and change nothing. A write that
+ * has started finishes even when its caller is cancelled (the screen closed right after the tap).
  */
 interface NovenaRepository {
     /** Every novena (archived too), oldest start first, then every change. Rows this version cannot read are left out. */
@@ -70,47 +73,53 @@ internal class RoomNovenaRepository(
 
     override fun novena(id: Long): Flow<Novena?> = dao.observe(id).map { it?.toDomain() }.distinctUntilChanged()
 
-    override suspend fun create(draft: NovenaDraft, prayerDay: LocalDate): CreateResult {
-        NovenaRules.validate(draft)?.let { return CreateResult.Invalid(it) }
+    override suspend fun create(draft: NovenaDraft, prayerDay: LocalDate): CreateResult = write {
+        NovenaRules.validate(draft)?.let { return@write CreateResult.Invalid(it) }
         // Single user: a race could at worst let a fifth one in, which is harmless.
-        if (novenas.first().count { it.isActive(prayerDay) } >= NovenaLimits.MAX_ACTIVE) return CreateResult.LimitReached
+        if (novenas.first().count { it.isActive(prayerDay) } >= NovenaLimits.MAX_ACTIVE) return@write CreateResult.LimitReached
         val novena = checkNotNull(NovenaRules.newNovena(draft, prayerDay, id = 0, now = clock.now()))
-        return CreateResult.Created(dao.insert(novena.toEntity()))
+        CreateResult.Created(dao.insert(novena.toEntity()))
     }
 
-    override suspend fun markPrayed(id: Long, day: Int, prayerDay: LocalDate, kind: RecordKind): Boolean {
-        val novena = current(id) ?: return false
-        val record = NovenaRules.recordFor(novena, day, prayerDay, kind, clock.now()) ?: return false
+    override suspend fun markPrayed(id: Long, day: Int, prayerDay: LocalDate, kind: RecordKind): Boolean = write {
+        val novena = current(id) ?: return@write false
+        val record = NovenaRules.recordFor(novena, day, prayerDay, kind, clock.now()) ?: return@write false
         dao.upsertDay(record.toEntity(id))
-        return true
+        true
     }
 
-    override suspend fun clearPrayed(id: Long, day: Int) = dao.deleteDay(id, day)
+    override suspend fun clearPrayed(id: Long, day: Int) = write { dao.deleteDay(id, day) }
 
-    override suspend fun continueMissed(id: Long, prayerDay: LocalDate): Boolean {
-        val novena = current(id) ?: return false
-        val plan = NovenaRules.continuePlan(novena, prayerDay) ?: return false
+    override suspend fun continueMissed(id: Long, prayerDay: LocalDate): Boolean = write {
+        val novena = current(id) ?: return@write false
+        val plan = NovenaRules.continuePlan(novena, prayerDay) ?: return@write false
         val shift = plan.shift
-        return dao.applyContinue(
+        dao.applyContinue(
             NovenaShiftEntity(id, shift.seq, shift.fromDay, shift.newDate.toString(), clock.now().toEpochMilliseconds()),
             plan.movedFrom,
         )
     }
 
-    override suspend fun keepMissed(id: Long, prayerDay: LocalDate): Boolean {
-        val novena = current(id) ?: return false
-        val through = NovenaRules.acknowledgeThrough(novena, prayerDay) ?: return false
+    override suspend fun keepMissed(id: Long, prayerDay: LocalDate): Boolean = write {
+        val novena = current(id) ?: return@write false
+        val through = NovenaRules.acknowledgeThrough(novena, prayerDay) ?: return@write false
         dao.acknowledgeMissed(id, through)
-        return true
+        true
     }
 
-    override suspend fun setIntention(id: Long, text: String?) = dao.setIntention(id, NovenaRules.normalizeIntention(text)?.text)
+    override suspend fun setIntention(id: Long, text: String?) = write { dao.setIntention(id, NovenaRules.normalizeIntention(text)?.text) }
 
-    override suspend fun archive(id: Long): Boolean = dao.archive(id, clock.now().toEpochMilliseconds()) > 0
+    override suspend fun archive(id: Long): Boolean = write { dao.archive(id, clock.now().toEpochMilliseconds()) > 0 }
 
-    override suspend fun delete(id: Long) = dao.delete(id)
+    override suspend fun delete(id: Long) = write { dao.delete(id) }
 
     private suspend fun current(id: Long): Novena? = dao.get(id)?.toDomain()
+
+    /**
+     * Runs a write to the end even when the caller is cancelled — between the read the rules decide
+     * on and the write itself, a ViewModel cleared right after the tap would otherwise drop it.
+     */
+    private suspend fun <T> write(block: suspend () -> T): T = withContext(NonCancellable) { block() }
 }
 
 private fun Novena.toEntity() = NovenaEntity(
