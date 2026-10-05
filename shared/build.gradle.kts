@@ -57,6 +57,8 @@ kotlin {
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.viewmodel.navigation3)
             implementation(libs.kotlinx.serialization.core)
+            // Rosary order content JSON (docs/04 §6-1): names, ids and repeat counts, parsed at first use.
+            implementation(libs.kotlinx.serialization.json)
         }
         androidMain.dependencies {
             // LocalActivity + enableEdgeToEdge for SystemBarsEffect.
@@ -65,8 +67,6 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
-            // Navigation keys are checked by a JSON round trip through the saved-state serializers module.
-            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:${libs.versions.kotlinx.serialization.get()}")
         }
     }
 }
