@@ -34,8 +34,11 @@
 - [x] 설계(일차 계산·신비 주기·빠진 날·가져오기·저장)
   - 리뷰 반영: 시작한 날로 가져오기(B1), 오늘 체크 뒤 이어 가기(S1), 예산 3 + 7 + 4·12일(S2), 달력 여러 달(S4), 안내 줄 없음(S5), 보관 단방향(N2) — 임시 규칙 P1–P17은 docs/02 §8-4
 - [x] 구현 + 단위 테스트
-  - 797개 통과(liturgy 117 · 111, designsystem 69 · 89, data 102 · 97, shared 106 · 106) — `NovenaScheduleTest`·오라클·`NovenaInvariantsTest`·`OratioDatabaseMigrationTest`·`NovenaCopyToneTest` 등, 핵심 규칙 변이 14건 모두 검출
-- [ ] 독립 검증(새 클론·독립 오라클·변이 검사)
+  - 804개 통과(liturgy 117 · 111, designsystem 69 · 90, data 103 · 98, shared 108 · 108) — `NovenaScheduleTest`·오라클·`NovenaInvariantsTest`·`OratioDatabaseMigrationTest`·`NovenaCopyToneTest` 등, 핵심 규칙 변이 14건 모두 검출
+- [x] 독립 검증(새 클론·독립 오라클·변이 검사)
+  - 통과(BLOCKER 없음). 변이 52건 중 50건 검출, 남은 2건(02:59 테스트가 03:00을 넘지 않음, 시작한 날 → 일차의 아래 경계)은 테스트 보강으로 검출
+  - 반영: 범위 밖 일차 숫자 안내, 쓰기 NonCancellable, '·' 줄 낭독문, 달력 보기 사용자 지정 동작, 기기 단계 확인 목록(docs/02 §8-4)
+  - **사용자 결정 대기**: 지향 메모의 기기 백업(docs/02 §8-4 P18) — 정하기 전에는 '지향 메모는 기기에만'을 체크하지 않음
 - [ ] 기기 검증(Android·iOS, docs/10)
 - [ ] PR
 
