@@ -18,13 +18,14 @@ fun LiturgicalColor.toOratioAccent(): OratioAccent = when (this) {
 }
 
 /**
- * Theme accent of [day] (docs/03 §3-3, docs/04 §7-5): the colour the user [pinned] wins, otherwise
- * the day's colour.
+ * Theme accent of [day] (docs/03 §3-3, docs/04 §7-5): the colour the user [pinned] wins; otherwise
+ * days ranked a feast or higher (UNLY 59 levels 1–8: solemnities, feasts, Sundays and the days above
+ * them) take the day's own colour, and every other day — memorials, privileged weekdays, weekdays —
+ * keeps the season colour.
  *
- * Skeleton rule: the engine emits no celebrations yet, so `day.color` is the season colour or the
- * Easter-cycle day's own (Palm Sunday, Good Friday, Pentecost). Next phase, when memorials arrive,
- * a memorial keeps the season colour (`seasonColor`) for the theme while the header shows the
- * memorial's colour — e.g. 2026-05-29: header 홍색, theme Green.
+ * So the header's colour (always `day.color`) and the theme can differ: 2026-05-29, a memorial of
+ * martyrs in Ordinary Time, shows 홍색 in the header on a Green theme; 2026-09-20, the Korean
+ * Martyrs' solemnity, turns the theme Red. A votive Mass (설·한가위) never changes either.
  */
 fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent =
-    pinned ?: day.color.toOratioAccent()
+    pinned ?: (if (day.rank.isFeastOrHigher) day.color else day.seasonColor).toOratioAccent()

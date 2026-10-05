@@ -54,7 +54,7 @@ Oratio/
 │   │   └─ navigation/  AppKey(NavKey)·TopLevelTab·TabNavigator(탭별 백스택 규칙)
 │   ├─ platform/        공식 앱·웹 바로가기(OfficialLinkLauncher + 순수 함수 launchPlan)
 │   └─ feature/…        기능 화면(패키지 단위 — 기능별 모듈은 1인 개발에 과하다): me/(나 v0·라이선스·카탈로그 화면),
-│                       placeholder/(기도·함께 빈 상태, F1 전까지의 오늘), today/(F1)
+│                       placeholder/(기도·함께 빈 상태), today/(F1 오늘)
 ├─ core/designsystem/   KMP — 토큰, OratioTheme, 폰트(composeResources), 카탈로그 화면
 ├─ core/liturgy/        KMP(순수 Kotlin, UI 의존 없음, JVM 타깃 포함) — 전례 시기·전례색 엔진
 ├─ core/data/           KMP(Compose 없음, JVM 타깃 포함) — 설정(DataStore)·기도 기록(Room 3)·기도일·TodayProvider
@@ -119,10 +119,10 @@ internal fun appEntryProvider(graph, navigator): (NavKey) -> NavEntry<NavKey> //
   - `push(key)`: 선택된 탭에 연다. 탭 루트 키면 그 탭으로 전환. 같은 키는 스택마다 한 번만(이미 있으면 그 화면까지 돌아감). 같은 비루트 키를 오늘과 다른 탭 스택에 동시에 두지 않는다(둘 다 화면 목록에 올라간다).
 - **상태 저장**: 탭 스택은 `rememberNavBackStack(appSavedStateConfiguration, …)`(kotlinx-serialization, iOS는 리플렉션이 없어 sealed 하위 타입 등록), 선택 탭은 이름으로 `rememberSaveable`. Android 설정 변경·프로세스 종료 후 복원 확인(나 › 디자인 카탈로그와 스크롤까지). iOS는 앱을 다시 켜면 오늘에서 시작한다.
 - **데코레이터**: 탭마다 `rememberSaveableStateHolderNavEntryDecorator()` + `rememberViewModelStoreNavEntryDecorator()`를 `rememberDecoratedNavEntries`로 매 구성마다 적용한다 → 보이지 않는 탭도 상태·ViewModel을 유지하고, 팝된 항목의 ViewModel은 정리된다.
-- **화면 추가 방법**: `AppKey`에 `@Serializable data object`(인자가 있으면 `data class`)를 더하고 `appEntryProvider`에 `entry<Key> { … }` 한 줄을 넣는다. 상태가 있는 화면은 항목 범위의 ViewModel을 **명시적 initializer**로 만든다: `viewModel { SomeViewModel(graph.settings, …) }`(iOS에는 리플렉션 기본 팩토리가 없다). 내비게이션은 `navigator.push(key)`·`navigator.select(tab)`·`navigator.back()`을 콜백으로 넘긴다. F1 오늘 화면은 `entry<TodayKey> { TodayPlaceholder(graph) }`를 바꾼다.
+- **화면 추가 방법**: `AppKey`에 `@Serializable data object`(인자가 있으면 `data class`)를 더하고 `appEntryProvider`에 `entry<Key> { … }` 한 줄을 넣는다. 상태가 있는 화면은 항목 범위의 ViewModel을 **명시적 initializer**로 만든다: `viewModel { SomeViewModel(graph.settings, …) }`(iOS에는 리플렉션 기본 팩토리가 없다). 내비게이션은 `navigator.push(key)`·`navigator.select(tab)`·`navigator.back()`을 콜백으로 넘긴다. 예: F1 오늘 화면은 `entry<TodayKey> { TodayRoute(graph, onOpenMe = { navigator.select(TopLevelTab.ME) }) }`이다.
 - **인셋**: 하단 바가 내비게이션 바(iOS 홈 인디케이터)를 패딩하므로 NavDisplay에서는 아래쪽 `navigationBars`를 소비한다. 상태 표시줄은 각 화면이 패딩한다(OratioTopBar, 오늘은 직접).
 - **전환**: 모든 이동(뒤로·예측 뒤로 포함) 200ms 크로스페이드(`OratioMotion.DURATION_MIN_MILLIS`). 시스템 '동작 줄이기'(Android: 애니메이션 삭제 = animator 배율 0, iOS: Reduce Motion)면 전환 없음. 같은 값을 `OratioTheme(reduceMotion)`에도 넘겨 테마 색 전환도 즉시 바뀐다. 앱 복귀 때 다시 읽는다(`rememberReduceMotion()`, expect/actual).
-- **화면**: 기도·함께 = `EmptyState`(초대 문구 + 오늘/나로 가는 버튼). 오늘 = F1 전까지 `feature/placeholder/TodayPlaceholder`(시기·색 헤더). 나 = §2-6. 디자인 카탈로그 = `OratioTopBar("디자인 카탈로그", 뒤로)` + `DesignCatalog`(앱의 현재 accent로 시작, `LocalThemeAccent`).
+- **화면**: 기도·함께 = `EmptyState`(초대 문구 + 오늘/나로 가는 버튼). 오늘 = F1 `feature/today/TodayScreen`(전례일 헤더·성월·체크리스트·바로가기, [08-f1-verification.md](08-f1-verification.md)). 나 = §2-6. 디자인 카탈로그 = `OratioTopBar("디자인 카탈로그", 뒤로)` + `DesignCatalog`(앱의 현재 accent로 시작, `LocalThemeAccent`).
 
 ### 2-6. 나 v0 (shared `feature/me/`)
 - `MeViewModel(settings, debug)` — 상태는 `meUiState(AppSettings)` 순수 매핑(단위 테스트), 변경은 모두 `SettingsRepository.update { … }`(원자적, 정규화) → 저장된 값이 다시 흘러와 화면·테마·오늘 체크리스트가 재시작 없이 바뀐다.
