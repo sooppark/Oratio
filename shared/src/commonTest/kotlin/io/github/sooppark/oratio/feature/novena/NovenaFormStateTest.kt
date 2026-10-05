@@ -77,6 +77,7 @@ class NovenaFormStateTest {
     fun startDateOutOfRangeIsExplained() {
         val range = "시작한 날은 6월 2일 (화)부터 7월 24일 (금) 사이로 적어 주세요."
         assertEquals(range, import(NovenaFormInput(monthText = "7", dateText = "25")).problem, "today is a new novena, not an import")
+        assertNull(dayForStartFields("7", "25", NovenaKind.FIFTY_FOUR, day("2026-07-25")), "today fills in no day number")
         assertEquals(range, import(NovenaFormInput(monthText = "6", dateText = "1")).problem, "54 days back")
         assertNull(dayForStartFields("6", "1", NovenaKind.FIFTY_FOUR, day("2026-07-25")))
         assertEquals(54, import(NovenaFormInput(monthText = "6", dateText = "2")).draft?.todayDay, "the earliest start")
