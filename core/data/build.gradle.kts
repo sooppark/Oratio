@@ -20,7 +20,7 @@ kotlin {
 
     jvm {
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.fromTarget(libs.versions.java.get())
         }
     }
 
@@ -30,7 +30,7 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.fromTarget(libs.versions.java.get())
         }
     }
 

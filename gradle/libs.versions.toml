@@ -3,6 +3,9 @@
 # AGP 9.3.x requires Gradle >= 9.5.0 (wrapper pinned to 9.5.1). Do not move to AGP 9.4.x while on KGP 2.4.x.
 agp = "9.3.1"
 kotlin = "2.4.20"
+# JVM bytecode target for every JVM/Android compilation. The Gradle daemon itself runs on the JDK named in
+# gradle/gradle-daemon-jvm.properties (21; Gradle finds or downloads it). Keep the two in step.
+java = "21"
 composeMultiplatform = "1.12.1"
 
 # Compose Multiplatform 1.12.x ships androidx.compose 1.12 AARs that require compileSdk >= 37.

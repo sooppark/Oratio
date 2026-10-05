@@ -37,7 +37,7 @@ Kotlin Multiplatform + Compose Multiplatform 공유 UI로 Android와 iOS를 함�
 | Lifecycle (JetBrains) | 2.11.0 |
 | Navigation 3 (JetBrains) | 1.1.2 |
 | kotlinx-serialization | 1.11.0 |
-| JDK | 17 |
+| JDK | 21 (Gradle 데몬 · 바이트코드 대상) |
 | Android | compileSdk 37 · targetSdk 36 · minSdk 26 |
 | iOS | 최소 16.0 · Xcode 26.x |
 
@@ -45,7 +45,8 @@ Kotlin Multiplatform + Compose Multiplatform 공유 UI로 Android와 iOS를 함�
 
 ## 준비물
 
-- JDK 17 (`JAVA_HOME` 또는 PATH의 `java`가 17이어야 합니다)
+- JDK 21 — Gradle 데몬은 `gradle/gradle-daemon-jvm.properties`가 정한 JDK 21로 돕니다. `./gradlew`는 JDK 17 이상이면 실행되고, JDK 21이 없으면 Gradle이 찾거나 내려받습니다. 바이트코드 대상(`libs.versions.toml`의 `java`)도 21입니다.
+- Android Studio Quail 2 (2026.1.2) 이상 — AGP 9.3을 지원하는 첫 버전입니다. 이전 버전에서는 Gradle sync가 "incompatible version (AGP 9.3.1)"로 멈춥니다.
 - Android SDK — 프로젝트 루트에 `local.properties`를 만들고 경로를 적습니다(커밋 금지).
   ```properties
   sdk.dir=/Users/<you>/Library/Android/sdk

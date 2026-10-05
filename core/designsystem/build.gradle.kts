@@ -15,7 +15,7 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.fromTarget(libs.versions.java.get())
         }
         // Required by the AGP KMP library plugin for Compose resources (fonts, strings) on Android.
         androidResources {

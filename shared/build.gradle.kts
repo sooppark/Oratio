@@ -19,7 +19,7 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.fromTarget(libs.versions.java.get())
         }
         // Lets Compose resources of this module and its dependencies (e.g. designsystem fonts) be packaged.
         androidResources {

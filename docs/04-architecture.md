@@ -10,7 +10,8 @@
 | Compose Multiplatform | 1.12.1 | iOS stable. Navigation 3는 1.10부터 iOS 지원 | 1.12.1(2026-09-22). 1.13.0-alpha01(2026-09-10): iOS Dynamic Type 개선, Android minSdk 24로 상향 |
 | AGP | 9.3.1 | KGP 2.4.20 공식 호환 상한. 9.4.x는 호환표 밖이라 보류 | 9.4.1(2026-09-18) 최신, Gradle 9.6.0+·JDK 17 필요, 동작 미확인 |
 | Gradle | AGP 9.3.1 최소 요구 이상, KGP 상한(9.7.0) 이하 | wrapper로 고정 | |
-| JDK | 17 | 로컬 Corretto 17 | |
+| JDK | 21 | Gradle 데몬 JDK는 `gradle/gradle-daemon-jvm.properties`(없으면 foojay에서 자동 설치), JVM·Android 바이트코드 대상은 `libs.versions.toml`의 `java`. 2026-10-05에 17 → 21 | Android Studio Rabbit 1이 데몬 JVM 기준 파일을 21로 생성 |
+| Android Studio | Quail 2 (2026.1.2) 이상 | AGP 9.3을 지원하는 첫 버전(공식 호환표: Quail 1은 AGP 9.2까지) | developer.android.com/studio/releases 호환표 |
 | Xcode | 로컬 26.6 (KGP 공식 테스트 버전은 26.4) | 2027-04부터 iOS 27 SDK 필수 → Kotlin 2.5.x로 올릴 계획 필요 | 2026-04-28부터 App Store 업로드에 Xcode 26+/iOS 26 SDK 필수. Xcode 27 지원 Kotlin 버전 미확인 |
 | Android | compileSdk 37, targetSdk 36 (Play 필수), minSdk 26 | compileSdk 37은 CMP 1.12.1의 androidx.compose 1.12.1 AAR 메타데이터 요구(36이면 `checkDebugAarMetadata` 실패). 알림 채널(API 26)을 호환 분기 없이 사용 | Google Play 2026-08-31부터 신규·업데이트 앱 targetSdk 36 필수 / 골격(feat/kmp-scaffold) 빌드 결과 |
 | iOS | 최소 16.0 | 잠금화면 위젯(iOS 16+) 대비 | CMP 1.11부터 iOS 최소 14, iosX64 타깃 제거 |
