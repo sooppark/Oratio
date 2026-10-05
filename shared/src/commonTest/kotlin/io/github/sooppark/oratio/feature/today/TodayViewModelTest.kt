@@ -256,22 +256,24 @@ class TodayViewModelTest {
     fun novenaCheckAt0259IsRecordedOnThePreviousPrayerDay() = runTest {
         val novenas = FakeNovenaRepository()
         val id = novenas.add(novena(start = "2026-07-03", onDay = 1..26)).id
-        val today = today("2026-07-30T02:59:00", novenas = novenas)
+        val today = today("2026-07-30T02:59:59", novenas = novenas)
         val section = assertNotNull(today.state.novenas)
         assertEquals(LocalDate(2026, 7, 29), section.prayerDay)
         assertEquals(27, section.rows.single().day)
         assertEquals("27일째 · 청원 · 영광의 신비", section.rows.single().detail)
 
-        // The user taps as the clock passes 03:00, before the screen has turned.
+        // The user taps as the clock passes 03:00 (it reads 03:00:01), before the screen has turned.
         today.clock.jump = 2.seconds
         today.viewModel.setNovenaPrayed(section.prayerDay, id, 27, done = true)
         runCurrent()
         assertEquals(FakeNovenaRepository.Call.Mark(id, 27, LocalDate(2026, 7, 29), RecordKind.ON_DAY), novenas.calls.last())
         assertEquals(LocalDate(2026, 7, 29), novenas.stored.value.single().records.getValue(27).prayedOn)
+        assertEquals(true, assertNotNull(today.state.novenas).rows.single().done)
         // A novena tick is not a 묵주기도 tick (provisional P13).
         assertTrue(today.records.writes.isEmpty())
 
-        advance(1.minutes)
+        // Then the screen turns: day 28 starts unticked.
+        advance(1.seconds)
         val turned = assertNotNull(today.state.novenas).rows.single()
         assertEquals(28, turned.day)
         assertEquals("28일째 · 감사 · 환희의 신비", turned.detail)
