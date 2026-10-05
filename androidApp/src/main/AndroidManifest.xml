@@ -7,6 +7,9 @@
         <package android:name="kr.or.catholic.bible" />
     </queries>
 
+    <!-- 묵주기도: a vibration per bead (normal permission, granted at install without a prompt). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <!-- allowBackup: Auto Backup includes prayer records and settings (privacy decision kept open, docs/04 §6-3). -->
     <application
         android:name=".OratioApplication"

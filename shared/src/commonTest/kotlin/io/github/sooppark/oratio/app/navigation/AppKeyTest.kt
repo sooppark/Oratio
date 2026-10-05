@@ -34,6 +34,7 @@ class AppKeyTest {
         // F2 묵주기도
         RosaryKey(),
         RosaryKey(RosaryMystery.SORROWFUL),
+        RosaryPrayingKey,
 
         // F3 54일·9일기도
         NovenaKey,

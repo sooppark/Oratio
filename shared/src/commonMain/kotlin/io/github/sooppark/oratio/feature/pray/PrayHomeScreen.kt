@@ -6,9 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import io.github.sooppark.oratio.app.AppGraph
 import io.github.sooppark.oratio.app.ScrollingScreen
 import io.github.sooppark.oratio.app.navigation.NovenaKey
-import io.github.sooppark.oratio.app.navigation.RosaryKey
 import io.github.sooppark.oratio.app.navigation.TabNavigator
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
@@ -25,10 +25,10 @@ import io.github.sooppark.oratio.feature.rosary.RosaryHomeCard
  * package without editing this screen.
  */
 @Composable
-internal fun PrayHomeRoute(navigator: TabNavigator) {
+internal fun PrayHomeRoute(graph: AppGraph, navigator: TabNavigator) {
     ScrollingScreen(title = "기도") {
         // F2 묵주기도
-        RosaryHomeCard(onOpen = { navigator.push(RosaryKey()) })
+        RosaryHomeCard(graph, navigator)
 
         // F3 54일·9일기도
         NovenaHomeCard(onOpen = { navigator.push(NovenaKey) })

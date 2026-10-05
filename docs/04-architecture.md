@@ -145,7 +145,8 @@ internal fun appEntryProvider(graph, navigator): (NavKey) -> NavEntry<NavKey> //
 | activity-compose 1.13.0 (shared androidMain) | P0 앱 기반 | `LocalActivity` + `enableEdgeToEdge`(SystemBarsEffect) |
 | navigation3-ui 1.1.2 (JetBrains; navigation3-runtime 1.1.7) | P0 앱 쉘 (shared) | 4탭 쉘·탭별 백스택(§2-5) |
 | lifecycle-viewmodel-compose · lifecycle-viewmodel-navigation3 2.11.0 | P0 앱 쉘 (shared) | 화면 ViewModel, 백스택 항목 범위 ViewModelStore |
-| kotlinx-serialization-core 1.11.0 + serialization 플러그인 (shared) | P0 앱 쉘 | `@Serializable` NavKey 저장·복원. 테스트에만 serialization-json(NavKey JSON 왕복) |
+| kotlinx-serialization-core 1.11.0 + serialization 플러그인 (shared) | P0 앱 쉘 | `@Serializable` NavKey 저장·복원 |
+| kotlinx-serialization-json 1.11.0 (shared commonMain) | P0 F2 묵주기도 | 묵주기도 순서 콘텐츠 JSON(§6-1, §9-1). 테스트의 NavKey JSON 왕복도 이것을 쓴다. iOS는 DataStore를 통해 이미 링크하고 있었다 |
 
 - DI 라이브러리는 넣지 않는다(§2-4).
 
@@ -165,7 +166,7 @@ internal fun appEntryProvider(graph, navigator): (NavKey) -> NavEntry<NavKey> //
 | Koin | 4.2.2 | DI | **보류** — 직접 작성한 AppGraph(§2-4). 대안 Metro 1.4.5(컴파일러 플러그인, Kotlin 버전 민감) |
 | Room 3 + sqlite-bundled | **3.0.3 채택** (androidx.room3, + sqlite-bundled 2.7.1, KSP 2.3.12) | 기도 기록 | 2026-09 stable KMP 계열. 패키지 `androidx.room3`, KSP 전용, DAO는 suspend/Flow만. API 모양은 Room 2.7 KMP와 같다(`Room.databaseBuilder(name, factory)`, `setDriver`, `setQueryCoroutineContext`, `@ConstructedBy`). **스파이크 통과(2026-10-03)**: 4개 타깃 KSP·컴파일, iOS 시뮬레이터 프레임워크 링크, configuration cache 재사용, jvm·iOS 시뮬레이터 DAO 테스트. 그래서 대체안 Room 2.8.5(androidx.room)는 쓰지 않았다. 대안 SQLDelight 2.4.0 |
 | DataStore Preferences | **1.2.1 채택** | 설정 | KMP에서는 Preferences만. protobuf 1.7.3과 (iOS에서) json 1.7.3을 끌고 오므로 protobuf를 1.11.0으로 고정하고 serialization BOM으로 정렬했다. 테스트는 임시 디렉터리의 실제 파일로 한다 — okio-fakefilesystem 3.9.1은 kotlinx-datetime 0.7+에서 사라진 `kotlinx.datetime.Clock`에 묶여 있어 `NoSuchMethodError`라 쓰지 않고, 버전 카탈로그에서도 뺐다. 대안 multiplatform-settings 1.3.0(App Group 공유 쉬움, 약 22개월 무릴리스) |
-| kotlinx-serialization | 1.11.0 | 콘텐츠 JSON, NavKey | core와 플러그인은 NavKey에 채택(§3). json은 콘텐츠 JSON 때 |
+| kotlinx-serialization | **1.11.0 채택** | 콘텐츠 JSON, NavKey | core와 플러그인은 NavKey에 채택(§3). json은 F2 묵주기도 순서 콘텐츠 JSON에 채택(shared commonMain, 엄격 모드 — 모르는 키는 오류) |
 | Alarmee | 2.7.1 | 반복 로컬 알림 | Apache-2.0, 반복 알림 지원. KMPNotifier 2.0.0은 단발 예약만 |
 | Glance | 1.2.0 | Android 위젯 | Android 전용 |
 | supabase-kt | — | 영적 예물 | 버전은 F4 구현 때 확정 |
@@ -244,9 +245,25 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 - 담는 값: 전례일명·색·주기·성인·성월(리서치 ③ 권장 항목). 기도 기록·지향은 넣지 않는다.
 - `colorLabel`·`colorAccent`는 그날의 전례색(이름·견본), `themeAccent`는 테마 accent다. 기념일에는 둘이 다를 수 있다(예: 2026-05-29 → `colorLabel` "홍색" · `colorAccent` Red · `themeAccent` Green, §7-5). 위젯의 색 견본은 `colorAccent`, 위젯 테마는 `themeAccent`를 쓴다(헤더 `colorAccent`와 같은 규칙, [03-design-system.md](03-design-system.md) §6-1).
 
-### 5-4. 햅틱
-- 기본은 `LocalHapticFeedback`(iOS에서 UIFeedbackGenerator로 연결, PR #1255, 2024-04).
-- 묵주알 패턴(light / medium / success)은 expect/actual: Android `VibrationEffect`, iOS `UIImpactFeedbackGenerator`·Core Haptics.
+### 5-4. 햅틱·화면 꺼짐 방지·스크린 리더 안내
+F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화면 유지 없음).
+
+**햅틱** — shared `platform/Haptics`(인터페이스, `AppGraph.haptics`): `play(pattern)`, `prepare()`, `availability()`(진동기 없음·절전 모드). ViewModel 테스트는 가짜로 재생을 확인한다.
+
+| 패턴 | 언제 | Android API 29+ | Android 26–28 | iOS |
+|---|---|---|---|---|
+| LIGHT | 알마다 | `createPredefined(EFFECT_TICK)` | 20ms 원샷(진폭 조절 가능하면 90) | `UIImpactFeedbackGenerator(.light)` |
+| MEDIUM | 단 마지막 알(5번) | `EFFECT_HEAVY_CLICK` | 60ms 원샷(255) — 진폭 조절이 없어도 길이로 구분 | `UIImpactFeedbackGenerator(.medium)` |
+| SUCCESS | 마침 | 세 번 커지는 파형 `[0,40,90,40,90,120]` | 같음 | `UINotificationFeedbackGenerator` success |
+| UNDO | 한 알 되돌리기 | `EFFECT_DOUBLE_CLICK` | 20ms 두 번(80ms 간격) | `UINotificationFeedbackGenerator` warning |
+
+- Android(`AndroidHaptics`): API 31+ `VibratorManager.defaultVibrator`, 그 전 `VIBRATOR_SERVICE`. 용도는 **MEDIA** — API 33+ `vibrate(effect, VibrationAttributes.createForUsage(USAGE_MEDIA))`, 26–32 `vibrate(effect, AudioAttributes(USAGE_MEDIA))`. API 33+에서는 '미디어 진동' 세기를 따르고 '터치 진동' 스위치와 무관하다(키보드 소리를 끄려고 터치 진동을 끈 사람도 묵주 진동은 받는다). 33 미만에서는 시스템이 짧은 진동을 터치 피드백으로 분류해 끌 수 있다(31–32 측정 대기). 절전 모드는 그래도 막는다(`IGNORED_FOR_POWER`) — 시작 화면의 진동 스위치에 안내가 붙는다. 매니페스트에 `VIBRATE`(일반 권한, 설치 때 부여). 계획은 순수 함수 `androidVibrationPlan(pattern, sdkInt, hasAmplitudeControl)`로 Android host 테스트(`AndroidVibrationPlanTest`).
+- iOS(`IosHaptics`): 생성기 셋을 iosAppGraph에서 메인 스레드로 한 번 만들고, 울린 뒤 `prepare()`. 앱은 iOS 16+ iPhone 전용이라 모두 Taptic Engine이 있고 '시스템 햅틱' 스위치는 읽을 수 없어 `availability()`는 늘 AVAILABLE — 화면 표시와 낭독이 늘 켜져 있어 그 경우를 덮는다.
+- 쓰지 않는 것: `View.performHapticFeedback`·Compose `LocalHapticFeedback`(터치 진동 스위치를 따르고, API 30 미만에 CONFIRM이 없고, 연속 패턴을 못 냄), Core Haptics(`Shared`가 static 프레임워크라 Xcode 앱이 `-framework CoreHaptics`를 링크해야 함 — 필요 없는 위험).
+
+**화면 꺼짐 방지** — `KeepScreenOnEffect()`(shared commonMain, `LifecycleResumeEffect`): 재개되면 켜고 일시정지·이탈 때 해제한다. 기도 화면이 기도 중일 때만 부른다(완료 화면·시작 화면은 아님). 플랫폼 깃발은 하나라 보유 수를 commonMain에서 센다(`KeepAwakeHolders` — 빠르게 나갔다 다시 들어오면 이전 화면의 해제가 새 화면의 보유보다 늦게 올 수 있다). 화면마다 `hold(apply)`로 보유하고 그것이 돌려준 해제만 부른다. Android는 Compose 뷰의 `keepScreenOn`(보이는 동안 창의 `FLAG_KEEP_SCREEN_ON`), iOS는 `UIApplication.idleTimerDisabled`(디버그 빌드는 `Oratio keepScreenOn=true/false` 로그 — 시뮬레이터 확인용). CMP iOS는 `didBecomeActive`/`willResignActive`를 RESUME/PAUSE로 보내므로 전화·제어 센터 뒤에도 다시 켜진다.
+
+**스크린 리더 안내** — `rememberProgressAnnouncer()`(shared `platform/`, expect/actual): Android는 `View.announceForAccessibility`, iOS는 `null`. 기도 화면은 이것을 `BeadCounter(announce = …)`와 완료 문구에 넘긴다. Android에서는 둘 다 라이브 영역이 아니고 바뀔 때마다 알림 이벤트로 읽힌다 — TalkBack이 같은 노드의 잦은 내용 변경을 걸러 라이브 영역은 두 알에 한 번만 읽혔고, 완료 문구는 포커스 낭독에 끊겼다(docs/09 §5-1·§8-5). 알림 이벤트는 API 36에서 deprecated지만 대신 권하는 라이브 영역이 바로 이 제한을 받는다. iOS는 CMP가 라이브 영역 변경마다 VoiceOver 알림을 내므로 그대로 둔다.
 
 ### 5-5. 테마
 - 전례 시기별 색 세트 + `animateColorAsState`.
@@ -827,6 +844,18 @@ fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 | 수·주일 | 영광 |
 | 목 | 빛 |
 - 사용자가 다른 신비를 고를 수 있다. 신비 제목(20개)은 CBCK 승인 대상으로 보고 승인 전에는 신비 이름(환희·빛·고통·영광)만 표시한다.
+
+**F2 구현 (shared `feature/rosary/`, core:data `rosary/`)**
+| 항목 | 내용 |
+|---|---|
+| 요일 규칙 | `RosaryMystery.forWeekday(day)`(core:data). F2 기본 신비는 **기도일**의 요일(00:00–02:59는 전날 요일) |
+| 순서 콘텐츠 | `RosaryOrderJson.kt`의 JSON 문자열(§6-1 스키마, `category: "rosary-order"`, 문서 `placeholder`, 기도 8개 `pending`·`blocks: []`, `reviewStatus: draft`). 알 묶음 `cross`·`large`·`small`·`end`와 앞 알에 붙는 `none`, `repeat`, `decades: 5`. 파서(`parseRosaryOrder`)는 승인 안 된 본문, 모르는 기도 id, `repeat < 1`, 단 수 ≠ 5, 앞 알 없는 `none`을 거부한다. 승인된 본문이 오면 `composeResources/files`로 옮긴다. 신비 제목은 콘텐츠에 없다 |
+| 탭 모델 | 한 탭 = 한 알, 61탭: 구역 0 시작(십자가·큰 알·작은 알 3) · 1–5 단(큰 알 + 작은 알 10) · 6 마침(알 없음). medium은 단계 15·26·37·48·59를 누를 때(16·27·38·49·60번째 탭), success는 61번째 |
+| 저장 | DataStore Preferences 파일 `oratio_rosary.preferences_pb`(설정 파일 옆, 따로 둔 파일 — 탭마다 쓰고, 손상되면 묵주 진행만 초기화). 키 `rosary_mystery`(저장 id) · `rosary_section` · `rosary_bead` · `rosary_prayer_day`(ISO) · `rosary_haptics`(없으면 켬). 네 진행 값이 모두 있고 올바를 때만 진행 중. 구역·알은 번들 순서로 보정해 읽는다. `RosaryRepository`: `progress`·`preferences` Flow, `save`(한 번의 edit), `redate(day)`(날짜만), `clear`, `setHapticsEnabled`. Room은 쓰지 않는다 |
+| 쓰기 순서 | 기도 화면 ViewModel의 한 줄 큐(공정한 Mutex + NonCancellable): 탭·되돌리기마다 저장, 화면을 바로 닫아도 끝까지. 완료 = `setCompleted(세션 기도일, ROSARY, true)` → `clear()` 순(사이에 앱이 죽으면 마침에서 다시 열리고 기록은 upsert) |
+| 기록일 | 시작·이어서 바치기·기도 화면 다시 만들기 때의 기도일(docs/02 §8-3 기도일 규칙). 화면을 연 채 03:00을 넘기면 그대로 |
+| 진입점 | `RosaryKey(mystery)` = 시작·이어하기 화면. `mystery` = 미리 고를 신비, null = 그 기도일의 신비(RVM 38). 진행 중인 묵주기도는 언제나 먼저 보인다(이어서 바칠 카드), 다른 신비로 시작하면 화면 안 확인 뒤 바꾼다. `RosaryPrayingKey` = 기도 화면(인자 없음, 저장소에서 읽음, 하단 탭 없음) |
+| F5 연결점 (읽기만, F2는 예약하지 않음) | `PrayerRecordRepository.completedOn(prayerDay)`에 ROSARY → 그날 묵주기도 알림 취소. `RosaryRepository.progress` → "이어서 바쳐 볼까요? 고통의 신비 · 2단 4번째 알 차례예요"(`resumeLabel`). `RosaryMystery.forWeekday` → "오늘은 고통의 신비를 바치는 날이에요". 딥 링크 대상 `RosaryKey()` |
 
 ### 9-2. 54일 기도 구조
 | 항목 | 내용 |

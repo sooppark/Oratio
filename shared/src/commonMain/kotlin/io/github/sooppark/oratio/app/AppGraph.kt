@@ -2,8 +2,10 @@ package io.github.sooppark.oratio.app
 
 import io.github.sooppark.oratio.core.data.novena.NovenaRepository
 import io.github.sooppark.oratio.core.data.records.PrayerRecordRepository
+import io.github.sooppark.oratio.core.data.rosary.RosaryRepository
 import io.github.sooppark.oratio.core.data.settings.SettingsRepository
 import io.github.sooppark.oratio.core.data.time.TodayProvider
+import io.github.sooppark.oratio.platform.Haptics
 import io.github.sooppark.oratio.platform.OfficialLinkLauncher
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
@@ -21,6 +23,8 @@ import kotlin.time.Clock
 class AppGraph internal constructor(
     internal val settings: SettingsRepository,
     internal val prayerRecords: PrayerRecordRepository,
+    internal val rosary: RosaryRepository,
+    internal val haptics: Haptics,
     internal val today: TodayProvider,
     internal val officialLinks: OfficialLinkLauncher,
     internal val novenas: NovenaRepository,
@@ -39,6 +43,8 @@ internal data class AppConfig(val isDebugBuild: Boolean)
 internal fun assembleAppGraph(
     settings: SettingsRepository,
     prayerRecords: PrayerRecordRepository,
+    rosary: RosaryRepository,
+    haptics: Haptics,
     officialLinks: OfficialLinkLauncher,
     novenas: NovenaRepository,
     config: AppConfig,
@@ -52,5 +58,5 @@ internal fun assembleAppGraph(
         boundary = settings.settings.map { it.prayerDayBoundary },
     )
     val debug = debugClock?.let { DebugControls(it, zone, onTimeChanged = today::refresh) }
-    return AppGraph(settings, prayerRecords, today, officialLinks, novenas, config, debug)
+    return AppGraph(settings, prayerRecords, rosary, haptics, today, officialLinks, novenas, config, debug)
 }

@@ -30,8 +30,9 @@ internal data object TodayKey : AppKey
 internal data object PrayKey : AppKey
 
 /**
- * F2 묵주기도, opened from the 기도 tab. [mystery] asks for a particular set (F3 opens the set of
- * a novena's day); null means the rosary screen chooses (the set in progress, else today's).
+ * F2 묵주기도's start screen, opened from the 기도 tab. [mystery] is the set to preselect (F3 opens
+ * the set of a novena's day); null = the prayer day's set (RVM 38). A rosary in progress is always
+ * offered first (resume card); starting a different set replaces it after inline confirmation.
  */
 @Serializable
 internal data class RosaryKey(val mystery: RosaryMystery? = null) : AppKey

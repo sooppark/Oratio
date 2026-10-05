@@ -28,6 +28,7 @@ import io.github.sooppark.oratio.app.navigation.DesignCatalogKey
 import io.github.sooppark.oratio.app.navigation.LicensesKey
 import io.github.sooppark.oratio.app.navigation.MeKey
 import io.github.sooppark.oratio.app.navigation.PrayKey
+import io.github.sooppark.oratio.app.navigation.RosaryPrayingKey
 import io.github.sooppark.oratio.app.navigation.TabNavigator
 import io.github.sooppark.oratio.app.navigation.TodayKey
 import io.github.sooppark.oratio.app.navigation.TogetherKey
@@ -56,6 +57,8 @@ import io.github.sooppark.oratio.feature.today.TodayRoute
  *
  * Insets: the bar pads the navigation bar (home indicator on iOS), so the screens above get it
  * consumed; each screen pads the status bar itself (OratioTopBar does).
+ *
+ * The rosary praying screen has no tab bar ([showsTabBar]); that screen pads the navigation bar itself.
  */
 @Composable
 internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier = Modifier) {
@@ -64,6 +67,7 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
     val entries = navigator.rememberVisibleEntries(entryProvider)
     val transition = remember(reduceMotion) { screenTransition(reduceMotion) }
     val tabItems = remember { TopLevelTab.entries.map { OratioBottomBarItem(it.label, it.icon) } }
+    val showTabBar = navigator.showsTabBar
 
     Column(modifier.fillMaxSize()) {
         NavDisplay(
@@ -71,20 +75,30 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
+                .then(if (showTabBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)) else Modifier),
             transitionSpec = transition,
             popTransitionSpec = transition,
             predictivePopTransitionSpec = { transition() },
             // Called only while something is behind the current screen; at 오늘's root the system handles back.
             onBack = { navigator.back() },
         )
-        OratioBottomBar(
-            items = tabItems,
-            selectedIndex = navigator.selectedTab.ordinal,
-            onSelect = { index -> navigator.select(TopLevelTab.entries[index]) },
-        )
+        if (showTabBar) {
+            OratioBottomBar(
+                items = tabItems,
+                selectedIndex = navigator.selectedTab.ordinal,
+                onSelect = { index -> navigator.select(TopLevelTab.entries[index]) },
+            )
+        }
     }
 }
+
+/**
+ * Whether the current screen has the tab bar: every screen but the rosary praying screen, whose tap
+ * area reaches the bottom edge — a no-look tap there must not switch tabs or tick the 오늘 checklist
+ * (docs/02 §8-3 임시 규칙 P15).
+ */
+internal val TabNavigator.showsTabBar: Boolean
+    get() = visibleKeys.lastOrNull() !is RosaryPrayingKey
 
 /**
  * Screen for every [io.github.sooppark.oratio.app.navigation.AppKey].
@@ -96,7 +110,7 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
  */
 internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey) -> NavEntry<NavKey> = entryProvider {
     entry<TodayKey> { TodayRoute(graph, onOpenMe = { navigator.select(TopLevelTab.ME) }) }
-    entry<PrayKey> { PrayHomeRoute(navigator) }
+    entry<PrayKey> { PrayHomeRoute(graph, navigator) }
     entry<TogetherKey> { TogetherPlaceholder(onOpenMe = { navigator.select(TopLevelTab.ME) }) }
     entry<MeKey> {
         MeRoute(
@@ -109,7 +123,7 @@ internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey
     entry<DesignCatalogKey> { DesignCatalogScreen(onBack = { navigator.back() }) }
 
     // F2 묵주기도
-    rosaryEntries(navigator)
+    rosaryEntries(graph, navigator)
 
     // F3 54일·9일기도
     novenaEntries(graph, navigator)

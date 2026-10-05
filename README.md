@@ -93,8 +93,12 @@ xcrun simctl launch booted io.github.sooppark.oratio
   뒤로(Android 뒤로 버튼·iOS 왼쪽 가장자리 스와이프)는 탭 안에서 한 단계 → 다른 탭의 첫 화면이면 오늘로 → 오늘 첫 화면이면 앱을 나갑니다(Android).
   화면 전환은 200ms 크로스페이드이고, 시스템의 동작 줄이기(애니메이션 삭제)가 켜져 있으면 바로 바뀝니다.
 - **오늘**: F1 화면 — 전례일 헤더, 성월 안내, 기도 체크리스트, 매일미사·성경 바로가기([docs/08](docs/08-f1-verification.md)). 자정·기도일 경계(03:00)·앱 복귀 때 재시작 없이 바뀝니다.
-- **기도**: 묵주기도·54일·9일기도 카드. 누르면 각 기능 화면으로 갑니다(묵주기도는 F2 전까지 준비 중 안내).
-  **54일·9일기도**(F3): 진행 중인 기도(오늘 몇째 날·청원/감사·신비, 동시 4개까지)와 지난 기도 목록, 새 기도 시작과 진행 중인 기도 가져오기(시작한 날이나 오늘 일차),
+- **기도**: 묵주기도·54일·9일기도 카드. 누르면 각 기능 화면으로 갑니다.
+- **묵주기도**(F2, [docs/02 §8-3](docs/02-product.md)): 기도 탭 카드에 오늘의 신비·이어서 바칠 위치·오늘 바침이 보입니다. 시작 화면에서 신비를 고르면(기본은 기도일의 요일 신비)
+  기도 화면이 열리고, '한 알 되돌리기' 아래 영역 어디든 누르면 한 알씩 넘어갑니다(61탭). 알마다 짧게, 한 단을 마치면 더 강하게, 다 마치면 다른 진동이 울리고, 위치는 화면과 스크린 리더로도 알려 줍니다.
+  탭마다 기기에 저장해 앱을 다시 켜도 이어서 바칠 수 있고, 기도 중에는 화면이 꺼지지 않으며 하단 탭이 숨습니다. 마치면 오늘 체크리스트에 기도일 기준으로 기록됩니다.
+  기도문 본문은 없고 기도 이름과 순서만 안내합니다(지도 신부 감수 전 초안).
+- **54일·9일기도**(F3, [docs/02 §8-4](docs/02-product.md)): 진행 중인 기도(오늘 몇째 날·청원/감사·신비, 동시 4개까지)와 지난 기도 목록, 새 기도 시작과 진행 중인 기도 가져오기(시작한 날이나 오늘 일차),
   상세(오늘 카드, 54칸·달력 보기, 날짜별 그날 바쳤어요·보충, 기록이 없는 날의 보충하기·이어 가기, 일정 기록, 지향 메모 — 기기에만 저장, 보관·삭제).
   오늘 탭에는 '진행 중인 기도'로 오늘 일차 체크와 기록이 없는 날 안내가 보입니다. 디버그 빌드에서는 54일·9일기도 목록 아래 앱 날짜 버튼(하루·사흘 넘기기, 2026-07-03, 실제 시각)이 있습니다.
 - **함께**: 준비 중 안내와 나로 가는 버튼.
@@ -122,13 +126,13 @@ scripts/test-counts.sh                     # 모듈·타깃별 표. 누락·0개
 | 모듈 | 타깃 | 테스트 |
 |---|---|---|
 | core/liturgy | jvmTest · iosSimulatorArm64Test | 117 · 111 (jvm에만 검수 문서 동기화·출시 게이트 테스트가 더 있음) |
-| core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 69 · 90 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
-| core/data | jvmTest · iosSimulatorArm64Test | 103 · 98 (jvm에만 java.time 오라클·스키마 파일 테스트가 더 있음) |
-| shared | testAndroidHostTest · iosSimulatorArm64Test | 110 · 110 |
-| 합계 | | 808 |
+| core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 69 · 96 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
+| core/data | jvmTest · iosSimulatorArm64Test | 113 · 108 (jvm에만 java.time 오라클·스키마 파일 테스트가 더 있음) |
+| shared | testAndroidHostTest · iosSimulatorArm64Test | 165 · 162 (Android host에만 진동 계획 테스트가 더 있음) |
+| 합계 | | 941 |
 
 - `BUILD SUCCESSFUL`만 보지 말고 결과 XML의 테스트 수를 확인합니다. 테스트 소스가 없으면 `NO-SOURCE`로도 통과하고, Gradle의 `failOnNoDiscoveredTests`는 iOS 네이티브 테스트를 다루지 않습니다.
-  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=108`처럼 넘깁니다.
+  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=165`처럼 넘깁니다.
 - core:data는 Android host 테스트 대신 `jvm()` 타깃으로 테스트합니다(번들 SQLite 네이티브 라이브러리가 Android host 테스트에서는 로드되지 않음).
 - iOS 시뮬레이터 테스트(`iosSimulatorArm64Test`)는 시뮬레이터를 자동으로 부팅하므로 시간이 더 걸립니다.
 

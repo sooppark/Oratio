@@ -106,6 +106,7 @@ internal fun ComponentShowcase() {
     EmptyStateSample()
     BottomBarSample()
     IconSample()
+    BeadCounterSample()
 }
 
 /** A component name caption above [content], optionally framed with a line border. */
