@@ -1,6 +1,7 @@
 package io.github.sooppark.oratio.app
 
 import io.github.sooppark.oratio.core.data.createDataComponents
+import io.github.sooppark.oratio.platform.IosHaptics
 import io.github.sooppark.oratio.platform.IosOfficialLinkLauncher
 import kotlin.experimental.ExperimentalNativeApi
 
@@ -11,6 +12,8 @@ internal val iosAppGraph: AppGraph by lazy {
     assembleAppGraph(
         settings = data.settings,
         prayerRecords = data.prayerRecords,
+        rosary = data.rosary,
+        haptics = IosHaptics(),
         officialLinks = IosOfficialLinkLauncher(),
         config = AppConfig(isDebugBuild = Platform.isDebugBinary),
     )

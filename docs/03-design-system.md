@@ -236,7 +236,7 @@
 | Shape | small 8 / medium 12 / large 20 / pill | medium = 카드, large = 시트 |
 | Elevation | 기본 0 | 카드는 line 색 1dp 테두리. 그림자는 시트·다이얼로그에만 |
 | Motion | 200–300ms | 시스템의 "동작 줄이기" 설정을 존중(켜면 즉시 전환 또는 짧은 페이드) |
-| Haptics (묵주) | 알 하나 = light, 한 단 완료 = medium, 전체 완료 = success 패턴 | 기본은 `LocalHapticFeedback`(iOS에서 UIFeedbackGenerator로 연결). 세밀 패턴은 expect/actual(Android VibrationEffect / iOS UIImpactFeedbackGenerator·Core Haptics) |
+| Haptics (묵주) | 알 하나 = light, 한 단 완료 = medium, 전체 완료 = success 패턴, 한 알 되돌리기 = 따로(두 번 짧게) | shared `platform/Haptics`(AppGraph가 넣는 인터페이스): Android `Vibrator` + `VibrationEffect`(API 29+ 미리 정의된 효과, 26–28은 길이로 구분하는 원샷), iOS `UIImpactFeedbackGenerator`(light·medium)·`UINotificationFeedbackGenerator`(success, 되돌리기는 warning). `LocalHapticFeedback`은 쓰지 않는다 — 시스템 '터치 진동' 스위치를 따르고 연속 패턴을 못 낸다. Core Haptics도 쓰지 않는다. 상세 [04-architecture.md](04-architecture.md) §5-4 |
 
 ---
 
@@ -291,7 +291,8 @@
 | 주요 속성 | `mysteryLabel`, `decade`(1–5), `bead`(1–10), `onAdvance`, `onUndo`, `hapticsEnabled` |
 | 상태 | 진행 중 / 한 단 완료 / 전체 완료 / 일시정지(이어하기 대기) |
 | 동작 | 화면 전체가 탭 영역. 탭마다 light, 한 단 완료 medium, 전체 완료 success 햅틱. 진행 중 화면 꺼짐 방지 |
-| 접근성 | 탭 영역 = "다음 알" 버튼, 진행 시 "2단 3번째 알"처럼 위치 안내(라이브 영역). 되돌리기 버튼은 별도 48dp 이상. 동작 줄이기 시 알 애니메이션 생략 |
+| 접근성 | 탭 영역 = "다음 알" 버튼, 진행 시 "2단 3번째 알"처럼 위치 안내(라이브 영역, Android 기도 화면은 알림 — TalkBack이 같은 노드의 잦은 변경을 거르므로). 되돌리기 버튼은 별도 48dp 이상. 동작 줄이기 시 알 애니메이션 생략 |
+| 구현 | `BeadCounter(eyebrow, title, position, prayersLabel, prayers: List<String>, beads: List<BeadStripItem>, stateDescription, onAdvance, modifier, advanceLabel = "다음 알", advanceActionLabel = "다음 알로 넘기기", hint = null, announce = null, contentPadding = PaddingValues(0.dp))` + `BeadStripItem(shape: BeadShape, mark: BeadMark)`, `BeadShape { Cross, Large, Small, Medal }`, `BeadMark { Done, Current, Upcoming }`. 크기는 호출하는 쪽이 정한다(기도 화면은 남은 높이 전부). 위에서부터 eyebrow(label, inkMuted) → title(prayerDisplay) → position(titleMedium) → 이번 구역 알 줄(지금 알은 1.4배 + accentContainer 테, 지난 알은 accent 채움, 남은 알은 inkSubtle 테두리 — 색만이 아니라 크기·채움으로 구분) → prayersLabel(rubric) → 기도 이름(prayerBody, 한 줄에 하나) → hint. 낭독: 영역 전체가 Button 노드 하나(라벨 `advanceLabel`, `stateDescription`, Polite 라이브 영역, 동작 라벨 `advanceActionLabel`), 안쪽 글과 알 줄은 따로 읽히지 않는다. `announce`를 주면 라이브 영역 대신 바뀐 `stateDescription`마다(처음 값은 빼고) 그 함수로 알린다(Android 기도 화면, docs/09 §8). 내용이 넘칠 때만 스크롤 — 살짝 미끄러진 탭도 한 알로 센다. 누름 효과·애니메이션 없음(밤에 화면 전체가 번쩍이지 않게, 동작 줄이기에서 바꿀 것도 없음). 명세와 다른 점: 위치는 `decade`/`bead` 숫자 대신 표시·낭독 문자열로 받고, `onUndo`·`hapticsEnabled`·일시정지(이어하기 대기)는 화면과 ViewModel 몫이다 — 되돌리기는 기도 화면의 별도 48dp 버튼, 이어하기는 시작 화면의 카드 |
 
 ### 6-6. NovenaProgress
 | 항목 | 내용 |

@@ -3,6 +3,7 @@ package io.github.sooppark.oratio.core.data
 import androidx.room3.Room
 import io.github.sooppark.oratio.core.data.records.OratioDatabase
 import io.github.sooppark.oratio.core.data.records.OratioDatabaseConstructor
+import io.github.sooppark.oratio.core.data.rosary.DataStoreRosaryRepository
 import io.github.sooppark.oratio.core.data.settings.DataStoreSettingsRepository
 import io.github.sooppark.oratio.core.data.settings.createSettingsDataStore
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -13,8 +14,9 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
 /**
- * Database and settings in Library/Application Support (created on first use): private to the app,
- * not shown in the Files app, included in iCloud/device backups (docs/04 §6-3). Call once per process.
+ * Database, settings and the rosary in progress in Library/Application Support (created on first
+ * use): private to the app, not shown in the Files app, included in iCloud/device backups
+ * (docs/04 §6-3). Call once per process.
  */
 fun createDataComponents(): DataComponents {
     val directory = applicationSupportDirectory()
@@ -23,7 +25,12 @@ fun createDataComponents(): DataComponents {
         factory = OratioDatabaseConstructor::initialize,
     ).buildOratioDatabase()
     val settingsPath = "$directory/${DataStoreSettingsRepository.FILE_NAME}".toPath()
-    return dataComponents(database, createSettingsDataStore(FileSystem.SYSTEM, settingsPath, dataStoreScope()))
+    val rosaryPath = "$directory/${DataStoreRosaryRepository.FILE_NAME}".toPath()
+    return dataComponents(
+        database,
+        createSettingsDataStore(FileSystem.SYSTEM, settingsPath, dataStoreScope()),
+        createSettingsDataStore(FileSystem.SYSTEM, rosaryPath, dataStoreScope()),
+    )
 }
 
 @OptIn(ExperimentalForeignApi::class)
