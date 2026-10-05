@@ -22,11 +22,11 @@ DEFAULT_EXPECTED="
 core/liturgy:jvmTest=117
 core/liturgy:iosSimulatorArm64Test=111
 core/designsystem:testAndroidHostTest=64
-core/designsystem:iosSimulatorArm64Test=79
-core/data:jvmTest=41
-core/data:iosSimulatorArm64Test=41
-shared:testAndroidHostTest=69
-shared:iosSimulatorArm64Test=69
+core/designsystem:iosSimulatorArm64Test=84
+core/data:jvmTest=50
+core/data:iosSimulatorArm64Test=50
+shared:testAndroidHostTest=114
+shared:iosSimulatorArm64Test=111
 "
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then

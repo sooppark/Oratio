@@ -24,8 +24,10 @@
 - [x] 기도 탭 홈 + 진입점(`RosaryKey(mystery)`·`NovenaKey`) + `RosaryMystery`(요일 규칙) — 591개 통과, 에뮬레이터 흐름 확인
 
 ## F2 묵주기도 (`feat/f2-rosary`)
-- [ ] 설계(상태 모델·햅틱·화면 꺼짐 방지·순서 콘텐츠·저장)
-- [ ] 구현 + 단위 테스트
+- [x] 설계(상태 모델·햅틱·화면 꺼짐 방지·순서 콘텐츠·저장)
+  - 설계 리뷰 blocker 0, S1–S7·N1–N9 반영, '단 고르기'는 P1 후보로 뺌 — 결정·임시 규칙 P1–P16은 docs/02 §8-3, 구조는 docs/04 §5-4·§9-1
+- [x] 구현 + 단위 테스트
+  - 결과 삭제 후 `allTests --no-build-cache` 701개 실패 0(liturgy 117·111, designsystem 64·84, data 50·50, shared 114·111); 변이 2건(쓰기 큐 NonCancellable 제거 → `RosaryPrayingViewModelTest`, 탭 영역 스크롤 항상 켬 → `BeadCounterSemanticsTest`) 모두 잡힘
 - [ ] 독립 검증(새 클론·변이 검사)
 - [ ] 기기 검증(Android·iOS, docs/09)
 - [ ] PR

@@ -172,16 +172,67 @@
 ### 8-3. F2 묵주기도
 **목적**: 화면을 보지 않고도, 끊김 없이, 틀리지 않게 묵주기도를 바친다.
 
-수용 기준
-- [ ] 요일별 신비가 자동 선택된다: 월·토 환희, 화·금 고통, 수·주일 영광, 목 빛(Rosarium Virginis Mariae 38항 권장). 사용자가 다른 신비로 바꿀 수 있다.
+수용 기준 (체크는 이름을 적은 단위 테스트가 증명하는 항목만. 기기에서만 확인할 수 있는 부분은 기기 검증 단계에서)
+- [x] 요일별 신비가 자동 선택된다: 월·토 환희, 화·금 고통, 수·주일 영광, 목 빛(Rosarium Virginis Mariae 38항 권장). 사용자가 다른 신비로 바꿀 수 있다.
+  — `RosaryDaysTest.defaultSetFollowsThePrayerDayNotTheCalendarDate`(토요일 01:00은 금요일 기도 → 고통의 신비), `RosaryStartViewModelTest.withoutARosaryInProgressThePrayerDaysSetIsChosenAndFollows03h`(03:00에 다시 시작하지 않아도 바뀜)·`aRequestedSetIsChosenAndTheOtherSetInProgressIsOffered`(칩으로 바꾸기)
 - [ ] 화면 어디를 탭해도 알이 하나 진행된다(화면 전체 탭 영역). 실수했을 때 한 알 되돌리기가 있다.
+  — 단위 테스트: `BeadCounterSemanticsTest`(영역 전체가 버튼 하나, 20dp 미끄러진 탭도 한 알), `RosaryPrayingViewModelTest.undoIsSavedAndPlaysItsOwnPattern`·`aDoubleTapAdvancesOnce`. 화면 위·가운데·아래 어디를 눌러도 한 알인지는 기기 확인 대기
 - [ ] 햅틱: 알 하나 = light, 한 단 완료 = medium, 전체 완료 = success 패턴. 단이 바뀔 때 패턴이 달라 화면 없이 구분된다.
+  — 단위 테스트: `RosaryCounterTest`(61탭 = light 55·medium 5·success 1, medium은 16·27·38·49·60번째 탭), `AndroidVibrationPlanTest`, `RosaryPrayingViewModelTest.hapticsFollowTheStepAndTheChoice`. 실제 진동(dumpsys)과 손으로 구분되는지(실기기 iPhone)는 기기 확인 대기
 - [ ] 진동을 쓸 수 없는 기기·설정에서도 화면 표시와 스크린 리더 안내로 현재 위치(몇 단 몇 번째 알)를 알 수 있다.
+  — 단위 테스트: 위치 표시·낭독은 진동과 무관하게 늘 켜짐(`BeadCounterSemanticsTest`, 진동 끔 `hapticsFollowTheStepAndTheChoice`), 진동기 없음·절전 안내(`RosaryStartViewModelTest.theHapticsChoiceIsSavedAndTheDeviceStateIsExplained`). 절전 모드·TalkBack 기기 확인 대기
 - [ ] 진행 상태(신비·단·알)는 탭할 때마다 로컬에 저장된다. 앱 종료·전화 수신·재부팅 후 "이어하기"로 같은 위치에서 계속한다.
+  — 단위 테스트: `RosaryPrayingViewModelTest.everyTapIsSavedInOrderEvenWhenTheScreenCloses`, `RosaryRepositoryTest.progressSurvivesReopeningTheFile`, `RosaryStartViewModelTest.resumingRedatesAnOlderRosaryBeforeOpeningThePrayer`. 강제 종료·전화·재부팅·Android 복원은 기기 확인 대기
 - [ ] 기도 화면에 있는 동안 화면이 꺼지지 않는다. 기도 화면을 벗어나면 해제된다.
-- [ ] 본문 승인 전: 기도 이름과 순서만 안내한다(예: "주님의 기도 → 성모송 10번 → 영광송"). 기도문 본문은 0자. 순서 목록은 지도 신부 감수 후 콘텐츠 JSON으로 고정한다.
-- [ ] 완료하면 오늘 체크리스트에 기도일 기준으로 기록된다.
+  — 기기 확인 대기(플랫폼 창·유휴 타이머 상태). 빠르게 나갔다 다시 들어올 때의 보유 수만 `KeepAwakeTest`
+- [x] 본문 승인 전: 기도 이름과 순서만 안내한다(예: "주님의 기도 → 성모송 10번 → 영광송"). 기도문 본문은 0자. 순서 목록은 지도 신부 감수 후 콘텐츠 JSON으로 고정한다.
+  — `RosaryContentTest`(본문 블록·"text" 키 없음, 제목 20자 이하, 승인 안 된 본문은 파서가 거부, 순서는 콘텐츠 JSON), `RosaryLabelsTest.orderSummaryAndItsSpokenFormHasNoArrows`. 순서와 이름은 감수 전 초안(`reviewStatus: draft`, 아래 P1–P4)
+- [x] 완료하면 오늘 체크리스트에 기도일 기준으로 기록된다.
+  — `RosaryPrayingViewModelTest.theLastTapRecordsOnTheSessionsPrayerDayThenClears`(02:50 시작·03:10 완료 → 전날 기록, 기록 후 진행 삭제)·`openingOnALaterPrayerDayRedatesTheSession`. 오늘 화면은 F1 `TodayViewModel`이 같은 기록을 읽는다
 - [ ] 스크린 리더에서 탭 영역이 "다음 알" 버튼으로 읽히고, 진행할 때마다 위치가 안내된다.
+  — 단위 테스트: `BeadCounterSemanticsTest`(Button 역할, 라벨 "다음 알", 상태 설명, Polite 라이브 영역, 안쪽 글 미낭독), 안내 문장 `RosaryLabelsTest`. TalkBack 로그·iOS 접근성 스냅샷·실기기 VoiceOver는 기기 확인 대기
+
+결정 (F2 구현)
+- **한 탭 = 한 알.** 알이 없는 기도(영광송·구원을 비는 기도)는 앞 알에서 바치고 누른다. 마침 기도는 '마침' 한 번. 전체 61탭(시작 5 + 단마다 11 × 5 + 마침 1)이라, 단 사이에 성모송이 아닌 탭은 언제나 한 번뿐이다.
+- **햅틱**: 알마다 light, 단 마지막 알을 누르면 medium(모두 5번 — medium을 세면 단을 센다), 마침 success. 한 알 되돌리기도 따로 울린다(Android API 29+ 이중 클릭, 26–28 20ms 두 번, iOS warning) — 화면을 보지 않는 사람이 되돌리기를 잘못 눌러도 알 수 있게.
+- **기본 신비 = 기도일의 요일**(달력 날짜가 아님). 토요일 01:00은 금요일 기도라 고통의 신비이고, 기록도 금요일에 들어간다.
+- **진행 중인 묵주기도는 하나.** 탭마다 기기에 저장한다(설정과 다른 파일 `oratio_rosary.preferences_pb`, docs/04 §9-1). 다른 신비로 새로 시작하면 바꾸기 전에 화면 안에서 한 번 묻는다.
+- **화면**: 시작·이어하기 화면(`RosaryKey`)과 기도 화면(`RosaryPrayingKey`). 기도 화면은 상단 바 → '한 알 되돌리기' 한 줄 → 나머지 전부가 '다음 알' 영역이고, 영역은 어떤 글자 크기에서도 창 높이의 60% 이상(위 띠는 40%까지, 넘치면 스크롤). 기도 화면에는 하단 탭이 없다(P15). 진동 안내(진동기 없음·절전)는 시작 화면의 진동 스위치에 둔다.
+- 검증 기록: 기기 검증 단계에서 docs/09로 추가한다.
+
+기도일 규칙 (F2·F3 공통 문장)
+- 모든 기록은 사용자가 누른 화면의 기도일로 한다.
+- 경계(03:00) 전에 시작한 것은 전날 기도일에 속한다(F2 임시 규칙 P9 기본 신비, F3 P11 시작일).
+- F2 묵주기도의 기록일 = 시작할 때, '이어서 바치기'를 누를 때, 기도 화면이 다시 만들어질 때(Android 복원, 다음 날 다시 열기)의 기도일. 화면을 연 채 03:00을 넘겨도 바뀌지 않고, 그때는 기도 화면 위 줄에 "고통의 신비 · 10월 2일 (금) 기도"처럼 기록될 날을 보인다.
+- F3: 그날 바친 기록(ON_DAY)의 `prayedOn` = 계획된 날짜, 보충(MAKEUP)의 `prayedOn` = 화면에 보이는 기도일.
+
+기록 연결 (F2·F3 공통 문장)
+- F2 완료는 언제나 세션 기도일의 `ChecklistItem.ROSARY`를 기록한다(54일·9일기도에서 연 묵주기도도 같다).
+- F3는 `prayer_check`를 쓰지 않고, 54일·9일기도를 체크해도 묵주기도는 체크되지 않는다(F3 P13).
+- P0에서는 54일·9일기도에서 연 묵주기도를 마쳐도 그 일차가 체크되지 않는다. 그러려면 `RosaryKey`에 출처 인자가 필요하고, 두 기능을 병합한 뒤의 후속 작업이다.
+
+열린 질문 / 임시 규칙 (기본값으로 구현, 사용자·지도 신부 확인 대기)
+| # | 규칙 | 구현한 기본값 |
+|---|---|---|
+| P1 | 시작 순서 | 성호경·사도신경(십자가) → 주님의 기도(큰 알) → 성모송 ×3(작은 알) → 영광송. 구원을 비는 기도는 시작에 넣지 않음 |
+| P2 | 단 순서 | (앱이 "고통의 신비 · 2단"으로 알림) → 주님의 기도 → 성모송 ×10 → 영광송 → 구원을 비는 기도 |
+| P3 | 마침 순서 | 성모 찬송 → 묵주기도를 마치는 기도 → 성호경 |
+| P4 | 기도 이름 8개 | 성호경, 사도신경, 주님의 기도, 성모송, 영광송, 구원을 비는 기도, 성모 찬송, 묵주기도를 마치는 기도(마침 기도의 정확한 이름 확인 필요) |
+| P5 | 탭 모델 | 한 탭 = 한 알, 영광송·구원을 비는 기도는 10번째 알에서 바치고 누름, 마침 한 번, 61탭 |
+| P6 | 햅틱 시점 | medium은 단 마지막 알 뒤에만(5번), 시작 부분 끝은 light, success는 마침 탭에만 |
+| P6b | 되돌리기 햅틱 | 따로 둔다: Android API 29+ `EFFECT_DOUBLE_CLICK`, 26–28 20ms 두 번, iOS `notificationOccurred(.warning)` |
+| P7 | 단마다 신비 제목 | 승인 전에는 보이지 않음(docs/04 §9-1). 질문: 직접 쓴 짧은 주제를 지도 신부 감수 초안으로 보여도 되는가 |
+| P8 | 주일·전례 시기 | RVM 38 요일 규칙만(주일 = 영광). 대림·성탄·사순 주일 예외 없음 |
+| P9 | 00:00–02:59의 기본 신비 | 그 기도일(전날 요일)의 신비 |
+| P10 | 기록일 | 시작·이어서 바치기·기도 화면 다시 열기 때의 기도일. 기도하다 03:00을 넘겨도 시작한 날 |
+| P11 | Android 진동 용도 | MEDIA: API 33+에서는 시스템 '터치 진동'을 꺼도 울린다(33 미만은 시스템이 짧은 진동을 터치 피드백으로 보고 끌 수 있음 — 31–32 기기 측정 대기). 절전 모드는 그래도 막는다. 대안: TOUCH(시스템 스위치를 따름) |
+| P12 | 진행 중인 묵주기도 | 하나. 다른 신비로 시작하면 화면 안 확인 뒤 바꿈 |
+| P13 | 두 번 탭 방지 | 마지막으로 받은 탭에서 400ms |
+| P14 | 햅틱 세기 | Android `EFFECT_TICK`·`EFFECT_HEAVY_CLICK`·세 번 커지는 파형(26–28: 20ms·60ms 원샷), iOS light·medium·success. 삼성 기기에서 TICK이 너무 약하면 LIGHT를 `EFFECT_CLICK`으로 |
+| P15 | 기도 중 하단 탭 | 숨김. 시작 화면에는 보인다 |
+| P16 | '단 고르기'(원하는 단의 첫 알로 옮기기) | P0에서 뺌(단순화). P1 후보 — 넣으면 기도 화면에서 카운터를 대신하는 패널로 |
+- iOS VoiceOver는 알마다 "다음 알, {위치}"로 읽는다(CMP가 라이브 영역의 라벨과 값을 함께 알림). 예상한 동작이다.
+- 진동 선택은 묵주 진행 파일에 저장된다. 그 파일이 손상되면 진행 위치와 함께 기본값(켜짐)으로 돌아간다 — F6에서 앱 설정으로 옮긴다.
 
 ### 8-4. F3 54일·9일기도 트래커
 **목적**: 54일·9일기도를 날짜·알림 오류 없이 끝까지 바치도록 돕는다.
