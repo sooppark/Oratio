@@ -300,6 +300,15 @@ class TodayUiStateTest {
     }
 
     @Test
+    fun anImportedDayHasNoRow() {
+        // Imported on 10/5 as day 23: days 1–22 were prayed elsewhere (가져옴).
+        val imported = listOf(novena(start = "2026-09-13", importedThrough = 22))
+        assertEquals(listOf(23), buildTodayUiState(snapshot("2026-10-05T12:00:00"), AppSettings(), emptySet(), novenas = imported).novenas?.rows?.map { it.day })
+        // A prayer day back on 10/4 (an earlier boundary setting, another time zone) is day 22: nothing to tick there.
+        assertNull(buildTodayUiState(snapshot("2026-10-04T12:00:00"), AppSettings(), emptySet(), novenas = imported).novenas)
+    }
+
+    @Test
     fun sameKindNovenasAreToldApartAndPromptsShow() {
         val at = snapshot("2026-07-17T12:00:00")
         val novenas = listOf(

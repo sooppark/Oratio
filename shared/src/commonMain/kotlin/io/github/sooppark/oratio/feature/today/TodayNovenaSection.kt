@@ -34,12 +34,15 @@ internal data class TodayNovenaSection(
 /** "54일기도" (or "54일기도 · 7월 3일 시작" when two share a kind) over "12일째 · 청원 · 고통의 신비". */
 internal data class TodayNovenaRow(val novenaId: Long, val day: Int, val label: String, val detail: String, val done: Boolean)
 
-/** The section for [prayerDay], or null when no active novena has a day or a prompt then. Rows keep the stored order (start date, id). */
+/**
+ * The section for [prayerDay], or null when no active novena has a day or a prompt then. Rows keep the stored order (start date, id).
+ * A day already 가져옴 has no row — there is nothing to tick (a prayer day before the import day: another boundary or time zone).
+ */
 internal fun todayNovenaSection(novenas: List<Novena>, prayerDay: LocalDate): TodayNovenaSection? {
     val active = novenas.filter { it.isActive(prayerDay) }
     fun label(novena: Novena) = NovenaCopy.listTitle(novena, sameKindActive = active.count { it.kind == novena.kind } > 1)
     val rows = active.mapNotNull { novena ->
-        novena.dayOn(prayerDay)?.let { day ->
+        novena.dayOn(prayerDay)?.takeIf { it > novena.importedThrough }?.let { day ->
             TodayNovenaRow(novena.id, day, label(novena), NovenaCopy.dayLine(novena, day), done = novena.records[day] != null)
         }
     }
