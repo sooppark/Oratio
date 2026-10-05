@@ -2,6 +2,7 @@ package io.github.sooppark.oratio.feature.rosary
 
 import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
 import io.github.sooppark.oratio.core.data.rosary.RosaryProgress
+import io.github.sooppark.oratio.feature.pray.assertNoGuiltWords
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals

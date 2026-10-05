@@ -10,6 +10,7 @@ import io.github.sooppark.oratio.core.data.novena.NovenaPhase
 import io.github.sooppark.oratio.core.data.novena.NovenaShift
 import io.github.sooppark.oratio.core.data.novena.RecordKind
 import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
+import io.github.sooppark.oratio.feature.pray.GuiltWords
 import io.github.sooppark.oratio.feature.today.TODAY_NOVENA_NOTE
 import io.github.sooppark.oratio.feature.today.todayNovenaSection
 import kotlinx.datetime.DateTimeUnit
@@ -25,11 +26,6 @@ import kotlin.test.fail
  * every string they would show or speak.
  */
 class NovenaCopyToneTest {
-    private val forbidden = listOf(
-        "실패", "끊", "놓치", "놓친", "놓쳤", "놓침", "밀림", "밀린", "밀렸", "밀려",
-        "미뤘", "미룬", "늦었", "늦게", "빠뜨", "빼먹", "못 했", "못했",
-    )
-
     /** Novenas in every situation: kinds × cycles × history (fresh, imported, runs of 1/3/10 days, ticked today, blocked, finished, archived, upcoming). */
     private fun matrix(): List<Novena> = NovenaKind.entries.flatMap { kind ->
         kind.allowedCycles.flatMap { cycle ->
@@ -167,7 +163,7 @@ class NovenaCopyToneTest {
     fun noGuiltWordsInAnyState() {
         val strings = everyString().toSet()
         assertTrue(strings.size > 500, "the matrix produced ${strings.size} distinct strings")
-        val offending = strings.flatMap { text -> forbidden.filter { it in text }.map { "\"$text\" contains \"$it\"" } }
+        val offending = strings.flatMap { text -> GuiltWords.filter { it in text }.map { "\"$text\" contains \"$it\"" } }
         if (offending.isNotEmpty()) fail(offending.joinToString("\n"))
     }
 }
