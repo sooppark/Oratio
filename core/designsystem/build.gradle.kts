@@ -36,6 +36,8 @@ kotlin {
             api(libs.compose.ui)
             // implementation: the generated Res class stays internal to this module.
             implementation(libs.compose.components.resources)
+            // api: OratioPreview is public, and screens in shared annotate their previews with @Preview too.
+            api(libs.compose.ui.tooling.preview)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -47,6 +49,11 @@ kotlin {
             implementation(libs.compose.ui.test)
         }
     }
+}
+
+dependencies {
+    // Renders @Preview in Android Studio (Android target). Not on the consumers' classpath, so not in the app.
+    androidRuntimeClasspath(libs.compose.ui.tooling)
 }
 
 compose.resources {
