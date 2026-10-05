@@ -1,12 +1,15 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// App root: App() composable for both platforms + the iOS framework ("Shared") consumed by iosApp.
-// Holds the LiturgicalColor -> OratioAccent mapping (ThemeAccent.kt). Later: screens, DI, navigation.
+// App root: App(graph) composable for both platforms + the iOS framework ("Shared") consumed by iosApp.
+// app/: hand-written AppGraph, theme resolution, system bars, 4-tab shell and navigation;
+// feature/: screens; platform/: official app/web links; ThemeAccent.kt: LiturgicalColor -> OratioAccent.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    // @Serializable navigation keys (Navigation 3 saves back stacks through kotlinx-serialization).
+    alias(libs.plugins.kotlinSerialization)
 }
 
 kotlin {
@@ -41,14 +44,29 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:designsystem"))
             implementation(project(":core:liturgy"))
+            implementation(project(":core:data"))
 
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
+            // collectAsStateWithLifecycle, LifecycleResumeEffect (iOS: didBecomeActive -> ON_RESUME).
+            implementation(libs.lifecycle.runtime.compose)
+            // 4-tab shell: Navigation 3 back stacks, ViewModels scoped to back-stack entries.
+            implementation(libs.navigation3.ui)
+            implementation(libs.lifecycle.viewmodel.compose)
+            implementation(libs.lifecycle.viewmodel.navigation3)
+            implementation(libs.kotlinx.serialization.core)
+        }
+        androidMain.dependencies {
+            // LocalActivity + enableEdgeToEdge for SystemBarsEffect.
+            implementation(libs.androidx.activity.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            // Navigation keys are checked by a JSON round trip through the saved-state serializers module.
+            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:${libs.versions.kotlinx.serialization.get()}")
         }
     }
 }
