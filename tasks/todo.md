@@ -28,8 +28,13 @@
   - 설계 리뷰 blocker 0, S1–S7·N1–N9 반영, '단 고르기'는 P1 후보로 뺌 — 결정·임시 규칙 P1–P16은 docs/02 §8-3, 구조는 docs/04 §5-4·§9-1
 - [x] 구현 + 단위 테스트
   - 결과 삭제 후 `allTests --no-build-cache` 701개 실패 0(liturgy 117·111, designsystem 64·84, data 50·50, shared 114·111); 변이 2건(쓰기 큐 NonCancellable 제거 → `RosaryPrayingViewModelTest`, 탭 영역 스크롤 항상 켬 → `BeadCounterSemanticsTest`) 모두 잡힘
-- [ ] 독립 검증(새 클론·변이 검사)
+- [x] 독립 검증(새 클론·변이 검사)
+  - blocker 0. 독립 오라클이 61단계 × 신비 4개(위치·낭독·진동·되돌리기·완료·400ms·02:59/03:00·기록일)에서 일치, 변이 42건 중 32건 잡힘(1건은 동등)
+  - 지적 반영: 쓰기 큐 순서(앞 쓰기가 더 느린 경우), 기도 탭 카드 이어서 바치기(`RosaryHomeViewModelTest`), 기도 탭 확인·하단 탭 숨김(`RosaryNavigationTest`, `showsTabBar`), AC7에서 지도 신부 감수를 따로 뺌(미체크), 화면 꺼짐 연결(`KeepAwakeHolders.hold`), 읽을 수 없는 파일, 더 이른 기도일로 옮기기.
+    살아남았던 변이 8건을 다시 넣어 모두 잡힘(M21·M29는 뽑아낸 함수에). 결과 삭제 후 `allTests --no-build-cache` 717개 실패 0(liturgy 117·111, designsystem 64·84, data 51·51, shared 121·118)
 - [ ] 기기 검증(Android·iOS, docs/09)
+  - 함께 볼 것: '이어서 바치기'·'…로 시작하기'를 150ms 안에 두 번 탭(`adb shell input tap` 두 번) → 기도 화면 위치가 그대로인지(넘어가면 기도 화면을 연 뒤 400ms쯤 탭을 받지 않게),
+    기도 화면에서 나갔다 바로 다시 들어온 뒤 `dumpsys window | grep KEEP_SCREEN_ON`이 켜진 채인지
 - [ ] PR
 
 ## F3 54일·9일기도 (`feat/f3-novena`)

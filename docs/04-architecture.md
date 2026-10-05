@@ -261,7 +261,7 @@ F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화�
 - iOS(`IosHaptics`): 생성기 셋을 iosAppGraph에서 메인 스레드로 한 번 만들고, 울린 뒤 `prepare()`. 앱은 iOS 16+ iPhone 전용이라 모두 Taptic Engine이 있고 '시스템 햅틱' 스위치는 읽을 수 없어 `availability()`는 늘 AVAILABLE — 화면 표시와 낭독이 늘 켜져 있어 그 경우를 덮는다.
 - 쓰지 않는 것: `View.performHapticFeedback`·Compose `LocalHapticFeedback`(터치 진동 스위치를 따르고, API 30 미만에 CONFIRM이 없고, 연속 패턴을 못 냄), Core Haptics(`Shared`가 static 프레임워크라 Xcode 앱이 `-framework CoreHaptics`를 링크해야 함 — 필요 없는 위험).
 
-**화면 꺼짐 방지** — `KeepScreenOnEffect()`(shared commonMain, `LifecycleResumeEffect`): 재개되면 켜고 일시정지·이탈 때 해제한다. 기도 화면이 기도 중일 때만 부른다(완료 화면·시작 화면은 아님). 플랫폼 깃발은 하나라 보유 수를 commonMain에서 센다(`KeepAwakeHolders` — 빠르게 나갔다 다시 들어오면 이전 화면의 해제가 새 화면의 보유보다 늦게 올 수 있다). Android는 Compose 뷰의 `keepScreenOn`(보이는 동안 창의 `FLAG_KEEP_SCREEN_ON`), iOS는 `UIApplication.idleTimerDisabled`(디버그 빌드는 `Oratio keepScreenOn=true/false` 로그 — 시뮬레이터 확인용). CMP iOS는 `didBecomeActive`/`willResignActive`를 RESUME/PAUSE로 보내므로 전화·제어 센터 뒤에도 다시 켜진다.
+**화면 꺼짐 방지** — `KeepScreenOnEffect()`(shared commonMain, `LifecycleResumeEffect`): 재개되면 켜고 일시정지·이탈 때 해제한다. 기도 화면이 기도 중일 때만 부른다(완료 화면·시작 화면은 아님). 플랫폼 깃발은 하나라 보유 수를 commonMain에서 센다(`KeepAwakeHolders` — 빠르게 나갔다 다시 들어오면 이전 화면의 해제가 새 화면의 보유보다 늦게 올 수 있다). 화면마다 `hold(apply)`로 보유하고 그것이 돌려준 해제만 부른다. Android는 Compose 뷰의 `keepScreenOn`(보이는 동안 창의 `FLAG_KEEP_SCREEN_ON`), iOS는 `UIApplication.idleTimerDisabled`(디버그 빌드는 `Oratio keepScreenOn=true/false` 로그 — 시뮬레이터 확인용). CMP iOS는 `didBecomeActive`/`willResignActive`를 RESUME/PAUSE로 보내므로 전화·제어 센터 뒤에도 다시 켜진다.
 
 ### 5-5. 테마
 - 전례 시기별 색 세트 + `animateColorAsState`.

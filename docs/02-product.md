@@ -182,9 +182,9 @@
 - [ ] 진동을 쓸 수 없는 기기·설정에서도 화면 표시와 스크린 리더 안내로 현재 위치(몇 단 몇 번째 알)를 알 수 있다.
   — 단위 테스트: 위치 표시·낭독은 진동과 무관하게 늘 켜짐(`BeadCounterSemanticsTest`, 진동 끔 `hapticsFollowTheStepAndTheChoice`), 진동기 없음·절전 안내(`RosaryStartViewModelTest.theHapticsChoiceIsSavedAndTheDeviceStateIsExplained`). 절전 모드·TalkBack 기기 확인 대기
 - [ ] 진행 상태(신비·단·알)는 탭할 때마다 로컬에 저장된다. 앱 종료·전화 수신·재부팅 후 "이어하기"로 같은 위치에서 계속한다.
-  — 단위 테스트: `RosaryPrayingViewModelTest.everyTapIsSavedInOrderEvenWhenTheScreenCloses`, `RosaryRepositoryTest.progressSurvivesReopeningTheFile`, `RosaryStartViewModelTest.resumingRedatesAnOlderRosaryBeforeOpeningThePrayer`. 강제 종료·전화·재부팅·Android 복원은 기기 확인 대기
+  — 단위 테스트: `RosaryPrayingViewModelTest.everyTapIsSavedInOrderEvenWhenTheScreenCloses`, `RosaryRepositoryTest.progressSurvivesReopeningTheFile`, `RosaryStartViewModelTest.resumingRedatesAnOlderRosaryBeforeOpeningThePrayer`, 기도 탭 카드의 이어서 바치기 `RosaryHomeViewModelTest`(날짜만 옮겨 더 나중 알을 지킴). 강제 종료·전화·재부팅·Android 복원은 기기 확인 대기
 - [ ] 기도 화면에 있는 동안 화면이 꺼지지 않는다. 기도 화면을 벗어나면 해제된다.
-  — 기기 확인 대기(플랫폼 창·유휴 타이머 상태). 빠르게 나갔다 다시 들어올 때의 보유 수만 `KeepAwakeTest`
+  — 기기 확인 대기(플랫폼 창·유휴 타이머 상태). 빠르게 나갔다 다시 들어올 때의 보유 수와 화면별 해제 연결만 `KeepAwakeTest`
 - [x] 본문 승인 전: 기도 이름과 순서만 안내한다(예: "주님의 기도 → 성모송 10번 → 영광송"). 기도문 본문은 0자.
   — `RosaryContentTest`(본문 블록·"text" 키 없음, 제목 20자 이하, 승인 안 된 본문은 파서가 거부, 순서는 콘텐츠 JSON), `RosaryLabelsTest.orderSummaryAndItsSpokenFormHasNoArrows`
 - [ ] 순서 목록은 지도 신부 감수 후 콘텐츠 JSON으로 고정한다.
@@ -199,7 +199,7 @@
 - **햅틱**: 알마다 light, 단 마지막 알을 누르면 medium(모두 5번 — medium을 세면 단을 센다), 마침 success. 한 알 되돌리기도 따로 울린다(Android API 29+ 이중 클릭, 26–28 20ms 두 번, iOS warning) — 화면을 보지 않는 사람이 되돌리기를 잘못 눌러도 알 수 있게.
 - **기본 신비 = 기도일의 요일**(달력 날짜가 아님). 토요일 01:00은 금요일 기도라 고통의 신비이고, 기록도 금요일에 들어간다.
 - **진행 중인 묵주기도는 하나.** 탭마다 기기에 저장한다(설정과 다른 파일 `oratio_rosary.preferences_pb`, docs/04 §9-1). 다른 신비로 새로 시작하면 바꾸기 전에 화면 안에서 한 번 묻는다.
-- **화면**: 시작·이어하기 화면(`RosaryKey`)과 기도 화면(`RosaryPrayingKey`). 기도 화면은 상단 바 → '한 알 되돌리기' 한 줄 → 나머지 전부가 '다음 알' 영역이고, 영역은 어떤 글자 크기에서도 창 높이의 60% 이상(위 띠는 40%까지, 넘치면 스크롤). 기도 화면에는 하단 탭이 없다(P15). 진동 안내(진동기 없음·절전)는 시작 화면의 진동 스위치에 둔다.
+- **화면**: 시작·이어하기 화면(`RosaryKey`)과 기도 화면(`RosaryPrayingKey`). 기도 화면은 상단 바 → '한 알 되돌리기' 한 줄 → 나머지 전부가 '다음 알' 영역이고, 영역은 어떤 글자 크기에서도 창 높이의 60% 이상(위 띠는 40%까지, 넘치면 스크롤). 기도 화면에는 하단 탭이 없다(P15). 시작·이어서 바치기를 저장하는 사이 다른 탭으로 옮겼으면 기도 화면을 열지 않는다(`RosaryNavigationTest`). 진동 안내(진동기 없음·절전)는 시작 화면의 진동 스위치에 둔다.
 - 검증 기록: 기기 검증 단계에서 docs/09로 추가한다.
 
 기도일 규칙 (F2·F3 공통 문장)
@@ -226,7 +226,7 @@
 | P7 | 단마다 신비 제목 | 승인 전에는 보이지 않음(docs/04 §9-1). 질문: 직접 쓴 짧은 주제를 지도 신부 감수 초안으로 보여도 되는가 |
 | P8 | 주일·전례 시기 | RVM 38 요일 규칙만(주일 = 영광). 대림·성탄·사순 주일 예외 없음 |
 | P9 | 00:00–02:59의 기본 신비 | 그 기도일(전날 요일)의 신비 |
-| P10 | 기록일 | 시작·이어서 바치기·기도 화면 다시 열기 때의 기도일. 기도하다 03:00을 넘겨도 시작한 날 |
+| P10 | 기록일 | 시작·이어서 바치기·기도 화면 다시 열기 때의 기도일. 기도하다 03:00을 넘겨도 시작한 날. 시계·시간대를 되돌려 더 이른 기도일이 되어도 그 화면의 기도일로 옮긴다 |
 | P11 | Android 진동 용도 | MEDIA: API 33+에서는 시스템 '터치 진동'을 꺼도 울린다(33 미만은 시스템이 짧은 진동을 터치 피드백으로 보고 끌 수 있음 — 31–32 기기 측정 대기). 절전 모드는 그래도 막는다. 대안: TOUCH(시스템 스위치를 따름) |
 | P12 | 진행 중인 묵주기도 | 하나. 다른 신비로 시작하면 화면 안 확인 뒤 바꿈 |
 | P13 | 두 번 탭 방지 | 마지막으로 받은 탭에서 400ms |
