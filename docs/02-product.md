@@ -185,8 +185,10 @@
   — 단위 테스트: `RosaryPrayingViewModelTest.everyTapIsSavedInOrderEvenWhenTheScreenCloses`, `RosaryRepositoryTest.progressSurvivesReopeningTheFile`, `RosaryStartViewModelTest.resumingRedatesAnOlderRosaryBeforeOpeningThePrayer`. 강제 종료·전화·재부팅·Android 복원은 기기 확인 대기
 - [ ] 기도 화면에 있는 동안 화면이 꺼지지 않는다. 기도 화면을 벗어나면 해제된다.
   — 기기 확인 대기(플랫폼 창·유휴 타이머 상태). 빠르게 나갔다 다시 들어올 때의 보유 수만 `KeepAwakeTest`
-- [x] 본문 승인 전: 기도 이름과 순서만 안내한다(예: "주님의 기도 → 성모송 10번 → 영광송"). 기도문 본문은 0자. 순서 목록은 지도 신부 감수 후 콘텐츠 JSON으로 고정한다.
-  — `RosaryContentTest`(본문 블록·"text" 키 없음, 제목 20자 이하, 승인 안 된 본문은 파서가 거부, 순서는 콘텐츠 JSON), `RosaryLabelsTest.orderSummaryAndItsSpokenFormHasNoArrows`. 순서와 이름은 감수 전 초안(`reviewStatus: draft`, 아래 P1–P4)
+- [x] 본문 승인 전: 기도 이름과 순서만 안내한다(예: "주님의 기도 → 성모송 10번 → 영광송"). 기도문 본문은 0자.
+  — `RosaryContentTest`(본문 블록·"text" 키 없음, 제목 20자 이하, 승인 안 된 본문은 파서가 거부, 순서는 콘텐츠 JSON), `RosaryLabelsTest.orderSummaryAndItsSpokenFormHasNoArrows`
+- [ ] 순서 목록은 지도 신부 감수 후 콘텐츠 JSON으로 고정한다.
+  — 순서는 이미 콘텐츠 JSON(`RosaryOrderJson.kt`)에서 읽는다(`RosaryContentTest`). 지도 신부 감수 대기: 순서와 이름은 초안(`reviewStatus: draft`, 아래 P1–P4)
 - [x] 완료하면 오늘 체크리스트에 기도일 기준으로 기록된다.
   — `RosaryPrayingViewModelTest.theLastTapRecordsOnTheSessionsPrayerDayThenClears`(02:50 시작·03:10 완료 → 전날 기록, 기록 후 진행 삭제)·`openingOnALaterPrayerDayRedatesTheSession`. 오늘 화면은 F1 `TodayViewModel`이 같은 기록을 읽는다
 - [ ] 스크린 리더에서 탭 영역이 "다음 알" 버튼으로 읽히고, 진행할 때마다 위치가 안내된다.
