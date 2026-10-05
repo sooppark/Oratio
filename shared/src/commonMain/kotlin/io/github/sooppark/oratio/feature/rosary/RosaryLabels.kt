@@ -4,7 +4,6 @@ import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
 import io.github.sooppark.oratio.feature.pray.displayName
 import io.github.sooppark.oratio.feature.today.koreanDateLabel
 import io.github.sooppark.oratio.feature.today.koreanShortDateLabel
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
 // Korean copy of the rosary that depends on the position (해요체, docs/02 §8-3). Particles are fixed
@@ -81,15 +80,3 @@ private fun orderLine(part: String, spokenPart: String, items: List<OrderItem>):
         spoken = (listOf(spokenPart) + names).joinToString(", "),
     )
 }
-
-/** 월요일 … 일요일 (feature/today keeps its own private copy; F3 owns that file). */
-internal val DayOfWeek.koreanWeekday: String
-    get() = when (this) {
-        DayOfWeek.MONDAY -> "월요일"
-        DayOfWeek.TUESDAY -> "화요일"
-        DayOfWeek.WEDNESDAY -> "수요일"
-        DayOfWeek.THURSDAY -> "목요일"
-        DayOfWeek.FRIDAY -> "금요일"
-        DayOfWeek.SATURDAY -> "토요일"
-        DayOfWeek.SUNDAY -> "일요일"
-    }

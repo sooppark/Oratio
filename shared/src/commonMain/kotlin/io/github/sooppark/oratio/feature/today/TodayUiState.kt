@@ -171,7 +171,8 @@ internal fun boundaryLabel(boundary: LocalTime): String = when {
     else -> "새벽 ${boundary.hour}시 ${boundary.minute}분"
 }
 
-private val DayOfWeek.koreanName: String
+/** 월요일 … 일요일 (also the rosary start screen's "금요일에는 고통의 신비를 바쳐요"). */
+internal val DayOfWeek.koreanName: String
     get() = when (this) {
         DayOfWeek.MONDAY -> "월요일"
         DayOfWeek.TUESDAY -> "화요일"
