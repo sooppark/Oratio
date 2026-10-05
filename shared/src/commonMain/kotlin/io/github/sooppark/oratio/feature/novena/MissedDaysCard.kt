@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.sooppark.oratio.core.data.novena.Novena
@@ -47,7 +48,14 @@ internal fun missedPrompt(novena: Novena, prayerDay: LocalDate, heading: String?
 internal fun MissedDaysCard(prompt: MissedPrompt, onKeep: () -> Unit, onContinue: () -> Unit, modifier: Modifier = Modifier) {
     val theme = OratioTheme
     OratioCard(modifier.fillMaxWidth()) {
-        prompt.heading?.let { OratioText(it, theme.typography.label, color = theme.colors.inkMuted) }
+        prompt.heading?.let { heading ->
+            OratioText(
+                heading,
+                theme.typography.label,
+                Modifier.semantics { contentDescription = NovenaCopy.spoken(heading) },
+                color = theme.colors.inkMuted,
+            )
+        }
         OratioText(prompt.message, theme.typography.titleMedium, Modifier.semantics { heading() })
         OratioText(NovenaCopy.MISSED_INVITATION, theme.typography.bodyMedium, color = theme.colors.inkMuted)
         Choice(NovenaCopy.KEEP, NovenaCopy.KEEP_HINT, onKeep)

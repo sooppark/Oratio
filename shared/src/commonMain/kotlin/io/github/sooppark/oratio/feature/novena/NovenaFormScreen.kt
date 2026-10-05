@@ -125,7 +125,11 @@ internal fun NovenaFormScreen(
                     Modifier.semantics { contentDescription = summary.spokenDatesLine },
                     color = theme.colors.inkMuted,
                 )
-                OratioText(summary.todayLine, theme.typography.titleMedium)
+                OratioText(
+                    summary.todayLine,
+                    theme.typography.titleMedium,
+                    Modifier.semantics { contentDescription = NovenaCopy.spoken(summary.todayLine) },
+                )
             }
         }
         if (state.atCap) {

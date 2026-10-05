@@ -131,8 +131,10 @@ internal object NovenaCopy {
         listOfNotNull(dayName(day), novena.phase(day)?.let(::phaseName), novena.mystery(day)?.displayName).joinToString(" · ")
 
     /** The same, as a screen reader should say it. */
-    fun spokenDayLine(novena: Novena, day: Int): String =
-        listOfNotNull(dayName(day), novena.phase(day)?.let(::phaseName), novena.mystery(day)?.displayName).joinToString(", ")
+    fun spokenDayLine(novena: Novena, day: Int): String = spoken(dayLine(novena, day))
+
+    /** A visible line as a screen reader should say it: the " · " between its parts becomes a pause (", "). */
+    fun spoken(visible: String): String = visible.replace(" · ", ", ")
 
     /** "7월 3일 (금) 시작 · 8월 25일 (화) 마침". */
     fun datesLine(novena: Novena): String = "${shortDate(novena.startDate)} 시작 · ${shortDate(novena.endDate)} 마침"

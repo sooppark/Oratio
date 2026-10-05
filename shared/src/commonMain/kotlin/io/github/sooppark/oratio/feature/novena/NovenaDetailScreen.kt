@@ -113,7 +113,12 @@ internal fun NovenaDetailScreen(novena: Novena?, state: NovenaDetailUiState?, on
 
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.xxs)) {
             OratioText(state.datesLine, theme.typography.bodyMedium, Modifier.semantics { contentDescription = state.spokenDatesLine })
-            OratioText(state.countsLine, theme.typography.bodyMedium, color = theme.colors.inkMuted)
+            OratioText(
+                state.countsLine,
+                theme.typography.bodyMedium,
+                Modifier.semantics { contentDescription = NovenaCopy.spoken(state.countsLine) },
+                color = theme.colors.inkMuted,
+            )
         }
 
         FlowRow(
@@ -173,7 +178,9 @@ private fun TodayCardView(card: TodayCard, prayerDay: LocalDate, actions: Novena
     val theme = OratioTheme
     OratioCard(Modifier.fillMaxWidth()) {
         OratioText(card.heading, theme.typography.label, Modifier.semantics { contentDescription = card.spokenHeading }, color = theme.colors.inkMuted)
-        card.title?.let { OratioText(it, theme.typography.titleLarge, Modifier.semantics { heading() }) }
+        card.title?.let { title ->
+            OratioText(title, theme.typography.titleLarge, Modifier.semantics { heading(); contentDescription = NovenaCopy.spoken(title) })
+        }
         card.mystery?.let { OratioText(it, theme.typography.bodyLarge) }
         card.guide?.let { OratioText(it, theme.typography.bodyMedium, color = theme.colors.inkMuted) }
         if (card.day != null && card.checkLabel != null) {
@@ -204,7 +211,14 @@ private fun DayPanelView(panel: DayPanel, prayerDay: LocalDate, actions: NovenaD
     LaunchedEffect(panel.day) { requester.bringIntoView() }
     OratioCard(Modifier.fillMaxWidth().bringIntoViewRequester(requester)) {
         OratioText(panel.heading, theme.typography.titleMedium, Modifier.semantics { heading(); contentDescription = panel.spokenHeading })
-        panel.detail?.let { OratioText(it, theme.typography.bodyMedium, color = theme.colors.inkMuted) }
+        panel.detail?.let { detail ->
+            OratioText(
+                detail,
+                theme.typography.bodyMedium,
+                Modifier.semantics { contentDescription = NovenaCopy.spoken(detail) },
+                color = theme.colors.inkMuted,
+            )
+        }
         NovenaMarkBadge(panel.mark, panel.markLabel)
         panel.statusLine?.let { OratioText(it, theme.typography.bodyMedium, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
         panel.actions.forEach { action ->

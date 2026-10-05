@@ -103,8 +103,8 @@ internal fun NovenaListScreen(
 private fun ActiveCard(item: NovenaListItem, onOpen: () -> Unit, onKeep: () -> Unit, onContinue: () -> Unit) {
     val theme = OratioTheme
     OratioCard(Modifier.fillMaxWidth()) {
-        OratioText(item.title, theme.typography.titleMedium, Modifier.semantics { heading() })
-        OratioText(item.todayLine, theme.typography.bodyLarge)
+        OratioText(item.title, theme.typography.titleMedium, Modifier.semantics { heading(); contentDescription = NovenaCopy.spoken(item.title) })
+        OratioText(item.todayLine, theme.typography.bodyLarge, Modifier.semantics { contentDescription = NovenaCopy.spoken(item.todayLine) })
         OratioText(
             item.datesLine,
             theme.typography.bodyMedium,

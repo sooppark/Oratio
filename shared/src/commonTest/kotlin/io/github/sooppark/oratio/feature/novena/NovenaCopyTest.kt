@@ -87,6 +87,23 @@ class NovenaCopyTest {
     }
 
     @Test
+    fun dottedLinesAreSpokenWithPauses() {
+        // The visible " · " lines that have no hand-written spoken form are read through spoken().
+        val novena = novena(onDay = 1..11)
+        val p = day("2026-07-14") // day 12
+        listOf(
+            NovenaCopy.dayLine(novena, 12) to "12일째, 청원, 영광의 신비", // list card
+            NovenaCopy.todayIsDay(novena, 12) to "오늘은 12일째, 청원, 영광의 신비", // form summary
+            NovenaCopy.todayTitle(novena, 12) to "12일째, 청원", // detail today card
+            NovenaCopy.panelDetail(novena, 12) to "청원, 영광의 신비", // day panel
+            NovenaCopy.listTitle(novena, sameKindActive = true) to "54일기도, 7월 3일 시작", // list card, prompt heading
+            NovenaCopy.countsLine(novena.counts(p)) to "완료 11일, 오늘 1일, 예정 42일", // detail
+        ).forEach { (visible, expected) -> assertEquals(expected, visible?.let(NovenaCopy::spoken), visible) }
+        assertEquals(NovenaCopy.spokenDayLine(novena, 12), NovenaCopy.spoken(NovenaCopy.dayLine(novena, 12)))
+        assertEquals("9일기도", NovenaCopy.spoken(NovenaCopy.listTitle(novena(kind = NovenaKind.NINE), sameKindActive = false)))
+    }
+
+    @Test
     fun missedPromptSaysWhatEachChoiceDoes() {
         val p = day("2026-07-17") // day 15; 12–14 not recorded
         val three = novena(onDay = 1..11)
