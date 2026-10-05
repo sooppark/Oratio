@@ -28,6 +28,7 @@ import io.github.sooppark.oratio.app.navigation.DesignCatalogKey
 import io.github.sooppark.oratio.app.navigation.LicensesKey
 import io.github.sooppark.oratio.app.navigation.MeKey
 import io.github.sooppark.oratio.app.navigation.PrayKey
+import io.github.sooppark.oratio.app.navigation.RosaryPrayingKey
 import io.github.sooppark.oratio.app.navigation.TabNavigator
 import io.github.sooppark.oratio.app.navigation.TodayKey
 import io.github.sooppark.oratio.app.navigation.TogetherKey
@@ -56,6 +57,10 @@ import io.github.sooppark.oratio.feature.today.TodayRoute
  *
  * Insets: the bar pads the navigation bar (home indicator on iOS), so the screens above get it
  * consumed; each screen pads the status bar itself (OratioTopBar does).
+ *
+ * The rosary praying screen has no tab bar: its tap area reaches the bottom edge, and a no-look tap
+ * there must not switch tabs or tick the 오늘 checklist (docs/02 §8-3 임시 규칙 P15). That screen
+ * pads the navigation bar itself.
  */
 @Composable
 internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier = Modifier) {
@@ -64,6 +69,7 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
     val entries = navigator.rememberVisibleEntries(entryProvider)
     val transition = remember(reduceMotion) { screenTransition(reduceMotion) }
     val tabItems = remember { TopLevelTab.entries.map { OratioBottomBarItem(it.label, it.icon) } }
+    val showTabBar = navigator.visibleKeys.lastOrNull() !is RosaryPrayingKey
 
     Column(modifier.fillMaxSize()) {
         NavDisplay(
@@ -71,18 +77,20 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
+                .then(if (showTabBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)) else Modifier),
             transitionSpec = transition,
             popTransitionSpec = transition,
             predictivePopTransitionSpec = { transition() },
             // Called only while something is behind the current screen; at 오늘's root the system handles back.
             onBack = { navigator.back() },
         )
-        OratioBottomBar(
-            items = tabItems,
-            selectedIndex = navigator.selectedTab.ordinal,
-            onSelect = { index -> navigator.select(TopLevelTab.entries[index]) },
-        )
+        if (showTabBar) {
+            OratioBottomBar(
+                items = tabItems,
+                selectedIndex = navigator.selectedTab.ordinal,
+                onSelect = { index -> navigator.select(TopLevelTab.entries[index]) },
+            )
+        }
     }
 }
 
