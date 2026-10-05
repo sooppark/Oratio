@@ -83,6 +83,8 @@ class CalendarMonthModel(
  * [selectedKey]); the weekday row and other dates are visual only.
  *
  * @param forceAgenda always the list (catalog and tests).
+ * @param actions what can be done to the day with that key without opening it, offered as
+ *   screen-reader custom actions in both forms — as [NovenaCell.actions] are in [NovenaProgress].
  */
 @Composable
 fun MonthCalendar(
@@ -92,6 +94,7 @@ fun MonthCalendar(
     modifier: Modifier = Modifier,
     openLabel: String = "자세히 보기",
     forceAgenda: Boolean = false,
+    actions: (key: Int) -> List<NovenaCellAction> = { emptyList() },
 ) {
     val theme = OratioTheme
     val fontScale = LocalDensity.current.fontScale
@@ -101,9 +104,9 @@ fun MonthCalendar(
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.xs)) {
             OratioText(month.title, theme.typography.titleMedium, Modifier.semantics { heading() })
             if (grid) {
-                MonthGrid(month, selectedKey, onSelect, openLabel, gridWidth)
+                MonthGrid(month, selectedKey, onSelect, openLabel, gridWidth, actions)
             } else {
-                month.agenda.forEach { row -> AgendaRow(row, row.key == selectedKey, openLabel) { onSelect(row.key) } }
+                month.agenda.forEach { row -> AgendaRow(row, row.key == selectedKey, openLabel, actions(row.key)) { onSelect(row.key) } }
             }
         }
     }
@@ -120,7 +123,14 @@ fun monthGridFits(availableWidth: Dp, fontScale: Float): Boolean =
 private val CALENDAR_SPILL: Dp = 24.dp
 
 @Composable
-private fun MonthGrid(month: CalendarMonthModel, selectedKey: Int?, onSelect: (Int) -> Unit, openLabel: String, width: Dp) {
+private fun MonthGrid(
+    month: CalendarMonthModel,
+    selectedKey: Int?,
+    onSelect: (Int) -> Unit,
+    openLabel: String,
+    width: Dp,
+    actions: (key: Int) -> List<NovenaCellAction>,
+) {
     val theme = OratioTheme
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Column(Modifier.requiredWidth(width), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -147,6 +157,7 @@ private fun MonthGrid(month: CalendarMonthModel, selectedKey: Int?, onSelect: (I
                                     markLabel = day.markLabel.orEmpty(),
                                     spokenLabel = day.spokenLabel ?: day.dateLabel,
                                     mark = day.mark,
+                                    actions = actions(day.key),
                                 ),
                                 selected = day.key == selectedKey,
                                 openLabel = openLabel,
@@ -173,7 +184,7 @@ private fun MonthGrid(month: CalendarMonthModel, selectedKey: Int?, onSelect: (I
 }
 
 @Composable
-private fun AgendaRow(row: CalendarAgendaRow, selected: Boolean, openLabel: String, onClick: () -> Unit) {
+private fun AgendaRow(row: CalendarAgendaRow, selected: Boolean, openLabel: String, actions: List<NovenaCellAction>, onClick: () -> Unit) {
     val theme = OratioTheme
     val shape = theme.shapes.small
     Row(
@@ -188,6 +199,7 @@ private fun AgendaRow(row: CalendarAgendaRow, selected: Boolean, openLabel: Stri
                     onClick()
                     true
                 }
+                offer(actions)
             }
             .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onClick)
             .border(2.dp, if (selected) theme.colors.ink else Color.Transparent, shape)

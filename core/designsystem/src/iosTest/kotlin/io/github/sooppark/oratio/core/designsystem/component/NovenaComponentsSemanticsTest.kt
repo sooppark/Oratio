@@ -167,4 +167,40 @@ class NovenaComponentsSemanticsTest {
         assertEquals(4, selected)
         onNode(hasContentDescription("7월 3일 · 1일째, 완료")).assert(withRole(Role.Button)).assertHeightIsAtLeast(48.dp)
     }
+
+    @Test
+    fun monthCalendarDaysOfferTheirActionsLikeTheGrid() = runComposeUiTest {
+        // July 2026 from the 1st (a Wednesday): day 2 is 7월 2일 and has something to do; day 1 has nothing.
+        val dates: List<CalendarDay?> = List(3) { null } + (1..31).map { date ->
+            CalendarDay("$date", key = date, mark = NovenaMark.Missed, markLabel = "미완료", spokenLabel = "7월 ${date}일, ${date}일째, 미완료")
+        }
+        val month = CalendarMonthModel(
+            title = "2026년 7월",
+            weekdayLabels = listOf("일", "월", "화", "수", "목", "금", "토"),
+            weeks = (dates + List(1) { null }).chunked(7),
+            agenda = (1..31).map { CalendarAgendaRow(it, "7월 ${it}일 · ${it}일째", NovenaMark.Missed, "미완료") },
+        )
+        val done = mutableListOf<Pair<Int, String>>()
+        val actions: (Int) -> List<NovenaCellAction> = { key ->
+            if (key == 2) listOf("그날 바쳤어요", "오늘 보충했어요").map { label -> NovenaCellAction(label) { done += key to label } } else emptyList()
+        }
+        setContent {
+            Box(Modifier.width(360.dp).verticalScroll(rememberScrollState())) {
+                Column {
+                    MonthCalendar(month, selectedKey = null, onSelect = {}, actions = actions)
+                    MonthCalendar(month, selectedKey = null, onSelect = {}, forceAgenda = true, actions = actions)
+                }
+            }
+        }
+        val cell = onNode(hasContentDescription("7월 2일, 2일째, 미완료")).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        val row = onNode(hasContentDescription("7월 2일 · 2일째, 미완료")).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(listOf("그날 바쳤어요", "오늘 보충했어요"), cell.map { it.label })
+        assertEquals(listOf("그날 바쳤어요", "오늘 보충했어요"), row.map { it.label })
+        cell.first().action()
+        row.last().action()
+        assertEquals(listOf(2 to "그날 바쳤어요", 2 to "오늘 보충했어요"), done)
+        // A day with nothing to do offers no actions.
+        onNode(hasContentDescription("7월 1일, 1일째, 미완료")).assert(SemanticsMatcher.keyNotDefined(SemanticsActions.CustomActions))
+        onNode(hasContentDescription("7월 1일 · 1일째, 미완료")).assert(SemanticsMatcher.keyNotDefined(SemanticsActions.CustomActions))
+    }
 }

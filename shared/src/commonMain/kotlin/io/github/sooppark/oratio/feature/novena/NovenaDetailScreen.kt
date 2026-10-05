@@ -137,7 +137,16 @@ internal fun NovenaDetailScreen(novena: Novena?, state: NovenaDetailUiState?, on
                 onDayClick = select,
             )
         } else {
-            state.months.forEach { month -> MonthCalendar(month, selectedKey = selectedDay, onSelect = select) }
+            // The same day actions as the grid's cells, for screen readers (docs/03 §6-6).
+            val actionsByDay = state.sections.flatMap { it.cells }.associate { cell -> cell.day to cell.actions }
+            state.months.forEach { month ->
+                MonthCalendar(
+                    month,
+                    selectedKey = selectedDay,
+                    onSelect = select,
+                    actions = { day -> actionsByDay[day].orEmpty().map { it.toComponent(day, prayerDay, actions) } },
+                )
+            }
         }
         NovenaLegend(NovenaCopy.legend)
 
@@ -168,10 +177,13 @@ private fun DaySection.toComponent(prayerDay: LocalDate, actions: NovenaDetailAc
             markLabel = cell.markLabel,
             spokenLabel = cell.spokenLabel,
             mark = cell.mark,
-            actions = cell.actions.map { action -> NovenaCellAction(action.label) { actions.onDayAction(cell.day, action, prayerDay) } },
+            actions = cell.actions.map { it.toComponent(cell.day, prayerDay, actions) },
         )
     },
 )
+
+private fun DayAction.toComponent(day: Int, prayerDay: LocalDate, actions: NovenaDetailActions) =
+    NovenaCellAction(label) { actions.onDayAction(day, this, prayerDay) }
 
 @Composable
 private fun TodayCardView(card: TodayCard, prayerDay: LocalDate, actions: NovenaDetailActions) {

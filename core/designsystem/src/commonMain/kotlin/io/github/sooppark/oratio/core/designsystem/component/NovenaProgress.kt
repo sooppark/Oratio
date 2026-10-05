@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -104,6 +105,17 @@ class NovenaCell(
 /** A custom accessibility action of a [NovenaCell] (e.g. "그날 바쳤어요"). */
 @Immutable
 class NovenaCellAction(val label: String, val onAction: () -> Unit)
+
+/** [actions] as screen-reader custom actions (none when empty): a day's cell in the grid or the calendar. */
+internal fun SemanticsPropertyReceiver.offer(actions: List<NovenaCellAction>) {
+    if (actions.isEmpty()) return
+    customActions = actions.map { action ->
+        CustomAccessibilityAction(action.label) {
+            action.onAction()
+            true
+        }
+    }
+}
 
 /**
  * A titled group of cells (청원 days, 감사 days). [title] is a heading; [spokenTitle] is what a
@@ -252,14 +264,7 @@ internal fun NovenaDayCell(
                     onClick()
                     true
                 }
-                if (cell.actions.isNotEmpty()) {
-                    customActions = cell.actions.map { action ->
-                        CustomAccessibilityAction(action.label) {
-                            action.onAction()
-                            true
-                        }
-                    }
-                }
+                offer(cell.actions)
             }
             .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onClick)
             .border(SELECTION_RING, if (selected) theme.colors.ink else Color.Transparent, shape)
