@@ -124,8 +124,8 @@ scripts/test-counts.sh                     # 모듈·타깃별 표. 누락·0개
 | core/liturgy | jvmTest · iosSimulatorArm64Test | 117 · 111 (jvm에만 검수 문서 동기화·출시 게이트 테스트가 더 있음) |
 | core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 69 · 90 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
 | core/data | jvmTest · iosSimulatorArm64Test | 103 · 98 (jvm에만 java.time 오라클·스키마 파일 테스트가 더 있음) |
-| shared | testAndroidHostTest · iosSimulatorArm64Test | 108 · 108 |
-| 합계 | | 804 |
+| shared | testAndroidHostTest · iosSimulatorArm64Test | 110 · 110 |
+| 합계 | | 808 |
 
 - `BUILD SUCCESSFUL`만 보지 말고 결과 XML의 테스트 수를 확인합니다. 테스트 소스가 없으면 `NO-SOURCE`로도 통과하고, Gradle의 `failOnNoDiscoveredTests`는 iOS 네이티브 테스트를 다루지 않습니다.
   `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=108`처럼 넘깁니다.
