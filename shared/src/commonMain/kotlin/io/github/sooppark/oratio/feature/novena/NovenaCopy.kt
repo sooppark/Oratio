@@ -280,6 +280,105 @@ internal object NovenaCopy {
     /** "오늘은 23일째 · 청원 · 고통의 신비". */
     fun todayIsDay(novena: Novena, day: Int): String = "오늘은 ${dayLine(novena, day)}"
 
+    // ---- detail ----
+
+    /** "오늘 · 7월 14일 (화)". */
+    fun todayHeading(prayerDay: LocalDate): String = "오늘 · ${shortDate(prayerDay)}"
+
+    fun spokenTodayHeading(prayerDay: LocalDate): String = "오늘, ${spokenDate(prayerDay)}"
+
+    /** "12일째 · 청원". */
+    fun todayTitle(novena: Novena, day: Int): String =
+        listOfNotNull(dayName(day), novena.phase(day)?.let(::phaseName)).joinToString(" · ")
+
+    /** The check row on the today card: "12일째 기도". */
+    fun checkLabel(day: Int): String = "${dayName(day)} 기도"
+
+    /** After ticking today: tomorrow's day, or the end of the novena. */
+    fun doneToday(novena: Novena, day: Int): String =
+        if (day == novena.length) {
+            "${kindName(novena.kind)}를 마쳤어요. 처음부터 마지막 날까지의 기록이 아래에 있어요."
+        } else {
+            "오늘 기도를 바쳤어요. 내일은 ${dayName(day + 1)}예요."
+        }
+
+    fun finishedOn(end: LocalDate): String = "${shortDate(end)}에 마친 기도예요."
+
+    const val ARCHIVED_NOTE = "보관한 기도예요. 기록은 그대로 남아 있어요."
+
+    /** "고통의 신비로 묵주기도 열기". */
+    fun rosaryLabel(mystery: RosaryMystery): String = "${mystery.displayName}로 묵주기도 열기"
+
+    /** Under the rosary button: finishing the rosary does not tick the novena day (design-review D-5). */
+    const val ROSARY_HINT = "묵주기도를 마치면 위 체크를 눌러 주세요."
+
+    /** "54칸 보기" / "9칸 보기". */
+    fun gridView(kind: NovenaKind): String = "${kind.length}칸 보기"
+
+    const val CALENDAR_VIEW = "달력 보기"
+
+    /** Day panel heading: "4일째 · 7월 6일 (월)". */
+    fun panelHeading(novena: Novena, day: Int): String = "${dayName(day)} · ${shortDate(novena.plannedDate(day))}"
+
+    fun spokenPanelHeading(novena: Novena, day: Int): String = "${dayName(day)}, ${spokenDate(novena.plannedDate(day))}"
+
+    /** "청원 · 환희의 신비", or null for a 9-day novena without a cycle. */
+    fun panelDetail(novena: Novena, day: Int): String? =
+        listOfNotNull(novena.phase(day)?.let(::phaseName), novena.mystery(day)?.displayName).joinToString(" · ").ifEmpty { null }
+
+    const val TODAY_PANEL = "오늘 바칠 날이에요."
+
+    fun prayedOnLine(date: LocalDate): String = "${shortDate(date)}에 바쳤어요."
+
+    fun madeUpOnLine(date: LocalDate): String = "${shortDate(date)}에 보충했어요."
+
+    const val IMPORTED_LINE = "다른 곳에서 바친 날로 가져왔어요."
+
+    fun upcomingLine(date: LocalDate): String = "${shortDate(date)}에 바칠 날이에요."
+
+    const val PRAYED_TODAY = "오늘 바쳤어요"
+    const val PRAYED_THAT_DAY = "그날 바쳤어요"
+    const val PRAYED_THAT_DAY_HINT = "그날 바친 기도를 이제 표시해요."
+    const val MADE_UP_TODAY = "오늘 보충했어요"
+    const val MADE_UP_TODAY_HINT = "오늘 따로 바쳤다면 '보충'으로 남겨요."
+    const val CLEAR_RECORD = "기록 지우기"
+
+    const val HISTORY_SECTION = "일정 기록"
+
+    /** "7월 17일 (금)에 12일째부터 이어 갔어요. 마치는 날이 8월 25일에서 8월 28일로 바뀌었어요." */
+    fun historyLine(on: LocalDate, fromDay: Int, oldEnd: LocalDate, newEnd: LocalDate): String =
+        "${shortDate(on)}에 ${dayName(fromDay)}부터 이어 갔어요. 마치는 날이 ${monthDay(oldEnd)}에서 ${monthDay(newEnd)}로 바뀌었어요."
+
+    fun spokenHistoryLine(on: LocalDate, fromDay: Int, oldEnd: LocalDate, newEnd: LocalDate): String =
+        "${spokenDate(on)}에 ${dayName(fromDay)}부터 이어 갔어요. 마치는 날이 ${monthDay(oldEnd)}에서 ${monthDay(newEnd)}로 바뀌었어요."
+
+    const val INTENTION_HEADING = "지향 메모"
+    const val EDIT_MEMO = "메모 고치기"
+    const val WRITE_MEMO = "메모 쓰기"
+    const val NO_MEMO = "지향을 적어 두면 이 기기에만 저장돼요."
+
+    const val ARCHIVE = "보관하기"
+    const val ARCHIVE_CONFIRM = "보관하면 진행 중인 기도에서 빠지고, 기록은 그대로 남아요. 보관한 기도는 다시 꺼낼 수 없어요."
+    const val DELETE = "삭제하기"
+    const val DELETE_CONFIRM = "이 기도와 기록을 모두 지울까요? 되돌릴 수 없어요."
+    const val CANCEL = "취소"
+
+    // ---- calendar ----
+
+    /** Sunday first (provisional P12). */
+    val WEEKDAYS: List<String> = listOf("일", "월", "화", "수", "목", "금", "토")
+
+    fun monthTitle(year: Int, month: Int): String = "${year}년 ${month}월"
+
+    /** Agenda row: "7월 3일 (금) · 1일째 · 환희의 신비". */
+    fun agendaText(novena: Novena, day: Int): String = "${shortDate(novena.plannedDate(day))} · ${dayLine(novena, day)}"
+
+    fun spokenAgendaText(novena: Novena, day: Int): String = "${spokenDate(novena.plannedDate(day))}, ${spokenDayLine(novena, day)}"
+
+    /** Calendar cell: "8월 3일 월요일, 12일째, 청원, 고통의 신비, 미완료". */
+    fun spokenCalendarDay(novena: Novena, day: Int, status: NovenaDayStatus): String =
+        "${spokenAgendaText(novena, day)}, ${statusWord(status)}"
+
     // ---- memo ----
 
     const val INTENTION_TITLE = "지향 메모"

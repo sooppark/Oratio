@@ -3,6 +3,7 @@ package io.github.sooppark.oratio.feature.novena
 import io.github.sooppark.oratio.core.data.novena.MysteryCycle
 import io.github.sooppark.oratio.core.data.novena.NovenaDraft
 import io.github.sooppark.oratio.core.data.novena.NovenaKind
+import io.github.sooppark.oratio.core.data.novena.RecordKind
 import io.github.sooppark.oratio.core.data.time.TodayProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -122,4 +123,59 @@ class NovenaViewModelsTest {
         runCurrent()
         assertEquals(FakeNovenaRepository.Call.Keep(id, day("2026-07-18")), repository.calls.last())
     }
+
+    @Test
+    fun detailMarksTheShownPrayerDayAt0259() = runTest {
+        val repository = FakeNovenaRepository()
+        val id = repository.add(novena(onDay = 1..26)).id
+        // 2026-07-30 02:59: the prayer day is still 07-29, day 27 (청원's last day).
+        val detail = NovenaDetailViewModel(today("2026-07-30T02:59:00"), repository, id, scope = backgroundScope)
+        collect(detail.content)
+        val shown = assertNotNull(detail.content.value as? NovenaDetailContent.Shown).state
+        assertEquals(27, shown.today.day)
+        assertEquals("27일째 · 청원", shown.today.title)
+
+        advance(1.minutes) // the clock passes 03:00 before the tap lands
+        detail.setDone(27, done = true, prayerDay = shown.prayerDay)
+        runCurrent()
+        assertEquals(FakeNovenaRepository.Call.Mark(id, 27, day("2026-07-29"), RecordKind.ON_DAY), repository.calls.last())
+        assertEquals(day("2026-07-29"), repository.stored.value.single().records.getValue(27).prayedOn)
+        // The screen has turned to day 28 (감사), not ticked.
+        val turned = assertNotNull(detail.content.value as? NovenaDetailContent.Shown).state.today
+        assertEquals(28, turned.day)
+        assertEquals("28일째 · 감사", turned.title)
+        assertEquals(false, turned.done)
+    }
+
+    @Test
+    fun detailActionsReachTheRepository() = runTest {
+        val repository = FakeNovenaRepository()
+        val id = repository.add(novena(onDay = 1..11)).id
+        val detail = NovenaDetailViewModel(today("2026-07-17T20:00:00"), repository, id, scope = backgroundScope)
+        collect(detail.content)
+        val p = day("2026-07-17")
+
+        detail.mark(12, RecordKind.MAKEUP, p)
+        detail.keepMissed(p)
+        detail.clear(12)
+        detail.continueMissed(p)
+        detail.archive()
+        runCurrent()
+        assertEquals(
+            listOf(
+                FakeNovenaRepository.Call.Mark(id, 12, p, RecordKind.MAKEUP),
+                FakeNovenaRepository.Call.Keep(id, p),
+                FakeNovenaRepository.Call.Clear(id, 12),
+                FakeNovenaRepository.Call.Continue(id, p),
+                FakeNovenaRepository.Call.Archive(id),
+            ),
+            repository.calls,
+        )
+        assertTrue(repository.stored.value.single().archived)
+
+        detail.delete()
+        runCurrent()
+        assertEquals(NovenaDetailContent.Gone, detail.content.value)
+    }
 }
+

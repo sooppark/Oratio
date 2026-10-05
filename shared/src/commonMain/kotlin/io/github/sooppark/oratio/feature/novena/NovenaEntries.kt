@@ -4,14 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import io.github.sooppark.oratio.app.AppGraph
-import io.github.sooppark.oratio.app.ScrollingScreen
 import io.github.sooppark.oratio.app.navigation.NovenaDetailKey
 import io.github.sooppark.oratio.app.navigation.NovenaFormKey
 import io.github.sooppark.oratio.app.navigation.NovenaIntentionKey
 import io.github.sooppark.oratio.app.navigation.NovenaKey
+import io.github.sooppark.oratio.app.navigation.RosaryKey
 import io.github.sooppark.oratio.app.navigation.TabNavigator
 import io.github.sooppark.oratio.app.navigation.TopLevelTab
-import io.github.sooppark.oratio.core.designsystem.component.EmptyState
 import io.github.sooppark.oratio.feature.pray.PrayFeatureCard
 
 /** F3 54일·9일기도's destinations, registered by the app shell. All live on the 기도 tab. */
@@ -39,7 +38,20 @@ internal fun EntryProviderScope<NavKey>.novenaEntries(graph: AppGraph, navigator
             },
         )
     }
-    entry<NovenaDetailKey> { NovenaComingSoon(onBack = { navigator.back() }) }
+    entry<NovenaDetailKey> { key ->
+        NovenaDetailRoute(
+            graph = graph,
+            novenaId = key.novenaId,
+            onBack = { navigator.back() },
+            // A rosary opened from a day does not mark that day (design-review D-5); the screen says so.
+            onOpenRosary = { mystery -> navigator.push(RosaryKey(mystery)) },
+            onEditIntention = { navigator.push(NovenaIntentionKey(key.novenaId)) },
+            onGone = {
+                // Deleted (or never existed): leave, but only if this screen is the one on top of the 기도 tab.
+                if (navigator.selectedTab == TopLevelTab.PRAY && navigator.stack(TopLevelTab.PRAY).lastOrNull() == key) navigator.back()
+            },
+        )
+    }
     entry<NovenaIntentionKey> { key ->
         NovenaIntentionRoute(graph, key.novenaId, onBack = { navigator.back() }, onDone = { navigator.back() })
     }
@@ -54,15 +66,4 @@ internal fun NovenaHomeCard(onOpen: () -> Unit) {
         actionLabel = "54일·9일기도 보기",
         onAction = onOpen,
     )
-}
-
-/** Until F3 lands. */
-@Composable
-private fun NovenaComingSoon(onBack: () -> Unit) {
-    ScrollingScreen(title = "54일·9일기도", onBack = onBack) {
-        EmptyState(
-            title = "54일·9일기도를 준비하고 있어요",
-            message = "시작한 날부터 하루하루를 세고, 빠진 날도 편하게 이어 갈 수 있게 만들고 있어요.",
-        )
-    }
 }
