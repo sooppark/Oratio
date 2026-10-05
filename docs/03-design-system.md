@@ -436,6 +436,7 @@
 | 아이콘 | composeResources/drawable 에 Material Symbols 11종 — `OratioIcon` 7종 + 54일·9일기도 상태 전용 4종(`NovenaMark`, ICONS.md §5). Apache-2.0, 원문 동봉 — `core/designsystem/ICONS.md` |
 | 컴포넌트 | `component` 패키지 — §6 각 표의 **구현** 줄과 §6-16 |
 | 테스트 | `commonTest`(Android host + iOS 시뮬레이터): 대비 4.5:1(§2-5), U+2060 유틸(§4-4), 헤더 낭독 문장. `iosTest`(iOS 시뮬레이터, `runComposeUiTest`): 컴포넌트 시맨틱스 — 역할·상태 설명·heading·병합 라벨·✓/−/+ 미낭독·48dp — 와 카탈로그의 기호 미낭독. Compose UI 테스트는 Android에서 기기 테스트가 필요해 host 테스트(`withHostTest`)에는 넣지 않는다. 모두 `./gradlew :core:designsystem:allTests` |
+| Preview | `OratioPreview(accent, darkTheme, highContrast) { … }` — 모든 `@Preview`의 틀(테마 + 종이 배경, 애니메이션 없음). `@Preview`는 commonMain의 `androidx.compose.ui.tooling.preview.Preview`(`org.jetbrains.compose.ui:ui-tooling-preview`, 이 모듈이 `api`로 노출). 렌더링용 `ui-tooling`은 `androidRuntimeClasspath`에만 있어 앱에 들어가지 않는다. 규칙은 §9 |
 | 카탈로그 | 전례색 5종 전환(라벨 포함), 라이트/다크, 기도문 배율 0.9–2.0, 타이포 견본, 줄바꿈 보정 전/후 비교, **'컴포넌트' 섹션**(§6 구현 컴포넌트 전부를 현재 테마로 — 체크·토글·칩·탭·버튼이 실제로 동작). 샘플 문장은 직접 쓴 자리표시 텍스트만(CBCK 본문 금지). 검증용 하네스이며 제품 화면이 아니다 |
 
 **구현 현황** — `core:designsystem` commonMain(패키지 `io.github.sooppark.oratio.core.designsystem`, 컴포넌트는 하위 패키지 `component`)의 공개 API. 이름은 코드가 정답이고, 이 표는 찾아보기용이다.
@@ -454,6 +455,7 @@
 | `OratioText(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified, maxLines: Int = Int.MAX_VALUE, overflow: TextOverflow = TextOverflow.Clip, keepKoreanWords: Boolean = true)` | `BasicText` 래퍼 — 표시 문자열에 `KoreanLineBreak.insertWordJoiners`를 적용하고, semantics(그리고 허락된 복사)에는 원문을 둔다. 모든 한국어 표시 텍스트의 기본 진입점(§4-4 적용 범위) |
 | `DesignCatalog(initialAccent: OratioAccent, modifier)` | 검증용 카탈로그. 자기 `OratioTheme`과 상태를 갖고, 배경을 칠하고 `safeDrawingPadding`을 직접 적용한다. 칩·토글은 `OratioChip`·`OratioToggle`을 쓰고, '컴포넌트' 섹션이 있다 |
 | `component.*` (P0) | `LiturgicalDayHeader` · `LiturgicalDayEmphasis` · `liturgicalDayHeaderSpokenLabel` · `TodayChecklistItem` · `OratioBottomBar` · `OratioBottomBarItem` · `OratioTopBar` · `OratioButton` · `OratioButtonVariant` · `OratioToggle` · `OratioChip` · `OratioCard` · `OratioSectionHeader` · `EmptyState` · `OratioIcon` · `OratioIconImage` · `readIconLicense`, F2 `BeadCounter` · `BeadStripItem` · `BeadShape` · `BeadMark`, F3 `NovenaProgress` · `NovenaCellSection` · `NovenaCell` · `NovenaCellAction` · `NovenaMark` · `NovenaLegend` · `NovenaMarkBadge` · `novenaGridColumns` · `MonthCalendar` · `CalendarMonthModel` · `CalendarDay` · `CalendarAgendaRow` · `monthGridFits` — 시그니처는 §6 각 표의 **구현** 줄과 §6-16 |
+| `OratioPreview(accent: OratioAccent = Green, darkTheme = false, highContrast = false, content)` | `@Preview`용 틀 — `OratioTheme(reduceMotion = true)` + paper 배경(§9) |
 | `FontLicense` / `suspend fun readFontLicenses()` | 번들 폰트 OFL 원문(`composeResources/files/licenses/`)을 읽는다(오픈소스 라이선스 화면용) |
 
 폰트(상세: `core/designsystem/FONTS.md`)
@@ -461,3 +463,37 @@
 - Pretendard v1.3.9 Regular·Medium·SemiBold — **원본 그대로**(RFN "Pretendard"라 서브셋하면 이름을 바꿔야 하므로 수정하지 않음). 굵기당 약 1.57 MB.
 - 번들 합계 12,774,232 B(APK 안 압축 9,033,775 B). debug APK 9,486,121 B → 18,591,992 B, iOS debug .app 약 41 MB → 54,272 KB(`du -sk`).
 - 없는 글리프: Noto Serif KR에 U+2060·℟(U+211F)·℣(U+2123) 없음, ✠(U+2720)는 두 서체 모두 없음 → 대체 폰트로 표시. U+2060 대체로 인한 자간·행간 차이는 Android(API 33)·iOS 시뮬레이터(18.5) 배율 100%·200%에서 보이지 않았다.
+
+## 9. 화면·컴포넌트 작성 규칙 (2026-10-05)
+> 저장소 루트의 `CLAUDE.md` "Compose UI 규칙"과 같은 내용이다. 둘 중 하나를 고치면 다른 쪽도 고친다.
+
+### 9-1. 컴포넌트는 어디에 두나
+| 종류 | 위치 | 예 |
+|---|---|---|
+| 두 곳 이상에서 쓰거나 특정 기능을 모르는 UI(카드·버튼·화면 틀·입력·진행 표시·빈 상태) | `core/designsystem/.../component/` + 카탈로그 예시(`CatalogComponents.kt`) + §6 명세 | `OratioCard`, `BeadCounter`, `NovenaProgress` |
+| 한 기능의 화면과, 그 기능의 도메인 타입을 받는 조각 | `shared/.../feature/<기능>/` | `TodayScreen`, `MissedDaysCard(novena)` |
+| ViewModel·AppGraph·내비게이션 연결 | `shared/.../feature/<기능>/`의 `XxxRoute` | `TodayRoute` |
+
+- 기능 패키지에 만든 조각을 다른 기능이 쓰게 되면 그때 디자인 시스템으로 옮긴다. 기능의 도메인 타입 대신 표시용 값(문자열·상태 enum)을 받게 바꾼다.
+- 디자인 시스템 컴포넌트는 `shared`·`core:liturgy`·`core:data`를 모른다(docs/04 §2-3).
+
+### 9-2. Preview
+- 모든 화면(`XxxScreen`)과 컴포넌트는 같은 파일 아래쪽에 `private` Preview를 둔다.
+  ```kotlin
+  @Preview
+  @Composable
+  private fun TodayScreenPreview() = OratioPreview {
+      TodayScreen(previewState(LocalDate(2026, 10, 3)), previewActions)
+  }
+  ```
+- 주요 상태를 하나씩 보여 준다(빈 상태·내용 있음·완료, 라이트·다크(`OratioPreview(darkTheme = true)`), 필요하면 고대비·큰 글자(`@Preview(fontScale = 2f)`)).
+- 화면 상태는 순수 함수가 있으면 그것으로 만든다(예: `buildTodayUiState` + 고정 날짜 — 실제 전례력 엔진 결과). 가짜 값은 직접 쓴 자리표시 문장만(CBCK 본문 금지).
+- ViewModel·저장소·네트워크·`AppGraph`를 부르지 않는다. 콜백은 빈 람다.
+- 렌더링: Android Studio(Android 대상). iOS 화면은 시뮬레이터와 `iosTest`의 `runComposeUiTest`로 확인한다.
+
+### 9-3. 적용 현황
+- 이 규칙은 2026-10-05에 정했다. 예시로 `OratioButton`과 `TodayScreen`(라이트·대축일 다크)에 Preview가 있다.
+- 기존 코드에 남은 일(`tasks/todo.md` "현재 상태"):
+  - `shared`의 `app/ScrollingScreen`(모든 화면의 틀)과 `feature/pray/PrayFeatureCard`(F2·F3 카드)를 디자인 시스템으로 옮긴다.
+  - 나머지 화면·컴포넌트에 Preview를 더한다.
+

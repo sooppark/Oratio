@@ -64,6 +64,7 @@ Oratio/
 ├─ docs/
 └─ gradle/libs.versions.toml
 ```
+- Compose UI: 공통 컴포넌트는 `core:designsystem`, `shared/feature/`에는 기능 화면(`XxxRoute` + 상태만 받는 `XxxScreen`)과 기능 전용 조각만. 화면·컴포넌트마다 `@Preview`(`OratioPreview`) — [03-design-system.md](03-design-system.md) §9, 저장소 `CLAUDE.md`.
 - Xcode 프로젝트 파일(pbxproj)은 손으로 만들지 않는다 → JetBrains KMP 위저드 산출물(Android + iOS, UI 공유)을 기반으로 한다.
 
 ### 2-3. 의존 방향
