@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -60,11 +62,17 @@ data class BeadStripItem(val shape: BeadShape, val mark: BeadMark)
  * - The content scrolls only when it does not fit (very large fonts). Otherwise scrolling is off,
  *   so a tap that slides a little still counts instead of being taken as a scroll.
  *
- * Accessibility: one node with the Button role, label [advanceLabel] ("다음 알"),
- * [stateDescription] (the position and prayers, or an announcement) and a polite live region, so
- * every change is announced (iOS: "다음 알, {state}"). Its action is read as [advanceActionLabel].
- * The visible texts and the strip are not read separately.
+ * Accessibility: one node with the Button role, label [advanceLabel] ("다음 알") and
+ * [stateDescription] (the position and prayers, or an announcement). Every change of
+ * [stateDescription] is announced: by default the node is a polite live region (iOS: "다음 알,
+ * {state}"); with [announce], that function speaks it instead. Its action is read as
+ * [advanceActionLabel]. The visible texts and the strip are not read separately.
  *
+ * @param announce speaks each new [stateDescription] (not the first one, which is read when the
+ *   counter is focused). For a screen reader that does not read every change of a live region:
+ *   TalkBack reads repeated changes of the same node at most every so often, so on Android a live
+ *   region was read only every other bead (docs/09 §5-1). When set, the node is not a live region,
+ *   so the change is not read twice.
  * @param contentPadding padding inside the scrolling content (the praying screen passes the
  *   navigation-bar inset so the tap area reaches the screen edge but the text stays above it).
  */
@@ -82,12 +90,20 @@ fun BeadCounter(
     advanceLabel: String = "다음 알",
     advanceActionLabel: String = "다음 알로 넘기기",
     hint: String? = null,
+    announce: ((String) -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     val theme = OratioTheme
     val colors = theme.colors
     val typography = theme.typography
     val scroll = rememberScrollState()
+    val announced = remember { AnnouncedState(stateDescription) }
+    SideEffect {
+        if (stateDescription != announced.value) {
+            announced.value = stateDescription
+            announce?.invoke(stateDescription)
+        }
+    }
     Column(
         modifier = modifier
             .background(colors.paper)
@@ -96,7 +112,7 @@ fun BeadCounter(
                 role = Role.Button
                 contentDescription = advanceLabel
                 this.stateDescription = stateDescription
-                liveRegion = LiveRegionMode.Polite
+                if (announce == null) liveRegion = LiveRegionMode.Polite
                 onClick(label = advanceActionLabel) {
                     onAdvance()
                     true
@@ -120,6 +136,9 @@ fun BeadCounter(
         }
     }
 }
+
+/** The last [BeadCounter] state that was announced (or shown first). */
+private class AnnouncedState(var value: String)
 
 /** The current section's beads in a row. Decorative: the counter's state description says the same. */
 @Composable

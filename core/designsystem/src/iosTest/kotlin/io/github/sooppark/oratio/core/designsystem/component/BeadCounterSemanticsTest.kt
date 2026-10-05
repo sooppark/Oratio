@@ -35,7 +35,11 @@ import kotlin.test.assertEquals
 class BeadCounterSemanticsTest {
 
     /** A counter in one decade; each advance moves one bead (and reports it through [onAdvanced]). */
-    private fun androidx.compose.ui.test.ComposeUiTest.showCounter(startBead: Int = 4, onAdvanced: (Int) -> Unit = {}) {
+    private fun androidx.compose.ui.test.ComposeUiTest.showCounter(
+        startBead: Int = 4,
+        announce: ((String) -> Unit)? = null,
+        onAdvanced: (Int) -> Unit = {},
+    ) {
         setContent {
             var bead by remember { mutableStateOf(startBead) }
             BeadCounter(
@@ -51,6 +55,7 @@ class BeadCounterSemanticsTest {
                     onAdvanced(bead)
                 },
                 hint = "기도를 바친 뒤 화면 어디든 누르면 다음 알로 넘어가요",
+                announce = announce,
                 // Tall enough that the content fits: scrolling is then off.
                 modifier = Modifier.fillMaxWidth().height(640.dp),
             )
@@ -74,6 +79,23 @@ class BeadCounterSemanticsTest {
     fun tapAreaIsAPoliteLiveRegion() = runComposeUiTest {
         showCounter()
         onNode(hasClickAction()).assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+    }
+
+    @Test
+    fun withAnAnnouncerEachNewStateIsSpokenOnceInsteadOfALiveRegion() = runComposeUiTest {
+        // Android: TalkBack skips repeated live-region changes of one node, so the screen announces itself.
+        val spoken = mutableListOf<String>()
+        showCounter(announce = { spoken += it })
+        val counter = onNode(hasClickAction())
+        counter.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        // The first state is read on focus, not announced.
+        assertEquals(emptyList(), spoken)
+
+        counter.performClick()
+        counter.performClick()
+        waitForIdle()
+        assertEquals(listOf("2단 5번째 알, 성모송", "2단 6번째 알, 성모송"), spoken)
+        counter.assert(withState("2단 6번째 알, 성모송"))
     }
 
     @Test
