@@ -91,8 +91,11 @@ core:designsystem  core:liturgy     core:data
 class AppGraph internal constructor(            // shared/app — 멤버는 internal(호스트·iOS 헤더에는 불투명 타입)
     internal val settings: SettingsRepository,
     internal val prayerRecords: PrayerRecordRepository,
+    internal val rosary: RosaryRepository,        // F2 — 묵주 진행(별도 DataStore 파일, §9-1)
+    internal val haptics: Haptics,                // F2 — shared platform/(§5-4)
     internal val today: TodayProvider,
     internal val officialLinks: OfficialLinkLauncher,
+    internal val novenas: NovenaRepository,       // F3 — Room v2(§6-2)
     internal val config: AppConfig,               // isDebugBuild
     internal val debug: DebugControls?,           // 릴리스 빌드에서는 null
 )
@@ -101,6 +104,7 @@ internal val iosAppGraph: AppGraph by lazy { … }  // iosMain — 디버그 = P
 ```
 - **Koin 대신 직접 작성**: 의존성이 6개 남짓이라 라이브러리가 줄이는 코드보다 늘리는 의존이 크다. 연결 오류가 컴파일 오류로 잡히고, 리플렉션·시작 비용이 없으며, §3 최소 의존 원칙에 맞는다. F4 즈음이나 의존성이 15개를 넘으면 Koin 4.2.2를 다시 검토한다.
 - 그래프는 프로세스당 하나다(DataStore는 파일당 인스턴스 하나만 허용). Android는 Application이, iOS는 lazy 싱글턴이 갖는다.
+  저장소는 `createDataComponents`가 한 번 만든다: Room `oratio.db`(v2, 기도 기록 + 54일·9일기도) 하나와 DataStore 파일 둘(설정 `oratio_settings.preferences_pb`, 묵주 진행 `oratio_rosary.preferences_pb`).
 - `DebugControls`(디버그 빌드 전용): 오프셋 시계와 프리셋("오늘 02:59:30", "2026-04-05 02:59:30", "2026-05-24 23:59:30"). iOS 시뮬레이터는 기기 시계를 바꿀 수 없어서 앱의 "지금"을 옮겨 날짜 전환을 확인한다. 메모리에만 있어 앱을 다시 켜면 실제 시각으로 돌아온다. 화면에서는 나 › 개발자에서 고른다.
 
 ### 2-5. 앱 쉘과 내비게이션 (shared `app/`, Navigation 3)

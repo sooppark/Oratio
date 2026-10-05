@@ -245,9 +245,9 @@
 > 공통: 터치 영역 48dp 이상 · 상태는 색 + 아이콘/텍스트로 표시 · 스크린 리더 라벨 필수 · 한국어 텍스트는 `OratioText`로 표시(§4-4) · 샘플 문장은 자체 작성.
 > 보이는 기호(✓·−·+·색 견본)는 장식이다 — 스크린 리더에는 라벨·상태 설명만 간다(골격 카탈로그에서 기호까지 읽히던 문제, [06-skeleton-verification.md](06-skeleton-verification.md) §6-7).
 >
-> **구현 현황(P0)**: 6-1·6-4·6-7·6-8·6-9·6-11·6-12·6-14와 6-16을 `core:designsystem`의 `io.github.sooppark.oratio.core.designsystem.component` 패키지에 구현했다.
+> **구현 현황(P0)**: 6-1·6-4·6-5(F2)·6-6(F3, 달력 `MonthCalendar` 포함)·6-7·6-8·6-9·6-11·6-12·6-14와 6-16을 `core:designsystem`의 `io.github.sooppark.oratio.core.designsystem.component` 패키지에 구현했다.
 > 각 표의 **구현** 줄이 실제 시그니처와 명세와 달라진 점이다(이름은 코드가 정답). 테마 없이도(`OratioTheme` 밖, 시스템 글꼴) 기본값으로 그려진다.
-> 나머지(6-2 PrayerText · 6-3 PrayerListItem · 6-5 BeadCounter · 6-6 NovenaProgress · 6-10 FontScaleSlider · 6-13 ShareCard · 6-15 Sheet)는 명세만 있다.
+> 나머지(6-2 PrayerText · 6-3 PrayerListItem · 6-10 FontScaleSlider · 6-13 ShareCard · 6-15 Sheet)는 명세만 있다.
 
 ### 6-1. LiturgicalDayHeader
 | 항목 | 내용 |
@@ -433,7 +433,7 @@
 | 제공 값 | 색(neutrals + accent 세트), 타이포(§4-2), spacing, shape, prayerScale |
 | 의존 | Compose runtime/foundation/ui/resources만. Material3 없음 (테스트: kotlin-test, iOS 테스트만 compose ui-test) |
 | 폰트 | composeResources/font 에 Noto Serif KR 2종, Pretendard 3종 |
-| 아이콘 | composeResources/drawable 에 Material Symbols 7종(Apache-2.0, 원문 동봉 — `core/designsystem/ICONS.md`) |
+| 아이콘 | composeResources/drawable 에 Material Symbols 11종 — `OratioIcon` 7종 + 54일·9일기도 상태 전용 4종(`NovenaMark`, ICONS.md §5). Apache-2.0, 원문 동봉 — `core/designsystem/ICONS.md` |
 | 컴포넌트 | `component` 패키지 — §6 각 표의 **구현** 줄과 §6-16 |
 | 테스트 | `commonTest`(Android host + iOS 시뮬레이터): 대비 4.5:1(§2-5), U+2060 유틸(§4-4), 헤더 낭독 문장. `iosTest`(iOS 시뮬레이터, `runComposeUiTest`): 컴포넌트 시맨틱스 — 역할·상태 설명·heading·병합 라벨·✓/−/+ 미낭독·48dp — 와 카탈로그의 기호 미낭독. Compose UI 테스트는 Android에서 기기 테스트가 필요해 host 테스트(`withHostTest`)에는 넣지 않는다. 모두 `./gradlew :core:designsystem:allTests` |
 | 카탈로그 | 전례색 5종 전환(라벨 포함), 라이트/다크, 기도문 배율 0.9–2.0, 타이포 견본, 줄바꿈 보정 전/후 비교, **'컴포넌트' 섹션**(§6 구현 컴포넌트 전부를 현재 테마로 — 체크·토글·칩·탭·버튼이 실제로 동작). 샘플 문장은 직접 쓴 자리표시 텍스트만(CBCK 본문 금지). 검증용 하네스이며 제품 화면이 아니다 |
@@ -453,7 +453,7 @@
 | `object KoreanLineBreak { WORD_JOINER; insertWordJoiners(text); removeWordJoiners(text) }` | §4-4 U+2060 유틸 |
 | `OratioText(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified, maxLines: Int = Int.MAX_VALUE, overflow: TextOverflow = TextOverflow.Clip, keepKoreanWords: Boolean = true)` | `BasicText` 래퍼 — 표시 문자열에 `KoreanLineBreak.insertWordJoiners`를 적용하고, semantics(그리고 허락된 복사)에는 원문을 둔다. 모든 한국어 표시 텍스트의 기본 진입점(§4-4 적용 범위) |
 | `DesignCatalog(initialAccent: OratioAccent, modifier)` | 검증용 카탈로그. 자기 `OratioTheme`과 상태를 갖고, 배경을 칠하고 `safeDrawingPadding`을 직접 적용한다. 칩·토글은 `OratioChip`·`OratioToggle`을 쓰고, '컴포넌트' 섹션이 있다 |
-| `component.*` (P0) | `LiturgicalDayHeader` · `LiturgicalDayEmphasis` · `liturgicalDayHeaderSpokenLabel` · `TodayChecklistItem` · `OratioBottomBar` · `OratioBottomBarItem` · `OratioTopBar` · `OratioButton` · `OratioButtonVariant` · `OratioToggle` · `OratioChip` · `OratioCard` · `OratioSectionHeader` · `EmptyState` · `OratioIcon` · `OratioIconImage` · `readIconLicense` — 시그니처는 §6 각 표의 **구현** 줄과 §6-16 |
+| `component.*` (P0) | `LiturgicalDayHeader` · `LiturgicalDayEmphasis` · `liturgicalDayHeaderSpokenLabel` · `TodayChecklistItem` · `OratioBottomBar` · `OratioBottomBarItem` · `OratioTopBar` · `OratioButton` · `OratioButtonVariant` · `OratioToggle` · `OratioChip` · `OratioCard` · `OratioSectionHeader` · `EmptyState` · `OratioIcon` · `OratioIconImage` · `readIconLicense`, F2 `BeadCounter` · `BeadStripItem` · `BeadShape` · `BeadMark`, F3 `NovenaProgress` · `NovenaCellSection` · `NovenaCell` · `NovenaCellAction` · `NovenaMark` · `NovenaLegend` · `NovenaMarkBadge` · `novenaGridColumns` · `MonthCalendar` · `CalendarMonthModel` · `CalendarDay` · `CalendarAgendaRow` · `monthGridFits` — 시그니처는 §6 각 표의 **구현** 줄과 §6-16 |
 | `FontLicense` / `suspend fun readFontLicenses()` | 번들 폰트 OFL 원문(`composeResources/files/licenses/`)을 읽는다(오픈소스 라이선스 화면용) |
 
 폰트(상세: `core/designsystem/FONTS.md`)
