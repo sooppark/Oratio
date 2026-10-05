@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,112 +21,25 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
-// Building blocks of DesignCatalog only. Not product components (docs/03 §6 comes later).
+// Building blocks of DesignCatalog only. Product components live in the `component` package (docs/03 §6).
 // All text goes through OratioText, so Korean breaks only between words (docs/03 §4-4).
 
 @Composable
 internal fun SectionTitle(title: String) {
-    val theme = OratioTheme
-    OratioText(
-        text = title,
-        style = theme.typography.titleMedium,
-        modifier = Modifier
-            .padding(top = theme.spacing.md)
-            .semantics { heading() },
-    )
+    OratioSectionHeader(title, Modifier.padding(top = OratioTheme.spacing.md))
 }
 
 @Composable
 internal fun Caption(text: String, modifier: Modifier = Modifier) {
     val theme = OratioTheme
     OratioText(text, theme.typography.caption, modifier, color = theme.colors.inkMuted)
-}
-
-/** Accent chip: selection shown by check mark + text, never by the container colour alone (§2-3). */
-@Composable
-internal fun AccentChip(
-    label: String,
-    swatch: Color,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val theme = OratioTheme
-    val colors = theme.colors
-    Row(
-        modifier = Modifier
-            .defaultMinSize(minHeight = theme.spacing.minTouchTarget)
-            .border(1.dp, if (selected) colors.accent else colors.inkSubtle, theme.shapes.pill)
-            .background(if (selected) colors.accentContainer else colors.paperRaised, theme.shapes.pill)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = theme.spacing.md, vertical = theme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs),
-    ) {
-        Box(Modifier.size(14.dp).background(swatch, theme.shapes.pill).border(1.dp, colors.inkSubtle, theme.shapes.pill))
-        OratioText(
-            text = if (selected) "✓ $label" else label,
-            style = theme.typography.label,
-            color = if (selected) colors.onAccentContainer else colors.ink,
-        )
-    }
-}
-
-/**
- * Full-row switch: label + visible 켜짐/꺼짐 text. The state is announced once, through
- * stateDescription (CMP-10834); the visible state text is kept out of the merged node.
- */
-@Composable
-internal fun ToggleRow(
-    label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    val theme = OratioTheme
-    val colors = theme.colors
-    val state = if (checked) "켜짐" else "꺼짐"
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = theme.spacing.minTouchTarget)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-            .semantics { stateDescription = state },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OratioText(label, theme.typography.bodyLarge, Modifier.weight(1f))
-        OratioText(
-            text = state,
-            style = theme.typography.label,
-            color = colors.inkMuted,
-            modifier = Modifier
-                .padding(horizontal = theme.spacing.sm)
-                .clearAndSetSemantics {},
-        )
-        SwitchTrack(checked)
-    }
-}
-
-@Composable
-private fun SwitchTrack(checked: Boolean) {
-    val theme = OratioTheme
-    val colors = theme.colors
-    Box(
-        modifier = Modifier
-            .size(width = 52.dp, height = 32.dp)
-            .background(if (checked) colors.accent else colors.paperRaised, theme.shapes.pill)
-            .border(2.dp, if (checked) colors.accent else colors.inkSubtle, theme.shapes.pill)
-            .padding(4.dp),
-        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
-    ) {
-        Box(Modifier.size(24.dp).background(if (checked) colors.onAccent else colors.inkSubtle, theme.shapes.pill))
-    }
 }
 
 /**
@@ -182,12 +92,13 @@ private fun StepButton(symbol: String, description: String, enabled: Boolean, on
             .sizeIn(minWidth = theme.spacing.minTouchTarget, minHeight = theme.spacing.minTouchTarget)
             .border(1.dp, colors.inkSubtle, theme.shapes.small)
             .background(colors.paperRaised, theme.shapes.small)
-            // clickable first: it merges descendants, so the label below joins the button node.
+            // clickable merges descendants into the button node; the description is its only label.
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        OratioText(symbol, theme.typography.titleLarge, color = content)
+        // The symbol is visual only; the button is announced by [description] alone (docs/06 §6-7).
+        OratioText(symbol, theme.typography.titleLarge, Modifier.clearAndSetSemantics {}, color = content)
     }
 }
 
@@ -212,19 +123,6 @@ internal fun ContrastSample(text: String, content: Color, surface: Color, modifi
     ) {
         OratioText("$text ${formatRatio(contrastRatio(content, surface))}", theme.typography.label, color = content)
     }
-}
-
-@Composable
-internal fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val theme = OratioTheme
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .border(OratioElevation.CardBorder, theme.colors.line, theme.shapes.medium)
-            .background(theme.colors.paperRaised, theme.shapes.medium)
-            .padding(theme.spacing.md),
-        verticalArrangement = Arrangement.spacedBy(theme.spacing.xs),
-    ) { content() }
 }
 
 /** "#RRGGBB" of an opaque colour. */

@@ -40,6 +40,12 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
+        // Component semantics tests (runComposeUiTest) run on the iOS simulator:
+        // ./gradlew :core:designsystem:iosSimulatorArm64Test. Not in commonTest — the Android host
+        // test (withHostTest) cannot run Compose UI tests; Android would need a device test.
+        iosTest.dependencies {
+            implementation(libs.compose.ui.test)
+        }
     }
 }
 
