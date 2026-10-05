@@ -37,6 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
 import io.github.sooppark.oratio.app.ScrollingScreen
 import io.github.sooppark.oratio.app.navigation.NovenaFormMode
+import io.github.sooppark.oratio.core.data.novena.MysteryCycle
 import io.github.sooppark.oratio.core.data.novena.NovenaDraft
 import io.github.sooppark.oratio.core.data.novena.NovenaKind
 import io.github.sooppark.oratio.core.designsystem.OratioText
@@ -74,7 +75,8 @@ internal fun NovenaFormScreen(
 ) {
     val theme = OratioTheme
     var kind by rememberSaveable { mutableStateOf(NovenaKind.FIFTY_FOUR) }
-    var cycle by rememberSaveable { mutableStateOf(NovenaKind.FIFTY_FOUR.defaultCycle) }
+    // Null until the user picks a cycle: until then the kind's default is shown (NovenaFormInput.cycle).
+    var pickedCycle by rememberSaveable { mutableStateOf<MysteryCycle?>(null) }
     val dayField = rememberTextFieldState()
     val monthField = rememberTextFieldState()
     val dateField = rememberTextFieldState()
@@ -86,14 +88,11 @@ internal fun NovenaFormScreen(
         val prayerDay = context.snapshot.prayerDay
         if (mode == NovenaFormMode.IMPORT) KeepImportFieldsInStep(dayField, monthField, dateField, kind, prayerDay)
 
-        val input = NovenaFormInput(kind, cycle, dayField.text.toString(), monthField.text.toString(), dateField.text.toString())
+        val input = NovenaFormInput(kind, pickedCycle, dayField.text.toString(), monthField.text.toString(), dateField.text.toString())
         val state = novenaFormUiState(mode, input, context.snapshot, intentionField.text.toString(), context.atCap || limitReached)
 
         Section(NovenaCopy.KIND_SECTION) {
-            Choices(state.kinds, selected = kind, label = NovenaCopy::kindName) { picked ->
-                kind = picked
-                if (cycle !in picked.allowedCycles) cycle = picked.defaultCycle
-            }
+            Choices(state.kinds, selected = kind, label = NovenaCopy::kindName) { kind = it }
             OratioText(NovenaCopy.kindDescription(kind), theme.typography.bodyMedium, color = theme.colors.inkMuted)
         }
 
@@ -109,8 +108,8 @@ internal fun NovenaFormScreen(
         }
 
         Section(NovenaCopy.CYCLE_SECTION, NovenaCopy.CYCLE_IS_FIXED) {
-            Choices(state.cycles, selected = cycle, label = NovenaCopy::cycleName) { cycle = it }
-            OratioText(NovenaCopy.cycleDescription(cycle), theme.typography.bodyMedium, color = theme.colors.inkMuted)
+            Choices(state.cycles, selected = state.cycle, label = NovenaCopy::cycleName) { pickedCycle = it }
+            OratioText(NovenaCopy.cycleDescription(state.cycle), theme.typography.bodyMedium, color = theme.colors.inkMuted)
         }
 
         Section(NovenaCopy.INTENTION_SECTION, NovenaCopy.INTENTION_PRIVACY) {

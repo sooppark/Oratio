@@ -21,10 +21,14 @@ import kotlin.time.Instant
  * Import (review B1): the start date as month and day ([monthText], [dateText]) and the day number
  * of the shown prayer day ([dayText]) are two ways to say the same thing; the screen keeps them in
  * step with [startFieldsForDay] and [dayForStartFields]. The start date wins when both are filled.
+ *
+ * @property cycle the cycle the user picked, or null until they pick one: then the kind's default
+ *   applies, so switching to 9일기도 gives 신비 안내 없음 (P4). A pick the kind does not allow
+ *   gives the kind's default too, and applies again when the kind allows it.
  */
 internal data class NovenaFormInput(
     val kind: NovenaKind = NovenaKind.FIFTY_FOUR,
-    val cycle: MysteryCycle = kind.defaultCycle,
+    val cycle: MysteryCycle? = null,
     val dayText: String = "",
     val monthText: String = "",
     val dateText: String = "",
@@ -33,6 +37,7 @@ internal data class NovenaFormInput(
 /**
  * The form as shown.
  *
+ * @property cycle the cycle shown as chosen and started: the user's pick if [cycles] has it, else the kind's default.
  * @property startNote NEW: when day 1 is ("10월 5일 (월)부터 시작해요.", or yesterday before the boundary).
  * @property problem IMPORT: why the entry cannot be used yet, said kindly; null while empty or valid.
  * @property summary the dates and today's day of what would be started; null until the entry is valid.
@@ -43,6 +48,7 @@ internal data class NovenaFormUiState(
     val submitLabel: String,
     val kinds: List<NovenaKind>,
     val cycles: List<MysteryCycle>,
+    val cycle: MysteryCycle,
     val startNote: String?,
     val problem: String?,
     val summary: FormSummary?,
@@ -63,7 +69,7 @@ internal fun novenaFormUiState(
     atCap: Boolean,
 ): NovenaFormUiState {
     val prayerDay = snapshot.prayerDay
-    val cycle = input.cycle.takeIf { it in input.kind.allowedCycles } ?: input.kind.defaultCycle
+    val cycle = input.cycle?.takeIf { it in input.kind.allowedCycles } ?: input.kind.defaultCycle
     val day: ImportDay = when (mode) {
         NovenaFormMode.NEW -> ImportDay.Valid(1)
         NovenaFormMode.IMPORT -> importDay(input, prayerDay)
@@ -74,6 +80,7 @@ internal fun novenaFormUiState(
         submitLabel = if (mode == NovenaFormMode.NEW) NovenaCopy.SUBMIT_NEW else NovenaCopy.SUBMIT_IMPORT,
         kinds = NovenaKind.entries,
         cycles = input.kind.allowedCycles,
+        cycle = cycle,
         startNote = if (mode == NovenaFormMode.NEW) {
             NovenaCopy.startsToday(prayerDay, snapshot.calendarDate, boundaryLabel(snapshot.boundary))
         } else {

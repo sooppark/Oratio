@@ -119,8 +119,28 @@ class NovenaFormStateTest {
         )
         // A cycle the kind does not allow falls back to the kind's default.
         val state = novenaFormUiState(NovenaFormMode.NEW, NovenaFormInput(NovenaKind.FIFTY_FOUR, MysteryCycle.NONE), noon, "", false)
+        assertEquals(MysteryCycle.THREE_DAY, state.cycle)
         assertEquals(MysteryCycle.THREE_DAY, state.draft?.cycle)
-        assertEquals(MysteryCycle.NONE, NovenaFormInput(NovenaKind.NINE).cycle)
+    }
+
+    @Test
+    fun theCycleFollowsTheKindUntilTheUserPicksOne() {
+        fun new(input: NovenaFormInput) = novenaFormUiState(NovenaFormMode.NEW, input, noon, "", atCap = false)
+        // The form opens on 54일기도: 3일 주기 (P1).
+        assertEquals(MysteryCycle.THREE_DAY, new(NovenaFormInput(NovenaKind.FIFTY_FOUR)).cycle)
+        // Switching to 9일기도 before picking a cycle gives 9일기도's default, 신비 안내 없음 (P4):
+        // no mystery in the summary, so no rosary guidance on the detail.
+        val nine = new(NovenaFormInput(NovenaKind.NINE))
+        assertEquals(MysteryCycle.NONE, nine.cycle)
+        assertEquals(MysteryCycle.NONE, nine.draft?.cycle)
+        assertEquals("오늘은 1일째", nine.summary?.todayLine)
+        assertEquals(MysteryCycle.NONE, import(NovenaFormInput(NovenaKind.NINE, dayText = "5")).draft?.cycle)
+        // A cycle the user picked stays when the kind changes, while the kind allows it.
+        assertEquals(MysteryCycle.THREE_DAY, new(NovenaFormInput(NovenaKind.NINE, MysteryCycle.THREE_DAY)).cycle)
+        assertEquals(MysteryCycle.FOUR_DAY, new(NovenaFormInput(NovenaKind.NINE, MysteryCycle.FOUR_DAY)).draft?.cycle)
+        // 신비 안내 없음 picked for 9일기도, then 54일기도 and back: 3일 주기, then 신비 안내 없음 again.
+        assertEquals(MysteryCycle.THREE_DAY, new(NovenaFormInput(NovenaKind.FIFTY_FOUR, MysteryCycle.NONE)).cycle)
+        assertEquals(MysteryCycle.NONE, new(NovenaFormInput(NovenaKind.NINE, MysteryCycle.NONE)).cycle)
     }
 
     @Test
