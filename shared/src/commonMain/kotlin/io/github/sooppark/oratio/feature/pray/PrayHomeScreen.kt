@@ -28,7 +28,7 @@ import io.github.sooppark.oratio.feature.rosary.RosaryHomeCard
 internal fun PrayHomeRoute(navigator: TabNavigator) {
     ScrollingScreen(title = "기도") {
         // F2 묵주기도
-        RosaryHomeCard(onOpen = { navigator.push(RosaryKey) })
+        RosaryHomeCard(onOpen = { navigator.push(RosaryKey()) })
 
         // F3 54일·9일기도
         NovenaHomeCard(onOpen = { navigator.push(NovenaKey) })

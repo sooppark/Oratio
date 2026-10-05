@@ -2,6 +2,7 @@ package io.github.sooppark.oratio.app.navigation
 
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
+import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
@@ -28,9 +29,12 @@ internal data object TodayKey : AppKey
 @Serializable
 internal data object PrayKey : AppKey
 
-/** F2 묵주기도, opened from the 기도 tab. */
+/**
+ * F2 묵주기도, opened from the 기도 tab. [mystery] asks for a particular set (F3 opens the set of
+ * a novena's day); null means the rosary screen chooses (the set in progress, else today's).
+ */
 @Serializable
-internal data object RosaryKey : AppKey
+internal data class RosaryKey(val mystery: RosaryMystery? = null) : AppKey
 
 /** F3 54일·9일기도, opened from the 기도 tab. */
 @Serializable

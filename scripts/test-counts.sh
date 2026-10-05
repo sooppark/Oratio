@@ -23,8 +23,8 @@ core/liturgy:jvmTest=117
 core/liturgy:iosSimulatorArm64Test=111
 core/designsystem:testAndroidHostTest=64
 core/designsystem:iosSimulatorArm64Test=79
-core/data:jvmTest=38
-core/data:iosSimulatorArm64Test=38
+core/data:jvmTest=41
+core/data:iosSimulatorArm64Test=41
 shared:testAndroidHostTest=69
 shared:iosSimulatorArm64Test=69
 "

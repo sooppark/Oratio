@@ -3,6 +3,7 @@ package io.github.sooppark.oratio.app.navigation
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.serialization.NavBackStackSerializer
+import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.PolymorphicSerializer
 import kotlinx.serialization.descriptors.elementNames
@@ -31,7 +32,8 @@ class AppKeyTest {
         LicensesKey,
 
         // F2 묵주기도
-        RosaryKey,
+        RosaryKey(),
+        RosaryKey(RosaryMystery.SORROWFUL),
 
         // F3 54일·9일기도
         NovenaKey,
