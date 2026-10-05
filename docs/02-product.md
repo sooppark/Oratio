@@ -172,27 +172,27 @@
 ### 8-3. F2 묵주기도
 **목적**: 화면을 보지 않고도, 끊김 없이, 틀리지 않게 묵주기도를 바친다.
 
-수용 기준 (체크는 이름을 적은 단위 테스트가 증명하는 항목만. 기기에서만 확인할 수 있는 부분은 기기 검증 단계에서)
+수용 기준 (체크는 이름을 적은 단위 테스트나 기록한 기기 확인([docs/09](09-f2-verification.md))이 증명하는 항목만)
 - [x] 요일별 신비가 자동 선택된다: 월·토 환희, 화·금 고통, 수·주일 영광, 목 빛(Rosarium Virginis Mariae 38항 권장). 사용자가 다른 신비로 바꿀 수 있다.
-  — `RosaryDaysTest.defaultSetFollowsThePrayerDayNotTheCalendarDate`(토요일 01:00은 금요일 기도 → 고통의 신비), `RosaryStartViewModelTest.withoutARosaryInProgressThePrayerDaysSetIsChosenAndFollows03h`(03:00에 다시 시작하지 않아도 바뀜)·`aRequestedSetIsChosenAndTheOtherSetInProgressIsOffered`(칩으로 바꾸기)
-- [ ] 화면 어디를 탭해도 알이 하나 진행된다(화면 전체 탭 영역). 실수했을 때 한 알 되돌리기가 있다.
-  — 단위 테스트: `BeadCounterSemanticsTest`(영역 전체가 버튼 하나, 20dp 미끄러진 탭도 한 알), `RosaryPrayingViewModelTest.undoIsSavedAndPlaysItsOwnPattern`·`aDoubleTapAdvancesOnce`. 화면 위·가운데·아래 어디를 눌러도 한 알인지는 기기 확인 대기
+  — `RosaryDaysTest.defaultSetFollowsThePrayerDayNotTheCalendarDate`(토요일 01:00은 금요일 기도 → 고통의 신비), `RosaryStartViewModelTest.withoutARosaryInProgressThePrayerDaysSetIsChosenAndFollows03h`(03:00에 다시 시작하지 않아도 바뀜)·`aRequestedSetIsChosenAndTheOtherSetInProgressIsOffered`(칩으로 바꾸기). 기기: 02:59:30 프리셋 '어제의 신비' → 03:00에 재시작 없이 오늘의 신비, 칩 바꾸기(양 플랫폼, [docs/09](09-f2-verification.md) §3-2)
+- [x] 화면 어디를 탭해도 알이 하나 진행된다(화면 전체 탭 영역). 실수했을 때 한 알 되돌리기가 있다.
+  — 단위 테스트: `BeadCounterSemanticsTest`(영역 전체가 버튼 하나, 20dp 미끄러진 탭도 한 알), `RosaryPrayingViewModelTest.undoIsSavedAndPlaysItsOwnPattern`·`aDoubleTapAdvancesOnce`. 기기: 위·가운데·아래·미끄러진 탭이 각각 한 알, 10–25ms 간격 두 탭은 한 알·600ms는 두 알, 되돌리기(Android·iOS, [docs/09](09-f2-verification.md) §3-1·§3-3)
 - [ ] 햅틱: 알 하나 = light, 한 단 완료 = medium, 전체 완료 = success 패턴. 단이 바뀔 때 패턴이 달라 화면 없이 구분된다.
-  — 단위 테스트: `RosaryCounterTest`(61탭 = light 55·medium 5·success 1, medium은 16·27·38·49·60번째 탭), `AndroidVibrationPlanTest`, `RosaryPrayingViewModelTest.hapticsFollowTheStepAndTheChoice`. 실제 진동(dumpsys)과 손으로 구분되는지(실기기 iPhone)는 기기 확인 대기
+  — 단위 테스트: `RosaryCounterTest`(61탭 = light 55·medium 5·success 1, medium은 16·27·38·49·60번째 탭), `AndroidVibrationPlanTest`, `RosaryPrayingViewModelTest.hapticsFollowTheStepAndTheChoice`. 기기: Android dumpsys에서 알마다 TICK, 단 끝 HEAVY_CLICK 5번(사이마다 TICK 10번), 마침 파형, 되돌리기 DOUBLE_CLICK([docs/09](09-f2-verification.md) §3-4). 손으로 구분되는지·iOS 진동은 실기기 확인 대기
 - [ ] 진동을 쓸 수 없는 기기·설정에서도 화면 표시와 스크린 리더 안내로 현재 위치(몇 단 몇 번째 알)를 알 수 있다.
-  — 단위 테스트: 위치 표시·낭독은 진동과 무관하게 늘 켜짐(`BeadCounterSemanticsTest`, 진동 끔 `hapticsFollowTheStepAndTheChoice`), 진동기 없음·절전 안내(`RosaryStartViewModelTest.theHapticsChoiceIsSavedAndTheDeviceStateIsExplained`). 절전 모드·TalkBack 기기 확인 대기
-- [ ] 진행 상태(신비·단·알)는 탭할 때마다 로컬에 저장된다. 앱 종료·전화 수신·재부팅 후 "이어하기"로 같은 위치에서 계속한다.
-  — 단위 테스트: `RosaryPrayingViewModelTest.everyTapIsSavedInOrderEvenWhenTheScreenCloses`, `RosaryRepositoryTest.progressSurvivesReopeningTheFile`, `RosaryStartViewModelTest.resumingRedatesAnOlderRosaryBeforeOpeningThePrayer`, 기도 탭 카드의 이어서 바치기 `RosaryHomeViewModelTest`(날짜만 옮겨 더 나중 알을 지킴). 강제 종료·전화·재부팅·Android 복원은 기기 확인 대기
-- [ ] 기도 화면에 있는 동안 화면이 꺼지지 않는다. 기도 화면을 벗어나면 해제된다.
-  — 기기 확인 대기(플랫폼 창·유휴 타이머 상태). 빠르게 나갔다 다시 들어올 때의 보유 수와 화면별 해제 연결만 `KeepAwakeTest`
+  — 단위 테스트: 위치 표시·낭독은 진동과 무관하게 늘 켜짐(`BeadCounterSemanticsTest`, 진동 끔 `hapticsFollowTheStepAndTheChoice`), 진동기 없음·절전 안내(`RosaryStartViewModelTest.theHapticsChoiceIsSavedAndTheDeviceStateIsExplained`). 기기: 절전(`ignored_for_power` + 안내)·앱 진동 끔·진동기 없는 API 29에서 위치 표시 정상([docs/09](09-f2-verification.md) §3-5). TalkBack이 진행 안내를 절반만 읽는 문제(docs/09 §5-1)를 고친 뒤 체크
+- [x] 진행 상태(신비·단·알)는 탭할 때마다 로컬에 저장된다. 앱 종료·전화 수신·재부팅 후 "이어하기"로 같은 위치에서 계속한다.
+  — 단위 테스트: `RosaryPrayingViewModelTest.everyTapIsSavedInOrderEvenWhenTheScreenCloses`, `RosaryRepositoryTest.progressSurvivesReopeningTheFile`, `RosaryStartViewModelTest.resumingRedatesAnOlderRosaryBeforeOpeningThePrayer`, 기도 탭 카드의 이어서 바치기 `RosaryHomeViewModelTest`(날짜만 옮겨 더 나중 알을 지킴). 기기: Android `am kill` 뒤 최근 앱에서 같은 알로 복원(기도일도 옮김)·강제 종료·통화·재부팅, iOS 종료·재부팅([docs/09](09-f2-verification.md) §3-7)
+- [x] 기도 화면에 있는 동안 화면이 꺼지지 않는다. 기도 화면을 벗어나면 해제된다.
+  — 기기: Android `FLAG_KEEP_SCREEN_ON`·15초 타임아웃 실험(기도 중 켜짐, 나가면 꺼짐)·뒤로·홈·완료에 해제·빠른 재진입 12/12 유지, iOS `idleTimerDisabled` 로그가 동작과 일치([docs/09](09-f2-verification.md) §3-6). 보유 수와 화면별 해제 연결은 `KeepAwakeTest`. 실기기 iPhone 자동 잠금은 사람 확인
 - [x] 본문 승인 전: 기도 이름과 순서만 안내한다(예: "주님의 기도 → 성모송 10번 → 영광송"). 기도문 본문은 0자.
   — `RosaryContentTest`(본문 블록·"text" 키 없음, 제목 20자 이하, 승인 안 된 본문은 파서가 거부, 순서는 콘텐츠 JSON), `RosaryLabelsTest.orderSummaryAndItsSpokenFormHasNoArrows`
 - [ ] 순서 목록은 지도 신부 감수 후 콘텐츠 JSON으로 고정한다.
   — 순서는 이미 콘텐츠 JSON(`RosaryOrderJson.kt`)에서 읽는다(`RosaryContentTest`). 지도 신부 감수 대기: 순서와 이름은 초안(`reviewStatus: draft`, 아래 P1–P4)
 - [x] 완료하면 오늘 체크리스트에 기도일 기준으로 기록된다.
-  — `RosaryPrayingViewModelTest.theLastTapRecordsOnTheSessionsPrayerDayThenClears`(02:50 시작·03:10 완료 → 전날 기록, 기록 후 진행 삭제)·`openingOnALaterPrayerDayRedatesTheSession`. 오늘 화면은 F1 `TodayViewModel`이 같은 기록을 읽는다
+  — `RosaryPrayingViewModelTest.theLastTapRecordsOnTheSessionsPrayerDayThenClears`(02:50 시작·03:10 완료 → 전날 기록, 기록 후 진행 삭제)·`openingOnALaterPrayerDayRedatesTheSession`. 오늘 화면은 F1 `TodayViewModel`이 같은 기록을 읽는다. 기기: 02:59:3x 시작·03:00 뒤 완료 → 전날 '어제의 기도'에 완료됨(양 플랫폼, [docs/09](09-f2-verification.md) §3-8)
 - [ ] 스크린 리더에서 탭 영역이 "다음 알" 버튼으로 읽히고, 진행할 때마다 위치가 안내된다.
-  — 단위 테스트: `BeadCounterSemanticsTest`(Button 역할, 라벨 "다음 알", 상태 설명, Polite 라이브 영역, 안쪽 글 미낭독), 안내 문장 `RosaryLabelsTest`. TalkBack 로그·iOS 접근성 스냅샷·실기기 VoiceOver는 기기 확인 대기
+  — 단위 테스트: `BeadCounterSemanticsTest`(Button 역할, 라벨 "다음 알", 상태 설명, Polite 라이브 영역, 안쪽 글 미낭독), 안내 문장 `RosaryLabelsTest`. 기기: 탭 영역은 "…위치…. 다음 알. Button", iOS 스냅샷은 Button '다음 알' + 값. 그러나 TalkBack 14.2가 진행 안내를 16번 중 8번만 읽음([docs/09](09-f2-verification.md) §5-1) — 고친 뒤 다시. 실기기 VoiceOver는 사람 확인
 
 결정 (F2 구현)
 - **한 탭 = 한 알.** 알이 없는 기도(영광송·구원을 비는 기도)는 앞 알에서 바치고 누른다. 마침 기도는 '마침' 한 번. 전체 61탭(시작 5 + 단마다 11 × 5 + 마침 1)이라, 단 사이에 성모송이 아닌 탭은 언제나 한 번뿐이다.
@@ -200,7 +200,7 @@
 - **기본 신비 = 기도일의 요일**(달력 날짜가 아님). 토요일 01:00은 금요일 기도라 고통의 신비이고, 기록도 금요일에 들어간다.
 - **진행 중인 묵주기도는 하나.** 탭마다 기기에 저장한다(설정과 다른 파일 `oratio_rosary.preferences_pb`, docs/04 §9-1). 다른 신비로 새로 시작하면 바꾸기 전에 화면 안에서 한 번 묻는다.
 - **화면**: 시작·이어하기 화면(`RosaryKey`)과 기도 화면(`RosaryPrayingKey`). 기도 화면은 상단 바 → '한 알 되돌리기' 한 줄 → 나머지 전부가 '다음 알' 영역이고, 영역은 어떤 글자 크기에서도 창 높이의 60% 이상(위 띠는 40%까지, 넘치면 스크롤). 기도 화면에는 하단 탭이 없다(P15). 시작·이어서 바치기를 저장하는 사이 다른 탭으로 옮겼으면 기도 화면을 열지 않는다(`RosaryNavigationTest`). 진동 안내(진동기 없음·절전)는 시작 화면의 진동 스위치에 둔다.
-- 검증 기록: 기기 검증 단계에서 docs/09로 추가한다.
+- 검증 기록: [09-f2-verification.md](09-f2-verification.md)(Android API 33·29 에뮬레이터, iOS 18.5 시뮬레이터).
 
 기도일 규칙 (F2·F3 공통 문장)
 - 모든 기록은 사용자가 누른 화면의 기도일로 한다.
@@ -227,7 +227,7 @@
 | P8 | 주일·전례 시기 | RVM 38 요일 규칙만(주일 = 영광). 대림·성탄·사순 주일 예외 없음 |
 | P9 | 00:00–02:59의 기본 신비 | 그 기도일(전날 요일)의 신비 |
 | P10 | 기록일 | 시작·이어서 바치기·기도 화면 다시 열기 때의 기도일. 기도하다 03:00을 넘겨도 시작한 날. 시계·시간대를 되돌려 더 이른 기도일이 되어도 그 화면의 기도일로 옮긴다 |
-| P11 | Android 진동 용도 | MEDIA: API 33+에서는 시스템 '터치 진동'을 꺼도 울린다(33 미만은 시스템이 짧은 진동을 터치 피드백으로 보고 끌 수 있음 — 31–32 기기 측정 대기). 절전 모드는 그래도 막는다. 대안: TOUCH(시스템 스위치를 따름) |
+| P11 | Android 진동 용도 | MEDIA: API 33+에서는 시스템 '터치 진동'을 꺼도 울린다(API 33 에뮬레이터에서 확인, docs/09 §3-4. 33 미만은 시스템이 짧은 진동을 터치 피드백으로 보고 끌 수 있음 — 26–32 실기기 측정 대기, API 29 에뮬레이터는 진동기가 없어 못 잼). 절전 모드는 그래도 막는다. 대안: TOUCH(시스템 스위치를 따름) |
 | P12 | 진행 중인 묵주기도 | 하나. 다른 신비로 시작하면 화면 안 확인 뒤 바꿈 |
 | P13 | 두 번 탭 방지 | 마지막으로 받은 탭에서 400ms |
 | P14 | 햅틱 세기 | Android `EFFECT_TICK`·`EFFECT_HEAVY_CLICK`·세 번 커지는 파형(26–28: 20ms·60ms 원샷), iOS light·medium·success. 삼성 기기에서 TICK이 너무 약하면 LIGHT를 `EFFECT_CLICK`으로 |

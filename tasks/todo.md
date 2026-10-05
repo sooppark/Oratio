@@ -32,9 +32,8 @@
   - blocker 0. 독립 오라클이 61단계 × 신비 4개(위치·낭독·진동·되돌리기·완료·400ms·02:59/03:00·기록일)에서 일치, 변이 42건 중 32건 잡힘(1건은 동등)
   - 지적 반영: 쓰기 큐 순서(앞 쓰기가 더 느린 경우), 기도 탭 카드 이어서 바치기(`RosaryHomeViewModelTest`), 기도 탭 확인·하단 탭 숨김(`RosaryNavigationTest`, `showsTabBar`), AC7에서 지도 신부 감수를 따로 뺌(미체크), 화면 꺼짐 연결(`KeepAwakeHolders.hold`), 읽을 수 없는 파일, 더 이른 기도일로 옮기기.
     살아남았던 변이 8건을 다시 넣어 모두 잡힘(M21·M29는 뽑아낸 함수에). 결과 삭제 후 `allTests --no-build-cache` 717개 실패 0(liturgy 117·111, designsystem 64·84, data 51·51, shared 121·118)
-- [ ] 기기 검증(Android·iOS, docs/09)
-  - 함께 볼 것: '이어서 바치기'·'…로 시작하기'를 150ms 안에 두 번 탭(`adb shell input tap` 두 번) → 기도 화면 위치가 그대로인지(넘어가면 기도 화면을 연 뒤 400ms쯤 탭을 받지 않게),
-    기도 화면에서 나갔다 바로 다시 들어온 뒤 `dumpsys window | grep KEEP_SCREEN_ON`이 켜진 채인지
+- [x] 기기 검증(Android·iOS, docs/09)
+  - [docs/09](../docs/09-f2-verification.md)(API 33·29 에뮬레이터, iOS 18.5 시뮬레이터, 스크린샷 12장 `docs/assets/f2/`, 717개 실패 0): AC2·AC5·AC6 체크, 빠른 재진입 화면 꺼짐 방지 12/12 유지. 고칠 것 — TalkBack이 진행 안내를 16번 중 8번만 읽음(AC9 미충족), '이어서 바치기'·'…로 시작하기' 두 번 탭이면 첫 알이 넘어감(Android 9/9), 뒤로 직후 ~220ms 탭이 나가는 화면에 닿음
 - [ ] PR
 
 ## F3 54일·9일기도 (`feat/f3-novena`)
