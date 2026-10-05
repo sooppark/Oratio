@@ -255,6 +255,8 @@ private fun DayPanelView(panel: DayPanel, prayerDay: LocalDate, actions: NovenaD
 
 @Composable
 private fun IntentionSection(intention: String?, archived: Boolean, onEdit: () -> Unit) {
+    // An archived novena takes no memo, so the hint inviting one is not shown either.
+    if (archived && intention == null) return
     val theme = OratioTheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.xs)) {
         OratioSectionHeader(NovenaCopy.INTENTION_HEADING)
