@@ -93,6 +93,24 @@ class NovenaFormStateTest {
     }
 
     @Test
+    fun anImpossibleDayNumberTypedOverAStartDateIsExplained() {
+        // 23 filled in 7월 3일; then the day field was changed to a number no day can have.
+        listOf("60", "1", "0").forEach { text ->
+            val state = import(NovenaFormInput(dayText = text, monthText = "7", dateText = "3"))
+            assertEquals("2일째부터 54일째 사이로 적어 주세요.", state.problem, text)
+            assertNull(state.summary, text)
+            assertFalse(state.canSubmit, text)
+        }
+        // Emptied rather than changed: the start date still says 23.
+        assertEquals(23, import(NovenaFormInput(dayText = "", monthText = "7", dateText = "3")).draft?.todayDay)
+        // A start date out of range is explained first.
+        assertEquals(
+            "시작한 날은 6월 2일 (화)부터 7월 24일 (금) 사이로 적어 주세요.",
+            import(NovenaFormInput(dayText = "60", monthText = "7", dateText = "25")).problem,
+        )
+    }
+
+    @Test
     fun cyclesOfferedPerKind() {
         assertEquals(listOf(MysteryCycle.THREE_DAY, MysteryCycle.FOUR_DAY), import(NovenaFormInput(NovenaKind.FIFTY_FOUR)).cycles)
         assertEquals(

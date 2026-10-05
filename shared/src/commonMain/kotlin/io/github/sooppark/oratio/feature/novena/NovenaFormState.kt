@@ -98,32 +98,40 @@ internal sealed interface ImportDay {
 /**
  * The start fields win: a complete start date must be 1..length − 1 days before [prayerDay]
  * (the latest such date — the year is never asked). Otherwise the day number must be 2..length.
+ *
+ * A day number no day can have is explained even over a valid start date: the screen writes only
+ * valid numbers into that field, so it is what the user typed last, and the summary must not
+ * quietly say another day.
  */
 internal fun importDay(input: NovenaFormInput, prayerDay: LocalDate): ImportDay {
     val kind = input.kind
+    val typedDay = importDayNumber(input.dayText, kind)
+    val dayProblem = ImportDay.Problem(NovenaCopy.dayOutOfRange(kind))
     if (input.monthText.isNotBlank() || input.dateText.isNotBlank()) {
         if (input.monthText.isBlank() || input.dateText.isBlank()) return ImportDay.Empty
         val start = startDate(input.monthText, input.dateText, prayerDay) ?: return ImportDay.Problem(NovenaCopy.START_NOT_A_DATE)
         val day = NovenaSchedule.dayNumber(start, prayerDay)
-        return if (day in 2..kind.length) {
-            ImportDay.Valid(day)
-        } else {
-            ImportDay.Problem(
+        return when {
+            day !in 2..kind.length -> ImportDay.Problem(
                 NovenaCopy.startOutOfRange(
                     earliest = prayerDay.minus(kind.length - 1, DateTimeUnit.DAY),
                     latest = prayerDay.minus(1, DateTimeUnit.DAY),
                 ),
             )
+            input.dayText.isNotBlank() && typedDay == null -> dayProblem
+            else -> ImportDay.Valid(day)
         }
     }
     if (input.dayText.isBlank()) return ImportDay.Empty
-    val day = input.dayText.toIntOrNull()?.takeIf { it in 2..kind.length } ?: return ImportDay.Problem(NovenaCopy.dayOutOfRange(kind))
-    return ImportDay.Valid(day)
+    return typedDay?.let(ImportDay::Valid) ?: dayProblem
 }
+
+/** [text] as the day number of an import (2..length), or null. */
+private fun importDayNumber(text: String, kind: NovenaKind): Int? = text.toIntOrNull()?.takeIf { it in 2..kind.length }
 
 /** The start fields for day [dayText] of a [kind] novena on [prayerDay], or null while [dayText] is not 2..length. */
 internal fun startFieldsForDay(dayText: String, kind: NovenaKind, prayerDay: LocalDate): Pair<String, String>? {
-    val day = dayText.toIntOrNull()?.takeIf { it in 2..kind.length } ?: return null
+    val day = importDayNumber(dayText, kind) ?: return null
     val start = NovenaSchedule.startForToday(prayerDay, day)
     return start.month.number.toString() to start.day.toString()
 }
