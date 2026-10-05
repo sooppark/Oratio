@@ -5,7 +5,9 @@ import io.github.sooppark.oratio.core.data.rosary.RosaryPreferences
 import io.github.sooppark.oratio.core.data.rosary.RosaryProgress
 import io.github.sooppark.oratio.core.data.rosary.RosaryRepository
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
+import io.github.sooppark.oratio.core.data.time.PrayerDay
 import io.github.sooppark.oratio.core.data.time.TodayProvider
+import io.github.sooppark.oratio.core.data.time.TodaySnapshot
 import io.github.sooppark.oratio.platform.HapticAvailability
 import io.github.sooppark.oratio.platform.HapticPattern
 import io.github.sooppark.oratio.platform.Haptics
@@ -42,6 +44,13 @@ internal val Seoul: TimeZone = TimeZone.of("Asia/Seoul")
 @OptIn(ExperimentalCoroutinesApi::class) // TestCoroutineScheduler.currentTime
 private class SchedulerClock(private val scheduler: TestCoroutineScheduler, private val start: Instant) : Clock {
     override fun now(): Instant = start + scheduler.currentTime.milliseconds
+}
+
+/** The day as the app sees it at the Seoul local time [local], boundary 03:00. */
+internal fun snapshotAt(local: String): TodaySnapshot {
+    val dateTime = LocalDateTime.parse(local)
+    val boundary = LocalTime(3, 0)
+    return TodaySnapshot(dateTime.date, PrayerDay.of(dateTime, boundary), Seoul, boundary)
 }
 
 /** A TodayProvider on virtual time, starting at the Seoul local time [start], boundary 03:00. */

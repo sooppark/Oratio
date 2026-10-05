@@ -104,7 +104,7 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
  */
 internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey) -> NavEntry<NavKey> = entryProvider {
     entry<TodayKey> { TodayRoute(graph, onOpenMe = { navigator.select(TopLevelTab.ME) }) }
-    entry<PrayKey> { PrayHomeRoute(navigator) }
+    entry<PrayKey> { PrayHomeRoute(graph, navigator) }
     entry<TogetherKey> { TogetherPlaceholder(onOpenMe = { navigator.select(TopLevelTab.ME) }) }
     entry<MeKey> {
         MeRoute(

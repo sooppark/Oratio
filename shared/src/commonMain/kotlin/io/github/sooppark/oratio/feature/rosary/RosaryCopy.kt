@@ -7,6 +7,10 @@ package io.github.sooppark.oratio.feature.rosary
 internal object RosaryCopy {
     const val TITLE = "묵주기도"
 
+    const val HOME_DESCRIPTION = "화면 어디든 눌러 한 알씩 넘기고, 진동으로 단이 바뀐 것을 알 수 있어요."
+    const val HOME_START = "묵주기도 시작"
+    const val HOME_OPEN = "묵주기도 열기"
+
     const val RESUME_TITLE = "이어서 바칠 묵주기도"
     const val RESUME_ACTION = "이어서 바치기"
     const val PRAYED_AGAIN = "한 번 더 바치고 싶다면 아래에서 신비를 골라 시작해요."
@@ -39,8 +43,8 @@ internal object RosaryCopy {
     const val NO_SESSION_ACTION = "돌아가기"
 
     val ALL: List<String> = listOf(
-        TITLE, RESUME_TITLE, RESUME_ACTION, PRAYED_AGAIN, START_CAPTION, CONFIRM_YES, CONFIRM_NO,
-        HAPTICS_LABEL, HAPTICS_DESCRIPTION, NO_VIBRATOR, POWER_SAVING, ORDER_TITLE, ORDER_NOTE,
+        TITLE, HOME_DESCRIPTION, HOME_START, HOME_OPEN, RESUME_TITLE, RESUME_ACTION, PRAYED_AGAIN,
+        START_CAPTION, CONFIRM_YES, CONFIRM_NO, HAPTICS_LABEL, HAPTICS_DESCRIPTION, NO_VIBRATOR, POWER_SAVING, ORDER_TITLE, ORDER_NOTE,
         UNDO, PRAYERS_LABEL, NEXT_BEAD, NEXT_BEAD_ACTION, FINISH, HINT, HINT_CLOSING,
         COMPLETED_TITLE, DONE, NO_SESSION_TITLE, NO_SESSION_MESSAGE, NO_SESSION_ACTION,
     )

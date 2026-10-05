@@ -3,12 +3,8 @@ package io.github.sooppark.oratio.feature.rosary
 import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
 import io.github.sooppark.oratio.core.data.rosary.RosaryPreferences
 import io.github.sooppark.oratio.core.data.rosary.RosaryProgress
-import io.github.sooppark.oratio.core.data.time.PrayerDay
-import io.github.sooppark.oratio.core.data.time.TodaySnapshot
 import io.github.sooppark.oratio.platform.HapticAvailability
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -129,11 +125,5 @@ class RosaryLabelsTest {
             }
         } + (buildRosaryPrayingUiState(PrayingSession.Finished(RosaryMystery.GLORIOUS, day), day) as RosaryPrayingUiState.Completed)
             .let { listOf(it.mysteryLabel, it.message.text, it.message.spoken) }
-    }
-
-    private fun snapshotAt(local: String): TodaySnapshot {
-        val dateTime = LocalDateTime.parse(local)
-        val boundary = LocalTime(3, 0)
-        return TodaySnapshot(dateTime.date, PrayerDay.of(dateTime, boundary), Seoul, boundary)
     }
 }
