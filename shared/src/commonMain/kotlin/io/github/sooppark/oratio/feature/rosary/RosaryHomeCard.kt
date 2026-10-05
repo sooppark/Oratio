@@ -14,9 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
 import io.github.sooppark.oratio.app.navigation.RosaryKey
-import io.github.sooppark.oratio.app.navigation.RosaryPrayingKey
 import io.github.sooppark.oratio.app.navigation.TabNavigator
-import io.github.sooppark.oratio.app.navigation.TopLevelTab
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioIcon
@@ -61,11 +59,4 @@ private fun RosaryHomeStatus(state: RosaryHomeUiState) {
             )
         }
     }
-}
-
-/** The start screen with the praying screen on top, once the resume is written; only on the 기도 tab (as [openPraying]). */
-private fun TabNavigator.openRosaryAndPray() {
-    if (selectedTab != TopLevelTab.PRAY) return
-    push(RosaryKey())
-    push(RosaryPrayingKey)
 }

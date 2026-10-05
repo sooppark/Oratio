@@ -28,3 +28,10 @@ internal fun EntryProviderScope<NavKey>.rosaryEntries(graph: AppGraph, navigator
 internal fun TabNavigator.openPraying() {
     if (selectedTab == TopLevelTab.PRAY) push(RosaryPrayingKey)
 }
+
+/** The 기도 card's "이어서 바치기": the start screen with the praying screen on top, once the resume is written; only on the 기도 tab (as [openPraying]). */
+internal fun TabNavigator.openRosaryAndPray() {
+    if (selectedTab != TopLevelTab.PRAY) return
+    push(RosaryKey())
+    push(RosaryPrayingKey)
+}

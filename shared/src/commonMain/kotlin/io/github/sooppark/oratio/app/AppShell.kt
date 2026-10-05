@@ -58,9 +58,7 @@ import io.github.sooppark.oratio.feature.today.TodayRoute
  * Insets: the bar pads the navigation bar (home indicator on iOS), so the screens above get it
  * consumed; each screen pads the status bar itself (OratioTopBar does).
  *
- * The rosary praying screen has no tab bar: its tap area reaches the bottom edge, and a no-look tap
- * there must not switch tabs or tick the 오늘 checklist (docs/02 §8-3 임시 규칙 P15). That screen
- * pads the navigation bar itself.
+ * The rosary praying screen has no tab bar ([showsTabBar]); that screen pads the navigation bar itself.
  */
 @Composable
 internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier = Modifier) {
@@ -69,7 +67,7 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
     val entries = navigator.rememberVisibleEntries(entryProvider)
     val transition = remember(reduceMotion) { screenTransition(reduceMotion) }
     val tabItems = remember { TopLevelTab.entries.map { OratioBottomBarItem(it.label, it.icon) } }
-    val showTabBar = navigator.visibleKeys.lastOrNull() !is RosaryPrayingKey
+    val showTabBar = navigator.showsTabBar
 
     Column(modifier.fillMaxSize()) {
         NavDisplay(
@@ -93,6 +91,14 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
         }
     }
 }
+
+/**
+ * Whether the current screen has the tab bar: every screen but the rosary praying screen, whose tap
+ * area reaches the bottom edge — a no-look tap there must not switch tabs or tick the 오늘 checklist
+ * (docs/02 §8-3 임시 규칙 P15).
+ */
+internal val TabNavigator.showsTabBar: Boolean
+    get() = visibleKeys.lastOrNull() !is RosaryPrayingKey
 
 /**
  * Screen for every [io.github.sooppark.oratio.app.navigation.AppKey].
