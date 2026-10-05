@@ -34,7 +34,20 @@
     살아남았던 변이 8건을 다시 넣어 모두 잡힘(M21·M29는 뽑아낸 함수에). 결과 삭제 후 `allTests --no-build-cache` 717개 실패 0(liturgy 117·111, designsystem 64·84, data 51·51, shared 121·118)
 - [x] 기기 검증(Android·iOS, docs/09)
   - [docs/09](../docs/09-f2-verification.md)(API 33·29 에뮬레이터, iOS 18.5 시뮬레이터, 스크린샷 12장 `docs/assets/f2/`, 717개 실패 0): AC2·AC5·AC6 체크, 빠른 재진입 화면 꺼짐 방지 12/12 유지. 고칠 것 — TalkBack이 진행 안내를 16번 중 8번만 읽음(AC9 미충족), '이어서 바치기'·'…로 시작하기' 두 번 탭이면 첫 알이 넘어감(Android 9/9), 뒤로 직후 ~220ms 탭이 나가는 화면에 닿음
-- [ ] PR
+- [x] 기기 검증 지적 수정 + 다시 확인(docs/09 §8)
+  - TalkBack: Android에서 진행·완료 안내를 알림 이벤트로(`BeadCounter(announce)`, `platform/ProgressAnnouncer`, iOS는 라이브 영역 그대로) → 15초 간격 12/12·짧은 간격 8/8·되돌리기 2/2, 완료 안내도 끝까지(수정 전에는 0.43초 만에 끊겼음). AC4·AC9 체크
+  - 두 번 탭·뒤로 직후 탭: 기도 화면은 resumed일 때만 탭을 세고 앞에 온 뒤 400ms는 받지 않음 → 9/9 위치 그대로, 8/8 넘어가지 않음(iOS 회귀 없음). 결과 삭제 후 `allTests --no-build-cache` 724개 실패 0, 수정 변이 6건 모두 잡힘
+- [x] PR
+
+### 리뷰 (F2)
+- **한 일**: 묵주기도 순서 콘텐츠 JSON(이름·순서만, 본문 0자)과 61탭 상태 기계(알 light·단 끝 medium·마침 success·되돌리기 따로, 400ms 두 번 탭 방지),
+  진행 저장소(별도 DataStore 파일, 탭마다 순서대로 저장), 기도일 규칙(03:00 경계, 이어서 바치기·다시 열 때 날짜 옮김)과 완료 기록,
+  시작·이어하기 화면·기도 화면(화면 전체 '다음 알' 영역, 하단 탭 숨김)·기도 탭 카드, 햅틱(Android VibrationEffect·iOS UIFeedbackGenerator), 화면 꺼짐 방지(보유 수),
+  기기 검증 뒤 TalkBack 안내·두 번 탭·뒤로 직후 탭 수정.
+- **검증**: 724개 실패 0(liturgy 117·111, designsystem 64·85, data 51·51, shared 124·121), 독립 오라클·변이 검사(위), 기기 검증 [docs/09](../docs/09-f2-verification.md)(§8 수정 후 재확인).
+  수용 기준은 AC1·2·4·5·6·7(본문 0자)·8·9 체크, AC3(햅틱 손 구분·iOS 진동)과 AC7 둘째(지도 신부 감수)는 미체크.
+- **확인이 필요한 것**: 지도 신부의 순서·기도 이름(P1–P4)과 단마다 신비 제목(P7), 임시 규칙 P1–P17 기본값.
+  실기기 — iPhone 햅틱 구분·자동 잠금·VoiceOver, Android 33+ TICK·HEAVY_CLICK 세기(P14, docs/09 §5-4), 26–32 터치 진동 끔(S6), TalkBack(알마다 읽힘, TalkBack 자기 진동 P17), 손가락 두 번 탭.
 
 ## F3 54일·9일기도 (`feat/f3-novena`)
 - [ ] 설계(일차 계산·신비 주기·빠진 날·가져오기·저장)
