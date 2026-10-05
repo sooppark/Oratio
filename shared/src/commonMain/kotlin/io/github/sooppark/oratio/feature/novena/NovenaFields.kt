@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -18,8 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,16 +39,22 @@ private val DigitsOnly = InputTransformation {
     if (!asCharSequence().all { it.isDigit() }) revertAllChanges()
 }
 
-/** A 1–2 digit number with the numeric keyboard, at least 48dp tall. [label] is what screen readers say for it. */
+/**
+ * A 1–2 digit number with the numeric keyboard, at least 48dp tall. [label] is what screen readers say for it.
+ * The keyboard's Done key (Android) clears focus; the iOS number pad has none, so a tap beside the
+ * field does it there (ScrollingScreen).
+ */
 @Composable
 internal fun NumberField(state: TextFieldState, label: String, modifier: Modifier = Modifier) {
     val theme = OratioTheme
+    val focusManager = LocalFocusManager.current
     BasicTextField(
         state = state,
         modifier = modifier.width(72.dp).semantics { contentDescription = label },
         inputTransformation = DigitsOnly.then(InputTransformation.maxLength(2)),
         textStyle = theme.typography.bodyLarge.copy(color = theme.colors.ink, textAlign = TextAlign.Center),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+        onKeyboardAction = KeyboardActionHandler { focusManager.clearFocus() },
         lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(theme.colors.accent),
         decorator = { field -> FieldFrame { field() } },
