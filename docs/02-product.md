@@ -186,7 +186,7 @@
 ### 8-4. F3 54일·9일기도 트래커
 **목적**: 54일·9일기도를 날짜·알림 오류 없이 끝까지 바치도록 돕는다.
 
-수용 기준 (근거는 단위 테스트 이름. 화면·낭독·한글 입력은 기기 단계에서 확인한다 — 기록은 docs/10 예정)
+수용 기준 (근거는 단위 테스트 이름. 화면·낭독·한글 입력은 기기 단계에서 확인한다 — 기록은 [docs/10](10-f3-verification.md))
 - [x] 시작일 S에 대해 n일차 = S + (n−1)일. 1–27일차는 청원, 28–54일차는 감사 구간으로 표시한다. — `NovenaScheduleTest`, java.time 오라클 `NovenaScheduleOracleTest.everyStart2020To2035MatchesJavaTime`(2020–2035 모든 시작일)
 - [x] 정답 예: S = 2026-07-03 → 27일차 2026-07-29, 28일차(감사 시작) 2026-07-30, 54일차 2026-08-25. (Marigold 리뷰 "8월 25일이 54일" 사례 재현) — `NovenaScheduleTest.docs02ExampleStartingJuly3`
 - [x] 9일기도는 1–9일차로 같은 규칙을 따른다. — `nineDayNovenaFollowsTheSameRule`
@@ -198,7 +198,7 @@
   - 이어 가기: 빠진 날부터 일정을 뒤로 민다(종료일 재계산). — `NovenaRulesTest.continueRecordsAShiftToToday`·`continueAfterTickingTodayKeepsTodaysRecordOnTheNewDay`, `NovenaInvariantsTest`(시드 고정 무작위 이력 500개)
 - [x] 빠진 날 안내 문구는 죄책감을 주지 않는다('실패', '끊김' 같은 단어를 쓰지 않는다). — `NovenaCopyToneTest.noGuiltWordsInAnyState`(목록·양식·상세·날짜 패널·오늘의 모든 문구, 금지어 18개)
 - [x] 달력 보기와 54칸 보기에서 완료·보충·미완료·예정을 색 + 아이콘 + 텍스트로 구분한다(바오로딸 "미완료 기도를 꼭 표시해 주셨으면" 요청). — `NovenaMarkContrastTest`(대비·아이콘·모양), `NovenaCopyTest.dayAndStatusWords`(글자), iOS `NovenaComponentsSemanticsTest`. 가져옴·오늘도 같은 방식
-- [x] 진행 중인 기도 가져오기: 과거 시작일만 입력하면 오늘 일차가 계산되고, 이전 날들은 '가져옴'으로 표시된다. — `NovenaFormStateTest.importFromStartDate`·`startDateOutOfRangeIsExplained`, `NovenaRepositoryTest.importMarksEarlierDays`
+- [ ] 진행 중인 기도 가져오기: 과거 시작일만 입력하면 오늘 일차가 계산되고, 이전 날들은 '가져옴'으로 표시된다. — `NovenaFormStateTest.importFromStartDate`·`startDateOutOfRangeIsExplained`, `NovenaRepositoryTest.importMarksEarlierDays`. Android 기기 통과. **iOS 기기에서 막힘**: 시작한 날을 적으면 숫자 자판을 닫을 수 없고 '가져오기'가 자판 밑에 남는다(docs/10 §5-1). 고친 뒤 iOS에서 다시 확인하고 체크
 - [x] 기도일 경계는 03:00(설정 가능). 02:59 기록은 전날, 03:00 기록은 당일로 귀속된다. 자정 전후 기록 오류가 회귀 테스트로 고정된다. — `NovenaStatusTest.prayerDayBoundaryDecidesTheDay`·`movedBoundaryIsRespected`, `TodayViewModelTest.novenaCheckAt0259IsRecordedOnThePreviousPrayerDay`, `NovenaViewModelsTest.detailMarksTheShownPrayerDayAt0259`, 오라클 `prayerDayOfMatchesJavaTimeMinusBoundary`
 - [ ] 지향 메모는 기기에만 저장한다. 서버로 보내지 않고 분석 이벤트에도 넣지 않는다. — 저장은 `oratio.db`의 `novena.intention` 열뿐이고 F3에는 네트워크·분석 코드가 없다(`Intention.toString()`은 내용을 숨김). 다만 지금은 `oratio.db`가 Android 자동 백업·iOS 기기 백업에 들어가 메모도 사용자 계정의 클라우드 백업에 남는다(docs/04 §6-3). **사용자 결정(P18) 전에는 체크하지 않는다** — 결정 뒤 기기 단계에서 DB·설정 파일·백업 제외를 확인하고 체크
 - [ ] 일차별 알림은 iOS 64개 제한 안에서 롤링 예약하고, 앱을 실행할 때 다시 채운다(04 §5-1). — F5에서
@@ -236,10 +236,10 @@
 - P18 **결정 필요** 지향 메모의 기기 백업. 지금은 플랫폼 기본값대로 `oratio.db`(기록·54일 진행·지향 메모)가 Android 자동 백업과 iOS iCloud·기기 백업에 들어가, 기기를 바꿔도 이어지는 대신 메모가 사용자 계정의 백업에 남는다. (가) 백업에서 뺀다: `oratio.db` 전체를 빼거나(기록도 빠짐, 백업·복원은 P1 파일 방식) 메모만 백업하지 않는 곳에 둔다(Android `dataExtractionRules`·`fullBackupContent`, iOS `NSURLIsExcludedFromBackupKey`). (나) 지금대로 두고 위 수용 기준과 docs/04 §6-3의 '기기에만'을 '앱이 보내지 않음(기기 백업은 OS 설정을 따름)'으로 고친다. 기기 단계 전에 사용자가 정한다.
 
 기기 단계 확인 (docs/10에 기록, 단위 테스트로 대신할 수 없는 것)
-- 한글 입력(리뷰 S3): Android와 iOS 시뮬레이터의 한국어 자판으로 지향 메모에 "어머니의 건강을 위하여"를 적고, 음절 중간에서 지우고, 앱을 백그라운드에 보냈다 돌아오고, 조합 중에 500자 한도까지 적는다. 실제 iPhone에서는 사람이 다시 한다
-- 입력란 낭독: 지향 메모와 숫자 칸 셋(오늘은 □일째, 시작한 날 □월 □일)은 라벨을 `contentDescription`으로 준다(CMP-10207 대응). VoiceOver와 **TalkBack 모두** 라벨과 함께 적은 값(메모 글, 숫자)을 읽는지 확인 — Android에서는 편집 노드의 contentDescription이 입력값 대신 읽힐 수 있다
-- 오늘 탭의 진행 중인 기도 행(공용 `TodayChecklistItem`)은 둘째 줄 "12일째 · 청원 · 고통의 신비"를 '·' 그대로 넘긴다. TalkBack·VoiceOver가 '·'를 소리 내 읽는지 확인하고, 읽으면 F1과 함께 쓰는 이 컴포넌트에 낭독문 인자를 더한다
-- 54칸·달력 보기에서 날의 사용자 지정 동작(그날 바쳤어요·오늘 보충했어요·기록 지우기)을 TalkBack·VoiceOver로 실행
+- 한글 입력(리뷰 S3): Android와 iOS 시뮬레이터의 한국어 자판으로 지향 메모에 "어머니의 건강을 위하여"를 적고, 음절 중간에서 지우고, 앱을 백그라운드에 보냈다 돌아오고, 조합 중에 500자 한도까지 적는다. 실제 iPhone에서는 사람이 다시 한다 — 결과(docs/10 §3-9): iOS 시뮬레이터 통과(500자에서 조합하면 마지막 글자가 바뀜, §5-6). Android 에뮬레이터의 Gboard는 시스템 칸에서도 조합을 하지 않아 확인 못 함 → 실기기
+- 입력란 낭독: 지향 메모와 숫자 칸 셋(오늘은 □일째, 시작한 날 □월 □일)은 라벨을 `contentDescription`으로 준다(CMP-10207 대응). VoiceOver와 **TalkBack 모두** 라벨과 함께 적은 값(메모 글, 숫자)을 읽는지 확인 — Android에서는 편집 노드의 contentDescription이 입력값 대신 읽힐 수 있다 — 결과(docs/10 §3-11): TalkBack "Editing, 어머니의 건강을 위하여, Edit box, 지향 메모"·"Editing, 13, Edit box, 시작한 날짜", iOS 접근성 트리 라벨 '지향 메모'·값 = 메모 글. 실기기 VoiceOver 음성은 사람 확인
+- 오늘 탭의 진행 중인 기도 행(공용 `TodayChecklistItem`)은 둘째 줄 "12일째 · 청원 · 고통의 신비"를 '·' 그대로 넘긴다. TalkBack·VoiceOver가 '·'를 소리 내 읽는지 확인하고, 읽으면 F1과 함께 쓰는 이 컴포넌트에 낭독문 인자를 더한다 — 결과(docs/10 §3-11): 두 플랫폼 모두 '·'가 든 글을 그대로 넘김을 확인. 소리 내 읽는지는 음성을 들어야 해 실기기
+- 54칸·달력 보기에서 날의 사용자 지정 동작(그날 바쳤어요·오늘 보충했어요·기록 지우기)을 TalkBack·VoiceOver로 실행 — 결과(docs/10 §3-11): 칸이 버튼 한 노드·낭독 라벨임은 확인, 동작 실행은 제스처가 필요해 실기기
 
 ### 8-5. F4 영적 예물
 **목적**: 조직자가 영적 예물을 한 번 만들어 공유하면, 참여와 합산이 자동으로 이루어진다.
