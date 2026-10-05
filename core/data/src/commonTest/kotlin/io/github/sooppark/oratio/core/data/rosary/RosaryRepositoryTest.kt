@@ -132,6 +132,17 @@ class RosaryRepositoryTest {
     }
 
     @Test
+    fun unreadableFileMeansNoProgressAndHapticsOn() = runTest {
+        // A directory where the file should be: reading fails with an IOException (not a corrupt file).
+        fileSystem.createDirectory(path)
+        val store = openStore()
+
+        assertNull(store.repository.progress.first())
+        assertEquals(RosaryPreferences(hapticsEnabled = true), store.repository.preferences.first())
+        store.job.cancelAndJoin()
+    }
+
+    @Test
     fun hapticsChoiceSurvivesReopening() = runTest {
         val first = openStore()
         first.repository.setHapticsEnabled(false)
