@@ -109,7 +109,7 @@ internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey
     entry<DesignCatalogKey> { DesignCatalogScreen(onBack = { navigator.back() }) }
 
     // F2 묵주기도
-    rosaryEntries(navigator)
+    rosaryEntries(graph, navigator)
 
     // F3 54일·9일기도
     novenaEntries(navigator)

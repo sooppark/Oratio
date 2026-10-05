@@ -1,7 +1,14 @@
 package io.github.sooppark.oratio.feature.rosary
 
 import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
+import io.github.sooppark.oratio.core.data.rosary.RosaryPreferences
+import io.github.sooppark.oratio.core.data.rosary.RosaryProgress
+import io.github.sooppark.oratio.core.data.time.PrayerDay
+import io.github.sooppark.oratio.core.data.time.TodaySnapshot
+import io.github.sooppark.oratio.platform.HapticAvailability
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -85,6 +92,48 @@ class RosaryLabelsTest {
                 RosaryMove.entries.flatMap { move -> RosaryMystery.entries.map { announcement(move, step, it) } }
         } + orderSummaryLines(order.summary).flatMap { listOf(it.text, it.spoken) } +
             completionMessage(LocalDate(2026, 10, 6)).let { listOf(it.text, it.spoken) }
-        assertNoGuiltWords(generated)
+        assertNoGuiltWords(generated + RosaryCopy.ALL + startScreenCopy() + prayingScreenCopy())
+    }
+
+    /** Every string of the start screen across night/day, in progress or not, from another day, confirming, each device state. */
+    private fun startScreenCopy(): List<String> {
+        val inProgress = RosaryProgress(RosaryMystery.SORROWFUL, section = 2, bead = 4, prayerDay = LocalDate(2026, 10, 2))
+        return listOf(snapshotAt("2026-10-03T01:00"), snapshotAt("2026-10-04T08:00")).flatMap { snapshot ->
+            listOf(null, inProgress).flatMap { progress ->
+                HapticAvailability.entries.flatMap { availability ->
+                    listOf(true, false).flatMap { confirming ->
+                        val state = buildRosaryStartUiState(
+                            snapshot, progress, RosaryPreferences(), prayedToday = true,
+                            RosaryStartChoices(confirming = confirming, availability = availability), requested = RosaryMystery.LUMINOUS,
+                        )
+                        with(state) {
+                            listOfNotNull(
+                                resume?.position, resume?.dayNote?.text, resume?.dayNote?.spoken, prayedTitle, setTitle,
+                                setSupporting, boundaryNote, startLabel, confirmation, hapticsDescription,
+                            ) + choices.map { it.label }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Every string of the praying screen on every step, on and off its record day, and when completed. */
+    private fun prayingScreenCopy(): List<String> {
+        val day = LocalDate(2026, 10, 2)
+        return order.steps.indices.flatMap { index ->
+            listOf(day, LocalDate(2026, 10, 3)).flatMap { now ->
+                val state = buildRosaryPrayingUiState(PrayingSession.Active(RosaryMystery.GLORIOUS, index, RosaryMove.ADVANCED, day), now)
+                    as RosaryPrayingUiState.Praying
+                listOf(state.eyebrow, state.title, state.position, state.spokenState, state.advanceLabel, state.advanceActionLabel, state.hint)
+            }
+        } + (buildRosaryPrayingUiState(PrayingSession.Finished(RosaryMystery.GLORIOUS, day), day) as RosaryPrayingUiState.Completed)
+            .let { listOf(it.mysteryLabel, it.message.text, it.message.spoken) }
+    }
+
+    private fun snapshotAt(local: String): TodaySnapshot {
+        val dateTime = LocalDateTime.parse(local)
+        val boundary = LocalTime(3, 0)
+        return TodaySnapshot(dateTime.date, PrayerDay.of(dateTime, boundary), Seoul, boundary)
     }
 }
