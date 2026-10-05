@@ -62,4 +62,17 @@ class NovenaMarkContrastTest {
         // Per theme: 6 icons, 4 state-carrying outlines × 2 surfaces, 1 selection ring.
         assertAllPass(combos, 20 * (6 + 8 + 1))
     }
+
+    @Test
+    fun everyMarkHasItsOwnIconAndLook() {
+        // docs/02 §8-4: 완료·보충·가져옴·미완료·오늘·예정 never differ by colour alone — each has its own
+        // icon, and in every theme its own fill/outline (the word comes from the feature's copy).
+        assertEquals(NovenaMark.entries.size, NovenaMark.entries.map { it.icon }.toSet().size, "icons")
+        everyTheme { theme, colors ->
+            val looks = NovenaMark.entries.map { novenaMarkStyle(it, colors).let { s -> listOf(s.fill, s.outline, s.outlineWidth, s.dashed) } }
+            assertEquals(NovenaMark.entries.size, looks.toSet().size, "$theme looks")
+            emptyList()
+        }
+    }
 }
+
