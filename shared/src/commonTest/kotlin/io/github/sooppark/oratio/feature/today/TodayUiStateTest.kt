@@ -1,5 +1,6 @@
 package io.github.sooppark.oratio.feature.today
 
+import io.github.sooppark.oratio.core.data.novena.NovenaKind
 import io.github.sooppark.oratio.core.data.settings.AppSettings
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.time.PrayerDay
@@ -11,12 +12,14 @@ import io.github.sooppark.oratio.core.liturgy.LiturgicalColor
 import io.github.sooppark.oratio.core.liturgy.LiturgicalDay
 import io.github.sooppark.oratio.core.liturgy.LiturgicalSeason
 import io.github.sooppark.oratio.core.liturgy.ko.KoreanLiturgicalText
+import io.github.sooppark.oratio.feature.novena.novena
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -265,4 +268,53 @@ class TodayUiStateTest {
         assertEquals("10월 2일 (금)", koreanShortDateLabel(LocalDate(2026, 10, 2)))
         assertEquals("4월 5일 (일)", koreanShortDateLabel(LocalDate(2026, 4, 5)))
     }
+
+    // ---- 진행 중인 54일·9일기도 (F3) ----
+
+    @Test
+    fun novenaRowsFollowThePrayerDay() {
+        val novenas = listOf(novena(start = "2026-07-03", onDay = 1..26))
+        val before = buildTodayUiState(snapshot("2026-07-30T02:59:00"), AppSettings(), emptySet(), novenas = novenas)
+        assertEquals(before.checklist.prayerDay, before.novenas?.prayerDay)
+        assertEquals(
+            listOf(TodayNovenaRow(1, 27, "54일기도", "27일째 · 청원 · 영광의 신비", done = false)),
+            before.novenas?.rows,
+        )
+        val after = buildTodayUiState(snapshot("2026-07-30T03:00:00"), AppSettings(), emptySet(), novenas = novenas)
+        assertEquals(LocalDate(2026, 7, 30), after.novenas?.prayerDay)
+        // Day 27 has no record, so 28 comes with a prompt for it, above the row.
+        assertEquals(listOf(28), after.novenas?.rows?.map { it.day })
+        assertEquals("어제(27일째)는 아직 기록이 없어요", after.novenas?.prompts?.single()?.message)
+        val ticked = buildTodayUiState(snapshot("2026-07-30T12:00:00"), AppSettings(), emptySet(), novenas = listOf(novena(onDay = 1..28)))
+        assertEquals(true, ticked.novenas?.rows?.single()?.done)
+    }
+
+    @Test
+    fun noNovenaSectionWithoutActiveNovenas() {
+        val at = snapshot("2026-09-10T12:00:00")
+        assertNull(buildTodayUiState(at, AppSettings(), emptySet()).novenas)
+        val finished = novena(start = "2026-07-03", onDay = 1..54)
+        val archived = novena(start = "2026-09-01", archived = true, id = 2)
+        val upcoming = novena(start = "2026-09-20", id = 3)
+        assertNull(buildTodayUiState(at, AppSettings(), emptySet(), novenas = listOf(finished, archived, upcoming)).novenas)
+    }
+
+    @Test
+    fun sameKindNovenasAreToldApartAndPromptsShow() {
+        val at = snapshot("2026-07-17T12:00:00")
+        val novenas = listOf(
+            novena(start = "2026-07-03", onDay = 1..11, intention = "보이지 않아야 할 메모", id = 1),
+            novena(start = "2026-07-10", onDay = 1..8, id = 2),
+            novena(start = "2026-07-15", kind = NovenaKind.NINE, onDay = 1..2, id = 3),
+        )
+        val section = assertNotNull(buildTodayUiState(at, AppSettings(), emptySet(), novenas = novenas).novenas)
+        assertEquals(listOf("54일기도 · 7월 3일 시작", "54일기도 · 7월 10일 시작", "9일기도"), section.rows.map { it.label })
+        assertEquals(listOf("15일째 · 청원 · 영광의 신비", "8일째 · 청원 · 고통의 신비", "3일째"), section.rows.map { it.detail })
+        assertEquals(listOf(1L), section.prompts.map { it.novenaId })
+        assertEquals("54일기도 · 7월 3일 시작", section.prompts.single().heading)
+        // The memo stays on the novena's own screens (provisional P15).
+        val shown = section.rows.flatMap { listOf(it.label, it.detail) } + section.prompts.flatMap { listOfNotNull(it.heading, it.message, it.continueHint) }
+        assertTrue(shown.none { "메모" in it })
+    }
 }
+

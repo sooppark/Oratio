@@ -2,6 +2,8 @@ package io.github.sooppark.oratio.feature.today
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.sooppark.oratio.core.data.novena.NovenaRepository
+import io.github.sooppark.oratio.core.data.novena.RecordKind
 import io.github.sooppark.oratio.core.data.records.PrayerRecordRepository
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.settings.SettingsRepository
@@ -30,7 +32,8 @@ import kotlinx.datetime.LocalDate
  *
  * [state] follows the clock without a restart: [TodayProvider] emits at midnight (header, theme,
  * 매일미사 date) and at the prayer-day boundary (checklist), and the records of the shown prayer
- * day, the settings (which items are on) and a failed link are combined into one [TodayUiState].
+ * day, the settings (which items are on), the 54일·9일기도 (F3) and a failed link are combined
+ * into one [TodayUiState].
  *
  * Create it through an explicit initializer (`viewModel { TodayViewModel(graph.today, …) }`): iOS
  * has no reflection-based default factory.
@@ -43,6 +46,7 @@ internal class TodayViewModel(
     settings: SettingsRepository,
     private val records: PrayerRecordRepository,
     private val links: OfficialLinkLauncher,
+    private val novenas: NovenaRepository,
     dayOf: (LocalDate) -> LiturgicalDay = LiturgicalCalendar::dayOf,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : ViewModel(scope) {
@@ -54,10 +58,10 @@ internal class TodayViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<TodayUiState?> = today.today
         .flatMapLatest { snapshot ->
-            combine(settings.settings, records.completedOn(snapshot.prayerDay), linkFailure) { current, done, failure ->
+            combine(settings.settings, records.completedOn(snapshot.prayerDay), linkFailure, novenas.novenas) { current, done, failure, all ->
                 // Once the date turns, yesterday's failure no longer describes the page the buttons open.
                 val failedToday = failure?.takeIf { it.second == snapshot.calendarDate }?.first
-                buildTodayUiState(snapshot, current, done, dayOf).copy(linkFailure = failedToday)
+                buildTodayUiState(snapshot, current, done, dayOf, all).copy(linkFailure = failedToday)
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
@@ -87,6 +91,27 @@ internal class TodayViewModel(
 
     fun dismissLinkFailure() {
         linkFailure.value = null
+    }
+
+    /**
+     * Ticks (or unticks) [day] of novena [novenaId] on [prayerDay], the prayer day of the list on
+     * screen: at 02:59 that is yesterday's day, even if the tap lands after 03:00 (design-review D-6).
+     * It never ticks 묵주기도 (provisional P13).
+     */
+    fun setNovenaPrayed(prayerDay: LocalDate, novenaId: Long, day: Int, done: Boolean) {
+        viewModelScope.launch {
+            if (done) novenas.markPrayed(novenaId, day, prayerDay, RecordKind.ON_DAY) else novenas.clearPrayed(novenaId, day)
+        }
+    }
+
+    /** 이어 가기 for the prompt shown for [prayerDay]. */
+    fun continueNovena(novenaId: Long, prayerDay: LocalDate) {
+        viewModelScope.launch { novenas.continueMissed(novenaId, prayerDay) }
+    }
+
+    /** 보충하기 for the prompt shown for [prayerDay]. */
+    fun keepNovena(novenaId: Long, prayerDay: LocalDate) {
+        viewModelScope.launch { novenas.keepMissed(novenaId, prayerDay) }
     }
 
     private companion object {

@@ -10,6 +10,8 @@ import io.github.sooppark.oratio.core.data.novena.NovenaPhase
 import io.github.sooppark.oratio.core.data.novena.NovenaShift
 import io.github.sooppark.oratio.core.data.novena.RecordKind
 import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
+import io.github.sooppark.oratio.feature.today.TODAY_NOVENA_NOTE
+import io.github.sooppark.oratio.feature.today.todayNovenaSection
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -19,7 +21,7 @@ import kotlin.test.fail
 
 /**
  * docs/02 §8-4 acceptance 8: no wording that blames (design-review D-7 list), in any state the
- * screens can be in. Builds the screens' states for a matrix of novenas and prayer days and scans
+ * screens can be in (list, form, detail with every day's panel, 오늘's section). Builds the screens' states for a matrix of novenas and prayer days and scans
  * every string they would show or speak.
  */
 class NovenaCopyToneTest {
@@ -79,6 +81,10 @@ class NovenaCopyToneTest {
                 item.prompt?.let { addAll(listOfNotNull(it.heading, it.message, it.continueHint)) }
             }
             list.past.forEach { add(it.text); add(it.spokenText) }
+            todayNovenaSection(novenas.mapIndexed { index, it -> it.copy(id = index + 1L) }, p)?.let { section ->
+                section.rows.forEach { add(it.label); add(it.detail) }
+                section.prompts.forEach { addAll(listOfNotNull(it.heading, it.message, it.continueHint)) }
+            }
             novenas.forEach { novena ->
                 (1..novena.length).forEach { d ->
                     val status = novena.status(d, p)
@@ -154,7 +160,7 @@ class NovenaCopyToneTest {
             PRAYED_TODAY, PRAYED_THAT_DAY, PRAYED_THAT_DAY_HINT, MADE_UP_TODAY, MADE_UP_TODAY_HINT, CLEAR_RECORD,
             HISTORY_SECTION, INTENTION_HEADING, EDIT_MEMO, WRITE_MEMO, NO_MEMO, ARCHIVE, ARCHIVE_CONFIRM, DELETE,
             DELETE_CONFIRM, CANCEL,
-        ) + legend.values + WEEKDAYS
+        ) + legend.values + WEEKDAYS + TODAY_NOVENA_NOTE
     }
 
     @Test

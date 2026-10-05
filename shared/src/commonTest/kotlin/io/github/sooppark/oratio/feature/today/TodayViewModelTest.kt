@@ -4,7 +4,10 @@ import io.github.sooppark.oratio.core.data.records.PrayerRecordRepository
 import io.github.sooppark.oratio.core.data.settings.AppSettings
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.settings.SettingsRepository
+import io.github.sooppark.oratio.core.data.novena.RecordKind
 import io.github.sooppark.oratio.core.data.time.TodayProvider
+import io.github.sooppark.oratio.feature.novena.FakeNovenaRepository
+import io.github.sooppark.oratio.feature.novena.novena
 import io.github.sooppark.oratio.platform.LaunchStep
 import io.github.sooppark.oratio.platform.LinkTarget
 import io.github.sooppark.oratio.platform.OfficialLink
@@ -89,20 +92,25 @@ class TodayViewModelTest {
         val settings: FakeSettings,
         val records: FakeRecords,
         val links: FakeLinks,
+        val novenas: FakeNovenaRepository,
     ) {
         val state: TodayUiState get() = assertNotNull(viewModel.state.value)
     }
 
     /** A ViewModel whose clock starts at the Seoul local time [start]; its state is collected like the screen does. */
-    private fun TestScope.today(start: String, settings: FakeSettings = FakeSettings()): Fixture {
+    private fun TestScope.today(
+        start: String,
+        settings: FakeSettings = FakeSettings(),
+        novenas: FakeNovenaRepository = FakeNovenaRepository(),
+    ): Fixture {
         val clock = SchedulerClock(testScheduler, LocalDateTime.parse(start).toInstant(seoul))
         val provider = TodayProvider(clock, { seoul }, settings.stored.map { it.prayerDayBoundary })
         val records = FakeRecords()
         val links = FakeLinks()
-        val viewModel = TodayViewModel(provider, settings, records, links, scope = backgroundScope)
+        val viewModel = TodayViewModel(provider, settings, records, links, novenas, scope = backgroundScope)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
         runCurrent()
-        return Fixture(viewModel, clock, settings, records, links)
+        return Fixture(viewModel, clock, settings, records, links, novenas)
     }
 
     private fun TestScope.advance(duration: Duration) {
@@ -243,4 +251,57 @@ class TodayViewModelTest {
         assertNull(today.state.linkFailure)
         assertEquals(listOf(Triple(OfficialLink.BIBLE, LocalDate(2026, 10, 3), LinkTarget.AUTO)), today.links.opened)
     }
+
+    @Test
+    fun novenaCheckAt0259IsRecordedOnThePreviousPrayerDay() = runTest {
+        val novenas = FakeNovenaRepository()
+        val id = novenas.add(novena(start = "2026-07-03", onDay = 1..26)).id
+        val today = today("2026-07-30T02:59:00", novenas = novenas)
+        val section = assertNotNull(today.state.novenas)
+        assertEquals(LocalDate(2026, 7, 29), section.prayerDay)
+        assertEquals(27, section.rows.single().day)
+        assertEquals("27일째 · 청원 · 영광의 신비", section.rows.single().detail)
+
+        // The user taps as the clock passes 03:00, before the screen has turned.
+        today.clock.jump = 2.seconds
+        today.viewModel.setNovenaPrayed(section.prayerDay, id, 27, done = true)
+        runCurrent()
+        assertEquals(FakeNovenaRepository.Call.Mark(id, 27, LocalDate(2026, 7, 29), RecordKind.ON_DAY), novenas.calls.last())
+        assertEquals(LocalDate(2026, 7, 29), novenas.stored.value.single().records.getValue(27).prayedOn)
+        // A novena tick is not a 묵주기도 tick (provisional P13).
+        assertTrue(today.records.writes.isEmpty())
+
+        advance(1.minutes)
+        val turned = assertNotNull(today.state.novenas).rows.single()
+        assertEquals(28, turned.day)
+        assertEquals("28일째 · 감사 · 환희의 신비", turned.detail)
+        assertEquals(false, turned.done)
+    }
+
+    @Test
+    fun missedPromptActionsReachTheRepository() = runTest {
+        val novenas = FakeNovenaRepository()
+        val first = novenas.add(novena(start = "2026-07-03", onDay = 1..11)).id
+        val second = novenas.add(novena(start = "2026-07-05", onDay = 1..9)).id
+        val today = today("2026-07-17T20:00:00", novenas = novenas)
+        val prompts = assertNotNull(today.state.novenas).prompts
+        assertEquals(listOf(first, second), prompts.map { it.novenaId })
+        assertEquals("54일기도 · 7월 3일 시작", prompts.first().heading)
+
+        today.viewModel.continueNovena(first, LocalDate(2026, 7, 17))
+        today.viewModel.keepNovena(second, LocalDate(2026, 7, 17))
+        runCurrent()
+        assertEquals(
+            listOf(
+                FakeNovenaRepository.Call.Continue(first, LocalDate(2026, 7, 17)),
+                FakeNovenaRepository.Call.Keep(second, LocalDate(2026, 7, 17)),
+            ),
+            novenas.calls,
+        )
+        // Both answered: no prompt left; the continued novena's today is its day 12.
+        val section = assertNotNull(today.state.novenas)
+        assertTrue(section.prompts.isEmpty())
+        assertEquals(listOf(12, 13), section.rows.map { it.day })
+    }
 }
+

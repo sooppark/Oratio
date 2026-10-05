@@ -40,7 +40,7 @@ import kotlinx.datetime.LocalDate
 /** The 오늘 tab: its ViewModel lives as long as the tab's root entry (the whole session). */
 @Composable
 internal fun TodayRoute(graph: AppGraph, onOpenMe: () -> Unit) {
-    val viewModel = viewModel { TodayViewModel(graph.today, graph.settings, graph.prayerRecords, graph.officialLinks) }
+    val viewModel = viewModel { TodayViewModel(graph.today, graph.settings, graph.prayerRecords, graph.officialLinks, graph.novenas) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     TodayScreen(
         state = state,
@@ -49,6 +49,11 @@ internal fun TodayRoute(graph: AppGraph, onOpenMe: () -> Unit) {
             onOpenOfficial = viewModel::openOfficial,
             onDismissLinkFailure = viewModel::dismissLinkFailure,
             onOpenMe = onOpenMe,
+            novenas = TodayNovenaActions(
+                onPrayedChange = viewModel::setNovenaPrayed,
+                onContinue = viewModel::continueNovena,
+                onKeep = viewModel::keepNovena,
+            ),
         ),
     )
 }
@@ -60,11 +65,13 @@ internal class TodayActions(
     val onOpenOfficial: (OfficialLink, LinkTarget) -> Unit,
     val onDismissLinkFailure: () -> Unit,
     val onOpenMe: () -> Unit,
+    /** 진행 중인 54일·9일기도 (F3). */
+    val novenas: TodayNovenaActions,
 )
 
 /**
  * F1 오늘 (docs/02 §8-2): date line → liturgical day header → devotion month → the prayer day's
- * checklist → 매일미사·성경 shortcuts.
+ * checklist → 진행 중인 54일·9일기도 (F3) → 매일미사·성경 shortcuts.
  *
  * A plain scrolling Column, not a lazy list: the screen is short, and lazy lists make iOS
  * VoiceOver read too much (CMP-10735). No top bar: the date line opens the screen, so the screen
@@ -89,6 +96,7 @@ internal fun TodayScreen(state: TodayUiState?, actions: TodayActions, modifier: 
         DayHeader(state)
         state.devotion?.let { DevotionCard(it) }
         ChecklistSection(state.checklist, actions)
+        state.novenas?.let { TodayNovenaSectionView(it, actions.novenas) }
         ShortcutsSection(state.linkFailure, actions)
     }
 }
