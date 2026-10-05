@@ -3,6 +3,7 @@ package io.github.sooppark.oratio.app
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import io.github.sooppark.oratio.core.data.createDataComponents
+import io.github.sooppark.oratio.platform.AndroidHaptics
 import io.github.sooppark.oratio.platform.AndroidOfficialLinkLauncher
 
 /**
@@ -15,6 +16,8 @@ fun createAppGraph(context: Context): AppGraph {
     return assembleAppGraph(
         settings = data.settings,
         prayerRecords = data.prayerRecords,
+        rosary = data.rosary,
+        haptics = AndroidHaptics(app),
         officialLinks = AndroidOfficialLinkLauncher(app),
         config = AppConfig(isDebugBuild = app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0),
     )

@@ -1,9 +1,15 @@
 package io.github.sooppark.oratio.app
 
 import io.github.sooppark.oratio.core.data.records.PrayerRecordRepository
+import io.github.sooppark.oratio.core.data.rosary.RosaryPreferences
+import io.github.sooppark.oratio.core.data.rosary.RosaryProgress
+import io.github.sooppark.oratio.core.data.rosary.RosaryRepository
 import io.github.sooppark.oratio.core.data.settings.AppSettings
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.settings.SettingsRepository
+import io.github.sooppark.oratio.platform.HapticAvailability
+import io.github.sooppark.oratio.platform.HapticPattern
+import io.github.sooppark.oratio.platform.Haptics
 import io.github.sooppark.oratio.platform.LinkTarget
 import io.github.sooppark.oratio.platform.OfficialLink
 import io.github.sooppark.oratio.platform.OfficialLinkLauncher
@@ -41,12 +47,25 @@ class AppGraphTest {
         override fun completedOn(prayerDay: LocalDate): Flow<Set<ChecklistItem>> = emptyFlow()
         override suspend fun setCompleted(prayerDay: LocalDate, item: ChecklistItem, done: Boolean) = Unit
     }
+    private val rosary = object : RosaryRepository {
+        override val progress: Flow<RosaryProgress?> = MutableStateFlow(null)
+        override val preferences: Flow<RosaryPreferences> = MutableStateFlow(RosaryPreferences())
+        override suspend fun save(progress: RosaryProgress) = Unit
+        override suspend fun redate(prayerDay: LocalDate) = Unit
+        override suspend fun clear() = Unit
+        override suspend fun setHapticsEnabled(enabled: Boolean) = Unit
+    }
+    private val haptics = object : Haptics {
+        override fun play(pattern: HapticPattern) = Unit
+        override fun prepare() = Unit
+        override fun availability() = HapticAvailability.AVAILABLE
+    }
     private val links = object : OfficialLinkLauncher {
         override suspend fun open(link: OfficialLink, date: LocalDate, target: LinkTarget): OpenResult = OpenResult.Failed
     }
 
     private fun graph(debug: Boolean) =
-        assembleAppGraph(settings, records, links, AppConfig(isDebugBuild = debug), fixedClock) { seoul }
+        assembleAppGraph(settings, records, rosary, haptics, links, AppConfig(isDebugBuild = debug), fixedClock) { seoul }
 
     @Test
     fun releaseBuildHasNoDebugControls() {
