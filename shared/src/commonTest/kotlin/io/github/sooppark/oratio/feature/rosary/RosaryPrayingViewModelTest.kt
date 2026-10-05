@@ -92,7 +92,8 @@ class RosaryPrayingViewModelTest {
     @Test
     fun everyTapIsSavedInOrderEvenWhenTheScreenCloses() = runTest {
         val screen = open("2026-10-05T20:00", sorrowful(0, 0, monday))
-        screen.rosary.writeTime = 50.milliseconds
+        // Each write is quicker than the one before: only the queue keeps them in tap order.
+        screen.rosary.writeTimes += listOf(300.milliseconds, 200.milliseconds, 100.milliseconds)
         repeat(3) { screen.tap() }
         // The user leaves at once: the ViewModel is cleared while the writes are still queued.
         screen.scope.cancel()

@@ -76,26 +76,26 @@ internal class FakeRosary(
     val stored = MutableStateFlow(initial)
     val prefs = MutableStateFlow(RosaryPreferences(hapticsEnabled))
 
-    /** How long each write takes (virtual time). */
-    var writeTime: Duration = Duration.ZERO
+    /** How long the next writes take, one per write in call order (virtual time); instant once empty. */
+    val writeTimes = ArrayDeque<Duration>()
 
     override val progress: Flow<RosaryProgress?> = stored
     override val preferences: Flow<RosaryPreferences> = prefs
 
     override suspend fun save(progress: RosaryProgress) {
-        delay(writeTime)
+        delay(writeTimes.removeFirstOrNull() ?: Duration.ZERO)
         events += "save ${progress.mystery.storageId} ${progress.section}:${progress.bead} ${progress.prayerDay}"
         stored.value = progress
     }
 
     override suspend fun redate(prayerDay: LocalDate) {
-        delay(writeTime)
+        delay(writeTimes.removeFirstOrNull() ?: Duration.ZERO)
         events += "redate $prayerDay"
         stored.update { it?.copy(prayerDay = prayerDay) }
     }
 
     override suspend fun clear() {
-        delay(writeTime)
+        delay(writeTimes.removeFirstOrNull() ?: Duration.ZERO)
         events += "clear"
         stored.value = null
     }
