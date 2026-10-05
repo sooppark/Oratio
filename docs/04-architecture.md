@@ -337,7 +337,7 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 | 기도 기록 테이블 | `prayer_check(prayer_day TEXT 'yyyy-MM-dd', item_id TEXT, checked_at_ms INTEGER, PRIMARY KEY(prayer_day, item_id))`. 체크 해제는 행 삭제. 타입 변환기 없음. `item_id`는 체크리스트 항목의 저장 id(`angelus`…). 모르는 id는 남겨 두고 읽을 때 뺀다. 54일·9일기도는 이 표에 쓰지 않는다(아래 자체 표가 유일한 기록) |
 | 54일·9일기도 테이블 (v2, F3) | `novena(id INTEGER PK AUTOINCREMENT, kind 'rosary54'·'novena9', start_date, mystery_cycle 'three'·'four'·'none', imported_through, intention, reminder_minutes, missed_ack_through, archived_at_ms, created_at_ms)` — id는 다시 쓰지 않는다(F5 알림 id용). `novena_shift(novena_id, seq, from_day, new_date, created_at_ms, PK(novena_id, seq))` = 이어 가기. `novena_day(novena_id, day, kind 'on_day'·'makeup', prayed_on, checked_at_ms, PK(novena_id, day))` = 바친 날. 둘 다 `ON DELETE CASCADE`. 날짜는 ISO 문자열, 종류는 저장 id(서수 아님), 타입 변환기 없음. 예정일은 저장하지 않고 시작일 + 이어 가기로 계산한다(§9-2). 읽을 수 없는 행(모르는 종류, 잘못된 날짜)은 빼고 지우지 않는다 |
 | 마이그레이션 | v1 → v2 `AutoMigration(from = 1, to = 2)` — 표 세 개를 더하기만 하고 `prayer_check`는 그대로(`OratioDatabaseMigrationTest`: 손으로 만든 v1 파일을 v2로 열기, 새 설치와 스키마 동일, 외래 키 연쇄 삭제. jvm·iOS). 스키마 `core/data/schemas/…/2.json` 커밋. 파괴적 대체(`fallbackToDestructiveMigration*`)는 쓰지 않는다 — 마이그레이션이 없으면 테스트가 실패해야 하고 기록을 지우면 안 된다 |
-| 54일·9일기도 API | `NovenaRepository`: `novenas: Flow<List<Novena>>`(보관 포함, 시작일·id 순) · `novena(id)` · `create(draft, prayerDay)`(상한 `NovenaLimits.MAX_ACTIVE` = 4) · `markPrayed(id, day, prayerDay, kind)` · `clearPrayed` · `continueMissed(id, prayerDay)`(이어 가기, DAO 트랜잭션에서 다시 확인 — 두 번 눌러도 한 번) · `keepMissed`(보충하기) · `setIntention` · `archive`(단방향) · `delete`. 쓰기는 모두 순수 함수 `NovenaRules`가 정한다. `prayerDay`는 화면에 보이던 기도일. 알림 시각(`reminder_minutes`)은 F5가 쓰고 F3는 읽기만 |
+| 54일·9일기도 API | `NovenaRepository`: `novenas: Flow<List<Novena>>`(보관 포함, 시작일·id 순) · `novena(id)` · `create(draft, prayerDay)`(상한 `NovenaLimits.MAX_ACTIVE` = 4) · `markPrayed(id, day, prayerDay, kind)` · `clearPrayed` · `continueMissed(id, prayerDay)`(이어 가기, DAO 트랜잭션에서 다시 확인 — 두 번 눌러도 한 번) · `keepMissed`(보충하기) · `setIntention` · `archive`(단방향) · `delete`. 쓰기는 모두 순수 함수 `NovenaRules`가 정하고, 시작한 쓰기는 호출한 화면이 닫혀도 끝까지 간다(`NonCancellable`). `prayerDay`는 화면에 보이던 기도일. 알림 시각(`reminder_minutes`)은 F5가 쓰고 F3는 읽기만 |
 | 기록 API | `PrayerRecordRepository.completedOn(prayerDay): Flow<Set<ChecklistItem>>`(모르는 id는 제외), `setCompleted(prayerDay, item, done)`. 화면에 보이던 기도일을 넘긴다(03:00 직후 체크도 그 목록의 날에 기록) |
 | 설정 키 | `theme_mode`(system/light/dark), `pinned_accent`(green/violet/rose/gold/red, 없으면 자동), `high_contrast`, `prayer_scale_percent`(90–200, 10 단위), `prayer_day_boundary_minutes`(0–300, 기본 180), `enabled_checklist`(저장 id 집합, 기본 angelus·rosary; 키가 없으면 기본값, 빈 집합이면 모두 끔). 서수는 저장하지 않는다. 모르는 값은 기본값, 범위 밖 값은 읽기·쓰기 때 보정. `update(transform)`은 원자적. 파일 손상은 기본값으로 교체 |
 | 파일 위치 | Android: DB `getDatabasePath("oratio.db")`, 설정 `files/datastore/oratio_settings.preferences_pb`. iOS: 둘 다 `Library/Application Support/`(create=true). 드라이버는 모든 플랫폼 `BundledSQLiteDriver` |
@@ -352,7 +352,7 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 | 데이터 | 저장 위치 | 서버 전송 | 비고 |
 |---|---|---|---|
 | 기도 기록·54일 진행 | 기기 | 안 함 | 백업·복원은 P1(파일) |
-| 지향 메모 | 기기 | 안 함 | 분석 이벤트에도 넣지 않음 |
+| 지향 메모 | 기기 | 안 함 | 분석 이벤트에도 넣지 않음. 기기 백업에는 지금 포함(아래 열린 결정) |
 | 세례명·영명축일 | 기기 | 안 함 | 종교 정보 |
 | 설정 | 기기 | 안 함 | |
 | "지금 쓰는 앱" 응답 | 기기 | 분석 동의 시 익명 이벤트 | H5 |
@@ -361,7 +361,7 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 | 앱 안 피드백 | 서버(도구 미정) | 사용자가 보낼 때 | 연락처 없음 |
 
 - 스토어 개인정보 표기(Apple 개인정보 라벨, Play 데이터 보안)는 위 표와 일치시킨다.
-- **기기 백업(개인정보 결정 필요, 기본값 유지)**: Android 자동 백업(`android:allowBackup="true"`, Google 계정 백업)과 iOS iCloud·기기 백업(Application Support 포함)에 기도 기록 DB와 설정 파일이 들어간다. 사용자가 기기를 바꿔도 기록이 이어지는 장점이 있지만, 종교 활동 기록이 사용자 계정의 클라우드 백업에 남는다. 지금은 플랫폼 기본값을 유지하고 열린 결정으로 둔다. 빼기로 하면 Android는 `dataExtractionRules`/`fullBackupContent`로 `oratio.db`·`datastore/`를 제외하고, iOS는 파일에 `NSURLIsExcludedFromBackupKey`를 설정한다.
+- **기기 백업(개인정보 결정 필요, 기본값 유지)**: Android 자동 백업(`android:allowBackup="true"`, Google 계정 백업)과 iOS iCloud·기기 백업(Application Support 포함)에 기도 기록 DB와 설정 파일이 들어간다. `oratio.db`에는 54일·9일기도 진행과 **지향 메모**(`novena.intention`)도 있어 함께 들어간다 — 앱이 보내지는 않지만 메모가 사용자 계정의 클라우드 백업으로 기기를 떠난다(02 §8-4 수용 기준 "지향 메모는 기기에만"과 임시 규칙 P18). 사용자가 기기를 바꿔도 기록이 이어지는 장점이 있지만, 종교 활동 기록이 사용자 계정의 클라우드 백업에 남는다. 지금은 플랫폼 기본값을 유지하고 열린 결정으로 둔다. 빼기로 하면 Android는 `dataExtractionRules`/`fullBackupContent`로 `oratio.db`·`datastore/`를 제외하고, iOS는 파일에 `NSURLIsExcludedFromBackupKey`를 설정한다.
 
 ---
 
