@@ -3,6 +3,7 @@ package io.github.sooppark.oratio.app.navigation
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.serialization.NavBackStackSerializer
+import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.PolymorphicSerializer
 import kotlinx.serialization.descriptors.elementNames
@@ -20,7 +21,23 @@ class AppKeyTest {
     private val json = Json { serializersModule = appSavedStateConfiguration.serializersModule }
     private val navKey = PolymorphicSerializer(NavKey::class)
 
-    private val allKeys: List<AppKey> = listOf(TodayKey, PrayKey, TogetherKey, MeKey, DesignCatalogKey, LicensesKey)
+    // One key per line, a group per feature, so features add their keys without touching each other's lines.
+    private val allKeys: List<AppKey> = listOf(
+        // Tab roots and the 나 tab's screens
+        TodayKey,
+        PrayKey,
+        TogetherKey,
+        MeKey,
+        DesignCatalogKey,
+        LicensesKey,
+
+        // F2 묵주기도
+        RosaryKey(),
+        RosaryKey(RosaryMystery.SORROWFUL),
+
+        // F3 54일·9일기도
+        NovenaKey,
+    )
 
     @OptIn(ExperimentalSerializationApi::class)
     @Test

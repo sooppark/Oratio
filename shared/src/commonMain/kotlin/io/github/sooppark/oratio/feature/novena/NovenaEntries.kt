@@ -1,0 +1,37 @@
+package io.github.sooppark.oratio.feature.novena
+
+import androidx.compose.runtime.Composable
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import io.github.sooppark.oratio.app.ScrollingScreen
+import io.github.sooppark.oratio.app.navigation.NovenaKey
+import io.github.sooppark.oratio.app.navigation.TabNavigator
+import io.github.sooppark.oratio.core.designsystem.component.EmptyState
+import io.github.sooppark.oratio.feature.pray.PrayFeatureCard
+
+/** F3 54일·9일기도's destinations, registered by the app shell. */
+internal fun EntryProviderScope<NavKey>.novenaEntries(navigator: TabNavigator) {
+    entry<NovenaKey> { NovenaComingSoon(onBack = { navigator.back() }) }
+}
+
+/** F3's card on the 기도 home. */
+@Composable
+internal fun NovenaHomeCard(onOpen: () -> Unit) {
+    PrayFeatureCard(
+        title = "54일·9일기도",
+        description = "시작한 날만 알려 주시면 오늘이 며칠째인지, 청원과 감사 중 어디인지 세어 드려요.",
+        actionLabel = "54일·9일기도 보기",
+        onAction = onOpen,
+    )
+}
+
+/** Until F3 lands. */
+@Composable
+private fun NovenaComingSoon(onBack: () -> Unit) {
+    ScrollingScreen(title = "54일·9일기도", onBack = onBack) {
+        EmptyState(
+            title = "54일·9일기도를 준비하고 있어요",
+            message = "시작한 날부터 하루하루를 세고, 빠진 날도 편하게 이어 갈 수 있게 만들고 있어요.",
+        )
+    }
+}

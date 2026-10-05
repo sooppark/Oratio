@@ -1,5 +1,42 @@
 # Oratio — 작업 체크리스트
 
+# P0 2단계 — F2 묵주기도 · F3 54일·9일기도 (진행 중)
+
+- 요청(2026-10-05): JDK 21 상향을 먼저 하고, 다음 기능을 워크트리마다 병렬로 개발해 기능별로 `main`에 PR.
+- 범위: F2 묵주기도(docs/02 §8-3), F3 54일·9일기도 트래커(docs/02 §8-4). F5 알림은 다음 단계라 알림 예약은 F5에서 한다.
+- 커밋 해시는 적지 않는다. PR은 모두 `main` 대상이고, 선행 PR이 병합되기 전에는 그 커밋도 함께 보인다.
+  "Create a merge commit"으로 병합하면 뒤 PR이 자동으로 자기 변경만 남는다.
+- 병렬 개발 규칙: F2·F3는 자기 패키지(`feature/rosary`·`feature/novena`, `core/data/rosary`·`core/data/novena`)만 만들고,
+  공용 파일은 정해 둔 자리에만 덧붙인다. 이 체크리스트도 자기 구역만 고친다.
+
+## PR 구성
+| 브랜치 | PR | 선행 | 내용 |
+|---|---|---|---|
+| `feat/p0-stage1` | #12 | — | P0 1단계(#8~#11)를 main에 반영(병합 base가 `build/p0-catalog`로 남았던 것 정리) |
+| `build/jdk21` | #13 | #12 | JDK 21 — Gradle 데몬 JDK, JVM·Android 바이트코드 대상 |
+| `feat/pray-home` | #14 | #13 | 기도 탭 홈, 기능별 진입점, 공용 `RosaryMystery` |
+| `feat/f2-rosary` | (예정) | #14 | F2 묵주기도 |
+| `feat/f3-novena` | (예정) | #14 | F3 54일·9일기도 |
+
+## 준비
+- [x] P0 1단계 main 반영 PR — 파일 내용이 `build/p0-catalog` 끝과 같음
+- [x] JDK 21 — 585개 통과, 클래스 파일 major 65, API 36 에뮬레이터 실행 확인
+- [x] 기도 탭 홈 + 진입점(`RosaryKey(mystery)`·`NovenaKey`) + `RosaryMystery`(요일 규칙) — 591개 통과, 에뮬레이터 흐름 확인
+
+## F2 묵주기도 (`feat/f2-rosary`)
+- [ ] 설계(상태 모델·햅틱·화면 꺼짐 방지·순서 콘텐츠·저장)
+- [ ] 구현 + 단위 테스트
+- [ ] 독립 검증(새 클론·변이 검사)
+- [ ] 기기 검증(Android·iOS, docs/09)
+- [ ] PR
+
+## F3 54일·9일기도 (`feat/f3-novena`)
+- [ ] 설계(일차 계산·신비 주기·빠진 날·가져오기·저장)
+- [ ] 구현 + 단위 테스트
+- [ ] 독립 검증(새 클론·독립 오라클·변이 검사)
+- [ ] 기기 검증(Android·iOS, docs/10)
+- [ ] PR
+
 # P0 1단계 — 앱 기반 + F1 오늘 (구현·검증 완료, 사용자 확인 대기)
 
 - 기준 계획: `~/.claude/plans/spicy-wishing-rainbow.md` (2026-10-03 승인). 설계 근거는 계획의 §1 결정 사항.

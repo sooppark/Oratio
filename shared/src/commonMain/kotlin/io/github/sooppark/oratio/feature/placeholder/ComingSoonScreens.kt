@@ -6,21 +6,6 @@ import io.github.sooppark.oratio.core.designsystem.component.EmptyState
 import io.github.sooppark.oratio.core.designsystem.component.OratioButton
 import io.github.sooppark.oratio.core.designsystem.component.OratioButtonVariant
 
-/** 기도 tab until F2·F3 (묵주기도, 54일·9일기도) arrive: an invitation back to today's prayers. */
-@Composable
-internal fun PrayPlaceholder(onOpenToday: () -> Unit) {
-    ScrollingScreen(title = "기도") {
-        EmptyState(
-            title = "묵주기도와 54일기도를 준비하고 있어요",
-            message = "곧 이곳에서 묵주알을 넘기며 기도하고, 54일기도의 하루하루를 이어 갈 수 있어요. " +
-                "그동안 오늘 바칠 기도부터 함께 챙겨 볼까요?",
-            action = {
-                OratioButton("오늘의 기도 보기", onClick = onOpenToday, variant = OratioButtonVariant.Secondary)
-            },
-        )
-    }
-}
-
 /** 함께 tab until F4 (영적 예물) arrives: an invitation to choose one's own prayers first. */
 @Composable
 internal fun TogetherPlaceholder(onOpenMe: () -> Unit) {
