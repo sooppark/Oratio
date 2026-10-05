@@ -3,15 +3,23 @@ package io.github.sooppark.oratio.feature.novena
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import io.github.sooppark.oratio.app.AppGraph
 import io.github.sooppark.oratio.app.ScrollingScreen
+import io.github.sooppark.oratio.app.navigation.NovenaDetailKey
+import io.github.sooppark.oratio.app.navigation.NovenaFormKey
+import io.github.sooppark.oratio.app.navigation.NovenaIntentionKey
 import io.github.sooppark.oratio.app.navigation.NovenaKey
 import io.github.sooppark.oratio.app.navigation.TabNavigator
 import io.github.sooppark.oratio.core.designsystem.component.EmptyState
 import io.github.sooppark.oratio.feature.pray.PrayFeatureCard
 
 /** F3 54일·9일기도's destinations, registered by the app shell. */
-internal fun EntryProviderScope<NavKey>.novenaEntries(navigator: TabNavigator) {
+@Suppress("UNUSED_PARAMETER") // graph: the screens' ViewModels arrive in the next commits.
+internal fun EntryProviderScope<NavKey>.novenaEntries(graph: AppGraph, navigator: TabNavigator) {
     entry<NovenaKey> { NovenaComingSoon(onBack = { navigator.back() }) }
+    entry<NovenaFormKey> { NovenaComingSoon(onBack = { navigator.back() }) }
+    entry<NovenaDetailKey> { NovenaComingSoon(onBack = { navigator.back() }) }
+    entry<NovenaIntentionKey> { NovenaComingSoon(onBack = { navigator.back() }) }
 }
 
 /** F3's card on the 기도 home. */

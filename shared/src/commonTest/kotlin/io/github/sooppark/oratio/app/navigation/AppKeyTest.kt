@@ -37,6 +37,10 @@ class AppKeyTest {
 
         // F3 54일·9일기도
         NovenaKey,
+        NovenaFormKey(NovenaFormMode.NEW),
+        NovenaFormKey(NovenaFormMode.IMPORT),
+        NovenaDetailKey(1),
+        NovenaIntentionKey(1),
     )
 
     @OptIn(ExperimentalSerializationApi::class)

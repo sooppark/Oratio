@@ -16,6 +16,7 @@ fun createAppGraph(context: Context): AppGraph {
         settings = data.settings,
         prayerRecords = data.prayerRecords,
         officialLinks = AndroidOfficialLinkLauncher(app),
+        novenas = data.novenas,
         config = AppConfig(isDebugBuild = app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0),
     )
 }

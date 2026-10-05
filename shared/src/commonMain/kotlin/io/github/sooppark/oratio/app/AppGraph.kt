@@ -1,5 +1,6 @@
 package io.github.sooppark.oratio.app
 
+import io.github.sooppark.oratio.core.data.novena.NovenaRepository
 import io.github.sooppark.oratio.core.data.records.PrayerRecordRepository
 import io.github.sooppark.oratio.core.data.settings.SettingsRepository
 import io.github.sooppark.oratio.core.data.time.TodayProvider
@@ -22,6 +23,7 @@ class AppGraph internal constructor(
     internal val prayerRecords: PrayerRecordRepository,
     internal val today: TodayProvider,
     internal val officialLinks: OfficialLinkLauncher,
+    internal val novenas: NovenaRepository,
     internal val config: AppConfig,
     internal val debug: DebugControls?,
 )
@@ -38,6 +40,7 @@ internal fun assembleAppGraph(
     settings: SettingsRepository,
     prayerRecords: PrayerRecordRepository,
     officialLinks: OfficialLinkLauncher,
+    novenas: NovenaRepository,
     config: AppConfig,
     systemClock: Clock = Clock.System,
     zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
@@ -49,5 +52,5 @@ internal fun assembleAppGraph(
         boundary = settings.settings.map { it.prayerDayBoundary },
     )
     val debug = debugClock?.let { DebugControls(it, zone, onTimeChanged = today::refresh) }
-    return AppGraph(settings, prayerRecords, today, officialLinks, config, debug)
+    return AppGraph(settings, prayerRecords, today, officialLinks, novenas, config, debug)
 }

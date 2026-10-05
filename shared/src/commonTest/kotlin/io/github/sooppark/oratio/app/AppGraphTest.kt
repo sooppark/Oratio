@@ -4,6 +4,7 @@ import io.github.sooppark.oratio.core.data.records.PrayerRecordRepository
 import io.github.sooppark.oratio.core.data.settings.AppSettings
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.settings.SettingsRepository
+import io.github.sooppark.oratio.feature.novena.FakeNovenaRepository
 import io.github.sooppark.oratio.platform.LinkTarget
 import io.github.sooppark.oratio.platform.OfficialLink
 import io.github.sooppark.oratio.platform.OfficialLinkLauncher
@@ -44,9 +45,10 @@ class AppGraphTest {
     private val links = object : OfficialLinkLauncher {
         override suspend fun open(link: OfficialLink, date: LocalDate, target: LinkTarget): OpenResult = OpenResult.Failed
     }
+    private val novenas = FakeNovenaRepository()
 
     private fun graph(debug: Boolean) =
-        assembleAppGraph(settings, records, links, AppConfig(isDebugBuild = debug), fixedClock) { seoul }
+        assembleAppGraph(settings, records, links, novenas, AppConfig(isDebugBuild = debug), fixedClock) { seoul }
 
     @Test
     fun releaseBuildHasNoDebugControls() {

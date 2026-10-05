@@ -12,6 +12,7 @@ internal val iosAppGraph: AppGraph by lazy {
         settings = data.settings,
         prayerRecords = data.prayerRecords,
         officialLinks = IosOfficialLinkLauncher(),
+        novenas = data.novenas,
         config = AppConfig(isDebugBuild = Platform.isDebugBinary),
     )
 }
