@@ -31,9 +31,10 @@ import kotlinx.datetime.LocalDate
  * The praying screen (docs/02 §8-3): one tap = one bead, with a vibration per bead, a stronger one
  * per decade and a distinct one at the end and on undo.
  *
- * - **Opening** reads the rosary in progress once. A rosary from an earlier prayer day is moved to
- *   the current one (opening the screen again — after Android restored it, or the next morning —
- *   is a resume, design review S4). Crossing 03:00 while the screen is open does not move it.
+ * - **Opening** reads the rosary in progress once. A rosary from another prayer day is moved to
+ *   the current one ([redatedDay]; opening the screen again — after Android restored it, or the
+ *   next morning — is a resume, design review S4). Crossing 03:00 while the screen is open does
+ *   not move it.
  * - **In memory is the truth** afterwards: the screen never re-reads its own writes, which could
  *   flash back to an older bead.
  * - **Every move is written**, in order, through one queue that finishes even when the screen is

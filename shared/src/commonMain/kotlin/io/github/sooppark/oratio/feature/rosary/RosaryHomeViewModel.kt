@@ -39,7 +39,7 @@ internal class RosaryHomeViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
 
-    /** "이어서 바치기" on the card: like the start screen's, a rosary from an earlier prayer day moves to this one. */
+    /** "이어서 바치기" on the card: like the start screen's, a rosary from another prayer day moves to this one ([redatedDay]). */
     fun resume(onReady: () -> Unit) {
         val current = state.value ?: return
         val progress = current.progress ?: return

@@ -77,7 +77,7 @@ internal class RosaryStartViewModel(
         choices.update { it.copy(confirming = false) }
     }
 
-    /** Continues the rosary in progress; one from an earlier prayer day now counts for the day on screen. */
+    /** Continues the rosary in progress; one from another prayer day now counts for the day on screen ([redatedDay]). */
     fun resume(onReady: () -> Unit) {
         val current = state.value ?: return
         val progress = current.progress ?: return

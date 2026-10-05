@@ -28,11 +28,13 @@ class RosaryDaysTest {
     }
 
     @Test
-    fun resumingOnALaterPrayerDayMovesTheRecordToThatDay() {
+    fun resumingOnAnotherPrayerDayMovesTheRecordToThatDay() {
         val fromFriday = RosaryProgress(RosaryMystery.SORROWFUL, section = 2, bead = 4, prayerDay = LocalDate(2026, 10, 2))
         assertEquals(LocalDate(2026, 10, 4), redatedDay(fromFriday, snapshotAt("2026-10-04T08:00")))
         // Sunday 01:00 is still Saturday's prayer.
         assertEquals(LocalDate(2026, 10, 3), redatedDay(fromFriday, snapshotAt("2026-10-04T01:00")))
+        // The clock set back to Thursday: the record goes on the day on screen, an earlier one too.
+        assertEquals(LocalDate(2026, 10, 1), redatedDay(fromFriday, snapshotAt("2026-10-01T20:00")))
     }
 
     @Test

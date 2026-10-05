@@ -23,9 +23,10 @@ internal fun newProgress(mystery: RosaryMystery, snapshot: TodaySnapshot): Rosar
     RosaryProgress(mystery, RosarySection.OPENING, bead = 0, prayerDay = snapshot.prayerDay)
 
 /**
- * The day a rosary from an earlier prayer day moves to when it is resumed (or its praying screen is
- * opened again): today's prayer day, so a rosary continued on a new day is that day's prayer.
- * Null when it already belongs to [snapshot]'s prayer day.
+ * The day a rosary from another prayer day moves to when it is resumed (or its praying screen is
+ * opened again): [snapshot]'s prayer day, so a rosary continued on a new day is that day's prayer.
+ * Any other day moves, an earlier one too (the clock or time zone was set back): the record goes on
+ * the day on screen. Null when it already belongs to [snapshot]'s prayer day.
  */
 internal fun redatedDay(progress: RosaryProgress, snapshot: TodaySnapshot): LocalDate? =
     snapshot.prayerDay.takeIf { it != progress.prayerDay }
