@@ -48,7 +48,7 @@ internal fun resumeLabel(step: RosaryStep): String = when (step.section) {
 }
 
 /**
- * What a screen reader announces after [move] (the live region of the counter), [step] being the
+ * What a screen reader announces after [move] (the counter announces it), [step] being the
  * step now current. Completion is announced by the completed screen ([completionMessage]).
  */
 internal fun announcement(move: RosaryMove, step: RosaryStep, mystery: RosaryMystery): String = when (move) {

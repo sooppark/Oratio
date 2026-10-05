@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +46,7 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioIcon
 import io.github.sooppark.oratio.core.designsystem.component.OratioIconImage
 import io.github.sooppark.oratio.core.designsystem.component.OratioTopBar
 import io.github.sooppark.oratio.platform.KeepScreenOnEffect
+import io.github.sooppark.oratio.platform.rememberProgressAnnouncer
 
 /**
  * F2 praying screen (`RosaryPrayingKey`). The display stays on while a rosary is being prayed
@@ -72,6 +74,8 @@ internal fun RosaryPrayingRoute(graph: AppGraph, onBack: () -> Unit) {
 @Composable
 internal fun RosaryPrayingScreen(state: RosaryPrayingUiState, onAdvance: () -> Unit, onUndo: () -> Unit, onBack: () -> Unit) {
     val theme = OratioTheme
+    // Android: every move and the completion are announced (TalkBack rate-limits and interrupts live regions).
+    val announce = rememberProgressAnnouncer()
     BoxWithConstraints(Modifier.fillMaxSize().background(theme.colors.paper)) {
         val bandMax = maxHeight * BAND_FRACTION
         Column(Modifier.fillMaxSize()) {
@@ -107,10 +111,11 @@ internal fun RosaryPrayingScreen(state: RosaryPrayingUiState, onAdvance: () -> U
                         advanceLabel = state.advanceLabel,
                         advanceActionLabel = state.advanceActionLabel,
                         hint = state.hint,
+                        announce = announce,
                         contentPadding = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom).asPaddingValues(),
                     )
                 }
-                is RosaryPrayingUiState.Completed -> FillingColumn { CompletedView(state, onDone = onBack) }
+                is RosaryPrayingUiState.Completed -> FillingColumn { CompletedView(state, onDone = onBack, announce = announce) }
             }
         }
     }
@@ -126,10 +131,16 @@ private fun ColumnScope.FillingColumn(content: @Composable ColumnScope.() -> Uni
     )
 }
 
+/**
+ * Announced when it appears: by [announce] where given (Android — the counter disappears, TalkBack
+ * moves its focus to 뒤로 and that speech cut a live region's message off, docs/09 §8), otherwise as
+ * a new live region (CMP iOS posts it as an announcement).
+ */
 @Composable
-private fun CompletedView(state: RosaryPrayingUiState.Completed, onDone: () -> Unit) {
+private fun CompletedView(state: RosaryPrayingUiState.Completed, onDone: () -> Unit, announce: ((String) -> Unit)?) {
     val theme = OratioTheme
     val centred = TextAlign.Center
+    LaunchedEffect(state.message.spoken) { announce?.invoke(state.message.spoken) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -140,13 +151,12 @@ private fun CompletedView(state: RosaryPrayingUiState.Completed, onDone: () -> U
         OratioIconImage(OratioIcon.Check, contentDescription = null, tint = theme.colors.accent, size = 40.dp)
         OratioText(RosaryCopy.COMPLETED_TITLE, theme.typography.titleLarge.copy(textAlign = centred), Modifier.semantics { heading() })
         OratioText(state.mysteryLabel, theme.typography.bodyLarge.copy(textAlign = centred))
-        // Announced when it appears (a new live region; CMP iOS posts it as an announcement).
         OratioText(
             text = state.message.text,
             style = theme.typography.bodyLarge.copy(textAlign = centred),
             modifier = Modifier.clearAndSetSemantics {
                 contentDescription = state.message.spoken
-                liveRegion = LiveRegionMode.Polite
+                if (announce == null) liveRegion = LiveRegionMode.Polite
             },
         )
         OratioButton(RosaryCopy.DONE, onDone, Modifier.fillMaxWidth().padding(top = theme.spacing.md))
