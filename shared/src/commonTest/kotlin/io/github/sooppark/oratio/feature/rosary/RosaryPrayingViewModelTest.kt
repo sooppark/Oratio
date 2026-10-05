@@ -50,8 +50,11 @@ class RosaryPrayingViewModelTest {
         }
     }
 
-    /** The praying screen opened at the Seoul local time [now] with [stored] in progress. */
-    private fun TestScope.open(now: String, stored: RosaryProgress?, hapticsEnabled: Boolean = true): Fixture {
+    /**
+     * The praying screen opened at the Seoul local time [now] with [stored] in progress, and [resumed]
+     * (navigation resumes it once its fade-in ends; false = still fading in).
+     */
+    private fun TestScope.open(now: String, stored: RosaryProgress?, hapticsEnabled: Boolean = true, resumed: Boolean = true): Fixture {
         val events = mutableListOf<String>()
         val rosary = FakeRosary(stored, hapticsEnabled, events)
         val records = FakeRecords(events)
@@ -61,6 +64,7 @@ class RosaryPrayingViewModelTest {
         val viewModel = RosaryPrayingViewModel(todayProviderAt(now), rosary, records, haptics, gate = RosaryTapGate(time = gateTime), scope = scope)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
         runCurrent()
+        if (resumed) viewModel.onResume()
         return Fixture(viewModel, rosary, records, haptics, gateTime, events, job)
     }
 
@@ -111,7 +115,7 @@ class RosaryPrayingViewModelTest {
     fun hapticsFollowTheStepAndTheChoice() = runTest {
         // 1단 9번째 알: one ordinary bead, then the tenth bead finishes the decade.
         val on = open("2026-10-05T20:00", sorrowful(1, 9, monday))
-        on.viewModel.onResume()
+        // Resuming the screen warms the vibration up.
         assertEquals(1, on.haptics.prepared)
         on.tap()
         on.tap()
@@ -154,7 +158,7 @@ class RosaryPrayingViewModelTest {
     @Test
     fun aDoubleTapAdvancesOnce() = runTest {
         val screen = open("2026-10-05T20:00", sorrowful(0, 0, monday))
-        screen.viewModel.advance()
+        screen.tap()
         screen.gateTime += 150.milliseconds
         screen.viewModel.advance()
         assertEquals("큰 알", screen.praying.position)
@@ -164,6 +168,44 @@ class RosaryPrayingViewModelTest {
         screen.viewModel.advance()
         assertEquals("1번째 작은 알", screen.praying.position)
         assertEquals(listOf(HapticPattern.LIGHT, HapticPattern.LIGHT), screen.haptics.played)
+    }
+
+    @Test
+    fun theSecondTapOfTheDoubleTapThatOpenedTheScreenMovesNoBead() = runTest {
+        // "이어서 바치기" tapped twice: the second tap lands on the praying screen while it fades in…
+        val screen = open("2026-10-05T20:00", sorrowful(0, 0, monday), resumed = false)
+        screen.viewModel.advance()
+        // …or just after it is resumed.
+        screen.viewModel.onResume()
+        screen.gateTime += 150.milliseconds
+        screen.viewModel.advance()
+        assertEquals("십자가", screen.praying.position)
+        assertEquals(emptyList(), screen.events)
+        assertEquals(emptyList(), screen.haptics.played)
+
+        // The double-tap gap after resuming, then a tap is a bead.
+        screen.gateTime += 250.milliseconds
+        screen.viewModel.advance()
+        assertEquals("큰 알", screen.praying.position)
+        assertEquals(listOf(HapticPattern.LIGHT), screen.haptics.played)
+    }
+
+    @Test
+    fun aScreenThatIsLeavingOrInTheBackgroundTakesNoBeads() = runTest {
+        val screen = open("2026-10-05T20:00", sorrowful(2, 4, monday))
+        screen.tap()
+        // Back: the screen still fades out under the finger.
+        screen.viewModel.onPause()
+        screen.tap()
+        screen.viewModel.undo()
+        assertEquals("5번째 알", screen.praying.position)
+        assertEquals(listOf("save sorrowful 2:5 $monday"), screen.events)
+        assertEquals(listOf(HapticPattern.LIGHT), screen.haptics.played)
+
+        // Back in front (after a phone call, say): taps count again.
+        screen.viewModel.onResume()
+        screen.tap()
+        assertEquals("6번째 알", screen.praying.position)
     }
 
     @Test

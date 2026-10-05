@@ -47,4 +47,12 @@ internal class RosaryTapGate(
         lastAccepted = time.markNow()
         return true
     }
+
+    /**
+     * Starts the gap now, as if a tap had just been accepted. For a screen that has just come to
+     * the front: the second tap of a double tap on the button that opened it lands there.
+     */
+    fun hold() {
+        lastAccepted = time.markNow()
+    }
 }

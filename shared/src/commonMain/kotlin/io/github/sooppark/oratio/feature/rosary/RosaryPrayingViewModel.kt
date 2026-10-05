@@ -39,6 +39,10 @@ import kotlinx.datetime.LocalDate
  *   flash back to an older bead.
  * - **Every move is written**, in order, through one queue that finishes even when the screen is
  *   closed right after a tap ([persist]); only process death can lose the write in flight (one bead).
+ * - **Taps count only while the screen is resumed** ([onResume]..[onPause]), and not within the
+ *   double-tap gap after it comes to the front. Navigation keeps a screen below resumed while it
+ *   fades in or out, so the second tap of a double tap on "이어서 바치기" and a tap on a screen
+ *   that is already leaving move no bead (docs/09 §5-2, §5-3).
  * - **Completion** records ROSARY on the session's prayer day, then clears the rosary in progress,
  *   in that order: if the app dies in between, the rosary reopens at 마침 and the record is an upsert.
  *
@@ -56,6 +60,7 @@ internal class RosaryPrayingViewModel(
 
     private val session = MutableStateFlow<PrayingSession>(PrayingSession.Loading)
     private var hapticsEnabled = true
+    private var resumed = false
     private val writes = Mutex()
 
     val state: StateFlow<RosaryPrayingUiState> = combine(
@@ -86,7 +91,7 @@ internal class RosaryPrayingViewModel(
     /** The tap area: one bead forward (an accidental double tap counts once). */
     fun advance() {
         val current = session.value as? PrayingSession.Active ?: return
-        if (!gate.accept()) return
+        if (!resumed || !gate.accept()) return
         val transition = order.advance(current.index)
         if (transition.completed) {
             session.value = PrayingSession.Finished(current.mystery, current.prayerDay)
@@ -103,13 +108,24 @@ internal class RosaryPrayingViewModel(
     /** "한 알 되돌리기". */
     fun undo() {
         val current = session.value as? PrayingSession.Active ?: return
+        if (!resumed) return
         val transition = order.undo(current.index) ?: return
         moveTo(current, transition)
     }
 
-    /** The screen is shown again: warm the vibration up so the next bead responds at once. */
+    /**
+     * The screen is in front (opened, or back from the background): taps count again after the
+     * double-tap gap, and the vibration is warmed up so the next bead responds at once.
+     */
     fun onResume() {
+        resumed = true
+        gate.hold()
         haptics.prepare()
+    }
+
+    /** The screen is fading in or out, or the app is in the background: taps are not beads. */
+    fun onPause() {
+        resumed = false
     }
 
     private fun moveTo(current: PrayingSession.Active, transition: RosaryTransition) {

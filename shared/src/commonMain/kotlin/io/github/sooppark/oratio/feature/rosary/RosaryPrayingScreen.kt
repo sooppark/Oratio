@@ -56,7 +56,7 @@ internal fun RosaryPrayingRoute(graph: AppGraph, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
         viewModel.onResume()
-        onPauseOrDispose { }
+        onPauseOrDispose { viewModel.onPause() }
     }
     if (state is RosaryPrayingUiState.Praying) KeepScreenOnEffect()
     RosaryPrayingScreen(state, onAdvance = viewModel::advance, onUndo = viewModel::undo, onBack = onBack)
