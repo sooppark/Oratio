@@ -19,6 +19,7 @@ fun createAppGraph(context: Context): AppGraph {
         rosary = data.rosary,
         haptics = AndroidHaptics(app),
         officialLinks = AndroidOfficialLinkLauncher(app),
+        novenas = data.novenas,
         config = AppConfig(isDebugBuild = app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0),
     )
 }

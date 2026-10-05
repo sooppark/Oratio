@@ -126,7 +126,7 @@ internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey
     rosaryEntries(graph, navigator)
 
     // F3 54일·9일기도
-    novenaEntries(navigator)
+    novenaEntries(graph, navigator)
 }
 
 /** Cross-fade of [OratioMotion.DURATION_MIN_MILLIS] for every navigation, or none with reduce motion. */

@@ -95,6 +95,7 @@ private val NoInsets = WindowInsets(0.dp)
 internal fun ComponentShowcase() {
     SectionTitle("컴포넌트")
     Caption("제품 화면이 쓰는 컴포넌트를 현재 테마로 보여 준다. 체크·토글·칩·탭·버튼은 실제로 동작한다.")
+    NovenaShowcase()
     TopBarSample()
     HeaderSamples.forEach { HeaderSampleView(it) }
     ChecklistSample()

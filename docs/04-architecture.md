@@ -91,8 +91,11 @@ core:designsystem  core:liturgy     core:data
 class AppGraph internal constructor(            // shared/app — 멤버는 internal(호스트·iOS 헤더에는 불투명 타입)
     internal val settings: SettingsRepository,
     internal val prayerRecords: PrayerRecordRepository,
+    internal val rosary: RosaryRepository,        // F2 — 묵주 진행(별도 DataStore 파일, §9-1)
+    internal val haptics: Haptics,                // F2 — shared platform/(§5-4)
     internal val today: TodayProvider,
     internal val officialLinks: OfficialLinkLauncher,
+    internal val novenas: NovenaRepository,       // F3 — Room v2(§6-2)
     internal val config: AppConfig,               // isDebugBuild
     internal val debug: DebugControls?,           // 릴리스 빌드에서는 null
 )
@@ -101,6 +104,7 @@ internal val iosAppGraph: AppGraph by lazy { … }  // iosMain — 디버그 = P
 ```
 - **Koin 대신 직접 작성**: 의존성이 6개 남짓이라 라이브러리가 줄이는 코드보다 늘리는 의존이 크다. 연결 오류가 컴파일 오류로 잡히고, 리플렉션·시작 비용이 없으며, §3 최소 의존 원칙에 맞는다. F4 즈음이나 의존성이 15개를 넘으면 Koin 4.2.2를 다시 검토한다.
 - 그래프는 프로세스당 하나다(DataStore는 파일당 인스턴스 하나만 허용). Android는 Application이, iOS는 lazy 싱글턴이 갖는다.
+  저장소는 `createDataComponents`가 한 번 만든다: Room `oratio.db`(v2, 기도 기록 + 54일·9일기도) 하나와 DataStore 파일 둘(설정 `oratio_settings.preferences_pb`, 묵주 진행 `oratio_rosary.preferences_pb`).
 - `DebugControls`(디버그 빌드 전용): 오프셋 시계와 프리셋("오늘 02:59:30", "2026-04-05 02:59:30", "2026-05-24 23:59:30"). iOS 시뮬레이터는 기기 시계를 바꿀 수 없어서 앱의 "지금"을 옮겨 날짜 전환을 확인한다. 메모리에만 있어 앱을 다시 켜면 실제 시각으로 돌아온다. 화면에서는 나 › 개발자에서 고른다.
 
 ### 2-5. 앱 쉘과 내비게이션 (shared `app/`, Navigation 3)
@@ -336,7 +340,8 @@ F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화�
 ### 6-2. 로컬 저장과 기도일
 | 데이터 | 저장소 |
 |---|---|
-| 기도 기록, 54일·9일기도 진행, 묵주 진행 위치 | Room (기능 구현 때) |
+| 기도 기록(오늘 체크리스트), 54일·9일기도 진행(일정·기록·지향 메모) | Room `oratio.db` |
+| 묵주 진행 위치 | DataStore `oratio_rosary.preferences_pb` (§9-1) |
 | 설정(배율·테마·서체·알림·기도일 경계) | DataStore Preferences |
 
 **기도일(prayer day) 규칙**
@@ -345,11 +350,15 @@ F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화�
 - 예: 02:59 → 전날 기도일, 03:00 → 그날 기도일.
 - 순수 함수로 commonMain에 두고 단위 테스트한다(자정 전후 기록 오류 방지).
 - 전례일 표시(달력 날짜)와 기도 기록(기도일)은 서로 다른 기준이다. 00:00–02:59 표시 방식은 F1에서 정한다.
+- 54일·9일기도도 같은 기도일을 쓴다: 그날 바쳤어요(ON_DAY)는 그 일차의 예정일, 보충(MAKEUP)은 화면의 기도일로 기록한다([02-product.md](02-product.md) §8-4).
 
 **구현 (core:data)**
 | 항목 | 내용 |
 |---|---|
-| 기도 기록 테이블 | `prayer_check(prayer_day TEXT 'yyyy-MM-dd', item_id TEXT, checked_at_ms INTEGER, PRIMARY KEY(prayer_day, item_id))`. 체크 해제는 행 삭제. 타입 변환기 없음. `item_id`는 체크리스트 항목의 저장 id(`angelus`…)이고 나중에 `novena:{id}` 같은 id도 받는다. 스키마는 `core/data/schemas/`에 커밋(v1) |
+| 기도 기록 테이블 | `prayer_check(prayer_day TEXT 'yyyy-MM-dd', item_id TEXT, checked_at_ms INTEGER, PRIMARY KEY(prayer_day, item_id))`. 체크 해제는 행 삭제. 타입 변환기 없음. `item_id`는 체크리스트 항목의 저장 id(`angelus`…). 모르는 id는 남겨 두고 읽을 때 뺀다. 54일·9일기도는 이 표에 쓰지 않는다(아래 자체 표가 유일한 기록) |
+| 54일·9일기도 테이블 (v2, F3) | `novena(id INTEGER PK AUTOINCREMENT, kind 'rosary54'·'novena9', start_date, mystery_cycle 'three'·'four'·'none', imported_through, intention, reminder_minutes, missed_ack_through, archived_at_ms, created_at_ms)` — id는 다시 쓰지 않는다(F5 알림 id용). `novena_shift(novena_id, seq, from_day, new_date, created_at_ms, PK(novena_id, seq))` = 이어 가기. `novena_day(novena_id, day, kind 'on_day'·'makeup', prayed_on, checked_at_ms, PK(novena_id, day))` = 바친 날. 둘 다 `ON DELETE CASCADE`. 날짜는 ISO 문자열, 종류는 저장 id(서수 아님), 타입 변환기 없음. 예정일은 저장하지 않고 시작일 + 이어 가기로 계산한다(§9-2). 읽을 수 없는 행(모르는 종류, 잘못된 날짜)은 빼고 지우지 않는다 |
+| 마이그레이션 | v1 → v2 `AutoMigration(from = 1, to = 2)` — 표 세 개를 더하기만 하고 `prayer_check`는 그대로(`OratioDatabaseMigrationTest`: 손으로 만든 v1 파일을 v2로 열기, 새 설치와 스키마 동일, 외래 키 연쇄 삭제. jvm·iOS). 스키마 `core/data/schemas/…/2.json` 커밋. 파괴적 대체(`fallbackToDestructiveMigration*`)는 쓰지 않는다 — 마이그레이션이 없으면 테스트가 실패해야 하고 기록을 지우면 안 된다 |
+| 54일·9일기도 API | `NovenaRepository`: `novenas: Flow<List<Novena>>`(보관 포함, 시작일·id 순) · `novena(id)` · `create(draft, prayerDay)`(상한 `NovenaLimits.MAX_ACTIVE` = 4) · `markPrayed(id, day, prayerDay, kind)` · `clearPrayed` · `continueMissed(id, prayerDay)`(이어 가기, DAO 트랜잭션에서 다시 확인 — 두 번 눌러도 한 번) · `keepMissed`(보충하기) · `setIntention` · `archive`(단방향) · `delete`. 쓰기는 모두 순수 함수 `NovenaRules`가 정하고, 시작한 쓰기는 호출한 화면이 닫혀도 끝까지 간다(`NonCancellable`). `prayerDay`는 화면에 보이던 기도일. 알림 시각(`reminder_minutes`)은 F5가 쓰고 F3는 읽기만 |
 | 기록 API | `PrayerRecordRepository.completedOn(prayerDay): Flow<Set<ChecklistItem>>`(모르는 id는 제외), `setCompleted(prayerDay, item, done)`. 화면에 보이던 기도일을 넘긴다(03:00 직후 체크도 그 목록의 날에 기록) |
 | 설정 키 | `theme_mode`(system/light/dark), `pinned_accent`(green/violet/rose/gold/red, 없으면 자동), `high_contrast`, `prayer_scale_percent`(90–200, 10 단위), `prayer_day_boundary_minutes`(0–300, 기본 180), `enabled_checklist`(저장 id 집합, 기본 angelus·rosary; 키가 없으면 기본값, 빈 집합이면 모두 끔). 서수는 저장하지 않는다. 모르는 값은 기본값, 범위 밖 값은 읽기·쓰기 때 보정. `update(transform)`은 원자적. 파일 손상은 기본값으로 교체 |
 | 파일 위치 | Android: DB `getDatabasePath("oratio.db")`, 설정 `files/datastore/oratio_settings.preferences_pb`. iOS: 둘 다 `Library/Application Support/`(create=true). 드라이버는 모든 플랫폼 `BundledSQLiteDriver` |
@@ -364,7 +373,7 @@ F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화�
 | 데이터 | 저장 위치 | 서버 전송 | 비고 |
 |---|---|---|---|
 | 기도 기록·54일 진행 | 기기 | 안 함 | 백업·복원은 P1(파일) |
-| 지향 메모 | 기기 | 안 함 | 분석 이벤트에도 넣지 않음 |
+| 지향 메모 | 기기 | 안 함 | 분석 이벤트에도 넣지 않음. 기기 백업에는 지금 포함(아래 열린 결정) |
 | 세례명·영명축일 | 기기 | 안 함 | 종교 정보 |
 | 설정 | 기기 | 안 함 | |
 | "지금 쓰는 앱" 응답 | 기기 | 분석 동의 시 익명 이벤트 | H5 |
@@ -373,7 +382,7 @@ F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화�
 | 앱 안 피드백 | 서버(도구 미정) | 사용자가 보낼 때 | 연락처 없음 |
 
 - 스토어 개인정보 표기(Apple 개인정보 라벨, Play 데이터 보안)는 위 표와 일치시킨다.
-- **기기 백업(개인정보 결정 필요, 기본값 유지)**: Android 자동 백업(`android:allowBackup="true"`, Google 계정 백업)과 iOS iCloud·기기 백업(Application Support 포함)에 기도 기록 DB와 설정 파일이 들어간다. 사용자가 기기를 바꿔도 기록이 이어지는 장점이 있지만, 종교 활동 기록이 사용자 계정의 클라우드 백업에 남는다. 지금은 플랫폼 기본값을 유지하고 열린 결정으로 둔다. 빼기로 하면 Android는 `dataExtractionRules`/`fullBackupContent`로 `oratio.db`·`datastore/`를 제외하고, iOS는 파일에 `NSURLIsExcludedFromBackupKey`를 설정한다.
+- **기기 백업(개인정보 결정 필요, 기본값 유지)**: Android 자동 백업(`android:allowBackup="true"`, Google 계정 백업)과 iOS iCloud·기기 백업(Application Support 포함)에 기도 기록 DB와 설정 파일이 들어간다. `oratio.db`에는 54일·9일기도 진행과 **지향 메모**(`novena.intention`)도 있어 함께 들어간다 — 앱이 보내지는 않지만 메모가 사용자 계정의 클라우드 백업으로 기기를 떠난다(02 §8-4 수용 기준 "지향 메모는 기기에만"과 임시 규칙 P18). 사용자가 기기를 바꿔도 기록이 이어지는 장점이 있지만, 종교 활동 기록이 사용자 계정의 클라우드 백업에 남는다. 지금은 플랫폼 기본값을 유지하고 열린 결정으로 둔다. 빼기로 하면 Android는 `dataExtractionRules`/`fullBackupContent`로 `oratio.db`·`datastore/`를 제외하고, iOS는 파일에 `NSURLIsExcludedFromBackupKey`를 설정한다.
 
 ---
 
@@ -859,17 +868,22 @@ fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 | 구간 | 27일 청원 + 27일 감사 |
 | 기원 | 1884 나폴리 포르투나 아그렐리 |
 | 원형 신비 주기 | 환희 → 고통 → 영광 3일 주기 (27 = 3×9) |
-| 4일 주기 | 빛의 신비를 넣은 4일 주기가 국내 통용되나 공식 규정 없음(미확인) → 설정 옵션 |
+| 4일 주기 | 빛의 신비를 넣은 4일 주기가 국내 통용되나 공식 규정 없음(미확인) → 시작할 때 고르는 옵션 |
 | 묵상문 | 「묵주기도로 드리는 9일기도」(아베마리아 출판사) 등 제3자 권리 → 싣지 않는다 |
 
-계산 (F3)
+계산 (F3, `core:data` `novena/NovenaSchedule` — 날짜·신비 계산은 이 한 곳)
 ```
-dayDate(n)  = startDate + (n − 1)일          // n = 1..54
-phase(n)    = n ≤ 27 ? 청원 : 감사
-mystery(n)  = cycle[(n − 1) % cycle.size]   // cycle = [환희, 고통, 영광] 기본
+dayDate(n)  = startDate + (n − 1)일          // n = 1..54 (9일기도 1..9)
+phase(n)    = n ≤ 27 ? 청원 : 감사            // 9일기도는 구간 없음 (임시 P5)
+mystery(n)  = cycle[(n − 1) % cycle.size]   // 3일 [환희, 고통, 영광] 기본 · 4일 [환희, 빛, 고통, 영광] (임시 P1–P3)
 ```
-- 4일 주기에서는 27이 4로 나누어떨어지지 않아 28일차(감사 시작)가 주기 중간에 온다 → 이어 갈지 감사 구간에서 다시 시작할지 감수로 정한다.
-- 9일기도는 n = 1..9.
+- 4일 주기에서는 27이 4로 나누어떨어지지 않아 28일차(감사 시작)가 주기 중간에 온다 → **임시 규칙 P2: 끊지 않고 이어 간다**(28일째 = 영광, 54일째 = 빛). 감사 구간에서 다시 시작하는 대안은 `mysteryOf` 한 줄로 바꿀 수 있다. 감수로 정한다.
+- 신비와 구간은 날짜가 아니라 **일차**로 정해진다 → 이어 가기로 날짜가 바뀌어도 순서는 그대로다.
+- 이어 가기(shift): "fromDay일째가 newDate에 온다". 일차 n의 날짜 = n 이하인 fromDay를 가진 가장 늦은(seq가 큰) shift의 newDate + (n − fromDay)일, 없으면 시작일 + (n − 1)일. 기록은 일차에 붙어 있어 날짜가 바뀌어도 사라지지 않는다.
+- 기록이 없는 날 안내: 그 기도일 전에 예정된 마지막 날부터 거꾸로, 기록도 가져옴도 아닌 날이 이어진 구간만 묻는다(보충하기로 답한 날은 다시 묻지 않음). 이어 가기 = 그 구간 첫날을 오늘로 옮김(종료일이 그만큼 뒤로). 오늘을 먼저 체크했으면 그 기록이 첫날로 옮겨진다.
+- 가져오기: 시작한 날(월·일) 또는 오늘 일차로 시작일을 정하고, 앞의 날들은 '가져옴'(`imported_through`).
+- 동시 진행 상한 4개: iOS 대기 알림 64 ≥ 4개 × 12일 + 삼종기도 3 + 묵주기도 7 + 여유 4(예약 수는 F5 소유 임시값, `NovenaLimits`).
+- 검증: 손으로 계산한 픽스처(07-03 → 07-29·07-30·08-25, 월·연 경계, 2028-02-29), java.time 오라클(2020–2035 모든 시작일, 무작위 이어 가기 1만 건), 시드 고정 무작위 이력 불변식(`NovenaInvariantsTest`).
 
 ### 9-3. 레지오 마리애 뗏세라 순서 (P1 레지오 모드)
 Concilium 영문판 기준 구조, 한국어는 통용 명칭. **한국어판 권리자 미확인 → 기도문 문구(첫 구절 포함)는 싣지 않고 이름만 쓴다.**

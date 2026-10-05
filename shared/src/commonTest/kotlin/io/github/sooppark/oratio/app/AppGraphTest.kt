@@ -7,6 +7,7 @@ import io.github.sooppark.oratio.core.data.rosary.RosaryRepository
 import io.github.sooppark.oratio.core.data.settings.AppSettings
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.settings.SettingsRepository
+import io.github.sooppark.oratio.feature.novena.FakeNovenaRepository
 import io.github.sooppark.oratio.platform.HapticAvailability
 import io.github.sooppark.oratio.platform.HapticPattern
 import io.github.sooppark.oratio.platform.Haptics
@@ -63,9 +64,10 @@ class AppGraphTest {
     private val links = object : OfficialLinkLauncher {
         override suspend fun open(link: OfficialLink, date: LocalDate, target: LinkTarget): OpenResult = OpenResult.Failed
     }
+    private val novenas = FakeNovenaRepository()
 
     private fun graph(debug: Boolean) =
-        assembleAppGraph(settings, records, rosary, haptics, links, AppConfig(isDebugBuild = debug), fixedClock) { seoul }
+        assembleAppGraph(settings, records, rosary, haptics, links, novenas, AppConfig(isDebugBuild = debug), fixedClock) { seoul }
 
     @Test
     fun releaseBuildHasNoDebugControls() {

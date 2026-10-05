@@ -15,6 +15,7 @@ internal val iosAppGraph: AppGraph by lazy {
         rosary = data.rosary,
         haptics = IosHaptics(),
         officialLinks = IosOfficialLinkLauncher(),
+        novenas = data.novenas,
         config = AppConfig(isDebugBuild = Platform.isDebugBinary),
     )
 }

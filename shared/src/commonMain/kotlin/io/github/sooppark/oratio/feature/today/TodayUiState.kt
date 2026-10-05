@@ -1,6 +1,7 @@
 package io.github.sooppark.oratio.feature.today
 
 import io.github.sooppark.oratio.app.displayName
+import io.github.sooppark.oratio.core.data.novena.Novena
 import io.github.sooppark.oratio.core.data.settings.AppSettings
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.time.TodaySnapshot
@@ -29,6 +30,7 @@ import kotlinx.datetime.number
  * @property dateLabel "10월 3일 토요일".
  * @property devotion the devotion month line ("10월 묵주 기도 성월"), or null outside one. Text only:
  *   it never changes a colour (docs/03 §3-4).
+ * @property novenas 진행 중인 54일·9일기도 of the checklist's prayer day (F3), or null when there is none.
  * @property linkFailure the official link that could not be opened; the screen then offers
  *   웹에서 열기 / 스토어에서 받기 instead of an error.
  */
@@ -38,6 +40,7 @@ internal data class TodayUiState(
     val header: TodayHeader,
     val devotion: String?,
     val checklist: TodayChecklist,
+    val novenas: TodayNovenaSection? = null,
     val linkFailure: OfficialLink? = null,
 )
 
@@ -90,12 +93,14 @@ internal data class TodayChecklistRow(
  * The 오늘 screen for [snapshot]. Pure: [dayOf] is the liturgical calendar (a fake in tests).
  *
  * @param done the items recorded on the snapshot's prayer day.
+ * @param novenas every stored novena; the section shows the active ones on the snapshot's prayer day.
  */
 internal fun buildTodayUiState(
     snapshot: TodaySnapshot,
     settings: AppSettings,
     done: Set<ChecklistItem>,
     dayOf: (LocalDate) -> LiturgicalDay = LiturgicalCalendar::dayOf,
+    novenas: List<Novena> = emptyList(),
 ): TodayUiState {
     val calendarDay = dayOf(snapshot.calendarDate)
     // The Angelus name follows the prayer day's season: at 00:30 after Pentecost the list is still Pentecost's.
@@ -117,6 +122,7 @@ internal fun buildTodayUiState(
                 .filter { it in settings.enabledChecklist }
                 .map { item -> TodayChecklistRow(item, checklistLabel(item, prayerDaySeason), done = item in done) },
         ),
+        novenas = todayNovenaSection(novenas, snapshot.prayerDay),
     )
 }
 
@@ -165,7 +171,8 @@ internal fun boundaryLabel(boundary: LocalTime): String = when {
     else -> "새벽 ${boundary.hour}시 ${boundary.minute}분"
 }
 
-private val DayOfWeek.koreanName: String
+/** 월요일 … 일요일 (also the rosary start screen's "금요일에는 고통의 신비를 바쳐요"). */
+internal val DayOfWeek.koreanName: String
     get() = when (this) {
         DayOfWeek.MONDAY -> "월요일"
         DayOfWeek.TUESDAY -> "화요일"

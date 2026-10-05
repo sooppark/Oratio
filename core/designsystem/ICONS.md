@@ -32,3 +32,16 @@ Compose Resources의 XML 벡터 파서는 Android 테마 속성을 풀지 못하
 1. 같은 저장소의 `symbols/android/…/materialsymbolsoutlined/…_24px.xml`을 받아 §3대로 바꾼다.
 2. `composeResources/drawable/icon_{이름}.xml`로 두고, `OratioIcon`에 항목과 `drawable` 매핑을 추가한다.
 3. 이 문서 §2 표에 한 줄 추가한다. 다른 아이콘 세트(라이선스가 다른 것)를 섞을 때는 라이선스 원문을 함께 번들한다.
+
+## 5. 54일·9일기도 상태 아이콘 (F3, 컴포넌트 전용)
+`NovenaProgress`·`MonthCalendar`의 상태 표시(`NovenaMark`)에만 쓰는 아이콘이라 `OratioIcon`에는 넣지 않고 `NovenaProgress.kt`가
+`Res.drawable`로 직접 참조한다. 출처·커밋·변환은 §1·§3과 같다(2026-10-05 추가).
+
+| `NovenaMark` | Material Symbols 이름 | 리소스 (`composeResources/drawable/`) | 쓰임 |
+|---|---|---|---|
+| `Done` | `check` | `icon_check.xml`(§2와 공유) | 완료 |
+| `MadeUp` | `history` | `icon_history.xml` | 보충 |
+| `Imported` | `download` | `icon_download.xml` | 가져옴 |
+| `Missed` | `remove` | `icon_remove.xml` | 미완료 |
+| `Today` | `today` | `icon_today.xml`(§2와 공유) | 오늘 |
+| `Upcoming` | `radio_button_unchecked` | `icon_radio_button_unchecked.xml` | 예정 |

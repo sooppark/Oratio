@@ -12,6 +12,8 @@
 | [04-architecture.md](04-architecture.md) | 툴체인, 모듈 구조, 라이브러리, 플랫폼 연동(알림·오디오·위젯), 데이터·프라이버시, 전례력 엔진 명세와 테스트 케이스, 기도 구조 데이터 | 구현 |
 | [05-cbck-license-request.md](05-cbck-license-request.md) | CBCK 저작권 사용 승인 신청서 **초안(제출 전 사용자 검토 필요)** | 사용자(제출) |
 | [06-skeleton-verification.md](06-skeleton-verification.md) | 골격 검증 결과([04-architecture.md](04-architecture.md) §11 표: 단위 테스트, Android·iOS 빌드·실행과 스크린샷, 한글 줄바꿈, 폰트, 테마, 접근성, 앱 크기). feat/skeleton-integration PR로 추가 — 그 PR이 병합되기 전에는 링크가 열리지 않는다 | 구현·QA |
+| [09-f2-verification.md](09-f2-verification.md) | F2 묵주기도 검증 기록([02-product.md](02-product.md) §8-3 수용 기준: Android API 33·29 에뮬레이터, iOS 시뮬레이터, 실행한 명령·결과·스크린샷 `assets/f2/`, 기기 검증 지적 수정 후 재확인 §8) | 구현·QA |
+| [10-f3-verification.md](10-f3-verification.md) | F3 54일·9일기도 검증 기록([02-product.md](02-product.md) §8-4 수용 기준: Room 1 → 2 업그레이드, Android API 36 에뮬레이터, iOS 시뮬레이터, 스크린샷 `assets/f3/`, 기기 검증 지적 수정 후 재확인 §8) | 구현·QA |
 
 ## 읽는 순서
 1. 02 → 제품이 무엇이고 무엇을 하지 않는지

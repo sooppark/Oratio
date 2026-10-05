@@ -7,6 +7,7 @@ import io.github.sooppark.oratio.core.data.time.TodaySnapshot
 import io.github.sooppark.oratio.feature.pray.displayName
 import io.github.sooppark.oratio.feature.today.boundaryLabel
 import io.github.sooppark.oratio.feature.today.koreanDateLabel
+import io.github.sooppark.oratio.feature.today.koreanName
 import io.github.sooppark.oratio.feature.today.koreanShortDateLabel
 import io.github.sooppark.oratio.platform.HapticAvailability
 
@@ -72,7 +73,7 @@ internal fun buildRosaryStartUiState(
 ): RosaryStartUiState {
     val night = snapshot.prayerDay != snapshot.calendarDate
     val default = defaultMystery(snapshot)
-    val weekday = snapshot.prayerDay.dayOfWeek.koreanWeekday
+    val weekday = snapshot.prayerDay.dayOfWeek.koreanName
     val chosen = chosenMystery(choices.userChoice, requested, snapshot)
     val resumeAt = progress?.let { resumeLabel(order.steps[order.indexOf(it.section, it.bead)]) }
     return RosaryStartUiState(
