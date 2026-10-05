@@ -12,8 +12,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 internal fun KeepScreenOnEffect() {
     val apply = rememberKeepScreenOnFlag()
     LifecycleResumeEffect(apply) {
-        apply(KeepAwake.acquire())
-        onPauseOrDispose { apply(KeepAwake.release()) }
+        val release = KeepAwake.hold(apply)
+        onPauseOrDispose { release() }
     }
 }
 
@@ -35,6 +35,15 @@ internal class KeepAwakeHolders {
     fun release(): Boolean {
         holders = (holders - 1).coerceAtLeast(0)
         return holders > 0
+    }
+
+    /**
+     * Adds a holder and applies the flag to the platform with [apply]; the returned function removes
+     * that holder and applies the counted flag again. Main thread only.
+     */
+    fun hold(apply: (Boolean) -> Unit): () -> Unit {
+        apply(acquire())
+        return { apply(release()) }
     }
 }
 

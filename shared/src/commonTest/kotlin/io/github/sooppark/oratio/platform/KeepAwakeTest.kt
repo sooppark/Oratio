@@ -23,4 +23,20 @@ class KeepAwakeTest {
 
         assertEquals(listOf(true, true, true, false, false, true, false), flags)
     }
+
+    @Test
+    fun eachScreenAppliesTheCountedFlagWhenItLeaves() {
+        val holders = KeepAwakeHolders()
+        val flags = mutableListOf<Boolean>()
+        val apply: (Boolean) -> Unit = { flags += it }
+
+        // The old praying screen's release comes after the new one's hold: the screen stays on.
+        val leaving = holders.hold(apply)
+        val entering = holders.hold(apply)
+        leaving()
+        assertEquals(listOf(true, true, true), flags)
+
+        entering()
+        assertEquals(listOf(true, true, true, false), flags)
+    }
 }
