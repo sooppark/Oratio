@@ -40,8 +40,10 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioBottomBarItem
 import io.github.sooppark.oratio.feature.me.DesignCatalogScreen
 import io.github.sooppark.oratio.feature.me.LicensesScreen
 import io.github.sooppark.oratio.feature.me.MeRoute
-import io.github.sooppark.oratio.feature.placeholder.PrayPlaceholder
+import io.github.sooppark.oratio.feature.novena.novenaEntries
 import io.github.sooppark.oratio.feature.placeholder.TogetherPlaceholder
+import io.github.sooppark.oratio.feature.pray.PrayHomeRoute
+import io.github.sooppark.oratio.feature.rosary.rosaryEntries
 import io.github.sooppark.oratio.feature.today.TodayRoute
 
 /**
@@ -89,11 +91,12 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
  *
  * Screens with state take a ViewModel made by an explicit initializer, scoped to their entry:
  * `viewModel { SomeViewModel(graph.…) }` (iOS has no reflective factory). Navigation reaches
- * screens as callbacks into [navigator].
+ * screens as callbacks into [navigator]. A feature with several destinations registers them in
+ * its own package (`rosaryEntries`, `novenaEntries`).
  */
 internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey) -> NavEntry<NavKey> = entryProvider {
     entry<TodayKey> { TodayRoute(graph, onOpenMe = { navigator.select(TopLevelTab.ME) }) }
-    entry<PrayKey> { PrayPlaceholder(onOpenToday = { navigator.select(TopLevelTab.TODAY) }) }
+    entry<PrayKey> { PrayHomeRoute(navigator) }
     entry<TogetherKey> { TogetherPlaceholder(onOpenMe = { navigator.select(TopLevelTab.ME) }) }
     entry<MeKey> {
         MeRoute(
@@ -104,6 +107,12 @@ internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey
     }
     entry<LicensesKey> { LicensesScreen(onBack = { navigator.back() }) }
     entry<DesignCatalogKey> { DesignCatalogScreen(onBack = { navigator.back() }) }
+
+    // F2 묵주기도
+    rosaryEntries(navigator)
+
+    // F3 54일·9일기도
+    novenaEntries(navigator)
 }
 
 /** Cross-fade of [OratioMotion.DURATION_MIN_MILLIS] for every navigation, or none with reduce motion. */
