@@ -1,0 +1,44 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "f0ba4d686db629a692301349f5dc5145",
+    "entities": [
+      {
+        "tableName": "prayer_check",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`prayer_day` TEXT NOT NULL, `item_id` TEXT NOT NULL, `checked_at_ms` INTEGER NOT NULL, PRIMARY KEY(`prayer_day`, `item_id`))",
+        "fields": [
+          {
+            "fieldPath": "prayerDay",
+            "columnName": "prayer_day",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "itemId",
+            "columnName": "item_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "checkedAtMs",
+            "columnName": "checked_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "prayer_day",
+            "item_id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f0ba4d686db629a692301349f5dc5145')"
+    ]
+  }
+}
