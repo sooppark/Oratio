@@ -19,10 +19,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
+import io.github.sooppark.oratio.core.data.settings.AppSettings
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
+import io.github.sooppark.oratio.core.data.time.TodaySnapshot
+import io.github.sooppark.oratio.core.designsystem.OratioAccent
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.EmptyState
@@ -36,6 +41,7 @@ import io.github.sooppark.oratio.core.designsystem.component.TodayChecklistItem
 import io.github.sooppark.oratio.platform.LinkTarget
 import io.github.sooppark.oratio.platform.OfficialLink
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /** The 오늘 tab: its ViewModel lives as long as the tab's root entry (the whole session). */
 @Composable
@@ -222,3 +228,27 @@ internal val OfficialLink.failureTitle: String
         OfficialLink.DAILY_MISSAL -> "매일미사를 열지 못했어요"
         OfficialLink.BIBLE -> "성경을 열지 못했어요"
     }
+
+private val previewActions = TodayActions(
+    onCheckedChange = { _, _, _ -> },
+    onOpenOfficial = { _, _ -> },
+    onDismissLinkFailure = {},
+    onOpenMe = {},
+    novenas = TodayNovenaActions(onPrayedChange = { _, _, _, _ -> }, onContinue = { _, _ -> }, onKeep = { _, _ -> }),
+)
+
+/** What TodayViewModel shows on [date] after the prayer-day boundary, from the real liturgical engine. */
+private fun previewState(date: LocalDate, done: Set<ChecklistItem> = emptySet()): TodayUiState =
+    buildTodayUiState(TodaySnapshot(date, date, TimeZone.UTC, AppSettings.DEFAULT_PRAYER_DAY_BOUNDARY), AppSettings(), done)
+
+@Preview
+@Composable
+private fun TodayScreenPreview() = OratioPreview {
+    TodayScreen(previewState(LocalDate(2026, 10, 3), done = setOf(ChecklistItem.ANGELUS)), previewActions)
+}
+
+@Preview
+@Composable
+private fun TodayScreenSolemnityDarkPreview() = OratioPreview(accent = OratioAccent.Gold, darkTheme = true) {
+    TodayScreen(previewState(LocalDate(2026, 12, 25)), previewActions)
+}

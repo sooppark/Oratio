@@ -3,7 +3,7 @@
 한국 천주교 신자를 위한 기도 앱 POC입니다. "오늘의 전례 안에서, 혼자 그리고 함께 바치는 기도"를 목표로 하며,
 Kotlin Multiplatform + Compose Multiplatform 공유 UI로 Android와 iOS를 함께 만듭니다.
 
-> 현재 단계: **P0 F2·F3 준비**(앱 기반 + F1 오늘 완료, 기도 탭 홈). 앱을 켜면 하단 4탭(오늘·기도·함께·나)이 뜹니다. 오늘 탭은 F1 화면(전례일 헤더·성월·기도 체크리스트·바로가기), 기도 탭은 묵주기도·54일·9일기도 카드(각 화면은 F2·F3에서), 함께는 준비 중 안내입니다.
+> 현재 단계: **P0 F1·F2·F3 완료, 다음은 F5 알림**(진행 상황은 [`tasks/todo.md`](tasks/todo.md) 맨 위, 작업 규칙은 [`CLAUDE.md`](CLAUDE.md)). 앱을 켜면 하단 4탭(오늘·기도·함께·나)이 뜹니다. 오늘 탭은 F1 화면(전례일 헤더·성월·기도 체크리스트·진행 중인 54일·9일기도·바로가기), 기도 탭은 묵주기도(F2)와 54일·9일기도(F3), 함께는 준비 중 안내입니다.
 > 기도문·성경·매일미사 등 CBCK 저작권 본문은 승인 전까지 저장소에 넣지 않습니다. 화면의 예문은 모두 직접 쓴 자리표시 문장입니다.
 
 ## 모듈 구조
@@ -86,6 +86,10 @@ xcrun simctl launch booted io.github.sooppark.oratio
 - Xcode SDK와 같은 버전의 iOS 플랫폼(시뮬레이터 런타임)이 설치되어 있어야 빌드됩니다.
   `iOS 26.x is not installed` 오류가 나면 `xcodebuild -downloadPlatform iOS`로 설치합니다.
 - 실기기에 설치하려면 `iosApp/Configuration/Config.xcconfig`의 `TEAM_ID`에 Apple 개발자 팀 ID를 넣습니다.
+
+## 화면 미리 보기 (Compose Preview)
+
+Android Studio에서 화면이나 컴포넌트 파일(예: `feature/today/TodayScreen.kt`, `component/OratioButton.kt`)을 열고 Split 또는 Design 보기를 고르면 `@Preview`가 그려집니다(Android 대상만, iOS 미리 보기는 Compose Multiplatform이 지원하지 않음). 규칙은 [`CLAUDE.md`](CLAUDE.md) "Compose UI 규칙"과 [docs/03 §9](docs/03-design-system.md).
 
 ## 앱에서 볼 수 있는 것
 

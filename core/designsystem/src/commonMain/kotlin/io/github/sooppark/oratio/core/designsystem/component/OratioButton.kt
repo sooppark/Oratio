@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
@@ -14,7 +15,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
@@ -84,5 +87,16 @@ fun OratioButton(
         leadingIcon?.let { OratioIconImage(it, contentDescription = null, tint = content, size = 18.dp) }
         OratioText(text, theme.typography.label.copy(textAlign = TextAlign.Center), color = content)
         trailingIcon?.let { OratioIconImage(it, contentDescription = null, tint = content, size = 18.dp) }
+    }
+}
+
+@Preview
+@Composable
+private fun OratioButtonPreview() = OratioPreview {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OratioButton("묵주기도 시작", onClick = {})
+        OratioButton("오늘의 기도 보기", onClick = {}, variant = OratioButtonVariant.Secondary)
+        OratioButton("나중에", onClick = {}, variant = OratioButtonVariant.Text)
+        OratioButton("준비 중", onClick = {}, enabled = false)
     }
 }

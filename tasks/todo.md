@@ -1,11 +1,40 @@
 # Oratio — 작업 체크리스트
 
-# P0 2단계 — F2 묵주기도 · F3 54일·9일기도 (진행 중)
+# 현재 상태 — 2026-10-05 (새 세션은 여기부터)
+
+- **main**: P0 1단계(앱 기반·F1 오늘), JDK 21, 기도 탭 홈, F2 묵주기도, F3 54일·9일기도가 모두 병합되어 있다(PR #12–#16, squash).
+  테스트 941개(README 표, `scripts/test-counts.sh`). 작업 규칙은 저장소 루트 `CLAUDE.md`, 교훈은 `tasks/lessons.md`.
+- **다음 기능**: F5 알림(docs/02 §8-6, docs/04 §5-1).
+  - 범위: 삼종기도 6·12·18시, 묵주기도·54일기도 리마인더, iOS 대기 알림 64개 이하.
+  - F2·F3가 남긴 연결 지점: `RosaryRepository.progress`, `novenas` flow, `reminder_minutes` 열, `NovenaLimits`.
+  - 시작 전에 계획을 세워 사용자 확인을 받는다.
+  - 그 뒤 순서: F4 영적 예물(사용자가 Supabase 프로젝트를 만들어야 함) → F6·F7 → F8(분석 도구 선택 필요).
+- **바로 할 수 있는 정리**: Compose UI 규칙(`CLAUDE.md`, docs/03 §9, 2026-10-05) 적용.
+  - [ ] `app/ScrollingScreen`(모든 화면의 틀)과 `feature/pray/PrayFeatureCard`(F2·F3 카드)를 `core:designsystem`으로 옮긴다.
+  - [ ] 나머지 화면·컴포넌트에 `@Preview`를 단다. 지금은 `OratioButton`과 `TodayScreen`에만 있다.
+
+## 사용자 확인 대기 (단계별 항목을 모아 둠)
+- [ ] 스크린샷 확인: docs/08(F1), docs/09(F2), docs/10(F3)
+- [ ] 한국어 축일·성인 이름 약 120개를 매일미사와 대조(docs/07). 끝나야 출시 게이트(`-Poratio.releaseGate=true`)를 통과한다.
+- [ ] 지도 신부 확인
+  - docs/07 §F 임시 규칙
+  - 묵주기도 순서·기도 이름 8개, 단마다 신비 제목을 보일지(docs/02 §8-3 P1–P4·P7)
+  - 4일 주기 순서와 27/28일째 경계(§8-4 P1–P3)
+  - 직접 쓴 안내 문구(§8-4 P6·P14)
+- [ ] 임시 규칙 기본값 확인: docs/02 §8-3 P5–P17, §8-4 P4–P17
+- [ ] 기기 백업에 기도 기록·지향 메모를 넣을지 결정(docs/04 §6-3, docs/02 §8-4 P18). 지금은 넣는다(플랫폼 기본값).
+- [ ] 실기기 확인
+  - iPhone: VoiceOver(F1 헤더, F2 위치 낭독), 햅틱 4종 구분, 기도 중 자동 잠금
+  - 한국어 키보드 조합(F3, Android·iOS)
+  - Samsung 진동 세기(F2 P14)
+  - Android 13 이하에서 CBCK 웹사이트 인증서 경고(F1)
+- [ ] 병행 트랙: CBCK 이용 신청(docs/05 초안), 스토어 계정, P0 컷 리스트
+
+# P0 2단계 — F2 묵주기도 · F3 54일·9일기도 (완료 2026-10-05, 사용자 확인 대기)
 
 - 요청(2026-10-05): JDK 21 상향을 먼저 하고, 다음 기능을 워크트리마다 병렬로 개발해 기능별로 `main`에 PR.
 - 범위: F2 묵주기도(docs/02 §8-3), F3 54일·9일기도 트래커(docs/02 §8-4). F5 알림은 다음 단계라 알림 예약은 F5에서 한다.
-- 커밋 해시는 적지 않는다. PR은 모두 `main` 대상이고, 선행 PR이 병합되기 전에는 그 커밋도 함께 보인다.
-  "Create a merge commit"으로 병합하면 뒤 PR이 자동으로 자기 변경만 남는다.
+- 커밋 해시는 적지 않는다. PR은 모두 `main` 대상이다. 사용자가 squash로 병합할 때마다 뒤 브랜치를 `main` 위로 다시 쌓았다.
 - 병렬 개발 규칙: F2·F3는 자기 패키지(`feature/rosary`·`feature/novena`, `core/data/rosary`·`core/data/novena`)만 만들고,
   공용 파일은 정해 둔 자리에만 덧붙인다. 이 체크리스트도 자기 구역만 고친다.
 
@@ -15,8 +44,10 @@
 | `feat/p0-stage1` | #12 | — | P0 1단계(#8~#11)를 main에 반영(병합 base가 `build/p0-catalog`로 남았던 것 정리) |
 | `build/jdk21` | #13 | #12 | JDK 21 — Gradle 데몬 JDK, JVM·Android 바이트코드 대상 |
 | `feat/pray-home` | #14 | #13 | 기도 탭 홈, 기능별 진입점, 공용 `RosaryMystery` |
-| `feat/f2-rosary` | (예정) | #14 | F2 묵주기도 |
-| `feat/f3-novena` | (예정) | #14 | F3 54일·9일기도 |
+| `feat/f2-rosary` | #15 | #14 | F2 묵주기도 |
+| `feat/f3-novena` | #16 | #14, #15 | F3 54일·9일기도. F2와 합칠 때 충돌 4곳(AppGraph·AppGraphTest·README·테스트 수)을 정리했고, 중복 헬퍼 2개를 하나로 합치고 공용 문서를 고쳤다. 합계 941개 |
+
+#12–#16 모두 squash 병합(2026-10-05).
 
 ## 준비
 - [x] P0 1단계 main 반영 PR — 파일 내용이 `build/p0-catalog` 끝과 같음

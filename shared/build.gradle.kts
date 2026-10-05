@@ -70,3 +70,8 @@ kotlin {
         }
     }
 }
+
+dependencies {
+    // Renders the screens' @Preview in Android Studio (Android target). Not packaged into the app.
+    androidRuntimeClasspath(libs.compose.ui.tooling)
+}
