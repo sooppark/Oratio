@@ -282,6 +282,7 @@ private fun QuoteCardSample() {
             text = "직접 쓴 자리표시 인용문이에요. 오늘 탭에서는 날마다 다른 성인의 말이 들어가요.",
             source = "지은이, 『책 이름』",
             label = "오늘의 한 말씀",
+            backgroundSeed = 20261010,
             modifier = Modifier.fillMaxWidth(),
         )
     }

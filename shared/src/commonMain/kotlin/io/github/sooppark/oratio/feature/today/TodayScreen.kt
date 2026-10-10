@@ -83,7 +83,14 @@ internal fun TodayScreen(state: TodayUiState?, onIntent: (TodayIntent) -> Unit, 
     ) {
         if (state == null) return@Column
         DayHeader(state)
-        OratioQuoteCard(state.dailyWord.text, state.dailyWord.source, Modifier.fillMaxWidth(), label = "오늘의 한 말씀")
+        OratioQuoteCard(
+            state.dailyWord.text,
+            state.dailyWord.source,
+            Modifier.fillMaxWidth(),
+            label = "오늘의 한 말씀",
+            // 날마다 번짐 모양이 바뀐다. 색은 테마 강조색(그날의 전례색)이다.
+            backgroundSeed = state.calendarDate.toEpochDays().toInt(),
+        )
         state.devotion?.let { DevotionCard(it) }
         ChecklistSection(state.checklist, onIntent)
         state.novenas?.let { TodayNovenaSectionView(it, onIntent) }

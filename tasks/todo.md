@@ -33,6 +33,7 @@
 - **오늘 탭 "오늘의 한 말씀"**(`feat/daily-word`): 전례일 머리 아래 카드에 날마다 다른 성인·교부의 말 한 줄과 출처(`OratioQuoteCard`, docs/03 §6-18). 저작권이 끝난 원문을 직접 옮긴 53줄을 달력 날짜(epoch day) 순으로 돌린다.
   - [x] 증거: 결과 삭제 후 `allTests --no-build-cache` 1050개 실패 0(1042 → 1050: shared 213→217·208→212, `DailyWordsTest` 4개), `scripts/test-counts.sh` OK. Android debug·release·iOS 프레임워크·iOS 앱 빌드 성공.
   - [x] Android 에뮬레이터·iOS 시뮬레이터 오늘 탭 스크린샷 `docs/assets/daily-word/`.
+  - [x] 카드 배경: 그날 전례색의 빛 번짐(날짜로 모양이 바뀜, 고대비 모드는 없음). `QuoteGlowContrastTest`로 가장 진한 번짐 위 ink·inkMuted 4.5:1 확인(1050 → 1052), S25 실기기 확인(`android-today.png`). iOS 시뮬레이터 화면은 배경 추가 전 것이다.
 
 ## 사용자 확인 대기 (단계별 항목을 모아 둠)
 - [ ] "오늘의 한 말씀" 53줄의 번역·출처(인물·책·장절) 검수 — 지도 신부 확인 권장(`feature/today/DailyWords.kt`)

@@ -21,8 +21,8 @@ cd "$(dirname "$0")/.."
 DEFAULT_EXPECTED="
 core/liturgy:jvmTest=117
 core/liturgy:iosSimulatorArm64Test=111
-core/designsystem:testAndroidHostTest=69
-core/designsystem:iosSimulatorArm64Test=103
+core/designsystem:testAndroidHostTest=70
+core/designsystem:iosSimulatorArm64Test=104
 core/data:jvmTest=113
 core/data:iosSimulatorArm64Test=108
 shared:testAndroidHostTest=217
