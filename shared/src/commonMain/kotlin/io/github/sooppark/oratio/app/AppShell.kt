@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -17,8 +18,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -69,6 +76,10 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
     val transition = remember(reduceMotion) { screenTransition(reduceMotion) }
     val tabItems = remember { TopLevelTab.entries.map { OratioBottomBarItem(it.label, it.icon) } }
     val showTabBar = navigator.showsTabBar
+    // 탭 바의 실제 높이(내비게이션 바 여백 포함). 화면의 imePadding이 키보드 높이에서 이만큼을 빼도록
+    // 소비한 인셋으로 넘긴다. 글자 배율에 따라 달라지므로 재서 쓴다.
+    val density = LocalDensity.current
+    var tabBarHeight by remember { mutableStateOf(0.dp) }
 
     Column(modifier.fillMaxSize()) {
         NavDisplay(
@@ -76,7 +87,15 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .then(if (showTabBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)) else Modifier),
+                .then(
+                    if (showTabBar) {
+                        Modifier
+                            .consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                            .consumeWindowInsets(PaddingValues(bottom = tabBarHeight))
+                    } else {
+                        Modifier
+                    },
+                ),
             transitionSpec = transition,
             popTransitionSpec = transition,
             predictivePopTransitionSpec = { transition() },
@@ -88,6 +107,7 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
                 items = tabItems,
                 selectedIndex = navigator.selectedTab.ordinal,
                 onSelect = { index -> navigator.select(TopLevelTab.entries[index]) },
+                modifier = Modifier.onSizeChanged { tabBarHeight = with(density) { it.height.toDp() } },
             )
         }
     }
