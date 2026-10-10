@@ -7,7 +7,7 @@ import kotlin.time.TestTimeSource
 
 class RosaryTapGateTest {
 
-    /** Taps at the given milliseconds after the first; whether each one was accepted. */
+    /** 첫 탭 이후 주어진 밀리초마다 탭하고, 각 탭의 수락 여부를 돌려준다. */
     private fun tapsAt(vararg millis: Int): List<Boolean> {
         val time = TestTimeSource()
         val gate = RosaryTapGate(time = time)
@@ -21,23 +21,32 @@ class RosaryTapGateTest {
 
     @Test
     fun tapsWithin400msOfTheLastAcceptedOneAreIgnored() {
+        // when & then
         assertEquals(listOf(true, false, false, false), tapsAt(0, 120, 250, 399))
     }
 
     @Test
     fun theFirstTapAndATapAfterTheGapAreAccepted() {
-        // Measured from the last accepted tap, not the last ignored one.
+        // when & then
+        // 무시한 탭이 아니라 마지막으로 수락한 탭부터 잰다.
         assertEquals(listOf(true, false, true, false, true), tapsAt(0, 300, 400, 790, 800))
     }
 
     @Test
     fun holdStartsTheGapWithoutATap() {
+        // given
         val time = TestTimeSource()
         val gate = RosaryTapGate(time = time)
+
+        // when
         gate.hold()
         time += 150.milliseconds
-        assertEquals(false, gate.accept())
+        val early = gate.accept()
         time += 250.milliseconds
-        assertEquals(true, gate.accept())
+        val later = gate.accept()
+
+        // then
+        assertEquals(false, early)
+        assertEquals(true, later)
     }
 }

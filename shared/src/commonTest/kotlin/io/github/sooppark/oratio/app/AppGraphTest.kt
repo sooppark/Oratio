@@ -71,42 +71,67 @@ class AppGraphTest {
 
     @Test
     fun releaseBuildHasNoDebugControls() {
+        // when
         val graph = graph(debug = false)
+
+        // then
         assertNull(graph.debug)
         assertEquals(LocalDate(2026, 10, 3), graph.today.snapshotNow(LocalTime(3, 0)).calendarDate)
     }
 
     @Test
     fun debugClockPresetsMoveTheWholeApp() {
+        // given
         val graph = graph(debug = true)
         val debug = assertNotNull(graph.debug)
 
+        // when
         debug.apply(ClockPreset.EASTER_2026_BEFORE_BOUNDARY)
         val easter = graph.today.snapshotNow(LocalTime(3, 0))
+
+        // then
         assertEquals(LocalDate(2026, 4, 5), easter.calendarDate)
         assertEquals(LocalDate(2026, 4, 4), easter.prayerDay)
 
+        // when
         debug.resetClock()
+
+        // then
         assertEquals(LocalDate(2026, 10, 3), graph.today.snapshotNow(LocalTime(3, 0)).prayerDay)
     }
 
     @Test
     fun presetsSetTheirLocalTimeAndNotifyTheProvider() {
+        // given
         var notified = 0
         val debug = DebugControls(OffsetClock(fixedClock), { seoul }) { notified++ }
 
+        // then
         assertEquals(listOf("오늘 02:59:30", "2026-04-05 02:59:30", "2026-05-24 23:59:30"), debug.clockPresets.map { it.label })
 
+        // when
         debug.apply(ClockPreset.TODAY_BEFORE_BOUNDARY)
+
+        // then
         assertEquals(LocalDateTime.parse("2026-10-03T02:59:30"), debug.now())
+
+        // when
         debug.apply(ClockPreset.PENTECOST_2026_BEFORE_MIDNIGHT)
+
+        // then
         assertEquals(LocalDateTime.parse("2026-05-24T23:59:30"), debug.now())
-        // "오늘" means the real date even while the clock is shifted.
+
+        // when: "오늘"은 시계를 옮긴 상태에서도 실제 날짜를 뜻한다.
         debug.apply(ClockPreset.TODAY_BEFORE_BOUNDARY)
+
+        // then
         assertEquals(LocalDateTime.parse("2026-10-03T02:59:30"), debug.now())
         assertEquals(3, notified)
 
+        // when
         debug.resetClock()
+
+        // then
         assertEquals(Duration.ZERO, debug.clockOffset.value)
         assertEquals(LocalDateTime.parse("2026-10-03T14:20:00"), debug.now())
         assertEquals(4, notified)

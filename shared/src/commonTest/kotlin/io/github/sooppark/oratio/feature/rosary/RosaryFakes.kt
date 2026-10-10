@@ -35,32 +35,32 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
-// Fakes shared by the rosary ViewModel tests. Writes go to one ordered event log, so a test can
-// check what was written and in which order across repositories.
+// 묵주기도 ViewModel 테스트가 함께 쓰는 가짜 객체. 쓰기는 순서가 있는 하나의 이벤트 기록에 남기므로,
+// 테스트가 저장소를 가로질러 무엇을 어떤 순서로 썼는지 확인할 수 있다.
 
 internal val Seoul: TimeZone = TimeZone.of("Asia/Seoul")
 
-/** Wall clock = the Seoul local time [start] + the scheduler's virtual time. */
+/** 벽시계 = 서울 현지 시각 [start] + 스케줄러의 가상 시간. */
 @OptIn(ExperimentalCoroutinesApi::class) // TestCoroutineScheduler.currentTime
 private class SchedulerClock(private val scheduler: TestCoroutineScheduler, private val start: Instant) : Clock {
     override fun now(): Instant = start + scheduler.currentTime.milliseconds
 }
 
-/** The day as the app sees it at the Seoul local time [local], boundary 03:00. */
+/** 서울 현지 시각 [local]에 앱이 보는 하루. 경계는 03:00이다. */
 internal fun snapshotAt(local: String): TodaySnapshot {
     val dateTime = LocalDateTime.parse(local)
     val boundary = LocalTime(3, 0)
     return TodaySnapshot(dateTime.date, PrayerDay.of(dateTime, boundary), Seoul, boundary)
 }
 
-/** A TodayProvider on virtual time, starting at the Seoul local time [start], boundary 03:00. */
+/** 서울 현지 시각 [start]에서 시작하는 가상 시간 기반 TodayProvider. 경계는 03:00이다. */
 internal fun TestScope.todayProviderAt(start: String): TodayProvider =
     TodayProvider(SchedulerClock(testScheduler, LocalDateTime.parse(start).toInstant(Seoul)), { Seoul }, flowOf(LocalTime(3, 0)))
 
 /**
- * A ViewModel scope that the test can cancel on its own (the screen closing); it ends with the test.
- * Unconfined, like the app's `Dispatchers.Main.immediate`: state follows an action at once. Its work
- * counts as background, so advance virtual time with `advanceTimeBy`, not `advanceUntilIdle`.
+ * 테스트가 직접 취소할 수 있는 ViewModel 스코프(화면이 닫히는 경우). 테스트가 끝나면 함께 끝난다.
+ * 앱의 `Dispatchers.Main.immediate`처럼 Unconfined라서 동작 직후 state가 바로 따라온다. 이 스코프의 작업은
+ * 백그라운드로 취급되므로, 가상 시간은 `advanceUntilIdle`이 아니라 `advanceTimeBy`로 흘려보낸다.
  */
 @OptIn(ExperimentalCoroutinesApi::class) // UnconfinedTestDispatcher
 internal fun TestScope.viewModelScope(): Pair<CoroutineScope, Job> {
@@ -76,7 +76,7 @@ internal class FakeRosary(
     val stored = MutableStateFlow(initial)
     val prefs = MutableStateFlow(RosaryPreferences(hapticsEnabled))
 
-    /** How long the next writes take, one per write in call order (virtual time); instant once empty. */
+    /** 다음 쓰기들이 걸리는 시간. 호출 순서대로 쓰기 하나에 하나씩 쓰며(가상 시간), 비면 즉시 끝난다. */
     val writeTimes = ArrayDeque<Duration>()
 
     override val progress: Flow<RosaryProgress?> = stored
@@ -105,7 +105,7 @@ internal class FakeRosary(
     }
 }
 
-/** (prayer day, item) rows like the Room table. */
+/** Room 테이블처럼 (기도일, 항목) 행을 보관한다. */
 internal class FakeRecords(private val events: MutableList<String> = mutableListOf()) : PrayerRecordRepository {
     val stored = MutableStateFlow<Set<Pair<LocalDate, ChecklistItem>>>(emptySet())
 
