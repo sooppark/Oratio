@@ -31,7 +31,7 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioSection
 import io.github.sooppark.oratio.core.designsystem.component.OratioToggle
 import io.github.sooppark.oratio.core.designsystem.oratioColors
 
-/** The 나 tab: its ViewModel lives as long as the tab's root entry (the whole session). */
+/** 나 탭: ViewModel은 탭의 뿌리 엔트리가 있는 동안(세션 내내) 산다. */
 @Composable
 internal fun MeRoute(graph: AppGraph, onOpenLicenses: () -> Unit, onOpenDesignCatalog: () -> Unit) {
     val viewModel = viewModel { MeViewModel(graph.settings, graph.debug) }
@@ -46,8 +46,8 @@ internal fun MeRoute(graph: AppGraph, onOpenLicenses: () -> Unit, onOpenDesignCa
 }
 
 /**
- * 나 v0: which prayers the 오늘 checklist shows, theme mode, pinned accent, the licences, and in
- * debug builds a 개발자 section (design catalog, clock presets). Each change is saved at once.
+ * 나 v0: 오늘 체크리스트에 보일 기도, 테마 모드, 고정 강조색, 라이선스, 그리고 디버그 빌드에서는
+ * 개발자 섹션(디자인 카탈로그, 시계 프리셋). 바꿀 때마다 바로 저장한다.
  */
 @Composable
 internal fun MeScreen(state: MeUiState?, onIntent: (MeIntent) -> Unit) {
@@ -55,7 +55,7 @@ internal fun MeScreen(state: MeUiState?, onIntent: (MeIntent) -> Unit) {
     OratioScrollingScreen(title = "나", verticalSpacing = theme.spacing.xl) {
         if (state != null) {
             OratioSection("오늘의 기도", supporting = "켠 기도가 오늘 탭의 체크리스트에 나와요.") {
-                // One toggle per row, no extra spacing: each row is already ≥ 48dp tall.
+                // 행마다 토글 하나, 추가 간격 없음: 각 행이 이미 48dp 이상이다.
                 Column {
                     state.checklist.forEach { row ->
                         OratioToggle(

@@ -15,7 +15,7 @@ import io.github.sooppark.oratio.app.navigation.TopLevelTab
 import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.component.OratioFeatureCard
 
-/** F3 54일·9일기도's destinations, registered by the app shell. All live on the 기도 tab. */
+/** F3 54일·9일기도의 목적지이며 앱 셸이 등록한다. 모두 기도 탭에 있다. */
 internal fun EntryProviderScope<NavKey>.novenaEntries(graph: AppGraph, navigator: TabNavigator) {
     entry<NovenaKey> {
         NovenaListRoute(
@@ -31,8 +31,8 @@ internal fun EntryProviderScope<NavKey>.novenaEntries(graph: AppGraph, navigator
             mode = key.mode,
             onBack = { navigator.back() },
             onCreated = { id ->
-                // The write is asynchronous: if the user switched tabs meanwhile, stay put (the form
-                // calls again when it is shown on the 기도 tab).
+                // 쓰기는 비동기이다. 그사이 사용자가 탭을 바꿨다면 그대로 둔다(폼이 기도 탭에 보일 때
+                // 다시 호출한다).
                 if (navigator.selectedTab == TopLevelTab.PRAY) {
                     navigator.back()
                     navigator.push(NovenaDetailKey(id))
@@ -45,11 +45,11 @@ internal fun EntryProviderScope<NavKey>.novenaEntries(graph: AppGraph, navigator
             graph = graph,
             novenaId = key.novenaId,
             onBack = { navigator.back() },
-            // A rosary opened from a day does not mark that day (design-review D-5); the screen says so.
+            // 날에서 연 묵주기도는 그 날을 표시하지 않는다(design-review D-5). 화면이 그렇게 안내한다.
             onOpenRosary = { mystery -> navigator.push(RosaryKey(mystery)) },
             onEditIntention = { navigator.push(NovenaIntentionKey(key.novenaId)) },
             onGone = {
-                // Deleted (or never existed): leave, but only if this screen is the one on top of the 기도 tab.
+                // 삭제되었거나(또는 원래 없었다면) 떠난다. 단 이 화면이 기도 탭의 맨 위일 때만.
                 if (navigator.selectedTab == TopLevelTab.PRAY && navigator.stack(TopLevelTab.PRAY).lastOrNull() == key) navigator.back()
             },
         )
@@ -59,7 +59,7 @@ internal fun EntryProviderScope<NavKey>.novenaEntries(graph: AppGraph, navigator
     }
 }
 
-/** F3's card on the 기도 home. */
+/** F3의 기도 홈 카드. */
 @Composable
 internal fun NovenaHomeCard(onOpen: () -> Unit) {
     OratioFeatureCard(

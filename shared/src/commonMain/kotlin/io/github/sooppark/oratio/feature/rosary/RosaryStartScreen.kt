@@ -35,8 +35,8 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
 import io.github.sooppark.oratio.core.designsystem.component.OratioToggle
 
 /**
- * F2 묵주기도 start screen, the destination of `RosaryKey(mystery)`. [onPray] opens the praying
- * screen; it is called only after the start or resume has been written.
+ * F2 묵주기도 시작 화면. `RosaryKey(mystery)`의 목적지이다. [onPray]는 기도 화면을 연다.
+ * 시작이나 이어 하기를 쓴 뒤에만 호출한다.
  */
 @Composable
 internal fun RosaryStartRoute(graph: AppGraph, mystery: RosaryMystery?, onPray: () -> Unit, onBack: () -> Unit) {
@@ -48,8 +48,8 @@ internal fun RosaryStartRoute(graph: AppGraph, mystery: RosaryMystery?, onPray: 
         viewModel.onIntent(RosaryStartIntent.ScreenResumed)
         onPauseOrDispose { }
     }
-    // [onPray] opens the praying screen only while the user stays on the 기도 tab (openPraying): an effect
-    // that arrives after a tab switch is dropped, and the saved position waits on this screen.
+    // [onPray]는 사용자가 기도 탭에 머무는 동안에만 기도 화면을 연다(openPraying). 탭을 바꾼 뒤 도착한
+    // 효과는 버리며, 저장된 위치는 이 화면에서 기다린다.
     DiscardPendingEffectsOnLeave(viewModel)
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
@@ -61,11 +61,11 @@ internal fun RosaryStartRoute(graph: AppGraph, mystery: RosaryMystery?, onPray: 
 }
 
 /**
- * Resume card (when a rosary is in progress) → "prayed today" card → the set chips and the start
- * button → the vibration switch → the order guide. Scrolls; every part wraps at large fonts (the
- * chips are full-width rows, not pills in a line).
+ * 이어 하기 카드(진행 중인 묵주기도가 있을 때) → "오늘 바쳤어요" 카드 → 묶음 칩과 시작 버튼 →
+ * 진동 스위치 → 순서 안내. 스크롤하며, 큰 글자에서는 모든 부분이 줄바꿈한다(칩은 한 줄에 늘어놓은
+ * 알약이 아니라 너비를 다 쓰는 행이다).
  *
- * @param state null while loading (a few milliseconds): only the bar is drawn.
+ * @param state 불러오는 동안(몇 밀리초)은 null이며 바만 그린다.
  */
 @Composable
 internal fun RosaryStartScreen(state: RosaryStartUiState?, onIntent: (RosaryStartIntent) -> Unit) {
@@ -133,7 +133,7 @@ private fun SetSection(state: RosaryStartUiState, onIntent: (RosaryStartIntent) 
                 variant = if (state.progress == null) OratioButtonVariant.Primary else OratioButtonVariant.Secondary,
             )
         } else {
-            // Inline confirmation instead of a dialog (no focus jump on iOS, CMP-9333); announced when it appears.
+            // 대화상자 대신 인라인 확인(iOS에서 포커스가 튀지 않는다, CMP-9333). 나타날 때 안내한다.
             OratioText(confirmation, theme.typography.bodyLarge, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             OratioButton(RosaryCopy.CONFIRM_YES, { onIntent(RosaryStartIntent.StartClicked) }, Modifier.fillMaxWidth())
             OratioButton(

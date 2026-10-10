@@ -8,31 +8,31 @@ import io.github.sooppark.oratio.feature.pray.displayName
 import io.github.sooppark.oratio.feature.today.koreanShortDateLabel
 import kotlinx.datetime.LocalDate
 
-/** Where the praying screen is, in memory (its source of truth once opened). */
+/** 기도 화면이 어디에 있는지, 메모리에서(열린 뒤에는 이것이 기준 값이다). */
 internal sealed interface PrayingSession {
     data object Loading : PrayingSession
 
-    /** Nothing was in progress when the screen opened. */
+    /** 화면이 열렸을 때 진행 중인 것이 없었다. */
     data object None : PrayingSession
 
-    /** At step [index]; [move] is what led here; recorded on [prayerDay] when finished. */
+    /** 단계 [index]에 있다. [move]는 여기로 이끈 동작이고, 끝나면 [prayerDay]에 기록한다. */
     data class Active(val mystery: RosaryMystery, val index: Int, val move: RosaryMove, val prayerDay: LocalDate) : PrayingSession
 
     data class Finished(val mystery: RosaryMystery, val prayerDay: LocalDate) : PrayingSession
 }
 
-/** What the praying screen shows. */
+/** 기도 화면이 보여 주는 것. */
 internal sealed interface RosaryPrayingUiState {
     data object Loading : RosaryPrayingUiState
 
     data object NoSession : RosaryPrayingUiState
 
     /**
-     * The [BeadCounter][io.github.sooppark.oratio.core.designsystem.component.BeadCounter] arguments.
+      * [BeadCounter][io.github.sooppark.oratio.core.designsystem.component.BeadCounter] 인자.
      *
-     * @property eyebrow the set, plus the record day when it is no longer the current prayer day
-     *   (the rosary was started before 03:00 and is still being prayed): "고통의 신비 · 10월 2일 (금) 기도".
-     * @property spokenState what screen readers announce after each move.
+      * @property eyebrow 신비, 그리고 기록일이 더 이상 현재 기도일이 아니면 그 날
+      *   (03:00 전에 묵주기도를 시작해 아직 바치는 중): "고통의 신비 · 10월 2일 (금) 기도".
+      * @property spokenState 매 동작 뒤 스크린 리더가 알리는 것.
      */
     data class Praying(
         val eyebrow: String,
@@ -51,9 +51,9 @@ internal sealed interface RosaryPrayingUiState {
 }
 
 /**
- * The praying screen for [session]. Pure.
+  * [session]에 대한 기도 화면. 순수 함수이다.
  *
- * @param currentPrayerDay the prayer day now (null until the clock is read).
+  * @param currentPrayerDay 지금의 기도일(시계를 읽기 전에는 null).
  */
 internal fun buildRosaryPrayingUiState(
     session: PrayingSession,
@@ -82,7 +82,7 @@ internal fun buildRosaryPrayingUiState(
     }
 }
 
-/** The beads of [step]'s section, marked prayed / current / ahead. */
+/** [step] 부분의 알들. 바친 것 / 현재 / 남은 것으로 표시한다. */
 private fun beadStrip(order: RosaryOrder, step: RosaryStep): List<BeadStripItem> =
     order.steps.filter { it.section == step.section }.map { bead ->
         BeadStripItem(

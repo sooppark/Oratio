@@ -16,9 +16,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
 /**
- * The 묵주기도 card on the 기도 home ([RosaryHomeUiState]); follows the clock and storage.
+ * 기도 홈의 묵주기도 카드([RosaryHomeUiState]). 시계와 저장소를 따른다.
  *
- * @param scope becomes `viewModelScope`; tests pass their own.
+ * @param scope `viewModelScope`가 된다. 테스트는 자기 것을 넘긴다.
  */
 internal class RosaryHomeViewModel(
     today: TodayProvider,
@@ -27,7 +27,7 @@ internal class RosaryHomeViewModel(
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : MviViewModel<RosaryHomeUiState?, RosaryHomeIntent, RosaryHomeEffect>(scope) {
 
-    /** null until storage and the clock are read. */
+    /** 저장소와 시계를 읽기 전에는 null. */
     @OptIn(ExperimentalCoroutinesApi::class)
     override val state: StateFlow<RosaryHomeUiState?> = today.today
         .flatMapLatest { snapshot ->
@@ -39,15 +39,14 @@ internal class RosaryHomeViewModel(
 
     override fun onIntent(intent: RosaryHomeIntent) {
         when (intent) {
-            // The card as last shown decides, also while it is covered and not collecting.
+            // 마지막으로 보여 준 카드가 결정한다. 가려져 수집하지 않는 동안에도 그렇다.
             RosaryHomeIntent.ActionClicked -> if (state.value?.resumes == true) resume() else sendEffect(RosaryHomeEffect.OpenStart)
         }
     }
 
     /**
-     * "이어서 바치기" on the card: like the start screen's, a rosary from another prayer day moves to
-     * this one ([redatedDay]). The praying screen opens ([RosaryHomeEffect.OpenPraying]) only after
-     * the write, so it reads what was just written.
+     * 카드의 "이어서 바치기". 시작 화면과 같이, 다른 기도일의 묵주기도는 이 기도일로 옮긴다([redatedDay]).
+     * 기도 화면([RosaryHomeEffect.OpenPraying])은 쓰기가 끝난 뒤에 열리므로 방금 쓴 것을 읽는다.
      */
     private fun resume() {
         val current = state.value ?: return

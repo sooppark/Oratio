@@ -12,15 +12,15 @@ import io.github.sooppark.oratio.feature.today.koreanShortDateLabel
 import io.github.sooppark.oratio.platform.HapticAvailability
 
 /**
- * The rosary start screen (docs/02 §8-3): the rosary in progress first, then the set to pray
- * (the prayer day's set preselected), the vibration choice and the order guide.
+  * 묵주기도 시작 화면(docs/02 §8-3). 진행 중인 묵주기도가 먼저 나오고, 이어서 바칠 신비(기도일의
+  * 신비가 미리 선택됨), 진동 선택, 순서 안내가 나온다.
  *
- * @property snapshot and [progress] are what the actions act on: a start or resume belongs to the
- *   prayer day shown here.
- * @property prayedTitle "오늘 묵주기도를 바쳤어요", only when nothing is in progress.
- * @property confirmation set while starting another set would replace the rosary in progress; the
- *   screen then shows it with 네/아니요 in place of the start button.
- * @property hapticsAvailable false on a device without a vibrator: the switch is disabled.
+  * @property snapshot 과 [progress]는 동작이 대상으로 삼는 값이다. 시작이나 이어하기는
+  *   여기 보이는 기도일에 속한다.
+  * @property prayedTitle "오늘 묵주기도를 바쳤어요". 진행 중인 것이 없을 때만 쓴다.
+  * @property confirmation 다른 신비를 시작하면 진행 중인 묵주기도를 대체할 때 설정된다.
+  *   이때 화면은 시작 버튼 대신 네/아니요를 보여 준다.
+  * @property hapticsAvailable 진동기가 없는 기기에서는 false이며 스위치가 비활성화된다.
  */
 internal data class RosaryStartUiState(
     val snapshot: TodaySnapshot,
@@ -42,14 +42,14 @@ internal data class RosaryStartUiState(
 
 /**
  * @property position "고통의 신비 · 2단 4번째 알 차례예요".
- * @property dayNote for a rosary from another prayer day: where it started and which day it will count for.
+  * @property dayNote 다른 기도일의 묵주기도에 대해, 어디서 시작했고 어느 날로 기록되는지.
  */
 internal data class ResumeCard(val position: String, val dayNote: Phrase?)
 
-/** A set-of-mysteries chip; the prayer day's set carries its weekday ("고통의 신비 · 금요일"). */
+/** 신비 묶음 칩. 기도일의 묶음에는 요일이 붙는다("고통의 신비 · 금요일"). */
 internal data class MysteryChoice(val mystery: RosaryMystery, val label: String, val selected: Boolean)
 
-/** What the start screen keeps in memory only. */
+/** 시작 화면이 메모리에만 두는 것. */
 internal data class RosaryStartChoices(
     val userChoice: RosaryMystery? = null,
     val confirming: Boolean = false,
@@ -57,10 +57,10 @@ internal data class RosaryStartChoices(
 )
 
 /**
- * The start screen for [snapshot]. Pure.
+  * [snapshot]에 대한 시작 화면. 순수 함수이다.
  *
- * @param prayedToday ROSARY is recorded on the snapshot's prayer day.
- * @param requested the set asked for by [io.github.sooppark.oratio.app.navigation.RosaryKey] (F3), or null.
+  * @param prayedToday 스냅샷의 기도일에 ROSARY가 기록되어 있다.
+  * @param requested [io.github.sooppark.oratio.app.navigation.RosaryKey](F3)가 요청한 신비. 없으면 null이다.
  */
 internal fun buildRosaryStartUiState(
     snapshot: TodaySnapshot,
@@ -106,10 +106,10 @@ internal fun buildRosaryStartUiState(
     )
 }
 
-/** "오늘 묵주기도를 바쳤어요", or between midnight and the boundary "어제 기도로 묵주기도를 바쳤어요". */
+/** "오늘 묵주기도를 바쳤어요", 자정부터 경계 사이에는 "어제 기도로 묵주기도를 바쳤어요". */
 internal fun prayedTitle(night: Boolean): String = if (night) "어제 기도로 묵주기도를 바쳤어요" else "오늘 묵주기도를 바쳤어요"
 
-/** Said before the user resumes a rosary from another prayer day, so the record day is no surprise. */
+/** 다른 기도일의 묵주기도를 이어 가기 전에 알려, 기록되는 날이 뜻밖이지 않게 한다. */
 private fun resumeDayNote(progress: RosaryProgress, snapshot: TodaySnapshot): Phrase? {
     if (redatedDay(progress, snapshot) == null) return null
     return Phrase(

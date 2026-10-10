@@ -13,14 +13,14 @@ import io.github.sooppark.oratio.core.designsystem.component.readIconLicense
 import io.github.sooppark.oratio.core.designsystem.readFontLicenses
 import kotlin.coroutines.cancellation.CancellationException
 
-/** Reads the licence texts bundled with the app and shows them in [LicensesScreen]. */
+/** 앱에 포함된 라이선스 문서를 읽어 [LicensesScreen]에 보여 준다. */
 @Composable
 internal fun LicensesRoute(onBack: () -> Unit) {
     val licenses by produceState<LicensesLoad>(LicensesLoad.Loading) { value = loadLicenses() }
     LicensesScreen(licenses, onBack)
 }
 
-/** Licence texts of the fonts and icons bundled with the app (OFL 1.1 and Apache-2.0 ask for them). */
+/** 앱에 포함된 글꼴과 아이콘의 라이선스 문서(OFL 1.1과 Apache-2.0이 요구한다). */
 @Composable
 internal fun LicensesScreen(licenses: LicensesLoad, onBack: () -> Unit) {
     val theme = OratioTheme
