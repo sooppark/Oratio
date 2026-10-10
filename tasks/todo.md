@@ -39,7 +39,13 @@
   - [x] 증거: `clean` 뒤 결과 삭제 `allTests --no-build-cache` 1052개 실패 0, `scripts/test-counts.sh` OK. APK 패키지 `com.soo.oratio`(aapt2), iOS 앱 `CFBundleIdentifier` `com.soo.oratio`. S25 실기기·iOS 시뮬레이터에서 새 ID로 설치·실행 확인.
   - 옛 ID 앱(`io.github.sooppark.oratio`)은 기기에 따로 남아 있다(데이터 옮기지 않음, 출시 전이라 영향 없음).
 
+- **앱 이름·아이콘**(`feat/app-identity`): 기기에 보이는 이름 **늘기도**(Android `app_name`, iOS `CFBundleDisplayName`). 아이콘은 좁고 높은 아치 창 + 십자가(종이색 바탕, 전례 녹색), 가운데 정렬.
+  - Android: 적응형 아이콘 벡터(지름 66 안전 영역 안, 0.85배), 테마 아이콘은 같은 전경. iOS: `tools/app-icon/render.swift`로 1024px 기본·다크(투명 바탕)·틴트(흰 도형) PNG.
+  - 처음 고른 A안(바닥선 있음)은 크게 보니 묘비처럼 보여서, 사용자가 바닥선 없는 A-2를 골랐다.
+  - [x] 증거: APK `application-label '늘기도'`(aapt2), iOS 앱 `CFBundleDisplayName 늘기도`. iOS 시뮬레이터 홈 화면·Android 에뮬레이터 앱 서랍 스크린샷 `docs/assets/app-identity/`. S25는 adb 연결이 끊겨 실기기 아이콘은 못 봤다.
+
 ## 사용자 확인 대기 (단계별 항목을 모아 둠)
+- [ ] S25에서 늘기도 아이콘·이름 확인(삼성 런처 모양 마스크, 테마 아이콘 켰을 때), iOS 다크·틴트 아이콘 확인
 - [ ] "오늘의 한 말씀" 53줄의 번역·출처(인물·책·장절) 검수 — 지도 신부 확인 권장(`feature/today/DailyWords.kt`)
 - [ ] iOS 시뮬레이터에서 나 탭 오른쪽 위 설정 버튼 → 설정 화면·뒤로, VoiceOver가 "설정" 버튼으로 읽는지
 - [ ] MVI 리팩터링 기기 확인: 오늘 '기도 고르기'·나 라이선스·카탈로그 이동, 묵주기도 시작·이어서 바치기(기도 탭 카드 포함)·기도 중 뒤로, 54일기도 만들기·지향 메모 저장·삭제 뒤 나가기
