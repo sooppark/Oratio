@@ -12,7 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
 import io.github.sooppark.oratio.app.ClockPreset
-import io.github.sooppark.oratio.app.ScrollingScreen
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.app.toOratioAccent
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.settings.PinnedAccent
@@ -76,7 +76,7 @@ internal fun MeScreen(
     developer: DeveloperActions?,
 ) {
     val theme = OratioTheme
-    ScrollingScreen(title = "나", verticalSpacing = theme.spacing.xl) {
+    OratioScrollingScreen(title = "나", verticalSpacing = theme.spacing.xl) {
         if (state != null) {
             Section("오늘의 기도", supporting = "켠 기도가 오늘 탭의 체크리스트에 나와요.") {
                 // One toggle per row, no extra spacing: each row is already ≥ 48dp tall.

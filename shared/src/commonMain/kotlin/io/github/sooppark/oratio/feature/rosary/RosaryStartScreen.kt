@@ -17,7 +17,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
-import io.github.sooppark.oratio.app.ScrollingScreen
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
@@ -75,8 +75,8 @@ internal class RosaryStartActions(
  */
 @Composable
 internal fun RosaryStartScreen(state: RosaryStartUiState?, actions: RosaryStartActions) {
-    ScrollingScreen(title = RosaryCopy.TITLE, onBack = actions.onBack, verticalSpacing = OratioTheme.spacing.lg) {
-        if (state == null) return@ScrollingScreen
+    OratioScrollingScreen(title = RosaryCopy.TITLE, onBack = actions.onBack, verticalSpacing = OratioTheme.spacing.lg) {
+        if (state == null) return@OratioScrollingScreen
         state.resume?.let { ResumeCardView(it, actions.onResume) }
         state.prayedTitle?.let { PrayedCard(it) }
         SetSection(state, actions)

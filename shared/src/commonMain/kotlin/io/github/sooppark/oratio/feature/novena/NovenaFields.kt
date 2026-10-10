@@ -42,7 +42,7 @@ private val DigitsOnly = InputTransformation {
 /**
  * A 1–2 digit number with the numeric keyboard, at least 48dp tall. [label] is what screen readers say for it.
  * The keyboard's Done key (Android) clears focus; the iOS number pad has none, so a tap beside the
- * field does it there (ScrollingScreen).
+ * field does it there (OratioScrollingScreen).
  */
 @Composable
 internal fun NumberField(state: TextFieldState, label: String, modifier: Modifier = Modifier) {

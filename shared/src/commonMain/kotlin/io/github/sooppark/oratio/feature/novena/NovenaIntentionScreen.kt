@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
-import io.github.sooppark.oratio.app.ScrollingScreen
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioButton
@@ -31,8 +31,8 @@ internal fun NovenaIntentionRoute(graph: AppGraph, novenaId: Long, onBack: () ->
 @Composable
 internal fun NovenaIntentionScreen(initialText: String?, onBack: () -> Unit, onSave: (String?) -> Unit) {
     val theme = OratioTheme
-    ScrollingScreen(title = NovenaCopy.INTENTION_TITLE, onBack = onBack) {
-        if (initialText == null) return@ScrollingScreen
+    OratioScrollingScreen(title = NovenaCopy.INTENTION_TITLE, onBack = onBack) {
+        if (initialText == null) return@OratioScrollingScreen
         // Created once the stored text is known, then kept (saveable) while the user edits.
         val field: TextFieldState = rememberTextFieldState(initialText)
         IntentionField(field, minLines = 5)

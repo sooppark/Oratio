@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
-import io.github.sooppark.oratio.app.ScrollingScreen
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.app.navigation.NovenaFormMode
 import io.github.sooppark.oratio.core.data.novena.MysteryCycle
 import io.github.sooppark.oratio.core.data.novena.NovenaDraft
@@ -83,8 +83,8 @@ internal fun NovenaFormScreen(
     val intentionField = rememberTextFieldState()
     val title = if (mode == NovenaFormMode.NEW) NovenaCopy.FORM_NEW_TITLE else NovenaCopy.FORM_IMPORT_TITLE
 
-    ScrollingScreen(title = title, onBack = onBack, verticalSpacing = theme.spacing.lg) {
-        if (context == null) return@ScrollingScreen
+    OratioScrollingScreen(title = title, onBack = onBack, verticalSpacing = theme.spacing.lg) {
+        if (context == null) return@OratioScrollingScreen
         val prayerDay = context.snapshot.prayerDay
         if (mode == NovenaFormMode.IMPORT) KeepImportFieldsInStep(dayField, monthField, dateField, kind, prayerDay)
 

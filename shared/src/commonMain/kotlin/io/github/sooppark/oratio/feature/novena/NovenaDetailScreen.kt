@@ -24,7 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
-import io.github.sooppark.oratio.app.ScrollingScreen
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.core.data.novena.Novena
 import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
 import io.github.sooppark.oratio.core.designsystem.OratioText
@@ -104,8 +104,8 @@ internal fun NovenaDetailScreen(novena: Novena?, state: NovenaDetailUiState?, on
     var view by rememberSaveable { mutableStateOf(DetailView.GRID) }
     var selectedDay by rememberSaveable { mutableStateOf<Int?>(null) }
     var confirm by rememberSaveable { mutableStateOf(Confirm.NONE) }
-    ScrollingScreen(title = state?.title ?: NovenaCopy.LIST_TITLE, onBack = onBack, verticalSpacing = theme.spacing.lg) {
-        if (novena == null || state == null) return@ScrollingScreen
+    OratioScrollingScreen(title = state?.title ?: NovenaCopy.LIST_TITLE, onBack = onBack, verticalSpacing = theme.spacing.lg) {
+        if (novena == null || state == null) return@OratioScrollingScreen
         val prayerDay = state.prayerDay
 
         TodayCardView(state.today, prayerDay, actions)

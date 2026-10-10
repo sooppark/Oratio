@@ -1,4 +1,4 @@
-package io.github.sooppark.oratio.app
+package io.github.sooppark.oratio.core.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -22,10 +22,9 @@ import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
-import io.github.sooppark.oratio.core.designsystem.component.OratioTopBar
 
 /**
- * A screen of the shell: [OratioTopBar] (it pads the status bar) over a vertically scrolling
+ * A screen of the shell (docs/03 §6-17): [OratioTopBar] (it pads the status bar) over a vertically scrolling
  * column with the screen margins, on paper. The bar's divider appears once the content scrolls
  * under it; children are [verticalSpacing] apart. The bottom inset belongs to the tab bar, so it
  * is not padded here.
@@ -41,7 +40,7 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioTopBar
  * leave the keyboard to this screen — Android `adjustResize`, iOS `OnFocusBehavior.DoNothing`.
  */
 @Composable
-internal fun ScrollingScreen(
+fun OratioScrollingScreen(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,

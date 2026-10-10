@@ -3,7 +3,7 @@ package io.github.sooppark.oratio.feature.me
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import io.github.sooppark.oratio.app.ScrollingScreen
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
@@ -16,7 +16,7 @@ import kotlin.coroutines.cancellation.CancellationException
 internal fun LicensesScreen(onBack: () -> Unit) {
     val theme = OratioTheme
     val licenses by produceState<LicensesLoad>(LicensesLoad.Loading) { value = loadLicenses() }
-    ScrollingScreen(title = "오픈소스 라이선스", onBack = onBack, verticalSpacing = theme.spacing.lg) {
+    OratioScrollingScreen(title = "오픈소스 라이선스", onBack = onBack, verticalSpacing = theme.spacing.lg) {
         OratioText("앱에 함께 담긴 글꼴과 아이콘의 라이선스 원문입니다.", theme.typography.bodyMedium, color = theme.colors.inkMuted)
         when (val load = licenses) {
             LicensesLoad.Loading -> Unit

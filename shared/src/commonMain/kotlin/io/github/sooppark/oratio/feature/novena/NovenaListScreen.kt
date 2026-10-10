@@ -23,7 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
 import io.github.sooppark.oratio.app.DebugControls
-import io.github.sooppark.oratio.app.ScrollingScreen
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.app.navigation.NovenaFormMode
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
@@ -69,8 +69,8 @@ internal fun NovenaListScreen(
     debug: DebugControls?,
 ) {
     val theme = OratioTheme
-    ScrollingScreen(title = NovenaCopy.LIST_TITLE, onBack = onBack, verticalSpacing = theme.spacing.lg) {
-        if (state == null) return@ScrollingScreen
+    OratioScrollingScreen(title = NovenaCopy.LIST_TITLE, onBack = onBack, verticalSpacing = theme.spacing.lg) {
+        if (state == null) return@OratioScrollingScreen
         if (state.isEmpty) {
             EmptyState(NovenaCopy.EMPTY_TITLE, NovenaCopy.EMPTY_MESSAGE)
             StartButtons(enabled = true, onStart = onStart)
