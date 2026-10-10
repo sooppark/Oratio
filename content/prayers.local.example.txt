@@ -1,0 +1,48 @@
+# 기도문 붙여 넣기 예시. 이 파일을 content/prayers.local.txt로 복사하고, 각 ## id 아래에 본문을 붙여 넣는다.
+# 응답 줄은 '>'로, 선창 줄은 '+'로, 지시문 줄은 '*'로 시작한다. 나머지 줄은 본문이다.
+# 그다음: python3 tools/prayers/txt2json.py 를 실행하고 앱을 다시 빌드한다.
+
+## sign-of-the-cross
+# 성호경 — 여기에 붙여 넣기
+
+## lords-prayer
+# 주님의 기도 — 여기에 붙여 넣기
+
+## hail-mary
+# 성모송 — 여기에 붙여 넣기
+
+## glory-be
+# 영광송 — 여기에 붙여 넣기
+
+## apostles-creed
+# 사도신경 — 여기에 붙여 넣기
+
+## fatima-prayer
+# 구원을 비는 기도 — 여기에 붙여 넣기
+
+## hail-holy-queen
+# 성모 찬송 — 여기에 붙여 넣기
+
+## morning-prayer
+# 아침 기도 — 여기에 붙여 넣기
+
+## evening-prayer
+# 저녁 기도 — 여기에 붙여 넣기
+
+## angelus
+# 삼종기도 — 여기에 붙여 넣기
+
+## regina-caeli
+# 부활 삼종기도 — 여기에 붙여 넣기
+
+## grace-before-meals
+# 식사 전 기도 — 여기에 붙여 넣기
+
+## grace-after-meals
+# 식사 후 기도 — 여기에 붙여 넣기
+
+## confiteor
+# 고백 기도 — 여기에 붙여 넣기
+
+## act-of-contrition
+# 통회 기도 — 여기에 붙여 넣기

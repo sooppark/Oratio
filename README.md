@@ -92,6 +92,17 @@ xcrun simctl launch booted io.github.sooppark.oratio
 
 기도문 본문(CBCK 저작)은 저장소에 올리지 않습니다. 기도 목록의 이름·분류·순서만 앱에 들어 있고, 본문은 아래 **로컬 파일**에 직접 붙여 넣으면 그 빌드에서만 보입니다.
 
+**텍스트로 붙여 넣기 (쉬운 방법)**
+
+1. `cp content/prayers.local.example.txt content/prayers.local.txt`
+2. `content/prayers.local.txt`의 각 `## 기도-id` 아래에 기도서에서 복사한 본문을 붙여 넣습니다.
+   - 응답 줄은 `>`로, 선창 줄은 `+`로, 지시문 줄은 `*`로 시작합니다. 나머지 줄은 본문입니다.
+   - 빈 줄은 문단을 나눕니다.
+3. `python3 tools/prayers/txt2json.py`를 실행합니다. 아래 로컬 JSON이 만들어집니다.
+4. 앱을 다시 빌드합니다.
+
+`content/prayers.local.txt`도 git에 올라가지 않습니다. JSON을 직접 고치고 싶으면 아래 방법을 씁니다.
+
 1. 템플릿을 로컬 경로로 복사합니다(복사본은 `.gitignore`에 올라 있어 `git status`에 나타나지 않습니다).
    ```bash
    cp content/prayers.local.template.json shared/src/commonMain/composeResources/files/prayers.local.json
