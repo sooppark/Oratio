@@ -9,8 +9,8 @@
     ◎ 로 시작하는 줄               ← together(다 함께)
     ╋ 또는 ✠ 로 시작하는 줄         ← sign(성호를 그으며)
     * 로 시작하는 줄               ← rubric(지시문)
-    들여쓴 짧은 줄(8자 이하)        ← rubric(예: "  성모송")
-    들여쓴 긴 줄                   ← 바로 앞 블록에 이어 붙인다(기도서의 줄바꿈)
+    들여쓰거나 따옴표로 감싼 짧은 줄(8자 이하, 문장부호로 끝나지 않음) ← rubric(예: "  성모송", "‘성모송’")
+    기호 없는 줄이 선창·응답 등의 바로 뒤에(빈 줄 없이) 오거나 들여써 있으면 ← 앞 블록에 이어 붙인다
 빈 줄은 문단을 나눈다. 같은 종류의 연속된 줄은 한 블록으로 합친다(줄바꿈 유지).
 '#'으로 시작하고 '##'이 아닌 줄은 메모로 보고 무시한다.
 
@@ -45,11 +45,13 @@ def parse(text: str) -> dict[str, list[dict]]:
             continue
         indented = line[:1] in " \t\u3000"
         stripped = line.strip()
-        if indented and len(stripped) <= 8 and not stripped.endswith((".", ",", "!", "?")):
-            kind, body = "rubric", stripped
-        elif indented and blocks:
-            blocks[-1]["text"] += "\n" + stripped  # 앞 블록의 이어지는 줄
-            blocks[-1]["open"] = True
+        bare = stripped.strip("‘’'\"“”「」()")
+        marked = stripped[0] in KINDS
+        quoted = stripped[0] in "‘'\"“「("
+        if not marked and (indented or quoted) and len(bare) <= 8 and not bare.endswith((".", ",", "!", "?")):
+            kind, body = "rubric", bare
+        elif not marked and blocks and blocks[-1].get("open") and blocks[-1]["type"] != "rubric" and (indented or blocks[-1]["type"] != "body"):
+            blocks[-1]["text"] += "\n" + stripped  # 앞 블록의 이어지는 줄(빈 줄 없이 바로 뒤)
             continue
         else:
             kind = KINDS.get(stripped[0], "body")
