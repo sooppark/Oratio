@@ -407,6 +407,13 @@
 
 ---
 
+### 6-18. OratioQuoteCard (2026-10-10)
+| 항목 | 내용 |
+|---|---|
+| 목적 | 짧은 인용문 한 줄과 출처(오늘 탭 "오늘의 한 말씀") |
+| 구현 | `OratioQuoteCard(text, source, modifier, label: String? = null)` — `OratioCard` 안에 label(caption, inkMuted) → 본문(prayerBody, 기도문 배율 따름) → "— 출처"(caption, inkMuted, 오른쪽 정렬) |
+| 접근성 | 카드 전체를 한 노드로 묶어 라벨·본문·출처를 한 번에 읽는다 |
+
 ## 7. 접근성 기준
 
 ### 7-1. 기준

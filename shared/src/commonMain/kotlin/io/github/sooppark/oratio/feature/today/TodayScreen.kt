@@ -37,6 +37,7 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioButton
 import io.github.sooppark.oratio.core.designsystem.component.OratioButtonVariant
 import io.github.sooppark.oratio.core.designsystem.component.OratioCard
 import io.github.sooppark.oratio.core.designsystem.component.OratioIcon
+import io.github.sooppark.oratio.core.designsystem.component.OratioQuoteCard
 import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
 import io.github.sooppark.oratio.core.designsystem.component.TodayChecklistItem
 import io.github.sooppark.oratio.platform.LinkTarget
@@ -58,7 +59,7 @@ internal fun TodayRoute(graph: AppGraph, onOpenMe: () -> Unit) {
 }
 
 /**
- * F1 오늘(docs/02 §8-2): 날짜 줄 → 전례일 머리 → 신심 성월 → 기도일의 체크리스트
+ * F1 오늘(docs/02 §8-2): 날짜 줄 → 전례일 머리 → 오늘의 한 말씀 → 신심 성월 → 기도일의 체크리스트
  * → 진행 중인 54일·9일기도(F3) → 매일미사·성경 바로가기.
  *
  * 지연 목록이 아닌 일반 스크롤 Column이다. 화면이 짧고, 지연 목록은 iOS VoiceOver가 너무 많이
@@ -82,6 +83,7 @@ internal fun TodayScreen(state: TodayUiState?, onIntent: (TodayIntent) -> Unit, 
     ) {
         if (state == null) return@Column
         DayHeader(state)
+        OratioQuoteCard(state.dailyWord.text, state.dailyWord.source, Modifier.fillMaxWidth(), label = "오늘의 한 말씀")
         state.devotion?.let { DevotionCard(it) }
         ChecklistSection(state.checklist, onIntent)
         state.novenas?.let { TodayNovenaSectionView(it, onIntent) }
