@@ -3,18 +3,27 @@ package io.github.sooppark.oratio.core.designsystem
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.component.OratioChip
+import io.github.sooppark.oratio.core.designsystem.component.OratioChipGroup
 import io.github.sooppark.oratio.core.designsystem.component.OratioFeatureCard
+import io.github.sooppark.oratio.core.designsystem.component.OratioNumberField
 import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
+import io.github.sooppark.oratio.core.designsystem.component.OratioSection
+import io.github.sooppark.oratio.core.designsystem.component.OratioTextArea
 
 // Screen-level parts in the catalog (docs/03 §6-17): the screen frame.
 // Placeholder text only (no prayer text).
@@ -23,6 +32,8 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScre
 internal fun ScreenPartsShowcase() {
     ScrollingScreenSample()
     FeatureCardSample()
+    SectionSample()
+    TextFieldSample()
 }
 
 @Composable
@@ -59,5 +70,39 @@ private fun FeatureCardSample() {
                 status = { OratioText("진행 상태가 있으면 이 자리에 보여요.", OratioTheme.typography.bodyMedium) },
             )
         }
+    }
+}
+
+@Composable
+private fun SectionSample() {
+    var mode by rememberSaveable { mutableStateOf("시스템 설정") }
+    Specimen("OratioSection · OratioChipGroup — 선택: $mode") {
+        OratioSection("화면 모드", supporting = "직접 쓴 자리표시 설명이에요.") {
+            OratioChipGroup {
+                listOf("시스템 설정", "라이트", "다크").forEach { option ->
+                    OratioChip(option, selected = option == mode, onClick = { mode = option })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TextFieldSample() {
+    val theme = OratioTheme
+    Specimen("OratioNumberField(숫자 2자리) · OratioTextArea(여러 줄, 글자 수 제한)") {
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+            OratioText("월", theme.typography.bodyLarge)
+            OratioNumberField(rememberTextFieldState("7"), label = "월")
+            OratioText("일", theme.typography.bodyLarge)
+            OratioNumberField(rememberTextFieldState(), label = "일")
+        }
+        OratioTextArea(
+            state = rememberTextFieldState(),
+            label = "메모",
+            placeholder = "적고 싶은 말을 적어 보세요",
+            maxChars = 200,
+            minLines = 3,
+        )
     }
 }
