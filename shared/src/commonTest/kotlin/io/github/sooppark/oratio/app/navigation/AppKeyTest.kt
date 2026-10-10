@@ -42,6 +42,7 @@ class AppKeyTest {
         NovenaFormKey(NovenaFormMode.IMPORT),
         NovenaDetailKey(1),
         NovenaIntentionKey(1),
+        PrayerDetailKey("hail-mary"),
     )
 
     @OptIn(ExperimentalSerializationApi::class)
