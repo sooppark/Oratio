@@ -1,21 +1,17 @@
 package io.github.sooppark.oratio.feature.pray
 
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import io.github.sooppark.oratio.app.AppGraph
-import io.github.sooppark.oratio.app.ScrollingScreen
 import io.github.sooppark.oratio.app.navigation.NovenaKey
 import io.github.sooppark.oratio.app.navigation.TabNavigator
-import io.github.sooppark.oratio.core.designsystem.OratioText
-import io.github.sooppark.oratio.core.designsystem.OratioTheme
-import io.github.sooppark.oratio.core.designsystem.component.OratioButton
-import io.github.sooppark.oratio.core.designsystem.component.OratioCard
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.feature.novena.NovenaHomeCard
+import io.github.sooppark.oratio.feature.rosary.PreviewOldProgress
 import io.github.sooppark.oratio.feature.rosary.RosaryHomeCard
+import io.github.sooppark.oratio.feature.rosary.RosaryHomeRoute
+import io.github.sooppark.oratio.feature.rosary.previewHomeState
 
 /**
  * Root of the 기도 tab (docs/02 §7): one card per prayer feature, each opening that feature.
@@ -26,33 +22,37 @@ import io.github.sooppark.oratio.feature.rosary.RosaryHomeCard
  */
 @Composable
 internal fun PrayHomeRoute(graph: AppGraph, navigator: TabNavigator) {
-    ScrollingScreen(title = "기도") {
+    PrayHomeScreen(
         // F2 묵주기도
-        RosaryHomeCard(graph, navigator)
-
+        rosaryCard = { RosaryHomeRoute(graph, navigator) },
         // F3 54일·9일기도
-        NovenaHomeCard(onOpen = { navigator.push(NovenaKey) })
+        novenaCard = { NovenaHomeCard(onOpen = { navigator.push(NovenaKey) }) },
+    )
+}
+
+/** The 기도 tab's frame: the feature cards in order, each given by its feature. */
+@Composable
+internal fun PrayHomeScreen(rosaryCard: @Composable () -> Unit, novenaCard: @Composable () -> Unit) {
+    OratioScrollingScreen(title = "기도") {
+        rosaryCard()
+        novenaCard()
     }
 }
 
-/**
- * The common shape of a 기도 home card: the feature's name (a heading, so screen readers can jump
- * between cards), one line about it, optional [status] such as progress, and one action button.
- */
+@Preview
 @Composable
-internal fun PrayFeatureCard(
-    title: String,
-    description: String,
-    actionLabel: String,
-    onAction: () -> Unit,
-    modifier: Modifier = Modifier,
-    status: @Composable ColumnScope.() -> Unit = {},
-) {
-    val theme = OratioTheme
-    OratioCard(modifier.fillMaxWidth()) {
-        OratioText(title, theme.typography.titleMedium, Modifier.semantics { heading() })
-        OratioText(description, theme.typography.bodyMedium, color = theme.colors.inkMuted)
-        status()
-        OratioButton(text = actionLabel, onClick = onAction, modifier = Modifier.fillMaxWidth())
-    }
+private fun PrayHomePreview() = OratioPreview {
+    PrayHomeScreen(
+        rosaryCard = { RosaryHomeCard(previewHomeState(), onAction = {}) },
+        novenaCard = { NovenaHomeCard(onOpen = {}) },
+    )
+}
+
+@Preview
+@Composable
+private fun PrayHomeResumeDarkPreview() = OratioPreview(darkTheme = true) {
+    PrayHomeScreen(
+        rosaryCard = { RosaryHomeCard(previewHomeState(progress = PreviewOldProgress), onAction = {}) },
+        novenaCard = { NovenaHomeCard(onOpen = {}) },
+    )
 }

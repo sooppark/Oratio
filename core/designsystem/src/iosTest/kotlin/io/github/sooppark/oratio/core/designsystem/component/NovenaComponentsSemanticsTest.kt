@@ -111,7 +111,7 @@ class NovenaComponentsSemanticsTest {
         setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
-                // Screens scroll (ScrollingScreen): the grid gets unbounded height, as it does in the app.
+                // Screens scroll (OratioScrollingScreen): the grid gets unbounded height, as it does in the app.
                 Box(Modifier.width(320.dp).verticalScroll(rememberScrollState())) {
                     NovenaProgress(
                         listOf(NovenaCellSection("1–54일째", (1..54).map { cell(it, NovenaMark.Missed, "미완료") })),

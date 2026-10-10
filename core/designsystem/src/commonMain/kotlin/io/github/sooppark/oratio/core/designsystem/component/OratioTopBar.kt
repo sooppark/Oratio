@@ -2,6 +2,7 @@ package io.github.sooppark.oratio.core.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +23,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
@@ -82,4 +85,19 @@ fun OratioTopBar(
         }
         if (showDivider) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
     }
+}
+
+@Preview
+@Composable
+private fun OratioTopBarPreview() = OratioPreview {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        OratioTopBar(title = "뒤로 가기가 있는 막대", onBack = {}, showDivider = true)
+        OratioTopBar(title = "제목만 있는 막대")
+    }
+}
+
+@Preview
+@Composable
+private fun OratioTopBarDarkPreview() = OratioPreview(darkTheme = true) {
+    OratioTopBar(title = "다크 테마", onBack = {}, showDivider = true)
 }

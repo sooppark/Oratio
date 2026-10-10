@@ -19,7 +19,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
@@ -103,5 +105,24 @@ private fun CheckBox(checked: Boolean, enabled: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         if (checked) OratioIconImage(OratioIcon.Check, contentDescription = null, tint = colors.onAccent, size = 20.dp)
+    }
+}
+
+@Preview
+@Composable
+private fun TodayChecklistItemPreview() = OratioPreview {
+    OratioCard(Modifier.padding(16.dp)) {
+        TodayChecklistItem("완료한 기도", checked = true, onCheckedChange = {}, timeLabel = "정오")
+        TodayChecklistItem("아직 안 한 기도", checked = false, onCheckedChange = {}, detail = "직접 쓴 자리표시 설명")
+        TodayChecklistItem("비활성 항목", checked = false, onCheckedChange = {}, enabled = false)
+    }
+}
+
+@Preview
+@Composable
+private fun TodayChecklistItemDarkPreview() = OratioPreview(darkTheme = true) {
+    OratioCard(Modifier.padding(16.dp)) {
+        TodayChecklistItem("완료한 기도", checked = true, onCheckedChange = {})
+        TodayChecklistItem("아직 안 한 기도", checked = false, onCheckedChange = {})
     }
 }

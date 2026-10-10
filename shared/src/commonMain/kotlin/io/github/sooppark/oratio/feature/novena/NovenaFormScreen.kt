@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -31,21 +30,25 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
-import io.github.sooppark.oratio.app.ScrollingScreen
 import io.github.sooppark.oratio.app.navigation.NovenaFormMode
 import io.github.sooppark.oratio.core.data.novena.MysteryCycle
 import io.github.sooppark.oratio.core.data.novena.NovenaDraft
 import io.github.sooppark.oratio.core.data.novena.NovenaKind
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioButton
 import io.github.sooppark.oratio.core.designsystem.component.OratioCard
 import io.github.sooppark.oratio.core.designsystem.component.OratioChip
-import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
+import io.github.sooppark.oratio.core.designsystem.component.OratioChipGroup
+import io.github.sooppark.oratio.core.designsystem.component.OratioNumberField
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
+import io.github.sooppark.oratio.core.designsystem.component.OratioSection
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
 
@@ -83,8 +86,8 @@ internal fun NovenaFormScreen(
     val intentionField = rememberTextFieldState()
     val title = if (mode == NovenaFormMode.NEW) NovenaCopy.FORM_NEW_TITLE else NovenaCopy.FORM_IMPORT_TITLE
 
-    ScrollingScreen(title = title, onBack = onBack, verticalSpacing = theme.spacing.lg) {
-        if (context == null) return@ScrollingScreen
+    OratioScrollingScreen(title = title, onBack = onBack, verticalSpacing = theme.spacing.lg) {
+        if (context == null) return@OratioScrollingScreen
         val prayerDay = context.snapshot.prayerDay
         if (mode == NovenaFormMode.IMPORT) KeepImportFieldsInStep(dayField, monthField, dateField, kind, prayerDay)
 
@@ -145,21 +148,12 @@ internal fun NovenaFormScreen(
 
 @Composable
 private fun Section(title: String, supporting: String? = null, content: @Composable () -> Unit) {
-    val theme = OratioTheme
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.xs)) {
-        OratioSectionHeader(title, supporting = supporting)
-        content()
-    }
+    OratioSection(title, supporting = supporting, spacing = OratioTheme.spacing.xs) { content() }
 }
 
 @Composable
 private fun <T> Choices(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
-    val theme = OratioTheme
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(theme.spacing.xs),
-    ) {
+    OratioChipGroup {
         options.forEach { option -> OratioChip(label(option), selected = option == selected, onClick = { onSelect(option) }) }
     }
 }
@@ -176,11 +170,11 @@ private fun ImportFields(dayField: TextFieldState, monthField: TextFieldState, d
         ) {
             OratioText(NovenaCopy.START_DATE_LABEL, theme.typography.bodyLarge, Modifier.clearAndSetSemantics {})
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(theme.spacing.xxs)) {
-                NumberField(monthField, NovenaCopy.MONTH_FIELD)
+                OratioNumberField(monthField, NovenaCopy.MONTH_FIELD)
                 OratioText("월", theme.typography.bodyLarge, Modifier.clearAndSetSemantics {})
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(theme.spacing.xxs)) {
-                NumberField(dateField, NovenaCopy.DATE_FIELD)
+                OratioNumberField(dateField, NovenaCopy.DATE_FIELD)
                 OratioText("일", theme.typography.bodyLarge, Modifier.clearAndSetSemantics {})
             }
         }
@@ -191,7 +185,7 @@ private fun ImportFields(dayField: TextFieldState, monthField: TextFieldState, d
         ) {
             OratioText(NovenaCopy.TODAY_DAY_PREFIX, theme.typography.bodyLarge, Modifier.clearAndSetSemantics {})
             StepButton("−", NovenaCopy.DAY_DOWN) { step(dayField, -1, kind) }
-            NumberField(dayField, NovenaCopy.TODAY_DAY_FIELD)
+            OratioNumberField(dayField, NovenaCopy.TODAY_DAY_FIELD)
             StepButton("+", NovenaCopy.DAY_UP) { step(dayField, +1, kind) }
             OratioText("일째", theme.typography.bodyLarge, Modifier.clearAndSetSemantics {})
         }
@@ -262,4 +256,22 @@ private fun KeepImportFieldsInStep(
                 }
             }
     }
+}
+
+@Preview
+@Composable
+private fun NovenaFormNewPreview() = OratioPreview {
+    NovenaFormScreen(NovenaFormMode.NEW, NovenaFormContext(PreviewSnapshot, atCap = false), limitReached = false, onBack = {}, onSubmit = { _, _ -> })
+}
+
+@Preview
+@Composable
+private fun NovenaFormImportPreview() = OratioPreview {
+    NovenaFormScreen(NovenaFormMode.IMPORT, NovenaFormContext(PreviewSnapshot, atCap = false), limitReached = false, onBack = {}, onSubmit = { _, _ -> })
+}
+
+@Preview
+@Composable
+private fun NovenaFormAtCapDarkPreview() = OratioPreview(darkTheme = true) {
+    NovenaFormScreen(NovenaFormMode.NEW, NovenaFormContext(PreviewSnapshot, atCap = true), limitReached = false, onBack = {}, onSubmit = { _, _ -> })
 }

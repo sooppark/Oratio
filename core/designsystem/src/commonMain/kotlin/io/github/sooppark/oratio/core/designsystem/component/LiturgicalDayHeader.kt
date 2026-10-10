@@ -16,10 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.sooppark.oratio.core.designsystem.KoreanLineBreak
 import io.github.sooppark.oratio.core.designsystem.OratioAccent
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.oratioColors
@@ -146,3 +148,43 @@ fun liturgicalDayHeaderSpokenLabel(
     listOf(seasonLabel, colorLabel, dayLabel, celebration, rankLabel)
         .mapNotNull { part -> part?.let { KoreanLineBreak.removeWordJoiners(it).trim() }?.takeIf { it.isNotEmpty() } }
         .joinToString(", ")
+
+@Preview
+@Composable
+private fun LiturgicalDayHeaderOrdinaryPreview() = OratioPreview {
+    LiturgicalDayHeader(
+        seasonLabel = "연중 시기",
+        colorLabel = "녹색",
+        colorAccent = OratioAccent.Green,
+        dayLabel = "연중 제26주간 토요일",
+        devotionNote = "자리표시 성월 안내예요.",
+    )
+}
+
+@Preview
+@Composable
+private fun LiturgicalDayHeaderCelebrationPreview() = OratioPreview(accent = OratioAccent.Gold) {
+    LiturgicalDayHeader(
+        seasonLabel = "연중 시기",
+        colorLabel = "백색",
+        colorAccent = OratioAccent.Gold,
+        dayLabel = "연중 제27주간 수요일",
+        celebration = "자리표시 기념일 이름",
+        rankLabel = "기념일",
+        emphasis = LiturgicalDayEmphasis.Celebration,
+    )
+}
+
+@Preview
+@Composable
+private fun LiturgicalDayHeaderSolemnityDarkPreview() = OratioPreview(accent = OratioAccent.Red, darkTheme = true) {
+    LiturgicalDayHeader(
+        seasonLabel = "연중 시기",
+        colorLabel = "홍색",
+        colorAccent = OratioAccent.Red,
+        dayLabel = "연중 제25주일",
+        celebration = "자리표시 대축일 이름",
+        rankLabel = "대축일",
+        emphasis = LiturgicalDayEmphasis.Solemnity,
+    )
+}

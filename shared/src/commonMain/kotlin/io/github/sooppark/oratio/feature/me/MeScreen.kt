@@ -4,26 +4,30 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
 import io.github.sooppark.oratio.app.ClockPreset
-import io.github.sooppark.oratio.app.ScrollingScreen
 import io.github.sooppark.oratio.app.toOratioAccent
+import io.github.sooppark.oratio.core.data.settings.AppSettings
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.settings.PinnedAccent
 import io.github.sooppark.oratio.core.data.settings.ThemeMode
+import io.github.sooppark.oratio.core.designsystem.OratioAccent
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioButton
 import io.github.sooppark.oratio.core.designsystem.component.OratioButtonVariant
 import io.github.sooppark.oratio.core.designsystem.component.OratioCard
 import io.github.sooppark.oratio.core.designsystem.component.OratioChip
-import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
+import io.github.sooppark.oratio.core.designsystem.component.OratioChipGroup
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
+import io.github.sooppark.oratio.core.designsystem.component.OratioSection
 import io.github.sooppark.oratio.core.designsystem.component.OratioToggle
 import io.github.sooppark.oratio.core.designsystem.oratioColors
 
@@ -76,9 +80,9 @@ internal fun MeScreen(
     developer: DeveloperActions?,
 ) {
     val theme = OratioTheme
-    ScrollingScreen(title = "나", verticalSpacing = theme.spacing.xl) {
+    OratioScrollingScreen(title = "나", verticalSpacing = theme.spacing.xl) {
         if (state != null) {
-            Section("오늘의 기도", supporting = "켠 기도가 오늘 탭의 체크리스트에 나와요.") {
+            OratioSection("오늘의 기도", supporting = "켠 기도가 오늘 탭의 체크리스트에 나와요.") {
                 // One toggle per row, no extra spacing: each row is already ≥ 48dp tall.
                 Column {
                     state.checklist.forEach { row ->
@@ -92,17 +96,17 @@ internal fun MeScreen(
                 }
             }
 
-            Section("화면 모드") {
-                ChipRow {
+            OratioSection("화면 모드") {
+                OratioChipGroup {
                     ThemeMode.entries.forEach { mode ->
                         OratioChip(label = mode.label, selected = mode == state.themeMode, onClick = { onThemeModeChange(mode) })
                     }
                 }
             }
 
-            Section("테마 색", supporting = "자동으로 두면 그날의 전례색을 따라가요.") {
+            OratioSection("테마 색", supporting = "자동으로 두면 그날의 전례색을 따라가요.") {
                 val colors = theme.colors
-                ChipRow {
+                OratioChipGroup {
                     OratioChip(
                         label = AUTO_ACCENT_LABEL,
                         selected = state.pinnedAccent == null,
@@ -124,7 +128,7 @@ internal fun MeScreen(
             }
         }
 
-        Section("앱 정보") {
+        OratioSection("앱 정보") {
             OratioButton(
                 text = "오픈소스 라이선스",
                 onClick = onOpenLicenses,
@@ -140,7 +144,7 @@ internal fun MeScreen(
 @Composable
 private fun DeveloperSection(actions: DeveloperActions) {
     val theme = OratioTheme
-    Section("개발자", supporting = "디버그 빌드에만 보여요. 전례일·성인 이름은 아직 검수 전 초안이에요(docs/07).") {
+    OratioSection("개발자", supporting = "디버그 빌드에만 보여요. 전례일·성인 이름은 아직 검수 전 초안이에요(docs/07).") {
         OratioButton(
             text = "디자인 카탈로그",
             onClick = actions.onOpenDesignCatalog,
@@ -169,24 +173,44 @@ private fun DeveloperSection(actions: DeveloperActions) {
     }
 }
 
-/** A titled group of settings. */
+private val PreviewDeveloper = DeveloperActions(
+    clock = DebugClockStatus(summary = "앱 시각 2026-10-03 02:59:41 · 기도일 2026-10-02", shifted = true),
+    clockPresets = listOf(ClockPreset.TODAY_BEFORE_BOUNDARY),
+    onOpenDesignCatalog = {},
+    onApplyClockPreset = {},
+    onResetClock = {},
+)
+
 @Composable
-private fun Section(title: String, supporting: String? = null, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(OratioTheme.spacing.sm)) {
-        OratioSectionHeader(title, supporting = supporting)
-        content()
-    }
+private fun MeScreenPreviewBody(state: MeUiState?, developer: DeveloperActions? = null) {
+    MeScreen(
+        state = state,
+        onChecklistItemChange = { _, _ -> },
+        onThemeModeChange = {},
+        onPinnedAccentChange = {},
+        onOpenLicenses = {},
+        developer = developer,
+    )
 }
 
-/** Single-choice chips that wrap at large font sizes; a selectable group for screen readers. */
+@Preview
 @Composable
-private fun ChipRow(content: @Composable () -> Unit) {
-    val spacing = OratioTheme.spacing
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(spacing.xs),
-    ) {
-        content()
-    }
+private fun MeScreenPreview() = OratioPreview {
+    MeScreenPreviewBody(meUiState(AppSettings()))
 }
+
+@Preview
+@Composable
+private fun MeScreenPinnedAccentDarkPreview() = OratioPreview(accent = OratioAccent.Gold, darkTheme = true) {
+    MeScreenPreviewBody(meUiState(AppSettings(themeMode = ThemeMode.DARK, pinnedAccent = PinnedAccent.GOLD)))
+}
+
+@Preview
+@Composable
+private fun MeScreenDeveloperPreview() = OratioPreview {
+    MeScreenPreviewBody(meUiState(AppSettings()), PreviewDeveloper)
+}
+
+@Preview
+@Composable
+private fun MeScreenLoadingPreview() = OratioPreview { MeScreenPreviewBody(state = null) }

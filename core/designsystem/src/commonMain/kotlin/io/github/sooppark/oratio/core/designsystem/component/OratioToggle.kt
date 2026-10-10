@@ -18,7 +18,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
@@ -88,4 +90,20 @@ private fun SwitchTrack(checked: Boolean, enabled: Boolean) {
     ) {
         Box(Modifier.size(24.dp).background(if (checked) colors.onAccent else colors.inkSubtle, theme.shapes.pill))
     }
+}
+
+@Preview
+@Composable
+private fun OratioTogglePreview() = OratioPreview {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OratioToggle("켜진 항목", checked = true, onCheckedChange = {}, description = "직접 쓴 자리표시 설명이에요.")
+        OratioToggle("꺼진 항목", checked = false, onCheckedChange = {})
+        OratioToggle("비활성 항목", checked = false, onCheckedChange = {}, enabled = false)
+    }
+}
+
+@Preview
+@Composable
+private fun OratioToggleDarkPreview() = OratioPreview(darkTheme = true) {
+    OratioToggle("다크 테마", checked = true, onCheckedChange = {}, modifier = Modifier.padding(16.dp))
 }

@@ -107,11 +107,12 @@ internal fun ComponentShowcase() {
     BottomBarSample()
     IconSample()
     BeadCounterSample()
+    ScreenPartsShowcase()
 }
 
 /** A component name caption above [content], optionally framed with a line border. */
 @Composable
-private fun Specimen(name: String, framed: Boolean = false, content: @Composable () -> Unit) {
+internal fun Specimen(name: String, framed: Boolean = false, content: @Composable () -> Unit) {
     val theme = OratioTheme
     Column(Modifier.fillMaxWidth().padding(top = theme.spacing.xs), verticalArrangement = Arrangement.spacedBy(theme.spacing.xxs)) {
         Caption(name)

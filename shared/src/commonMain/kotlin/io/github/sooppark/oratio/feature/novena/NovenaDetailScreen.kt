@@ -21,12 +21,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
-import io.github.sooppark.oratio.app.ScrollingScreen
 import io.github.sooppark.oratio.core.data.novena.Novena
 import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.MonthCalendar
@@ -40,6 +41,7 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioButton
 import io.github.sooppark.oratio.core.designsystem.component.OratioButtonVariant
 import io.github.sooppark.oratio.core.designsystem.component.OratioCard
 import io.github.sooppark.oratio.core.designsystem.component.OratioChip
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
 import io.github.sooppark.oratio.core.designsystem.component.TodayChecklistItem
 import kotlinx.datetime.LocalDate
@@ -104,8 +106,8 @@ internal fun NovenaDetailScreen(novena: Novena?, state: NovenaDetailUiState?, on
     var view by rememberSaveable { mutableStateOf(DetailView.GRID) }
     var selectedDay by rememberSaveable { mutableStateOf<Int?>(null) }
     var confirm by rememberSaveable { mutableStateOf(Confirm.NONE) }
-    ScrollingScreen(title = state?.title ?: NovenaCopy.LIST_TITLE, onBack = onBack, verticalSpacing = theme.spacing.lg) {
-        if (novena == null || state == null) return@ScrollingScreen
+    OratioScrollingScreen(title = state?.title ?: NovenaCopy.LIST_TITLE, onBack = onBack, verticalSpacing = theme.spacing.lg) {
+        if (novena == null || state == null) return@OratioScrollingScreen
         val prayerDay = state.prayerDay
 
         TodayCardView(state.today, prayerDay, actions)
@@ -301,3 +303,32 @@ private fun ManageSection(archived: Boolean, confirm: Confirm, onConfirm: (Confi
         }
     }
 }
+
+@Composable
+private fun DetailPreviewBody(novena: Novena) {
+    NovenaDetailScreen(novena, previewDetailState(novena), onBack = {}, actions = PreviewDetailActions)
+}
+
+@Preview
+@Composable
+private fun NovenaDetailOngoingPreview() = OratioPreview { DetailPreviewBody(PreviewOngoing) }
+
+@Preview
+@Composable
+private fun NovenaDetailMissedPreview() = OratioPreview { DetailPreviewBody(PreviewMissed) }
+
+@Preview
+@Composable
+private fun NovenaDetailImportedShiftedPreview() = OratioPreview { DetailPreviewBody(PreviewImported) }
+
+@Preview
+@Composable
+private fun NovenaDetailNineDonePreview() = OratioPreview { DetailPreviewBody(PreviewNineDone) }
+
+@Preview
+@Composable
+private fun NovenaDetailArchivedDarkPreview() = OratioPreview(darkTheme = true) { DetailPreviewBody(PreviewArchived) }
+
+@Preview
+@Composable
+private fun NovenaDetailMissedDarkPreview() = OratioPreview(darkTheme = true) { DetailPreviewBody(PreviewMissed) }

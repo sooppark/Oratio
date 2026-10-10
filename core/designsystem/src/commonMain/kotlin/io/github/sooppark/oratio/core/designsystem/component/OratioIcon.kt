@@ -1,14 +1,19 @@
 package io.github.sooppark.oratio.core.designsystem.component
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.generated.resources.Res
 import io.github.sooppark.oratio.core.designsystem.generated.resources.icon_arrow_back
@@ -88,4 +93,18 @@ fun OratioIconImage(
         modifier = modifier.size(size),
         colorFilter = ColorFilter.tint(color),
     )
+}
+
+@Preview
+@Composable
+private fun OratioIconPreview() = OratioPreview {
+    FlowRow(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OratioIcon.entries.forEach { OratioIconImage(it, contentDescription = null) }
+    }
+}
+
+@Preview
+@Composable
+private fun OratioIconDarkPreview() = OratioPreview(darkTheme = true) {
+    OratioIconImage(OratioIcon.Check, contentDescription = null, Modifier.padding(16.dp), tint = OratioTheme.colors.accent, size = 48.dp)
 }

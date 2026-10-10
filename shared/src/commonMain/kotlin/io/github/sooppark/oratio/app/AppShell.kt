@@ -39,7 +39,7 @@ import io.github.sooppark.oratio.core.designsystem.OratioMotion
 import io.github.sooppark.oratio.core.designsystem.component.OratioBottomBar
 import io.github.sooppark.oratio.core.designsystem.component.OratioBottomBarItem
 import io.github.sooppark.oratio.feature.me.DesignCatalogScreen
-import io.github.sooppark.oratio.feature.me.LicensesScreen
+import io.github.sooppark.oratio.feature.me.LicensesRoute
 import io.github.sooppark.oratio.feature.me.MeRoute
 import io.github.sooppark.oratio.feature.novena.novenaEntries
 import io.github.sooppark.oratio.feature.placeholder.TogetherPlaceholder
@@ -119,7 +119,7 @@ internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey
             onOpenDesignCatalog = { navigator.push(DesignCatalogKey) },
         )
     }
-    entry<LicensesKey> { LicensesScreen(onBack = { navigator.back() }) }
+    entry<LicensesKey> { LicensesRoute(onBack = { navigator.back() }) }
     entry<DesignCatalogKey> { DesignCatalogScreen(onBack = { navigator.back() }) }
 
     // F2 묵주기도

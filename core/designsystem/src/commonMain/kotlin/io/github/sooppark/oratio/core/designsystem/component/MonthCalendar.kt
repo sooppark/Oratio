@@ -30,8 +30,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
@@ -210,4 +212,39 @@ private fun AgendaRow(row: CalendarAgendaRow, selected: Boolean, openLabel: Stri
         OratioText(row.text, theme.typography.bodyMedium, Modifier.weight(1f))
         NovenaMarkBadge(row.mark, row.markLabel)
     }
+}
+
+/** A short sample month: the 1st is a Wednesday, the sample run starts on the 3rd. */
+private val PreviewMonth = run {
+    val marks = listOf(NovenaMark.Done, NovenaMark.Done, NovenaMark.MadeUp, NovenaMark.Missed, NovenaMark.Today, NovenaMark.Upcoming, NovenaMark.Upcoming)
+    val words = listOf("완료", "완료", "보충", "미완료", "오늘", "예정", "예정")
+    val dates: List<CalendarDay?> = List(3) { null } + (1..14).map { date ->
+        val day = date - 2
+        if (day >= 1) {
+            CalendarDay("$date", key = day, mark = marks[(day - 1).coerceAtMost(6)], markLabel = words[(day - 1).coerceAtMost(6)], spokenLabel = "${date}일, ${day}일째, ${words[(day - 1).coerceAtMost(6)]}")
+        } else {
+            CalendarDay("$date")
+        }
+    }
+    CalendarMonthModel(
+        title = "예시 달",
+        weekdayLabels = listOf("일", "월", "화", "수", "목", "금", "토"),
+        weeks = (dates + List((7 - dates.size % 7) % 7) { null }).chunked(7),
+        agenda = (3..14).map { date ->
+            val day = date - 2
+            CalendarAgendaRow(day, "${date}일 · ${day}일째", marks[(day - 1).coerceAtMost(6)], words[(day - 1).coerceAtMost(6)])
+        },
+    )
+}
+
+@Preview
+@Composable
+private fun MonthCalendarPreview() = OratioPreview {
+    MonthCalendar(PreviewMonth, selectedKey = 5, onSelect = {}, modifier = Modifier.padding(16.dp))
+}
+
+@Preview
+@Composable
+private fun MonthCalendarAgendaDarkPreview() = OratioPreview(darkTheme = true) {
+    MonthCalendar(PreviewMonth, selectedKey = 5, onSelect = {}, modifier = Modifier.padding(16.dp), forceAgenda = true)
 }
