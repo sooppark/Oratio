@@ -2,8 +2,8 @@
 
 # 현재 상태 — 2026-10-05 (새 세션은 여기부터)
 
-- **main**: P0 1단계(앱 기반·F1 오늘), JDK 21, 기도 탭 홈, F2 묵주기도, F3 54일·9일기도가 모두 병합되어 있다(PR #12–#16, squash).
-  테스트 941개(README 표, `scripts/test-counts.sh`). 작업 규칙은 저장소 루트 `CLAUDE.md`, 교훈은 `tasks/lessons.md`.
+- **main**: P0 1단계(앱 기반·F1 오늘), JDK 21, 기도 탭 홈, F2 묵주기도, F3 54일·9일기도가 모두 병합되어 있다(PR #12–#18, squash).
+  테스트 971개(README 표, `scripts/test-counts.sh`). 작업 규칙은 저장소 루트 `CLAUDE.md`, 교훈은 `tasks/lessons.md`.
 - **다음 기능**: F5 알림(docs/02 §8-6, docs/04 §5-1).
   - 범위: 삼종기도 6·12·18시, 묵주기도·54일기도 리마인더, iOS 대기 알림 64개 이하.
   - F2·F3가 남긴 연결 지점: `RosaryRepository.progress`, `novenas` flow, `reminder_minutes` 열, `NovenaLimits`.
@@ -14,8 +14,12 @@
     - 증거: `OratioScrollingScreen`·`OratioFeatureCard`(+ 두 기능에 같은 모양이 따로 있던 `OratioSection`·`OratioChipGroup`, 도메인 모르는 `OratioNumberField`·`OratioTextArea`)로 옮김, `allTests` 941개 그대로 통과(0 실패), `:androidApp:assembleDebug`·`linkDebugFrameworkIosSimulatorArm64` 성공. 기능 전용 조각을 남긴 이유는 docs/03 §9-3.
   - [x] 나머지 화면·컴포넌트에 `@Preview`를 단다.
     - 증거: `core:designsystem` 컴포넌트와 `shared/feature` 모든 화면 파일 아래쪽에 `private` Preview(`grep -rc '@Preview'`로 파일별 개수). Android Studio 렌더링은 사용자가 확인한다(헤드리스 환경이라 렌더링은 못 봤고, 두 플랫폼 컴파일만 확인).
+  - [x] 모든 화면을 MVI 한 가지 구조로 맞춘다(`refactor/mvi`, docs/04 §2-7, `CLAUDE.md` "Compose UI 규칙").
+    - 내용: `shared/app/mvi/`의 `MviViewModel<S, I, E>`·`NoEffect`·`CollectEffects`. 화면 9개(오늘·나·묵주기도 시작/기도/기도 탭 카드·54일기도 목록/양식/상세/지향 메모)가 `XxxScreen(state, onIntent)`·`XxxIntent`·`XxxEffect`로 바뀌고, `XxxActions`·콜백 목록·ViewModel 공개 메서드는 없어졌다. 정적 화면 3개(라이선스·디자인 카탈로그·함께)는 콜백 그대로(이유는 docs/04 §2-7).
+    - 증거: 결과 삭제 후 `allTests --no-build-cache` 971개 실패 0(941 → 971: shared 165→180 · 162→177, 타깃마다 +15 = 기반 8 + 이동 effect·쓰기 없음 등 새 테스트 7), `scripts/test-counts.sh` 일치. `:androidApp:assembleDebug`·`assembleRelease`·`:shared:linkDebugFrameworkIosSimulatorArm64` 성공. 화면 동작은 에뮬레이터·시뮬레이터에서 보지 않았다(ViewModel 테스트와 컴파일만) — 사용자 확인 대기에 올렸다.
 
 ## 사용자 확인 대기 (단계별 항목을 모아 둠)
+- [ ] MVI 리팩터링 기기 확인: 오늘 '기도 고르기'·나 라이선스·카탈로그 이동, 묵주기도 시작·이어서 바치기(기도 탭 카드 포함)·기도 중 뒤로, 54일기도 만들기·지향 메모 저장·삭제 뒤 나가기
 - [ ] 스크린샷 확인: docs/08(F1), docs/09(F2), docs/10(F3)
 - [ ] 한국어 축일·성인 이름 약 120개를 매일미사와 대조(docs/07). 끝나야 출시 게이트(`-Poratio.releaseGate=true`)를 통과한다.
 - [ ] 지도 신부 확인

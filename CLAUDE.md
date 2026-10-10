@@ -46,12 +46,18 @@
   - 디자인 카탈로그(`CatalogComponents.kt`)에 예시를 더하고, docs/03 §6에 명세를 적는다.
   - `shared/.../feature/<기능>/`에는 그 기능의 화면과, 그 기능의 도메인 타입(예: `Novena`)을 받는 조각만 둔다.
 - **모든 화면과 컴포넌트는 `@Preview`로 미리 볼 수 있어야 한다.**
-  - 화면은 `XxxRoute`와 `XxxScreen(state, actions)`로 나눈다. `XxxRoute`는 ViewModel·AppGraph를 연결하고, `XxxScreen`은 상태와 콜백만 받는다.
+  - 화면은 `XxxRoute`와 `XxxScreen(state, onIntent)`로 나눈다. `XxxRoute`는 ViewModel·AppGraph·내비게이션을 연결하고, `XxxScreen`은 상태와 `onIntent`만 받는다.
   - `XxxScreen`의 Preview는 같은 파일 아래쪽에 `private`으로 둔다. 주요 상태를 하나씩 보여 준다. 예: 빈 상태·내용 있음, 라이트·다크, 큰 글자.
   - 컴포넌트도 같은 파일에 Preview를 둔다.
   - Preview 형식은 `@Preview`(`androidx.compose.ui.tooling.preview.Preview`, commonMain) + `@Composable private fun XxxPreview() = OratioPreview { … }`다. `OratioPreview`는 디자인 시스템 테마와 종이 배경을 입힌다.
   - Preview에는 가짜 상태만 넣는다. ViewModel·저장소·네트워크·AppGraph는 부르지 않는다.
   - 렌더링은 Android Studio에서 Android 대상으로만 된다. iOS는 시뮬레이터나 `iosTest`의 `runComposeUiTest`로 확인한다.
+- **화면 상태는 MVI로 짓는다**(자세히: docs/04 §2-7, 라이브러리 없음).
+  - 화면마다 `XxxUiState`, `sealed interface XxxIntent`(사용자 동작 이름: `CheckChanged`, `OpenOfficial`), `sealed interface XxxEffect`(한 번 하는 일: 이동, 쓰기 뒤 열기)를 둔다. effect가 없으면 `NoEffect`.
+  - ViewModel은 `MviViewModel<S, I, E>`(`shared/app/mvi/`)를 잇고 `state`·`effects`·`onIntent`만 공개한다. 나머지는 `private`이다. state는 `combine(...).toState(...)`로 만들거나 `MutableStateFlow.update { }`로 바꾼다.
+  - Route는 `CollectEffects(viewModel.effects) { … }`로 effect를 받아 내비게이션을 부르고, 화면에는 `viewModel::onIntent`를 넘긴다. 계속 참인 것(실패 카드, 한도 도달)은 state, 한 번 일어나는 일(이동)은 effect다.
+  - 화면 안의 조각은 그 화면의 intent를 받는다. 상태도 ViewModel도 없는 정적 화면·조각은 콜백을 받아도 된다.
+  - ViewModel 테스트는 `onIntent`로 구동하고 effect를 모아 확인한다. 새 `Actions` 클래스나 ViewModel의 공개 메서드를 만들지 않는다.
 - 한국어 텍스트는 `OratioText`로 쓴다.
 - 터치 영역은 48dp 이상으로 한다.
 - 상태를 색만으로 나타내지 않는다. 아이콘이나 글자를 함께 쓴다.
