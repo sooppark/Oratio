@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
@@ -16,7 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
@@ -73,5 +76,25 @@ fun OratioChip(
             Box(Modifier.size(14.dp).background(it, shape).border(1.dp, colors.inkSubtle, shape))
         }
         OratioText(label, theme.typography.label, color = content)
+    }
+}
+
+@Preview
+@Composable
+private fun OratioChipPreview() = OratioPreview {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OratioChip("선택됨", selected = true, onClick = {})
+        OratioChip("선택 안 됨", selected = false, onClick = {})
+        OratioChip("색 견본", selected = false, onClick = {}, swatch = Color(0xFF2E7D32))
+        OratioChip("비활성", selected = false, onClick = {}, enabled = false)
+    }
+}
+
+@Preview
+@Composable
+private fun OratioChipDarkPreview() = OratioPreview(darkTheme = true) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OratioChip("선택됨", selected = true, onClick = {})
+        OratioChip("선택 안 됨", selected = false, onClick = {})
     }
 }

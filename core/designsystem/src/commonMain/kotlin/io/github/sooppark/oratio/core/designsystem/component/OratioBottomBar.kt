@@ -29,7 +29,9 @@ import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
@@ -123,4 +125,23 @@ private fun BottomBarTab(
             modifier = Modifier.padding(horizontal = theme.spacing.xxs),
         )
     }
+}
+
+private val PreviewTabs = listOf(
+    OratioBottomBarItem("오늘", OratioIcon.Today),
+    OratioBottomBarItem("기도", OratioIcon.Pray),
+    OratioBottomBarItem("함께", OratioIcon.Together),
+    OratioBottomBarItem("나", OratioIcon.Me),
+)
+
+@Preview
+@Composable
+private fun OratioBottomBarPreview() = OratioPreview {
+    OratioBottomBar(PreviewTabs, selectedIndex = 1, onSelect = {}, windowInsets = WindowInsets(0.dp))
+}
+
+@Preview
+@Composable
+private fun OratioBottomBarDarkPreview() = OratioPreview(darkTheme = true) {
+    OratioBottomBar(PreviewTabs, selectedIndex = 0, onSelect = {}, windowInsets = WindowInsets(0.dp))
 }

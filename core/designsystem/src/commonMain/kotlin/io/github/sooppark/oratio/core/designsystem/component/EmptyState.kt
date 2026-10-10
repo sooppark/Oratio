@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
@@ -47,4 +49,20 @@ fun EmptyState(
             Column(Modifier.padding(top = theme.spacing.sm)) { action() }
         }
     }
+}
+
+@Preview
+@Composable
+private fun EmptyStatePreview() = OratioPreview {
+    EmptyState(
+        title = "아직 고른 기도가 없어요",
+        message = "직접 쓴 자리표시 안내 문장이에요.",
+        action = { OratioButton("기도 고르기", {}, variant = OratioButtonVariant.Secondary) },
+    )
+}
+
+@Preview
+@Composable
+private fun EmptyStateDarkPreview() = OratioPreview(darkTheme = true) {
+    EmptyState(title = "다크 테마", message = "버튼 없이 안내만 있는 빈 상태예요.")
 }

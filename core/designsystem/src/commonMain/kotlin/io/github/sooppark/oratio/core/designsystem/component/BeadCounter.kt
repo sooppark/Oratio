@@ -34,8 +34,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
@@ -198,3 +200,38 @@ private const val CURRENT_SCALE = 1.4f
 
 // Tall enough for the current bead (20dp × 1.4 + the 3dp ring on both sides).
 private val StripHeight = 36.dp
+
+private fun previewBeads(current: Int, count: Int = 11) = List(count) { index ->
+    BeadStripItem(
+        shape = if (index == 0) BeadShape.Large else BeadShape.Small,
+        mark = when {
+            index < current -> BeadMark.Done
+            index == current -> BeadMark.Current
+            else -> BeadMark.Upcoming
+        },
+    )
+}
+
+@Composable
+private fun BeadCounterPreviewBody(current: Int) {
+    BeadCounter(
+        eyebrow = "자리표시 신비",
+        title = "1단",
+        position = if (current == 0) "큰 알" else "${current}번째 알",
+        prayersLabel = "지금 바칠 기도",
+        prayers = listOf("기도 이름 자리표시"),
+        beads = previewBeads(current),
+        stateDescription = "1단 ${current}번째, 기도 이름 자리표시",
+        onAdvance = {},
+        hint = "화면을 누르면 다음 알로 넘어가요",
+        contentPadding = PaddingValues(16.dp),
+    )
+}
+
+@Preview
+@Composable
+private fun BeadCounterStartPreview() = OratioPreview { BeadCounterPreviewBody(current = 0) }
+
+@Preview
+@Composable
+private fun BeadCounterMiddleDarkPreview() = OratioPreview(darkTheme = true) { BeadCounterPreviewBody(current = 6) }

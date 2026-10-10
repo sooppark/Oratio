@@ -44,9 +44,11 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.sooppark.oratio.core.designsystem.OratioColors
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.generated.resources.Res
@@ -357,3 +359,53 @@ internal fun Modifier.markOutline(style: NovenaMarkStyle, shape: Shape): Modifie
             )
         }
     }
+
+private fun previewCell(day: Int, mark: NovenaMark, word: String) =
+    NovenaCell(day, "$day", word, "${day}일째, $word", mark)
+
+private val PreviewSections = listOf(
+    NovenaCellSection(
+        title = "예시 구간 · 1–9일째",
+        cells = listOf(
+            previewCell(1, NovenaMark.Imported, "가져옴"),
+            previewCell(2, NovenaMark.Done, "완료"),
+            previewCell(3, NovenaMark.Done, "완료"),
+            previewCell(4, NovenaMark.MadeUp, "보충"),
+            previewCell(5, NovenaMark.Missed, "미완료"),
+            previewCell(6, NovenaMark.Today, "오늘"),
+            previewCell(7, NovenaMark.Upcoming, "예정"),
+            previewCell(8, NovenaMark.Upcoming, "예정"),
+            previewCell(9, NovenaMark.Upcoming, "예정"),
+        ),
+    ),
+)
+
+private val PreviewLegend = linkedMapOf(
+    NovenaMark.Done to "완료",
+    NovenaMark.MadeUp to "보충",
+    NovenaMark.Imported to "가져옴",
+    NovenaMark.Missed to "미완료",
+    NovenaMark.Today to "오늘",
+    NovenaMark.Upcoming to "예정",
+)
+
+@Preview
+@Composable
+private fun NovenaProgressPreview() = OratioPreview {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        NovenaProgress(PreviewSections, selectedDay = 6, onDayClick = {})
+        NovenaLegend(PreviewLegend)
+    }
+}
+
+@Preview
+@Composable
+private fun NovenaProgressDarkPreview() = OratioPreview(darkTheme = true) {
+    NovenaProgress(PreviewSections, selectedDay = null, onDayClick = {}, modifier = Modifier.padding(16.dp))
+}
+
+@Preview(fontScale = 2f)
+@Composable
+private fun NovenaProgressLargeFontPreview() = OratioPreview {
+    NovenaProgress(PreviewSections, selectedDay = 6, onDayClick = {}, modifier = Modifier.padding(16.dp))
+}

@@ -20,7 +20,10 @@ import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
+import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
@@ -72,3 +75,19 @@ fun OratioScrollingScreen(
 /** Clears focus on a tap that no child consumed (children's clickables and text fields take theirs). */
 private fun Modifier.clearFocusOnTap(focusManager: FocusManager): Modifier =
     pointerInput(focusManager) { detectTapGestures(onTap = { focusManager.clearFocus() }) }
+
+@Preview
+@Composable
+private fun OratioScrollingScreenPreview() = OratioPreview {
+    OratioScrollingScreen(title = "화면 제목", onBack = {}) {
+        repeat(3) { OratioText("${it + 1}번째 줄 — 직접 쓴 자리표시 내용이에요.", OratioTheme.typography.bodyLarge) }
+    }
+}
+
+@Preview
+@Composable
+private fun OratioScrollingScreenDarkPreview() = OratioPreview(darkTheme = true) {
+    OratioScrollingScreen(title = "다크 화면") {
+        OratioText("뒤로 가기 없이 제목만 있는 화면이에요.", OratioTheme.typography.bodyLarge)
+    }
+}
