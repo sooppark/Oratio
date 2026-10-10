@@ -58,23 +58,17 @@ internal fun todayNovenaSection(novenas: List<Novena>, prayerDay: LocalDate): To
     return if (rows.isEmpty() && prompts.isEmpty()) null else TodayNovenaSection(prayerDay, rows, prompts)
 }
 
-/** What the section can do; every call carries the prayer day shown on screen. */
-internal class TodayNovenaActions(
-    val onPrayedChange: (prayerDay: LocalDate, novenaId: Long, day: Int, done: Boolean) -> Unit,
-    val onContinue: (novenaId: Long, prayerDay: LocalDate) -> Unit,
-    val onKeep: (novenaId: Long, prayerDay: LocalDate) -> Unit,
-)
-
+/** The section; it sends the owning screen's [TodayIntent]s, each with the prayer day it shows. */
 @Composable
-internal fun TodayNovenaSectionView(section: TodayNovenaSection, actions: TodayNovenaActions) {
+internal fun TodayNovenaSectionView(section: TodayNovenaSection, onIntent: (TodayIntent) -> Unit) {
     val theme = OratioTheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.sm)) {
         OratioSectionHeader(NovenaCopy.ACTIVE_SECTION)
         section.prompts.forEach { prompt ->
             MissedDaysCard(
                 prompt,
-                onKeep = { actions.onKeep(prompt.novenaId, section.prayerDay) },
-                onContinue = { actions.onContinue(prompt.novenaId, section.prayerDay) },
+                onKeep = { onIntent(TodayIntent.KeepNovena(prompt.novenaId, section.prayerDay)) },
+                onContinue = { onIntent(TodayIntent.ContinueNovena(prompt.novenaId, section.prayerDay)) },
             )
         }
         if (section.rows.isNotEmpty()) {
@@ -83,7 +77,7 @@ internal fun TodayNovenaSectionView(section: TodayNovenaSection, actions: TodayN
                     TodayChecklistItem(
                         label = row.label,
                         checked = row.done,
-                        onCheckedChange = { done -> actions.onPrayedChange(section.prayerDay, row.novenaId, row.day, done) },
+                        onCheckedChange = { done -> onIntent(TodayIntent.NovenaPrayedChanged(section.prayerDay, row.novenaId, row.day, done)) },
                         detail = row.detail,
                     )
                 }
@@ -95,13 +89,11 @@ internal fun TodayNovenaSectionView(section: TodayNovenaSection, actions: TodayN
 
 internal const val TODAY_NOVENA_NOTE = "기록과 달력은 기도 탭에서 볼 수 있어요."
 
-private val previewNovenaActions = TodayNovenaActions(onPrayedChange = { _, _, _, _ -> }, onContinue = { _, _ -> }, onKeep = { _, _ -> })
-
 @Preview
 @Composable
 private fun TodayNovenaSectionPreview() = OratioPreview {
     todayNovenaSection(listOf(PreviewOngoing, PreviewNine), PreviewPrayerDay)?.let {
-        Column(Modifier.padding(16.dp)) { TodayNovenaSectionView(it, previewNovenaActions) }
+        Column(Modifier.padding(16.dp)) { TodayNovenaSectionView(it, onIntent = {}) }
     }
 }
 
@@ -109,6 +101,6 @@ private fun TodayNovenaSectionPreview() = OratioPreview {
 @Composable
 private fun TodayNovenaSectionMissedDarkPreview() = OratioPreview(darkTheme = true) {
     todayNovenaSection(listOf(PreviewMissed), PreviewPrayerDay)?.let {
-        Column(Modifier.padding(16.dp)) { TodayNovenaSectionView(it, previewNovenaActions) }
+        Column(Modifier.padding(16.dp)) { TodayNovenaSectionView(it, onIntent = {}) }
     }
 }

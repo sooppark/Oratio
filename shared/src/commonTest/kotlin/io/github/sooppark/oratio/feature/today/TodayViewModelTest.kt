@@ -93,6 +93,8 @@ class TodayViewModelTest {
         val records: FakeRecords,
         val links: FakeLinks,
         val novenas: FakeNovenaRepository,
+        /** The effects received so far, collected like the Route does. */
+        val effects: List<TodayEffect>,
     ) {
         val state: TodayUiState get() = assertNotNull(viewModel.state.value)
     }
@@ -109,8 +111,10 @@ class TodayViewModelTest {
         val links = FakeLinks()
         val viewModel = TodayViewModel(provider, settings, records, links, novenas, scope = backgroundScope)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+        val effects = mutableListOf<TodayEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.collect { effects += it } }
         runCurrent()
-        return Fixture(viewModel, clock, settings, records, links, novenas)
+        return Fixture(viewModel, clock, settings, records, links, novenas, effects)
     }
 
     private fun TestScope.advance(duration: Duration) {
@@ -139,7 +143,7 @@ class TodayViewModelTest {
 
         // The user taps as the clock passes 03:00, before the screen has turned to the new day.
         today.clock.jump = 2.seconds
-        today.viewModel.setCompleted(shown.prayerDay, ChecklistItem.ANGELUS, done = true)
+        today.viewModel.onIntent(TodayIntent.CheckChanged(shown.prayerDay, ChecklistItem.ANGELUS, done = true))
         runCurrent()
         assertEquals(listOf(Triple(LocalDate(2026, 10, 2), ChecklistItem.ANGELUS, true)), today.records.writes)
         assertTrue(today.state.checklist.rows.first { it.item == ChecklistItem.ANGELUS }.done)
@@ -155,11 +159,11 @@ class TodayViewModelTest {
     fun uncheckingRemovesTheRecord() = runTest {
         val today = today("2026-10-03T21:00:00")
         val day = today.state.checklist.prayerDay
-        today.viewModel.setCompleted(day, ChecklistItem.ROSARY, done = true)
+        today.viewModel.onIntent(TodayIntent.CheckChanged(day, ChecklistItem.ROSARY, done = true))
         runCurrent()
         assertTrue(today.state.checklist.rows.first { it.item == ChecklistItem.ROSARY }.done)
 
-        today.viewModel.setCompleted(day, ChecklistItem.ROSARY, done = false)
+        today.viewModel.onIntent(TodayIntent.CheckChanged(day, ChecklistItem.ROSARY, done = false))
         runCurrent()
         assertTrue(today.state.checklist.rows.none { it.done })
         assertTrue(today.records.stored.value.isEmpty())
@@ -212,20 +216,20 @@ class TodayViewModelTest {
         val today = today("2026-10-03T01:00:00")
         today.links.result = { target -> if (target == LinkTarget.AUTO) OpenResult.Failed else OpenResult.Opened(LaunchStep.Web("w")) }
 
-        today.viewModel.openOfficial(OfficialLink.DAILY_MISSAL)
+        today.viewModel.onIntent(TodayIntent.OpenOfficial(OfficialLink.DAILY_MISSAL))
         runCurrent()
         assertEquals(OfficialLink.DAILY_MISSAL, today.state.linkFailure)
         assertEquals(Triple(OfficialLink.DAILY_MISSAL, LocalDate(2026, 10, 3), LinkTarget.AUTO), today.links.opened.last())
 
-        today.viewModel.openOfficial(OfficialLink.DAILY_MISSAL, LinkTarget.WEB) // 웹에서 열기
+        today.viewModel.onIntent(TodayIntent.OpenOfficial(OfficialLink.DAILY_MISSAL, LinkTarget.WEB)) // 웹에서 열기
         runCurrent()
         assertNull(today.state.linkFailure)
         assertEquals(Triple(OfficialLink.DAILY_MISSAL, LocalDate(2026, 10, 3), LinkTarget.WEB), today.links.opened.last())
 
-        today.viewModel.openOfficial(OfficialLink.BIBLE)
+        today.viewModel.onIntent(TodayIntent.OpenOfficial(OfficialLink.BIBLE))
         runCurrent()
         assertEquals(OfficialLink.BIBLE, today.state.linkFailure)
-        today.viewModel.dismissLinkFailure()
+        today.viewModel.onIntent(TodayIntent.DismissLinkFailure)
         runCurrent()
         assertNull(today.state.linkFailure)
     }
@@ -234,7 +238,7 @@ class TodayViewModelTest {
     fun aFailureCardDoesNotOutliveItsDay() = runTest {
         val today = today("2026-10-03T23:59:00")
         today.links.result = { OpenResult.Failed }
-        today.viewModel.openOfficial(OfficialLink.DAILY_MISSAL)
+        today.viewModel.onIntent(TodayIntent.OpenOfficial(OfficialLink.DAILY_MISSAL))
         runCurrent()
         assertEquals(OfficialLink.DAILY_MISSAL, today.state.linkFailure)
 
@@ -246,7 +250,7 @@ class TodayViewModelTest {
     @Test
     fun aLinkThatOpensLeavesNoFailure() = runTest {
         val today = today("2026-10-03T14:00:00")
-        today.viewModel.openOfficial(OfficialLink.BIBLE)
+        today.viewModel.onIntent(TodayIntent.OpenOfficial(OfficialLink.BIBLE))
         runCurrent()
         assertNull(today.state.linkFailure)
         assertEquals(listOf(Triple(OfficialLink.BIBLE, LocalDate(2026, 10, 3), LinkTarget.AUTO)), today.links.opened)
@@ -264,7 +268,7 @@ class TodayViewModelTest {
 
         // The user taps as the clock passes 03:00 (it reads 03:00:01), before the screen has turned.
         today.clock.jump = 2.seconds
-        today.viewModel.setNovenaPrayed(section.prayerDay, id, 27, done = true)
+        today.viewModel.onIntent(TodayIntent.NovenaPrayedChanged(section.prayerDay, id, 27, done = true))
         runCurrent()
         assertEquals(FakeNovenaRepository.Call.Mark(id, 27, LocalDate(2026, 7, 29), RecordKind.ON_DAY), novenas.calls.last())
         assertEquals(LocalDate(2026, 7, 29), novenas.stored.value.single().records.getValue(27).prayedOn)
@@ -290,8 +294,8 @@ class TodayViewModelTest {
         assertEquals(listOf(first, second), prompts.map { it.novenaId })
         assertEquals("54일기도 · 7월 3일 시작", prompts.first().heading)
 
-        today.viewModel.continueNovena(first, LocalDate(2026, 7, 17))
-        today.viewModel.keepNovena(second, LocalDate(2026, 7, 17))
+        today.viewModel.onIntent(TodayIntent.ContinueNovena(first, LocalDate(2026, 7, 17)))
+        today.viewModel.onIntent(TodayIntent.KeepNovena(second, LocalDate(2026, 7, 17)))
         runCurrent()
         assertEquals(
             listOf(
@@ -305,5 +309,16 @@ class TodayViewModelTest {
         assertTrue(section.prompts.isEmpty())
         assertEquals(listOf(12, 13), section.rows.map { it.day })
     }
-}
 
+    @Test
+    fun openingMeIsAnEffectAndWritesNothing() = runTest {
+        val today = today("2026-10-03T14:00:00")
+
+        today.viewModel.onIntent(TodayIntent.OpenMe)
+        runCurrent()
+
+        assertEquals(listOf<TodayEffect>(TodayEffect.OpenMe), today.effects)
+        assertTrue(today.records.writes.isEmpty())
+        assertTrue(today.novenas.calls.isEmpty())
+    }
+}

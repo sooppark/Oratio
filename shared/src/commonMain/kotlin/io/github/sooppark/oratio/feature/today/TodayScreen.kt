@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
+import io.github.sooppark.oratio.app.mvi.CollectEffects
 import io.github.sooppark.oratio.core.data.settings.AppSettings
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.time.TodaySnapshot
@@ -48,32 +49,13 @@ import kotlinx.datetime.TimeZone
 internal fun TodayRoute(graph: AppGraph, onOpenMe: () -> Unit) {
     val viewModel = viewModel { TodayViewModel(graph.today, graph.settings, graph.prayerRecords, graph.officialLinks, graph.novenas) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    TodayScreen(
-        state = state,
-        actions = TodayActions(
-            onCheckedChange = viewModel::setCompleted,
-            onOpenOfficial = viewModel::openOfficial,
-            onDismissLinkFailure = viewModel::dismissLinkFailure,
-            onOpenMe = onOpenMe,
-            novenas = TodayNovenaActions(
-                onPrayedChange = viewModel::setNovenaPrayed,
-                onContinue = viewModel::continueNovena,
-                onKeep = viewModel::keepNovena,
-            ),
-        ),
-    )
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            TodayEffect.OpenMe -> onOpenMe()
+        }
+    }
+    TodayScreen(state, viewModel::onIntent)
 }
-
-/** What the 오늘 screen can do. */
-internal class TodayActions(
-    /** (shown prayer day, item, done) — the day comes from the list on screen. */
-    val onCheckedChange: (LocalDate, ChecklistItem, Boolean) -> Unit,
-    val onOpenOfficial: (OfficialLink, LinkTarget) -> Unit,
-    val onDismissLinkFailure: () -> Unit,
-    val onOpenMe: () -> Unit,
-    /** 진행 중인 54일·9일기도 (F3). */
-    val novenas: TodayNovenaActions,
-)
 
 /**
  * F1 오늘 (docs/02 §8-2): date line → liturgical day header → devotion month → the prayer day's
@@ -86,7 +68,7 @@ internal class TodayActions(
  * @param state null while loading (a few milliseconds): only the paper is drawn.
  */
 @Composable
-internal fun TodayScreen(state: TodayUiState?, actions: TodayActions, modifier: Modifier = Modifier) {
+internal fun TodayScreen(state: TodayUiState?, onIntent: (TodayIntent) -> Unit, modifier: Modifier = Modifier) {
     val theme = OratioTheme
     Column(
         modifier = modifier
@@ -101,9 +83,9 @@ internal fun TodayScreen(state: TodayUiState?, actions: TodayActions, modifier: 
         if (state == null) return@Column
         DayHeader(state)
         state.devotion?.let { DevotionCard(it) }
-        ChecklistSection(state.checklist, actions)
-        state.novenas?.let { TodayNovenaSectionView(it, actions.novenas) }
-        ShortcutsSection(state.linkFailure, actions)
+        ChecklistSection(state.checklist, onIntent)
+        state.novenas?.let { TodayNovenaSectionView(it, onIntent) }
+        ShortcutsSection(state.linkFailure, onIntent)
     }
 }
 
@@ -145,7 +127,7 @@ private fun DevotionCard(text: String) {
 }
 
 @Composable
-private fun ChecklistSection(checklist: TodayChecklist, actions: TodayActions) {
+private fun ChecklistSection(checklist: TodayChecklist, onIntent: (TodayIntent) -> Unit) {
     val theme = OratioTheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.sm)) {
         OratioSectionHeader(checklist.title, supporting = checklist.note)
@@ -154,7 +136,7 @@ private fun ChecklistSection(checklist: TodayChecklist, actions: TodayActions) {
                 title = "매일 바칠 기도를 골라 볼까요?",
                 message = "나 탭에서 삼종기도나 묵주기도를 켜면 이곳에서 하루하루 체크할 수 있어요.",
                 action = {
-                    OratioButton("기도 고르기", onClick = actions.onOpenMe, variant = OratioButtonVariant.Secondary)
+                    OratioButton("기도 고르기", onClick = { onIntent(TodayIntent.OpenMe) }, variant = OratioButtonVariant.Secondary)
                 },
             )
         } else {
@@ -163,7 +145,7 @@ private fun ChecklistSection(checklist: TodayChecklist, actions: TodayActions) {
                     TodayChecklistItem(
                         label = row.label,
                         checked = row.done,
-                        onCheckedChange = { done -> actions.onCheckedChange(checklist.prayerDay, row.item, done) },
+                        onCheckedChange = { done -> onIntent(TodayIntent.CheckChanged(checklist.prayerDay, row.item, done)) },
                     )
                 }
             }
@@ -172,7 +154,7 @@ private fun ChecklistSection(checklist: TodayChecklist, actions: TodayActions) {
 }
 
 @Composable
-private fun ShortcutsSection(failure: OfficialLink?, actions: TodayActions) {
+private fun ShortcutsSection(failure: OfficialLink?, onIntent: (TodayIntent) -> Unit) {
     val theme = OratioTheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.sm)) {
         OratioSectionHeader("바로가기", supporting = "공식 앱이 있으면 앱으로, 없으면 웹으로 열립니다")
@@ -180,7 +162,7 @@ private fun ShortcutsSection(failure: OfficialLink?, actions: TodayActions) {
             OfficialLink.entries.forEach { link ->
                 OratioButton(
                     text = link.label,
-                    onClick = { actions.onOpenOfficial(link, LinkTarget.AUTO) },
+                    onClick = { onIntent(TodayIntent.OpenOfficial(link, LinkTarget.AUTO)) },
                     modifier = Modifier.weight(1f),
                     variant = OratioButtonVariant.Secondary,
                     trailingIcon = OratioIcon.OpenExternal,
@@ -188,13 +170,13 @@ private fun ShortcutsSection(failure: OfficialLink?, actions: TodayActions) {
                 )
             }
         }
-        failure?.let { LinkFailureCard(it, actions) }
+        failure?.let { LinkFailureCard(it, onIntent) }
     }
 }
 
 /** Shown instead of an error screen when nothing could be opened (docs/02 §8-2). Announced when it appears. */
 @Composable
-private fun LinkFailureCard(link: OfficialLink, actions: TodayActions) {
+private fun LinkFailureCard(link: OfficialLink, onIntent: (TodayIntent) -> Unit) {
     val theme = OratioTheme
     OratioCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
         OratioText(link.failureTitle, theme.typography.titleMedium)
@@ -208,9 +190,9 @@ private fun LinkFailureCard(link: OfficialLink, actions: TodayActions) {
             horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs),
             verticalArrangement = Arrangement.spacedBy(theme.spacing.xs),
         ) {
-            OratioButton("웹에서 열기", onClick = { actions.onOpenOfficial(link, LinkTarget.WEB) }, variant = OratioButtonVariant.Secondary)
-            OratioButton("스토어에서 받기", onClick = { actions.onOpenOfficial(link, LinkTarget.STORE) }, variant = OratioButtonVariant.Secondary)
-            OratioButton("닫기", onClick = actions.onDismissLinkFailure, variant = OratioButtonVariant.Text)
+            OratioButton("웹에서 열기", onClick = { onIntent(TodayIntent.OpenOfficial(link, LinkTarget.WEB)) }, variant = OratioButtonVariant.Secondary)
+            OratioButton("스토어에서 받기", onClick = { onIntent(TodayIntent.OpenOfficial(link, LinkTarget.STORE)) }, variant = OratioButtonVariant.Secondary)
+            OratioButton("닫기", onClick = { onIntent(TodayIntent.DismissLinkFailure) }, variant = OratioButtonVariant.Text)
         }
     }
 }
@@ -229,14 +211,6 @@ internal val OfficialLink.failureTitle: String
         OfficialLink.BIBLE -> "성경을 열지 못했어요"
     }
 
-private val previewActions = TodayActions(
-    onCheckedChange = { _, _, _ -> },
-    onOpenOfficial = { _, _ -> },
-    onDismissLinkFailure = {},
-    onOpenMe = {},
-    novenas = TodayNovenaActions(onPrayedChange = { _, _, _, _ -> }, onContinue = { _, _ -> }, onKeep = { _, _ -> }),
-)
-
 /** What TodayViewModel shows on [date] after the prayer-day boundary, from the real liturgical engine. */
 private fun previewState(date: LocalDate, done: Set<ChecklistItem> = emptySet()): TodayUiState =
     buildTodayUiState(TodaySnapshot(date, date, TimeZone.UTC, AppSettings.DEFAULT_PRAYER_DAY_BOUNDARY), AppSettings(), done)
@@ -244,17 +218,17 @@ private fun previewState(date: LocalDate, done: Set<ChecklistItem> = emptySet())
 @Preview
 @Composable
 private fun TodayScreenPreview() = OratioPreview {
-    TodayScreen(previewState(LocalDate(2026, 10, 3), done = setOf(ChecklistItem.ANGELUS)), previewActions)
+    TodayScreen(previewState(LocalDate(2026, 10, 3), done = setOf(ChecklistItem.ANGELUS)), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun TodayScreenSolemnityDarkPreview() = OratioPreview(accent = OratioAccent.Gold, darkTheme = true) {
-    TodayScreen(previewState(LocalDate(2026, 12, 25)), previewActions)
+    TodayScreen(previewState(LocalDate(2026, 12, 25)), onIntent = {})
 }
 
 @Preview(fontScale = 2f)
 @Composable
 private fun TodayScreenLargeFontPreview() = OratioPreview {
-    TodayScreen(previewState(LocalDate(2026, 10, 3), done = ChecklistItem.entries.toSet()), previewActions)
+    TodayScreen(previewState(LocalDate(2026, 10, 3), done = ChecklistItem.entries.toSet()), onIntent = {})
 }
