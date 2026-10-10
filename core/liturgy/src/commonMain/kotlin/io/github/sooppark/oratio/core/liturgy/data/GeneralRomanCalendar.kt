@@ -11,13 +11,12 @@ import io.github.sooppark.oratio.core.liturgy.LiturgicalColor.WHITE
 import io.github.sooppark.oratio.core.liturgy.LiturgicalRank
 
 /**
- * General Roman Calendar (보편 전례력), P0 rows: the fixed solemnities, All Souls, the feasts and the obligatory
- * memorials (Roman Missal 2002/2008 with later decrees up to 2021: Mary Magdalene a feast (2016), Martha, Mary and
- * Lazarus (2021)). Colours per GIRM 346.
+ * 보편 전례력, P0 행: 고정 대축일, 위령의 날, 축일, 의무 기념일(로마 미사 경본 2002/2008과 2021년까지의
+ * 이후 교령: 막달라 마리아 축일(2016), 마르타·마리아·라자로(2021)). 색은 GIRM 346을 따른다.
  *
- * [oracle] Dates, grades and colours of all 99 rows agree with romcal 3.0.0-dev.140 (general-roman); LitCal API 5.7
- * agrees on 97 — it keeps Mary Magdalene a memorial and 9/20 white (checked 2026-10-03, docs/07 §A).
- * P1 adds the optional memorials as rows with `tier = Tier.P1`.
+ * [oracle] 99개 행 전체의 날짜·등급·색이 romcal 3.0.0-dev.140(general-roman)과 일치한다. LitCal API 5.7은
+ * 97개에서 일치한다 — 막달라 마리아를 기념일로, 9/20을 백색으로 둔다(2026-10-03 확인, docs/07 §A).
+ * P1은 선택 기념일을 `tier = Tier.P1` 행으로 더한다.
  */
 internal val GeneralRomanCalendar: List<CalendarEntry> = listOf(
     // 1월

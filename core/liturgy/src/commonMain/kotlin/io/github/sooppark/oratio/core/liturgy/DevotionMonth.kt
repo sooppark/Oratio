@@ -1,8 +1,7 @@
 package io.github.sooppark.oratio.core.liturgy
 
 /**
- * Devotion month of the Church in Korea (성월, docs/04 §7-10). Text and suggested prayers only: it never changes a
- * colour or the theme (docs/03 §3-4).
+ * 한국 교회의 성월(docs/04 §7-10). 글과 권하는 기도문에만 쓰며, 전례색이나 테마는 바꾸지 않는다(docs/03 §3-4).
  */
 enum class DevotionMonth(internal val month: Int) {
     /** 3월 성 요셉 성월. */

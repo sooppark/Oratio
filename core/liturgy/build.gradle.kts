@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// Liturgical calendar engine — pure Kotlin, no UI/Compose dependency.
-// The jvm() target exists only for fast unit tests (./gradlew :core:liturgy:jvmTest).
+// 전례력 엔진 — 순수 Kotlin이며 UI/Compose에 의존하지 않는다.
+// jvm() 타깃은 빠른 단위 테스트(./gradlew :core:liturgy:jvmTest)를 위해서만 둔다.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
@@ -25,7 +25,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            // api: the engine's public API takes/returns LocalDate, so consumers (:shared) need it on their classpath.
+            // api: 엔진의 공개 API가 LocalDate를 받고 돌려주므로, 쓰는 쪽(:shared)도 클래스패스에 필요하다.
             api(libs.kotlinx.datetime)
         }
         commonTest.dependencies {
@@ -34,10 +34,10 @@ kotlin {
     }
 }
 
-// jvmTest-only switches (docs/07, design §8.8–8.9). No new dependencies.
-// - oratio.repoRoot: lets ReviewDocTest read docs/07 and the test sources.
-// - -Poratio.updateReviewDoc=true: rewrite the generated section of docs/07 instead of failing when it is stale.
-// - -Poratio.releaseGate=true: fail while any shipped Korean string or 2026/2027 CBCK fixture is not compared.
+// jvmTest 전용 스위치(docs/07, design §8.8–8.9). 새 의존성은 없다.
+// - oratio.repoRoot: ReviewDocTest가 docs/07과 테스트 소스를 읽게 한다.
+// - -Poratio.updateReviewDoc=true: docs/07의 생성 구간이 낡았을 때 실패하는 대신 다시 쓴다.
+// - -Poratio.releaseGate=true: 싣는 한국어 문자열이나 2026/2027 CBCK 기준 자료 중 대조하지 않은 것이 있으면 실패한다.
 tasks.named<Test>("jvmTest") {
     val repoRoot = rootProject.layout.projectDirectory
     val updateReviewDoc = providers.gradleProperty("oratio.updateReviewDoc").orElse("false").get()

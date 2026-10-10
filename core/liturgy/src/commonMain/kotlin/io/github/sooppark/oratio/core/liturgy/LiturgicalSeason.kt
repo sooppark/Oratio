@@ -1,27 +1,27 @@
 package io.github.sooppark.oratio.core.liturgy
 
 /**
- * Season of the liturgical year (전례 시기), resolved per calendar date (docs/04 §7-4).
+ * 전례 시기. 달력 날짜마다 정해진다(docs/04 §7-4).
  *
- * The Easter Triduum is modelled as its own season on a whole-day basis: Holy Thursday to
- * Holy Saturday. Easter Sunday is the first day of [EASTER].
+ * 파스카 성삼일은 하루 전체를 기준으로 하는 독립된 시기로 모델링한다: 성목요일부터 성토요일까지다.
+ * 부활 주일은 [EASTER]의 첫날이다.
  */
 enum class LiturgicalSeason {
-    /** 대림 — Advent Sunday I to December 24. */
+    /** 대림 — 대림 제1주일부터 12월 24일까지. */
     ADVENT,
 
-    /** 성탄 — December 25 to the Baptism of the Lord in the following January, inclusive. */
+    /** 성탄 — 12월 25일부터 이듬해 1월 주님 세례까지(양 끝 포함). */
     CHRISTMAS,
 
-    /** 연중 — the day after the Baptism of the Lord to Shrove Tuesday, and Pentecost Monday to the eve of Advent. */
+    /** 연중 — 주님 세례 다음 날부터 재의 수요일 전날까지, 그리고 성령 강림 다음 날부터 대림 전날까지. */
     ORDINARY,
 
-    /** 사순 — Ash Wednesday to Wednesday of Holy Week. */
+    /** 사순 — 재의 수요일부터 성주간 수요일까지. */
     LENT,
 
-    /** 파스카 성삼일 — Holy Thursday to Holy Saturday (whole days; see docs/04 §7-4). */
+    /** 파스카 성삼일 — 성목요일부터 성토요일까지(하루 전체, docs/04 §7-4 참고). */
     TRIDUUM,
 
-    /** 부활 — Easter Sunday to Pentecost Sunday, inclusive. */
+    /** 부활 — 부활 주일부터 성령 강림 주일까지(양 끝 포함). */
     EASTER,
 }

@@ -1,59 +1,59 @@
 package io.github.sooppark.oratio.core.liturgy
 
 /**
- * Precedence of liturgical days: the table of UNLY 59 (CBCK '전례력의 이해' 13 levels, docs/04 §7-8).
- * The lower the [level], the higher the precedence. The declaration order is pinned by a test.
+ * 전례일의 우선 순위: UNLY 59의 표(CBCK '전례력의 이해' 13단계, docs/04 §7-8).
+ * [level]이 낮을수록 우선한다. 선언 순서는 테스트로 고정한다.
  */
 enum class LiturgicalRank {
-    /** 1 — Paschal Triduum (Holy Thursday to Holy Saturday, whole days; docs/04 §7-4) and Easter Sunday. */
+    /** 1 — 파스카 성삼일(성목요일~성토요일, 하루 전체, docs/04 §7-4)과 부활 주일. */
     TRIDUUM,
 
     /**
-     * 2 — Christmas, Epiphany, Ascension, Pentecost; Sundays of Advent, Lent and Easter; Ash Wednesday;
-     * Monday to Wednesday of Holy Week; the days within the Easter octave.
+     * 2 — 성탄, 공현, 승천, 성령 강림. 대림·사순·부활 시기의 주일. 재의 수요일.
+     * 성주간 월~수요일. 부활 팔일 축제 안의 날.
      */
     PRINCIPAL,
 
-    /** 3 — solemnities of the General Roman Calendar, and All Souls. */
+    /** 3 — 보편 전례력의 대축일과 위령의 날. */
     SOLEMNITY,
 
-    /** 4 — proper solemnities (Korea: 9/20 Korean Martyrs). */
+    /** 4 — 고유 대축일(한국: 9/20 한국 순교 성인). */
     PROPER_SOLEMNITY,
 
-    /** 5 — feasts of the Lord of the General Roman Calendar. */
+    /** 5 — 보편 전례력의 주님 축일. */
     FEAST_OF_THE_LORD,
 
-    /** 6 — Sundays of the Christmas season and of Ordinary Time. */
+    /** 6 — 성탄 시기와 연중 시기의 주일. */
     SUNDAY,
 
-    /** 7 — feasts of the Blessed Virgin Mary and of the saints of the General Roman Calendar. */
+    /** 7 — 보편 전례력의 성모 마리아와 성인 축일. */
     FEAST,
 
-    /** 8 — proper feasts (none for Korea in P0). */
+    /** 8 — 고유 축일(P0에서 한국은 없음). */
     PROPER_FEAST,
 
-    /** 9 — Advent weekdays December 17–24, the days within the Christmas octave, Lent weekdays. */
+    /** 9 — 12월 17~24일의 대림 평일, 성탄 팔일 축제 안의 날, 사순 평일. */
     PRIVILEGED_WEEKDAY,
 
-    /** 10 — obligatory memorials of the General Roman Calendar. */
+    /** 10 — 보편 전례력의 의무 기념일. */
     MEMORIAL,
 
-    /** 11 — proper obligatory memorials (Korea: 5/29). */
+    /** 11 — 고유 의무 기념일(한국: 5/29). */
     PROPER_MEMORIAL,
 
-    /** 12 — optional memorials (P1; not emitted in P0). */
+    /** 12 — 선택 기념일(P1, P0에서는 내지 않는다). */
     OPTIONAL_MEMORIAL,
 
-    /** 13 — every other weekday. */
+    /** 13 — 그 밖의 모든 평일. */
     WEEKDAY,
     ;
 
-    /** Position in the UNLY 59 table, 1 (highest) to 13. */
+    /** UNLY 59 표에서의 위치. 1(가장 높음)에서 13까지. */
     val level: Int get() = ordinal + 1
 
     /**
-     * True for levels 1–8 (feasts and above, including the privileged Sundays and days). These days own the
-     * theme accent; memorials and weekdays keep the season colour (docs/03 §3-3, docs/04 §7-5).
+     * 1~8단계(축일 이상, 우선 주일과 우선일 포함)이면 true다. 이런 날이 테마 강조색을 가지며,
+     * 기념일과 평일은 시기 색을 유지한다(docs/03 §3-3, docs/04 §7-5).
      */
     val isFeastOrHigher: Boolean get() = level <= PROPER_FEAST.level
 }

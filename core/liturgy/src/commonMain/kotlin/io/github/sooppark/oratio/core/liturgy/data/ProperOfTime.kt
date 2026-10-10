@@ -20,12 +20,12 @@ import io.github.sooppark.oratio.core.liturgy.internal.plusDays
 import kotlinx.datetime.LocalDate
 
 /**
- * Celebrations of the Proper of Time (시간 전례), Korean rules (Epiphany, Ascension, Corpus Christi on Sundays).
- * Dates per docs/04 §7-3.
+ * 시간 전례의 전례일. 한국 규칙(공현·승천·성체 성혈 대축일을 주일에 지냄)을 따른다.
+ * 날짜는 docs/04 §7-3을 따른다.
  *
- * Holy Saturday has no daytime Mass and docs/04 §7-5 leaves its colour open. Provisional value: violet, keeping the
- * day sober and counting the white Easter Vigil with Easter Sunday (whole-day rule, docs/04 §7-4). To be checked
- * against the CBCK 2026 매일미사 (docs/07 §F).
+ * 성토요일에는 낮 미사가 없고 docs/04 §7-5도 색을 정하지 않았다. 임시 값은 자색이다. 하루를 절제된 분위기로
+ * 두고, 백색인 파스카 성야는 부활 주일에 넣어 센다(하루 전체 규칙, docs/04 §7-4). CBCK 2026 매일미사와
+ * 대조해야 한다(docs/07 §F).
  */
 internal val ProperOfTime: List<CalendarEntry> = listOf(
     pot(CHRISTMAS, SOLEMNITY, WHITE, Person.LORD, DateRule.Fixed(12, 25), PRINCIPAL),

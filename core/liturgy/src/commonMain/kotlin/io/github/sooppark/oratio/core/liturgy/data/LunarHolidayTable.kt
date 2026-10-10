@@ -1,18 +1,18 @@
-// GENERATED FILE — do not edit by hand. Regenerate with tools/lunar/generate.py (see tools/lunar/README.md).
+// 생성된 파일 — 손으로 고치지 않는다. tools/lunar/generate.py로 다시 만든다(tools/lunar/README.md 참고).
 // Generator: tools/lunar/generate.py v1
 // Source: korean_lunar_calendar 0.4.0 (MIT, https://github.com/usingsky/korean_lunar_calendar_py), KASI-based tables.
 // Run date: 2026-10-03
 // KASI cross-check: not performed (no API key)
-// 설 = lunar 1/1, 한가위 = lunar 8/15 (non-leap months), converted to solar (Gregorian) dates.
+// 설 = 음력 1/1, 한가위 = 음력 8/15(윤달 아님)를 양력(그레고리력) 날짜로 바꾼 것.
 package io.github.sooppark.oratio.core.liturgy.data
 
 import kotlinx.datetime.LocalDate
 
 internal object LunarHolidayTable {
-    /** Solar years covered by this table. Outside it the engine emits no 설/한가위 votive. */
+    /** 이 표가 다루는 양력 연도. 이 밖에서는 엔진이 설/한가위 기원 미사를 내지 않는다. */
     val years: IntRange = 2020..2050
 
-    /** 설 (lunar 1/1), one per year of [years], ascending. */
+    /** 설(음력 1/1). [years]의 연도마다 하나씩, 오름차순. */
     val seollal: List<LocalDate> = listOf(
         LocalDate(2020, 1, 25),
         LocalDate(2021, 2, 12),
@@ -47,7 +47,7 @@ internal object LunarHolidayTable {
         LocalDate(2050, 1, 23),
     )
 
-    /** 한가위 (lunar 8/15), one per year of [years], ascending. */
+    /** 한가위(음력 8/15). [years]의 연도마다 하나씩, 오름차순. */
     val chuseok: List<LocalDate> = listOf(
         LocalDate(2020, 10, 1),
         LocalDate(2021, 9, 21),
