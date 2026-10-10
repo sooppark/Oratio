@@ -842,7 +842,7 @@ fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
 - CBCK 정책상 **스크래핑·자동 수집·AI 학습은 하지 않는다**("자동화 도구(AI 학습, 로봇, 매크로, 스파이더, 스크래퍼 등)" 불허). URL은 사람이 열어 보라고 테스트 주석과 docs/07에 둔다.
 - 각 케이스에 출처(CBCK 페이지 URL)와 대조한 날짜를 주석으로 남긴다.
   - 주석 형식(`core/liturgy` 테스트): `// [cbck] <축일> — https://missa.cbck.or.kr/DailyMissa/yyyymmdd, not yet compared`. 사람이 그 페이지를 대조하면 `not yet compared`를 `compared YYYY-MM-DD`(대조한 날)로 바꾼다.
-  - 다른 태그: `[derived]` 규칙 + 날짜 계산, `[practice]` 로마의 지난 해 처리, `[oracle] LitCal agrees (checked 2026-10-03)`, `[provisional]` 임시 규칙.
+  - 다른 태그: `[derived]` 규칙 + 날짜 계산, `[practice]` 로마의 지난 해 처리, `[oracle] LitCal과 일치(2026-10-03 확인)`, `[provisional]` 임시 규칙.
   - 현황(2026-10-03): CBCK 픽스처는 모두 `not yet compared`다(2026·2027 링크 61곳 — 일자 페이지 `DailyMissa/yyyymmdd` 60곳, 연간 전례력 `Liturgy/2026` 1곳). 리서치 ③이 CBCK 발표와 일치한다고 보고했을 뿐, 사람이 매일미사 일자별 페이지와 대조한 케이스는 아직 없다.
 - 보편 전례력은 romcal·LitCal을 테스트 오라클로 쓰되, 한국 고유 규칙(공현·승천·성체 성혈 주일 이동, 9/20, 12/8, 7/5, 5/29, 설·한가위)은 CBCK만 정답으로 한다.
 - 용어집이 최신이 아니므로 특별 주일 등은 연도별 발표를 우선한다.

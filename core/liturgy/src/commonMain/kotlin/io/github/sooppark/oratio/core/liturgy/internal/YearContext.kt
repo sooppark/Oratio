@@ -86,7 +86,7 @@ internal class YearContext(val year: Int, private val catalog: Catalog = Catalog
         error("No free day within $MAX_SHIFT days of $natural")
     }
 
-    /** design §3 resolveDay. */
+    /** 그날의 승자를 정한다(design §3 resolveDay). */
     fun resolve(date: LocalDate): LiturgicalDay {
         val base = anchors.temporal(date)
         val properOfTimeHere = properOfTime[date]

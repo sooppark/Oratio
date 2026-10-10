@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
  * 우선순위와 이동(UNLY 59/60, 수정된 UNLY 5, design §3). 태그는 다음과 같다.
  * - `[derived]` 규칙과 날짜 계산으로 손수 확인했다.
  * - `[practice]` 로마가 과거 어느 해에 한 대로 따른다(해를 밝힌다).
- * - `[oracle] LitCal agrees (checked 2026-10-03)` 보편 전례력 결과가 한국식 설정(공현·주님 승천·성체 성혈 대축일을 주일에 지냄)의
+ * - `[oracle] LitCal과 일치(2026-10-03 확인)` 보편 전례력 결과가 한국식 설정(공현·주님 승천·성체 성혈 대축일을 주일에 지냄)의
  *   LitCal API 5.7과 일치한다.
  * - `[provisional]` 근거를 찾지 못해 정한 임시 규칙이다(docs/07 §F). 한국 사례는 CBCK 확인을 기다린다.
  */
@@ -28,7 +28,7 @@ class PrecedenceTest {
     /** 성모 영보 대축일이 성주간이나 부활 팔일 안에 걸리면 부활 팔일 다음 월요일로 옮긴다. */
     @Test
     fun annunciationInHolyWeekOrTheEasterOctaveMovesToMondayAfterEasterII() {
-        // [derived] UNLY 60 + 팔일; [oracle] LitCal agrees (checked 2026-10-03)
+        // [derived] UNLY 60 + 팔일; [oracle] LitCal과 일치(2026-10-03 확인)
         // when & then
         assertMoved(ANNUNCIATION, from = "2024-03-25", to = "2024-04-08") // A1 성주간 월요일
         assertMoved(ANNUNCIATION, from = "2027-03-25", to = "2027-04-05") // A2 성목요일
@@ -43,7 +43,7 @@ class PrecedenceTest {
     /** 사순 주일과 겹친 성모 영보 대축일은 월요일로 옮긴다. */
     @Test
     fun annunciationOnALentSundayMovesToMonday() {
-        // A5 [derived] UNLY 5(수정); [oracle] LitCal agrees (checked 2026-10-03)
+        // A5 [derived] UNLY 5(수정); [oracle] LitCal과 일치(2026-10-03 확인)
         // when & then
         assertMoved(ANNUNCIATION, from = "2057-03-25", to = "2057-03-26")
     }
@@ -53,14 +53,14 @@ class PrecedenceTest {
     /** 사순 주일과 겹친 성 요셉 대축일은 월요일로 옮긴다. */
     @Test
     fun josephOnALentSundayMovesToMonday() {
-        // J1 [derived] UNLY 5(수정); [oracle] LitCal agrees (checked 2026-10-03)
+        // J1 [derived] UNLY 5(수정); [oracle] LitCal과 일치(2026-10-03 확인)
         for (year in listOf(2023, 2028, 2034)) /* when & then */ assertMoved(JOSEPH, from = "$year-03-19", to = "$year-03-20")
     }
 
     /** 성주간에 걸린 성 요셉 대축일은 성지 주일 전 토요일로 옮긴다. */
     @Test
     fun josephInHolyWeekMovesToTheSaturdayBeforePalmSunday() {
-        // J2 [practice] 2008(성주간 수요일 → 3/15); [oracle] LitCal agrees (checked 2026-10-03)
+        // J2 [practice] 2008(성주간 수요일 → 3/15); [oracle] LitCal과 일치(2026-10-03 확인)
         // when & then
         assertMoved(JOSEPH, from = "2008-03-19", to = "2008-03-15")
         assertMoved(JOSEPH, from = "2035-03-19", to = "2035-03-17") // 성주간 월요일
@@ -88,7 +88,7 @@ class PrecedenceTest {
     @Test
     fun johnTheBaptistYieldsToTheSacredHeartAndMovesToTheDayBefore() {
         // S1 [practice] CDW 2022(6/23); 동순위 판정 T1: 순위가 같으면 시간 전례가 이긴다.
-        // [oracle] LitCal agrees (checked 2026-10-03)
+        // [oracle] LitCal과 일치(2026-10-03 확인)
         for (year in listOf(2022, 2033)) {
             // when & then
             assertCelebration("$year-06-24", CelebrationId.SACRED_HEART)
@@ -116,7 +116,7 @@ class PrecedenceTest {
     /** 주님 축일은 연중 주일을 대체한다. */
     @Test
     fun feastsOfTheLordReplaceOrdinarySundays() {
-        // L1 [derived] UNLY 59(5가 6을 이긴다); [oracle] LitCal agrees (checked 2026-10-03)
+        // L1 [derived] UNLY 59(5가 6을 이긴다); [oracle] LitCal과 일치(2026-10-03 확인)
         // given
         val cases = mapOf(
             "2025-02-02" to CelebrationId.PRESENTATION_OF_THE_LORD, "2031-02-02" to CelebrationId.PRESENTATION_OF_THE_LORD,
@@ -157,7 +157,7 @@ class PrecedenceTest {
     /** 연중·대림·사순·부활 시기 주일에 걸린 축일은 생략한다. */
     @Test
     fun feastsOnSundaysOfOrdinaryTimeAdventLentAndEasterAreOmitted() {
-        // F1 [derived] UNLY 59; [oracle] LitCal agrees (checked 2026-10-03)
+        // F1 [derived] UNLY 59; [oracle] LitCal과 일치(2026-10-03 확인)
         // when & then
         assertCelebration("2026-02-22", null) // 사순 제1주일에 베드로 사도좌
         assertCelebration("2026-05-03", null) // 부활 제5주일에 필립보와 야고보
@@ -174,7 +174,7 @@ class PrecedenceTest {
     /** 마르코 축일은 부활 팔일 안이면 생략하고 옮기지 않는다. */
     @Test
     fun markIsOmittedInTheEasterOctave() {
-        // F2 [derived]; 축일은 옮기지 않는다. [oracle] LitCal agrees (checked 2026-10-03)
+        // F2 [derived]; 축일은 옮기지 않는다. [oracle] LitCal과 일치(2026-10-03 확인)
         // when & then
         assertCelebration("2025-04-25", null)
         assertCelebration("2038-04-25", CelebrationId.EASTER)
@@ -184,7 +184,7 @@ class PrecedenceTest {
     /** 사순 평일의 축일은 지키며 테마 색을 가진다. */
     @Test
     fun aFeastOnALentWeekdayIsKeptAndOwnsTheTheme() {
-        // F3 [derived]; [oracle] LitCal agrees (checked 2026-10-03)
+        // F3 [derived]; [oracle] LitCal과 일치(2026-10-03 확인)
         // when
         val d = day("2027-02-22")
 
@@ -200,7 +200,7 @@ class PrecedenceTest {
     /** 우선 평일에 걸린 기념일은 기념(commemoration)으로만 남는다. */
     @Test
     fun memorialsOnPrivilegedWeekdaysBecomeCommemorations() {
-        // M1 [derived] UNLY 14; [oracle] LitCal agrees (commemoration, checked 2026-10-03)
+        // M1 [derived] UNLY 14; [oracle] LitCal과 일치(기념으로, 2026-10-03 확인)
         for ((iso, id) in mapOf("2026-02-23" to CelebrationId.POLYCARP, "2026-03-07" to CelebrationId.PERPETUA_AND_FELICITY)) {
             // when
             val d = day(iso)
@@ -229,7 +229,7 @@ class PrecedenceTest {
     /** 더 높은 날에 걸린 기념일은 기념 없이 생략한다. */
     @Test
     fun memorialsOnHigherDaysAreOmittedWithoutCommemoration() {
-        // M2 [derived]; [oracle] LitCal agrees (checked 2026-10-03)
+        // M2 [derived]; [oracle] LitCal과 일치(2026-10-03 확인)
         // when & then
         assertCelebration("2027-02-10", CelebrationId.ASH_WEDNESDAY) // 스콜라스티카
         assertCelebration("2026-04-07", null) // 요한 밥티스타 드 라 살, 부활 팔일
@@ -246,7 +246,7 @@ class PrecedenceTest {
     /** 성탄 평일은 기념일을 지킨다. */
     @Test
     fun christmasWeekdaysKeepMemorials() {
-        // M3 [derived] (1월 2일부터의 성탄 평일은 순위 13이다); [oracle] LitCal agrees (checked 2026-10-03)
+        // M3 [derived] (1월 2일부터의 성탄 평일은 순위 13이다); [oracle] LitCal과 일치(2026-10-03 확인)
         // when & then
         assertCelebration("2026-01-02", CelebrationId.BASIL_AND_GREGORY)
         assertEquals(LiturgicalRank.MEMORIAL, day("2026-01-02").rank)
@@ -262,7 +262,7 @@ class PrecedenceTest {
         assertCelebration("2026-06-13", CelebrationId.IMMACULATE_HEART) // 파도바의 안토니오
         assertCelebration("2025-06-28", CelebrationId.IMMACULATE_HEART) // 이레네오
         assertCelebration("2027-06-05", CelebrationId.IMMACULATE_HEART) // 보니파시오
-        assertCelebration("2028-06-05", CelebrationId.MARY_MOTHER_OF_THE_CHURCH) // 보니파시오 — [oracle] LitCal agrees
+        assertCelebration("2028-06-05", CelebrationId.MARY_MOTHER_OF_THE_CHURCH) // 보니파시오 — [oracle] LitCal과 일치
         assertEquals(GREEN, day("2026-06-13").themeColor(), "a memorial keeps the season colour")
     }
 
@@ -280,7 +280,7 @@ class PrecedenceTest {
     /** 낮은 전례일은 높은 전례일에 밀려 생략한다. */
     @Test
     fun lowerCelebrationsAreOmittedByHigherOnes() {
-        // M6 [derived]; [oracle] LitCal agrees (checked 2026-10-03)
+        // M6 [derived]; [oracle] LitCal과 일치(2026-10-03 확인)
         // when & then
         assertCelebration("2028-06-24", NATIVITY_OF_JOHN_THE_BAPTIST) // 성모 성심 생략
         assertCelebration("2030-06-29", PETER_AND_PAUL)
@@ -329,7 +329,7 @@ class PrecedenceTest {
     /** 지극히 거룩하신 삼위일체 대축일이 있는 해는 성모 방문 축일을 생략한다. */
     @Test
     fun trinityOmitsTheVisitation() {
-        // T1 [derived]; [oracle] LitCal agrees (checked 2026-10-03)
+        // T1 [derived]; [oracle] LitCal과 일치(2026-10-03 확인)
         // when & then
         assertCelebration("2026-05-31", CelebrationId.TRINITY)
         assertEquals(null, LiturgicalCalendar.observedDate(CelebrationId.VISITATION, 2026))
