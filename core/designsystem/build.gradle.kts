@@ -10,7 +10,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "io.github.sooppark.oratio.core.designsystem"
+        namespace = "com.soo.oratio.core.designsystem"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
 
@@ -57,6 +57,6 @@ dependencies {
 }
 
 compose.resources {
-    // Res 클래스는 io.github.sooppark.oratio.core.designsystem.generated.resources.Res에 있다(이 모듈 안에서만 쓴다).
-    packageOfResClass = "io.github.sooppark.oratio.core.designsystem.generated.resources"
+    // Res 클래스는 com.soo.oratio.core.designsystem.generated.resources.Res에 있다(이 모듈 안에서만 쓴다).
+    packageOfResClass = "com.soo.oratio.core.designsystem.generated.resources"
 }

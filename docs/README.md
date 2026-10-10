@@ -27,5 +27,5 @@
 - CBCK 저작권 기도문 본문은 문서·코드·샘플 어디에도 넣지 않는다. 기도 **이름**은 쓸 수 있고, 샘플 문장은 직접 쓴 자리표시 문장만 쓴다.
 - '미확인' 표시는 1차 출처로 확인하지 못한 항목이다. 확인되면 출처와 함께 고친다.
 - 전례력 정답은 연도별 CBCK 발표를 사람이 대조해 정한다(스크래핑·자동 수집 금지).
-- 패키지 / applicationId / iOS bundle id: `io.github.sooppark.oratio`
+- 패키지 / applicationId / iOS bundle id: `com.soo.oratio`
 - Compose 화면·컴포넌트 작성 규칙(공통 컴포넌트는 `core:designsystem`, 모든 화면·컴포넌트에 `@Preview`): [03-design-system.md](03-design-system.md) §9. 작업 방식 전체는 저장소 루트 `CLAUDE.md`.

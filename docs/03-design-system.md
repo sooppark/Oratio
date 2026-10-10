@@ -245,7 +245,7 @@
 > 공통: 터치 영역 48dp 이상 · 상태는 색 + 아이콘/텍스트로 표시 · 스크린 리더 라벨 필수 · 한국어 텍스트는 `OratioText`로 표시(§4-4) · 샘플 문장은 자체 작성.
 > 보이는 기호(✓·−·+·색 견본)는 장식이다 — 스크린 리더에는 라벨·상태 설명만 간다(골격 카탈로그에서 기호까지 읽히던 문제, [06-skeleton-verification.md](06-skeleton-verification.md) §6-7).
 >
-> **구현 현황(P0)**: 6-1·6-4·6-5(F2)·6-6(F3, 달력 `MonthCalendar` 포함)·6-7·6-8·6-9·6-11·6-12·6-14, 6-16, 6-17을 `core:designsystem`의 `io.github.sooppark.oratio.core.designsystem.component` 패키지에 구현했다.
+> **구현 현황(P0)**: 6-1·6-4·6-5(F2)·6-6(F3, 달력 `MonthCalendar` 포함)·6-7·6-8·6-9·6-11·6-12·6-14, 6-16, 6-17을 `core:designsystem`의 `com.soo.oratio.core.designsystem.component` 패키지에 구현했다.
 > 각 표의 **구현** 줄이 실제 시그니처와 명세와 달라진 점이다(이름은 코드가 정답). 테마 없이도(`OratioTheme` 밖, 시스템 글꼴) 기본값으로 그려진다.
 > 6-2 PrayerText · 6-3 PrayerListItem도 구현했다(2026-10-10, 기도 탭 목록과 기도 상세). 나머지(6-10 FontScaleSlider · 6-13 ShareCard · 6-15 Sheet)는 명세만 있다.
 
@@ -459,7 +459,7 @@
 | Preview | `OratioPreview(accent, darkTheme, highContrast) { … }` — 모든 `@Preview`의 틀(테마 + 종이 배경, 애니메이션 없음). `@Preview`는 commonMain의 `androidx.compose.ui.tooling.preview.Preview`(`org.jetbrains.compose.ui:ui-tooling-preview`, 이 모듈이 `api`로 노출). 렌더링용 `ui-tooling`은 `androidRuntimeClasspath`에만 있어 앱에 들어가지 않는다. 규칙은 §9 |
 | 카탈로그 | 전례색 5종 전환(라벨 포함), 라이트/다크, 기도문 배율 0.9–2.0, 타이포 견본, 줄바꿈 보정 전/후 비교, **'컴포넌트' 섹션**(§6 구현 컴포넌트 전부를 현재 테마로 — 체크·토글·칩·탭·버튼이 실제로 동작). 샘플 문장은 직접 쓴 자리표시 텍스트만(CBCK 본문 금지). 검증용 하네스이며 제품 화면이 아니다 |
 
-**구현 현황** — `core:designsystem` commonMain(패키지 `io.github.sooppark.oratio.core.designsystem`, 컴포넌트는 하위 패키지 `component`)의 공개 API. 이름은 코드가 정답이고, 이 표는 찾아보기용이다.
+**구현 현황** — `core:designsystem` commonMain(패키지 `com.soo.oratio.core.designsystem`, 컴포넌트는 하위 패키지 `component`)의 공개 API. 이름은 코드가 정답이고, 이 표는 찾아보기용이다.
 
 | API | 내용 |
 |---|---|

@@ -21,7 +21,7 @@
 - **기도 탭 기도 목록·기도문 상세**(`feat/prayer-list`, docs/02 §7, docs/04 §6-1): 기도 탭 홈이 "안내하며 바치는 기도"(묵주기도·54일기도 카드) 아래에 분류별 기도 목록(기본 7·때에 맞는 6·고백·청원 2)을 보이고, 줄을 누르면 기도문 상세(`PrayerDetailKey`)가 열린다.
   - [x] 디자인 시스템 `PrayerText`·`PrayerListItem`(docs/03 §6-2·§6-3), 화면 둘 MVI·Route/Screen·`@Preview`, 번들 목록 JSON(본문 0자)과 로컬 본문 병합(`prayers.local.json`, `licenseStatus: local`).
     - 증거: 결과 삭제 후 `allTests --no-build-cache` 1040개 실패 0(971 → 1040: shared 180→212·177→207, designsystem iOS 96→103), `scripts/test-counts.sh` 일치. `:androidApp:assembleDebug`·`assembleRelease`·`:shared:linkDebugFrameworkIosSimulatorArm64` 성공.
-    - 로컬 파일 패키징: 자리표시 내용의 임시 `prayers.local.json`을 두고 debug APK의 `assets/composeResources/io.github.sooppark.oratio.shared.generated.resources/files/prayers.local.json`에 들어간 것, iOS 시뮬레이터 테스트에서 `Res`로 읽혀 목록에 `local`로 합쳐지는 것(임시 테스트, 커밋 안 함)을 확인한 뒤 파일을 지웠다. `git check-ignore` 통과, `git status` 깨끗.
+    - 로컬 파일 패키징: 자리표시 내용의 임시 `prayers.local.json`을 두고 debug APK의 `assets/composeResources/com.soo.oratio.shared.generated.resources/files/prayers.local.json`에 들어간 것, iOS 시뮬레이터 테스트에서 `Res`로 읽혀 목록에 `local`로 합쳐지는 것(임시 테스트, 커밋 안 함)을 확인한 뒤 파일을 지웠다. `git check-ignore` 통과, `git status` 깨끗.
     - 화면 동작은 에뮬레이터·시뮬레이터에서 보지 않았다(ViewModel·시맨틱스 테스트와 컴파일만) — 사용자 확인 대기에 올렸다.
   - **사용자 할 일: 기도문 본문은 사용자가 직접 붙여 넣는다.** `content/prayers.local.template.json`을 `shared/src/commonMain/composeResources/files/prayers.local.json`으로 복사해 채우고 다시 빌드한다(README "기도문 본문 채우기"). 저장소에는 본문을 넣지 않고, 이 파일이 든 빌드는 배포하지 않는다.
 
@@ -34,6 +34,10 @@
   - [x] 증거: 결과 삭제 후 `allTests --no-build-cache` 1050개 실패 0(1042 → 1050: shared 213→217·208→212, `DailyWordsTest` 4개), `scripts/test-counts.sh` OK. Android debug·release·iOS 프레임워크·iOS 앱 빌드 성공.
   - [x] Android 에뮬레이터·iOS 시뮬레이터 오늘 탭 스크린샷 `docs/assets/daily-word/`.
   - [x] 카드 배경: 그날 전례색의 빛 번짐(날짜로 모양이 바뀜, 고대비 모드는 없음). `QuoteGlowContrastTest`로 가장 진한 번짐 위 ink·inkMuted 4.5:1 확인(1050 → 1052), S25 실기기 확인(`android-today.png`). iOS 시뮬레이터 화면은 배경 추가 전 것이다.
+
+- **앱 ID·패키지 변경**(`chore/package-rename`): `io.github.sooppark.oratio` → `com.soo.oratio`. Android applicationId·namespace 5개, iOS `PRODUCT_BUNDLE_IDENTIFIER`·`Shared` 프레임워크 bundleId, Kotlin 패키지·폴더 전부, Room 스키마 폴더, Compose 리소스 패키지, 문서·도구.
+  - [x] 증거: `clean` 뒤 결과 삭제 `allTests --no-build-cache` 1052개 실패 0, `scripts/test-counts.sh` OK. APK 패키지 `com.soo.oratio`(aapt2), iOS 앱 `CFBundleIdentifier` `com.soo.oratio`. S25 실기기·iOS 시뮬레이터에서 새 ID로 설치·실행 확인.
+  - 옛 ID 앱(`io.github.sooppark.oratio`)은 기기에 따로 남아 있다(데이터 옮기지 않음, 출시 전이라 영향 없음).
 
 ## 사용자 확인 대기 (단계별 항목을 모아 둠)
 - [ ] "오늘의 한 말씀" 53줄의 번역·출처(인물·책·장절) 검수 — 지도 신부 확인 권장(`feature/today/DailyWords.kt`)
@@ -224,7 +228,7 @@
 
 - 기준 계획: `~/.claude/plans/spicy-wishing-rainbow.md` 6장(실행 단계)·7장(검증)
 - 이번 범위: **문서 + 빌드되는 KMP 골격**(디자인 토큰·테마·검증용 카탈로그). 제품 화면(P0 F1~F8)은 다음 단계.
-- 패키지·번들 ID: `io.github.sooppark.oratio` (첫 스토어 업로드 전까지 변경 가능)
+- 패키지·번들 ID: `com.soo.oratio` (첫 스토어 업로드 전까지 변경 가능)
 
 ### 브랜치·PR 구성 (리뷰 편의를 위해 스택 구조)
 | 브랜치 | PR 대상 | 내용 |

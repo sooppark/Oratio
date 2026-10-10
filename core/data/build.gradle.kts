@@ -25,7 +25,7 @@ kotlin {
     }
 
     android {
-        namespace = "io.github.sooppark.oratio.core.data"
+        namespace = "com.soo.oratio.core.data"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
 

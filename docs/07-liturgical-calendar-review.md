@@ -23,7 +23,7 @@
 4. 무엇을 보았는지(인쇄본·웹, 몇 년 몇 월 며칠 자), 대조한 날, 확인자(이름이나 이니셜)를 함께 적는다.
 
 **개발자** — 검수 기록을 받아 반영한다.
-1. '다름'이면 `core/liturgy/src/commonMain/kotlin/io/github/sooppark/oratio/core/liturgy/ko/KoreanNames.kt`의 이름(또는 `KoreanLiturgicalText.kt`의 형식·어휘)을 고친다. 날짜·등급·색이 다르면 엔진 문제이므로 이슈로 남기고 `core/liturgy` 테스트부터 고친다.
+1. '다름'이면 `core/liturgy/src/commonMain/kotlin/com/soo/oratio/core/liturgy/ko/KoreanNames.kt`의 이름(또는 `KoreanLiturgicalText.kt`의 형식·어휘)을 고친다. 날짜·등급·색이 다르면 엔진 문제이므로 이슈로 남기고 `core/liturgy` 테스트부터 고친다.
 2. 반영한 항목의 `review`를 `Review.Compared(LocalDate(YYYY, M, D), "확인자")`로 바꾼다. 날짜는 검수자가 대조한 날이다.
 3. 관련 테스트 주석의 `not yet compared`를 `compared YYYY-MM-DD`로 바꾼다(`[cbck]` 주석, docs/04 §8-4).
 4. `./gradlew :core:liturgy:jvmTest -Poratio.updateReviewDoc=true`로 아래 생성 구간을 갱신하고, 코드와 이 문서를 함께 커밋한 뒤 H 표의 '반영' 칸에 커밋을 적는다.

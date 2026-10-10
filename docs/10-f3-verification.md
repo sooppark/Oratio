@@ -108,9 +108,9 @@ du -sk <scratch>/DD/Build/Products/Debug-iphonesimulator/Oratio.app             
 
 ```bash
 git clone --branch feat/pray-home <repo> base && (cd base && ./gradlew :androidApp:assembleDebug)
-adb -s emulator-5562 uninstall io.github.sooppark.oratio; adb -s emulator-5562 install base.apk
+adb -s emulator-5562 uninstall com.soo.oratio; adb -s emulator-5562 install base.apk
 #   오늘 탭에서 삼종기도 체크 → force-stop → DB 확인
-adb -s emulator-5562 exec-out run-as io.github.sooppark.oratio sh -c 'cd databases && tar cf - oratio.db*' | tar xf - -C dbx
+adb -s emulator-5562 exec-out run-as com.soo.oratio sh -c 'cd databases && tar cf - oratio.db*' | tar xf - -C dbx
 sqlite3 dbx/oratio.db 'PRAGMA user_version'      # 1, 표: prayer_check, room_master_table
 adb -s emulator-5562 install -r f3.apk            # firstInstallTime 그대로, lastUpdateTime만 바뀜
 ```
@@ -291,7 +291,7 @@ adb -s emulator-5562 install -r f3.apk            # firstInstallTime 그대로, 
 
 ```bash
 adb -s emulator-5562 shell dumpsys vibrator_manager | sed -n '/Recent vibrations/,/Aggregated/p'
-adb -s emulator-5562 shell dumpsys window windows | grep -A4 'Window{.*io.github.sooppark.oratio' | grep fl=
+adb -s emulator-5562 shell dumpsys window windows | grep -A4 'Window{.*com.soo.oratio' | grep fl=
 adb -s emulator-5562 shell dumpsys window | grep mHoldScreenWindow
 adb -s emulator-5562 shell dumpsys power | grep -A3 'Wake Locks'
 ```

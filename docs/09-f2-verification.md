@@ -108,7 +108,7 @@ APK 증가분(+271,639 B) 중 JSON 라이브러리는 dex 기준 약 119 KB(압�
 | iOS 접근성 | XCUITest `debugDescription` | §3-9 | 스냅샷 |
 | 큰 글자·다크 | `font_scale 2.0`, `content_size accessibility-extra-extra-extra-large`, `uimode night yes`, `appearance dark` | §3-10 | 그림 |
 
-진행 파일은 `adb exec-out run-as io.github.sooppark.oratio cat files/datastore/oratio_rosary.preferences_pb`를 풀어 읽었다
+진행 파일은 `adb exec-out run-as com.soo.oratio cat files/datastore/oratio_rosary.preferences_pb`를 풀어 읽었다
 (예: `rosary_bead=7 rosary_mystery=glorious rosary_prayer_day=2026-10-04 rosary_section=2`). 완료하면 진행 키가 지워져 `rosary_haptics`만 남는다.
 
 ### 3-2. 기본 신비 · 03:00 경계 · 새로 시작 확인 (Android)
@@ -149,7 +149,7 @@ adb -s emulator-5560 shell dumpsys vibrator_manager | sed -n '/Previous vibratio
 | 마침 탭(SUCCESS) | `Step` 6개: 진폭 0.43 → 0 → 0.71 → 0 → 1.0, 40/90/40/90/120ms | 383ms |
 | 한 알 되돌리기(UNDO) | `Prebaked{effect=DOUBLE_CLICK, …, fallback=true}` | 160ms |
 
-- 모든 항목이 `attrs: VibrationAttributes: Usage=MEDIA`, `status: finished`, `opPkg: io.github.sooppark.oratio`.
+- 모든 항목이 `attrs: VibrationAttributes: Usage=MEDIA`, `status: finished`, `opPkg: com.soo.oratio`.
 - 한 번 끝까지 바친 뒤의 기록(버퍼는 최근 50개): HEAVY_CLICK 5개, 그 사이마다 TICK 정확히 10개, 5번째 HEAVY_CLICK 바로 뒤에 세 번 커지는 파형. 시작 부분 끝(5번째 탭)은 TICK(P6).
 - 400ms 안에 들어와 무시된 탭은 진동 기록이 없다(13번 받아들인 탭 = TICK 13개).
 - 시스템 터치 진동을 끄고(`settings put system haptic_feedback_enabled 0`) 탭 → TICK `finished`. **API 33에서는 MEDIA 용도가 터치 진동 스위치와 무관**하다는 P11이 맞다. 끝난 뒤 1로 되돌림.
@@ -176,7 +176,7 @@ adb -s emulator-5560 shell dumpsys power | grep -E 'mWakefulness=|SCREEN_BRIGHT_
 
 | 상황 | `mHoldScreenWindow` / 창 플래그 | 비고 |
 |---|---|---|
-| 기도 화면 | `Window{… io.github.sooppark.oratio/…MainActivity}`, `fl=KEEP_SCREEN_ON …` | `SCREEN_BRIGHT_WAKE_LOCK 'WindowManager/displayId:0' … ws=WorkSource{10190}`(앱 uid) |
+| 기도 화면 | `Window{… com.soo.oratio/…MainActivity}`, `fl=KEEP_SCREEN_ON …` | `SCREEN_BRIGHT_WAKE_LOCK 'WindowManager/displayId:0' … ws=WorkSource{10190}`(앱 uid) |
 | 뒤로 → 시작 화면 | `null` | |
 | 이어서 바치기로 다시 | 앱 창 | |
 | 홈 버튼(배경) | `null` | |
@@ -209,9 +209,9 @@ adb -s emulator-5560 shell dumpsys power | grep -E 'mWakefulness=|SCREEN_BRIGHT_
 ![am kill 전(10/4 기도) · 최근 앱에서 복원(10/5로 옮김) · 강제 종료 후 기도 카드 · 재부팅 후 기도 카드](assets/f2/android-restore.png)
 
 ```bash
-adb -s emulator-5560 shell input keyevent 3; adb -s emulator-5560 shell am kill io.github.sooppark.oratio   # pidof → 없음, ActivityRecord는 남음
+adb -s emulator-5560 shell input keyevent 3; adb -s emulator-5560 shell am kill com.soo.oratio   # pidof → 없음, ActivityRecord는 남음
 adb -s emulator-5560 shell input keyevent KEYCODE_APP_SWITCH                                              # 최근 앱 → 앱 카드 탭
-adb -s emulator-5560 shell am force-stop io.github.sooppark.oratio; adb -s emulator-5560 shell am start -W -n io.github.sooppark.oratio/.MainActivity
+adb -s emulator-5560 shell am force-stop com.soo.oratio; adb -s emulator-5560 shell am start -W -n com.soo.oratio/.MainActivity
 adb -s emulator-5560 reboot
 ```
 

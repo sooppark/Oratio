@@ -35,7 +35,7 @@ YEARS = range(FIRST_YEAR, LAST_YEAR + 1)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = (
     REPO_ROOT
-    / "core/liturgy/src/commonMain/kotlin/io/github/sooppark/oratio/core/liturgy/data/LunarHolidayTable.kt"
+    / "core/liturgy/src/commonMain/kotlin/com/soo/oratio/core/liturgy/data/LunarHolidayTable.kt"
 )
 
 # 한국천문연구원 음양력 정보 (data.go.kr 15012679). getSolCalInfo = 양력일 정보: 음력 날짜를 넣으면 양력 날짜가 나온다.
@@ -220,7 +220,7 @@ def render_kotlin(info: LibraryInfo, run_date: dt.date, kasi_status: str, tables
 // Run date: {run_date.isoformat()}
 // KASI cross-check: {kasi_status}
 // 설 = 음력 1/1, 한가위 = 음력 8/15(윤달 아님)를 양력(그레고리력) 날짜로 바꾼 것.
-package io.github.sooppark.oratio.core.liturgy.data
+package com.soo.oratio.core.liturgy.data
 
 import kotlinx.datetime.LocalDate
 

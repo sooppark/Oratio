@@ -60,7 +60,7 @@ Kotlin Multiplatform + Compose Multiplatform 공유 UI로 Android와 iOS를 함�
 ```bash
 ./gradlew :androidApp:assembleDebug        # APK: androidApp/build/outputs/apk/debug/androidApp-debug.apk
 ./gradlew :androidApp:installDebug         # 연결된 기기/에뮬레이터에 설치
-adb shell am start -n io.github.sooppark.oratio/.MainActivity
+adb shell am start -n com.soo.oratio/.MainActivity
 ```
 
 Android Studio에서는 `androidApp` 실행 구성을 선택해 실행합니다.
@@ -79,7 +79,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug 
 
 xcrun simctl boot "iPhone 16"   # 사용할 시뮬레이터. 이미 부팅되어 있으면 생략
 xcrun simctl install booted build/ios-derived-data/Build/Products/Debug-iphonesimulator/Oratio.app
-xcrun simctl launch booted io.github.sooppark.oratio
+xcrun simctl launch booted com.soo.oratio
 ```
 
 - `-destination`은 OS까지 적습니다. OS를 빼면 `OS:latest`(Xcode SDK 버전)로 해석되어, 그 런타임에 같은 이름의 기기가 없으면 실패합니다.

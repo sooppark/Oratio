@@ -106,9 +106,9 @@ du -sk <scratch>/DD/Build/Products/Debug-iphonesimulator/Oratio.app             
 ### 3-3. 오늘 화면 (2026-10-03, 기본 설정)
 
 ```bash
-adb -s emulator-5556 install <apk>; adb -s emulator-5556 shell am start -W -n io.github.sooppark.oratio/.MainActivity
+adb -s emulator-5556 install <apk>; adb -s emulator-5556 shell am start -W -n com.soo.oratio/.MainActivity
 adb -s emulator-5556 shell cmd uimode night yes|no                               # 시스템 다크
-xcrun simctl install <UDID> Oratio.app; xcrun simctl launch <UDID> io.github.sooppark.oratio
+xcrun simctl install <UDID> Oratio.app; xcrun simctl launch <UDID> com.soo.oratio
 xcrun simctl ui <UDID> appearance dark|light
 ```
 
@@ -155,7 +155,7 @@ xcrun simctl ui <UDID> appearance dark|light
 ![체크 → 종료 → 재실행 (Android 2장, iOS 2장)](assets/f1/persist-android-ios.png)
 
 ```bash
-adb -s emulator-5556 shell am force-stop io.github.sooppark.oratio && adb -s emulator-5556 shell am start -W …   # Android
+adb -s emulator-5556 shell am force-stop com.soo.oratio && adb -s emulator-5556 shell am start -W …   # Android
 app.terminate(); app.launch()                                                                                    # iOS (임시 XCUITest)
 ```
 
