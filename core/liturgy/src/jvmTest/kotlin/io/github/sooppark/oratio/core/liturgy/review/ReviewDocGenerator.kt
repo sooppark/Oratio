@@ -23,8 +23,8 @@ import io.github.sooppark.oratio.core.liturgy.ko.koVotiveName
 import kotlinx.datetime.LocalDate
 
 /**
- * Generated part of docs/07 (between the markers): tables a person reviews against the 매일미사 by reading.
- * Deterministic: depends only on the catalog, the Korean names and the engine (no clock).
+ * docs/07의 생성 구간(표지 사이): 사람이 매일미사를 읽으며 대조하는 표들이다.
+ * 결정적이다: 카탈로그, 한국어 이름, 엔진에만 의존한다(시계를 쓰지 않는다).
  */
 internal object ReviewDocGenerator {
     const val BEGIN = "<!-- BEGIN GENERATED -->"
@@ -34,7 +34,7 @@ internal object ReviewDocGenerator {
     private val text = KoreanLiturgicalText
     private val catalog = Catalog.KOREA
 
-    /** Notes a reviewer needs next to a row (oracle differences, provisional rules, open questions). */
+    /** 검토자가 행 옆에서 봐야 할 메모(오라클과의 차이, 임시 규칙, 열린 질문). */
     private val notes: Map<CelebrationId, String> = mapOf(
         CelebrationId.HOLY_SATURDAY to "색은 임시 자색(§F-8)",
         CelebrationId.HOLY_THURSDAY to "하루 전체를 성삼일로 본다(docs/04 §7-4)",
@@ -210,7 +210,7 @@ internal object ReviewDocGenerator {
         )
     }
 
-    /** The year's date with its 매일미사 link, or why it is not kept and where to compare instead. */
+    /** 그해의 날짜와 매일미사 링크. 지키지 않는 해라면 그 이유와 대신 대조할 곳을 돌려준다. */
     private fun observedAndMemo(entry: CalendarEntry, observed: LocalDate?): Pair<String, String?> {
         if (observed != null) {
             val day = LiturgicalCalendar.dayOf(observed)
@@ -252,7 +252,7 @@ internal object ReviewDocGenerator {
     private fun statusOf(reviews: List<Review>): String =
         if (reviews.all { it is Review.Compared }) "확인" else "감수 필요"
 
-    /** Every emitted Korean string with its review status (the release gate's input). */
+    /** 출력하는 모든 한국어 문자열과 그 감수 상태(릴리스 관문의 입력). */
     fun shippedStrings(): List<Pair<String, Review>> = buildList {
         catalog.entries.filter { it.tier == Tier.P0 }.forEach { add("celebration ${it.id.key}" to koName(it.id).review) }
         VotiveMassId.entries.forEach { add("votive ${it.key}" to koVotiveName(it).review) }

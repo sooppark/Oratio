@@ -8,30 +8,36 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Golden list of collisions 2000–2100 (design §8.5): any change in precedence shows up as a diff here.
+ * 2000~2100년 전례일 충돌 골든 목록(design §8.5). 우선순위가 바뀌면 여기에 차이로 드러난다.
  *
- * Listed: (a) every transfer of a solemnity; (b) every feast or solemnity omitted by something other than a plain
- * Sunday; (c) every memorial omitted by another celebration. Not listed (rule-driven, covered elsewhere): feasts and
- * memorials omitted on plain Sundays, memorials commemorated on privileged weekdays.
- * Generated from the engine on 2026-10-03 and reviewed by sampling against the rules (PrecedenceTest); to update after
- * an intended rule change, print [collisions] and replace [GOLDEN].
+ * 싣는 것은 (a) 대축일의 모든 이동, (b) 평범한 주일이 아닌 다른 것에 밀려 생략된 모든 축일·대축일,
+ * (c) 다른 전례일에 밀려 생략된 모든 기념일이다. 싣지 않는 것은 규칙으로 정해져 다른 곳에서 검증하는 경우로,
+ * 평범한 주일에 생략된 축일·기념일과 우선 평일에 기념으로만 남은 기념일이다.
+ * 2026-10-03에 엔진에서 생성하고 규칙(PrecedenceTest)과 표본 대조로 검토했다. 의도한 규칙 변경 뒤에 고치려면
+ * [collisions]를 출력해 [GOLDEN]을 바꾼다.
  */
 class CollisionGoldenTest {
 
+    /** 2020~2050년 설·한가위 충돌이 골든 목록과 같은지 확인한다. */
     @Test
     fun lunarCollisions2020To2050MatchTheGoldenList() {
+        // when & then
         assertEquals(LUNAR_GOLDEN, lunarCollisions(LiturgicalCalendar.lunarHolidayYears))
     }
 
+    /** 2000~2100년 전례일 충돌이 골든 목록과 같은지 확인한다. */
     @Test
     fun collisions2000To2100MatchTheGoldenList() {
+        // when
         val actual = collisions(2000..2100)
+
+        // then
         assertEquals(GOLDEN.size, actual.size, "number of collisions")
         for ((i, line) in actual.withIndex()) assertEquals(GOLDEN[i], line, "collision #$i")
     }
 
     companion object {
-        /** One line per collision: `date key (GRADE) → moved-to | impeded by` or `date key (GRADE) omitted | by`. */
+        /** 충돌마다 한 줄이다: `date key (GRADE) → moved-to | impeded by` 또는 `date key (GRADE) omitted | by`. */
         internal fun collisions(years: IntRange): List<String> = buildList {
             val catalog = Catalog.KOREA
             for (year in years) {
@@ -68,8 +74,8 @@ class CollisionGoldenTest {
         }
 
         /**
-         * 설·한가위 that fall on a Sunday or a day of level <= 8: `date key on what (RANK) kept|suppressed`.
-         * Suppressed below level 5 ([provisional], docs/07 §F).
+         * 주일이나 순위 수치가 8 이하인 날에 걸린 설·한가위: `date key on what (RANK) kept|suppressed`.
+         * 순위 수치가 5 미만이면 억제한다([provisional], docs/07 §F).
          */
         internal fun lunarCollisions(years: IntRange): List<String> = buildList {
             val table = io.github.sooppark.oratio.core.liturgy.data.LunarHolidayTable

@@ -15,8 +15,8 @@ import kotlin.math.abs
 import kotlin.test.Test
 
 /**
- * Invariants over every supported year (design §8.4). All full-range checks share one `daysIn` per year so native
- * targets stay fast; the per-class tests run the same checks on a short range.
+ * 지원하는 모든 해에 대한 불변식(design §8.4). 전체 범위 검사는 해마다 `daysIn` 하나를 공유해 네이티브 대상도
+ * 빠르게 돌고, 클래스별 테스트는 같은 검사를 짧은 범위에서 돌린다.
  */
 class CalendarSweepTest {
 
@@ -26,14 +26,18 @@ class CalendarSweepTest {
         IMMACULATE_CONCEPTION to (12 to 8),
     )
 
-    /** Proper of Time celebrations that are always kept (the two Marian memorials can be impeded). */
+    /** 항상 지켜지는 시간 전례 전례일(성모 기념일 두 개는 밀릴 수 있다). */
     private val alwaysKept = CelebrationId.entries.take(19) -
         setOf(CelebrationId.MARY_MOTHER_OF_THE_CHURCH, CelebrationId.IMMACULATE_HEART)
 
+    /** 지원하는 모든 해의 모든 날이 시기·색·주·독서 주기·전례일 불변식을 지킨다. */
     @Test
     fun everyDayOfEverySupportedYear() {
         for (year in LiturgicalCalendar.supportedYears) {
+            // given
             val days = LiturgicalCalendar.daysIn(year)
+
+            // when & then
             SeasonBoundaryTest.checkSeasonOrder(year, days)
             SeasonBoundaryTest.checkSeasonColors(year, days)
             SeasonBoundaryTest.checkEasterCycleRedDays(year, days)
@@ -64,12 +68,18 @@ class CalendarSweepTest {
         }
     }
 
+    /** 1900~2200년의 모든 날에서 dayOf가 daysIn과 같은 결과를 낸다. */
     @Test
     fun dayOfAgreesWithDaysInEveryDay1900To2200() {
         for (year in 1900..2200) {
+            // given
             val days = LiturgicalCalendar.daysIn(year)
             for ((i, date) in daysOf(year).withIndex()) {
-                checkEquals(days[i], LiturgicalCalendar.dayOf(date)) { "dayOf($date)" }
+                // when
+                val result = LiturgicalCalendar.dayOf(date)
+
+                // then
+                checkEquals(days[i], result) { "dayOf($date)" }
             }
         }
     }

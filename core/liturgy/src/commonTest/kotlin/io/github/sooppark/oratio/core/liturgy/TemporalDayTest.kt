@@ -18,12 +18,14 @@ import kotlinx.datetime.DayOfWeek.WEDNESDAY
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The day of the Proper of Time (temporal cycle) of a date: week, weekday and the part of the year. */
+/** 날짜의 시간 전례(Proper of Time) 일: 주간, 요일, 해의 어느 부분인지를 확인한다. */
 class TemporalDayTest {
 
+    /** 2026년 설계 문서의 기준 예시들을 확인한다. */
     @Test
     fun designFixtures2026() {
-        // [derived] week formulas of docs/04 §7-6 and the design, checked by hand (2026-10-03).
+        // when & then
+        // [derived] docs/04 §7-6과 설계의 주간 공식을 손으로 확인했다(2026-10-03).
         assertTemporal("2026-09-28", Ordinary(26, MONDAY)) // docs/04 §8-3 연중 제26주간 월요일
         assertTemporal("2026-05-25", Ordinary(8, MONDAY)) // docs/04 §8-3 제7주간 생략
         assertTemporal("2026-02-17", Ordinary(6, TUESDAY)) // docs/04 §8-3 전반부 마지막
@@ -35,8 +37,10 @@ class TemporalDayTest {
         assertTemporal("2026-04-24", Easter(3, FRIDAY))
     }
 
+    /** 2026년 해의 각 부분(성탄·연중·사순·성주간·부활 등)의 시간 전례 일을 확인한다. */
     @Test
     fun eachPartOfTheYear2026() {
+        // when & then
         assertTemporal("2026-01-01", ChristmasOctave(8, THURSDAY))
         assertTemporal("2026-01-02", ChristmasTime(januaryDay = 2, afterEpiphany = false, dayOfWeek = FRIDAY))
         assertTemporal("2026-01-04", ChristmasTime(januaryDay = 4, afterEpiphany = false, dayOfWeek = SUNDAY)) // 공현
@@ -60,42 +64,55 @@ class TemporalDayTest {
         assertTemporal("2026-11-28", Ordinary(34, SATURDAY))
         assertTemporal("2026-11-29", Advent(1, SUNDAY, decemberDay = null))
         assertTemporal("2026-12-16", Advent(3, WEDNESDAY, decemberDay = null))
-        assertTemporal("2026-12-20", Advent(4, SUNDAY, decemberDay = null)) // a Sunday is never "December 20"
+        assertTemporal("2026-12-20", Advent(4, SUNDAY, decemberDay = null)) // 주일은 "12월 20일"로 세지 않는다
         assertTemporal("2026-12-24", Advent(4, THURSDAY, decemberDay = 24))
         assertTemporal("2026-12-25", ChristmasOctave(1, FRIDAY))
         assertTemporal("2026-12-29", ChristmasOctave(5, TUESDAY))
         assertTemporal("2026-12-31", ChristmasOctave(7, THURSDAY))
     }
 
+    /** `week` 속성: 연중·사순·부활은 주간 번호, 부활 팔일 축제는 1, 성주간·성탄 팔일 축제·성탄 시기는 null이다. */
     @Test
     fun weekProperty() {
+        // when & then
         assertEquals(26, LiturgicalCalendar.dayOf(date("2026-09-28")).week)
         assertEquals(0, LiturgicalCalendar.dayOf(date("2026-02-19")).week)
-        assertEquals(1, LiturgicalCalendar.dayOf(date("2026-04-08")).week) // Easter octave = Easter week 1
-        assertEquals(null, LiturgicalCalendar.dayOf(date("2026-03-30")).week) // Holy Week has no number
+        assertEquals(1, LiturgicalCalendar.dayOf(date("2026-04-08")).week) // 부활 팔일 축제는 부활 제1주간이다
+        assertEquals(null, LiturgicalCalendar.dayOf(date("2026-03-30")).week) // 성주간에는 번호가 없다
         assertEquals(null, LiturgicalCalendar.dayOf(date("2026-12-29")).week)
         assertEquals(null, LiturgicalCalendar.dayOf(date("2026-01-05")).week)
     }
 
+    /** 세례 축일이 월요일이면 화요일부터 연중 제1주간이 시작된다. */
     @Test
     fun baptismOnMondayStartsOrdinaryTimeOnTuesdayInWeek1() {
-        // 2024: Epiphany 1/7, Baptism Monday 1/8 → Tuesday 1/9 is week 1; Sunday 1/14 is week 2.
+        // 2024년: 공현 1/7, 월요일 1/8이 세례 축일이므로 화요일 1/9이 제1주간이고 주일 1/14이 제2주간이다.
+        // when & then
         assertTemporal("2024-01-08", ChristmasTime(januaryDay = 8, afterEpiphany = true, dayOfWeek = MONDAY))
         assertTemporal("2024-01-09", Ordinary(1, TUESDAY))
         assertTemporal("2024-01-14", Ordinary(2, SUNDAY))
     }
 
+    /** 연중 주간을 건너뛰는 해와 건너뛰지 않는 해를 확인한다. */
     @Test
     fun yearsWithAndWithoutASkippedOrdinaryWeek() {
-        // [derived] 2026 skips week 7 (Feb 17 = week 6, May 25 = week 8). 2025: Mar 4 = week 8, Jun 9 = week 10.
+        // [derived] 2026년은 제7주간을 건너뛴다(2/17은 제6주간, 5/25는 제8주간). 2025년은 3/4가 제8주간, 6/9가 제10주간이다.
+        // when & then
         assertTemporal("2025-03-04", Ordinary(8, TUESDAY))
         assertTemporal("2025-06-09", Ordinary(10, MONDAY))
     }
 
+    /** 주간은 범위 안에 있고 주일에만 바뀐다. */
     @Test
     fun weeksStayInRangeAndAdvanceOnlyOnSundays() {
-        // Every supported year runs in CalendarSweepTest; a short range here.
-        for (year in SeasonBoundaryTest.SAMPLE_YEARS) checkWeeks(year, LiturgicalCalendar.daysIn(year))
+        // 지원하는 모든 연도는 CalendarSweepTest에서 돌리고, 여기서는 짧은 구간만 돌린다.
+        for (year in SeasonBoundaryTest.SAMPLE_YEARS) {
+            // given
+            val days = LiturgicalCalendar.daysIn(year)
+
+            // when & then
+            checkWeeks(year, days)
+        }
     }
 
     private fun assertTemporal(iso: String, expected: TemporalDay) {
@@ -103,7 +120,7 @@ class TemporalDayTest {
     }
 
     internal companion object {
-        /** Week ranges (Advent 1–4, Lent 0–5, Easter 2–8, OT 1–34), weeks change only on Sundays, OT ends with week 34. */
+        /** 주간 범위(대림 1–4, 사순 0–5, 부활 2–8, 연중 1–34)를 지키는지, 주간이 주일에만 바뀌는지, 연중이 제34주간으로 끝나는지 확인한다. */
         fun checkWeeks(year: Int, days: List<LiturgicalDay>) {
             val ranges = mapOf(Advent::class to 1..4, Lent::class to 0..5, Easter::class to 2..8, Ordinary::class to 1..34)
             var previous: TemporalDay? = null
