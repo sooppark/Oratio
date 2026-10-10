@@ -23,10 +23,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -48,7 +46,6 @@ class MeViewModelTest {
         val viewModel = MeViewModel(settings, debug, ticks = flowOf(Unit), scope = backgroundScope)
         // The screen's collectors: state is shared only while collected.
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.debugClock.collect {} }
         runCurrent()
         return viewModel
     }
@@ -65,8 +62,8 @@ class MeViewModelTest {
         val settings = FakeSettings()
         val viewModel = viewModel(settings)
 
-        viewModel.setChecklistItem(ChecklistItem.EXAMEN, enabled = true)
-        viewModel.setChecklistItem(ChecklistItem.ANGELUS, enabled = false)
+        viewModel.onIntent(MeIntent.ChecklistItemChanged(ChecklistItem.EXAMEN, enabled = true))
+        viewModel.onIntent(MeIntent.ChecklistItemChanged(ChecklistItem.ANGELUS, enabled = false))
         runCurrent()
 
         assertEquals(setOf(ChecklistItem.ROSARY, ChecklistItem.EXAMEN), settings.stored.value.enabledChecklist)
@@ -79,8 +76,8 @@ class MeViewModelTest {
         val settings = FakeSettings(AppSettings(prayerScalePercent = 150, enabledChecklist = setOf(ChecklistItem.MORNING)))
         val viewModel = viewModel(settings)
 
-        viewModel.setThemeMode(ThemeMode.DARK)
-        viewModel.setPinnedAccent(PinnedAccent.VIOLET)
+        viewModel.onIntent(MeIntent.ThemeModeSelected(ThemeMode.DARK))
+        viewModel.onIntent(MeIntent.PinnedAccentSelected(PinnedAccent.VIOLET))
         runCurrent()
         assertEquals(
             AppSettings(
@@ -93,7 +90,7 @@ class MeViewModelTest {
         )
         assertEquals(PinnedAccent.VIOLET, viewModel.state.value?.pinnedAccent)
 
-        viewModel.setPinnedAccent(null) // 자동
+        viewModel.onIntent(MeIntent.PinnedAccentSelected(null)) // 자동
         runCurrent()
         assertNull(settings.stored.value.pinnedAccent)
         assertNull(assertNotNull(viewModel.state.value).pinnedAccent)
@@ -102,9 +99,7 @@ class MeViewModelTest {
     @Test
     fun releaseBuildsHaveNoDeveloperSection() = runTest {
         val viewModel = viewModel(FakeSettings(), debug = null)
-        assertFalse(viewModel.showsDeveloperSection)
-        assertTrue(viewModel.clockPresets.isEmpty())
-        assertNull(viewModel.debugClock.value)
+        assertNull(assertNotNull(viewModel.state.value).developer)
     }
 
     @Test
@@ -112,17 +107,32 @@ class MeViewModelTest {
         var timeChanges = 0
         val debug = DebugControls(OffsetClock(fixedClock), { seoul }) { timeChanges++ }
         val viewModel = viewModel(FakeSettings(), debug)
-        assertTrue(viewModel.showsDeveloperSection)
-        assertEquals(ClockPreset.ALL, viewModel.clockPresets)
-        assertEquals(DebugClockStatus("앱 시각 2026-10-03 14:20:00 · 기도일 2026-10-03", shifted = false), viewModel.debugClock.value)
+        val developer = { assertNotNull(assertNotNull(viewModel.state.value).developer) }
+        assertEquals(ClockPreset.ALL, developer().clockPresets)
+        assertEquals(DebugClockStatus("앱 시각 2026-10-03 14:20:00 · 기도일 2026-10-03", shifted = false), developer().clock)
 
-        viewModel.applyClockPreset(ClockPreset.EASTER_2026_BEFORE_BOUNDARY)
+        viewModel.onIntent(MeIntent.ClockPresetSelected(ClockPreset.EASTER_2026_BEFORE_BOUNDARY))
         runCurrent()
-        assertEquals(DebugClockStatus("앱 시각 2026-04-05 02:59:30 · 기도일 2026-04-04", shifted = true), viewModel.debugClock.value)
+        assertEquals(DebugClockStatus("앱 시각 2026-04-05 02:59:30 · 기도일 2026-04-04", shifted = true), developer().clock)
 
-        viewModel.resetClock()
+        viewModel.onIntent(MeIntent.ClockReset)
         runCurrent()
-        assertEquals(false, viewModel.debugClock.value?.shifted)
+        assertEquals(false, developer().clock.shifted)
         assertEquals(2, timeChanges)
+    }
+
+    @Test
+    fun openingALinkedScreenIsAnEffectAndChangesNoSetting() = runTest {
+        val settings = FakeSettings()
+        val viewModel = viewModel(settings)
+        val effects = mutableListOf<MeEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.collect { effects += it } }
+
+        viewModel.onIntent(MeIntent.OpenLicenses)
+        viewModel.onIntent(MeIntent.OpenDesignCatalog)
+        runCurrent()
+
+        assertEquals(listOf(MeEffect.OpenLicenses, MeEffect.OpenDesignCatalog), effects)
+        assertEquals(AppSettings(), settings.stored.value)
     }
 }

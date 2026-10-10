@@ -1,5 +1,6 @@
 package io.github.sooppark.oratio.feature.me
 
+import io.github.sooppark.oratio.app.ClockPreset
 import io.github.sooppark.oratio.app.displayName
 import io.github.sooppark.oratio.core.data.settings.AppSettings
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
@@ -17,6 +18,14 @@ internal data class MeUiState(
     val themeMode: ThemeMode,
     /** null = 자동 (the day's liturgical colour). */
     val pinnedAccent: PinnedAccent?,
+    /** The 개발자 section; null in release builds. */
+    val developer: DeveloperUiState? = null,
+)
+
+/** What the 개발자 section shows (debug builds): the clock presets and the app's clock, updated every second. */
+internal data class DeveloperUiState(
+    val clockPresets: List<ClockPreset>,
+    val clock: DebugClockStatus,
 )
 
 internal data class ChecklistToggle(
@@ -26,7 +35,7 @@ internal data class ChecklistToggle(
     val enabled: Boolean,
 )
 
-internal fun meUiState(settings: AppSettings): MeUiState = MeUiState(
+internal fun meUiState(settings: AppSettings, developer: DeveloperUiState? = null): MeUiState = MeUiState(
     checklist = ChecklistItem.entries.map { item ->
         ChecklistToggle(
             item = item,
@@ -37,6 +46,7 @@ internal fun meUiState(settings: AppSettings): MeUiState = MeUiState(
     },
     themeMode = settings.themeMode,
     pinnedAccent = settings.pinnedAccent,
+    developer = developer,
 )
 
 /** [this] with [item] turned on or off in the 오늘 checklist; the other items are kept. */

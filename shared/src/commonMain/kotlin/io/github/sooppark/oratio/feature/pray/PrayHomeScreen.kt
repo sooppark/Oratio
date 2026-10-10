@@ -43,7 +43,7 @@ internal fun PrayHomeScreen(rosaryCard: @Composable () -> Unit, novenaCard: @Com
 @Composable
 private fun PrayHomePreview() = OratioPreview {
     PrayHomeScreen(
-        rosaryCard = { RosaryHomeCard(previewHomeState(), onAction = {}) },
+        rosaryCard = { RosaryHomeCard(previewHomeState(), onIntent = {}) },
         novenaCard = { NovenaHomeCard(onOpen = {}) },
     )
 }
@@ -52,7 +52,7 @@ private fun PrayHomePreview() = OratioPreview {
 @Composable
 private fun PrayHomeResumeDarkPreview() = OratioPreview(darkTheme = true) {
     PrayHomeScreen(
-        rosaryCard = { RosaryHomeCard(previewHomeState(progress = PreviewOldProgress), onAction = {}) },
+        rosaryCard = { RosaryHomeCard(previewHomeState(progress = PreviewOldProgress), onIntent = {}) },
         novenaCard = { NovenaHomeCard(onOpen = {}) },
     )
 }

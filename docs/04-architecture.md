@@ -52,6 +52,7 @@ Oratio/
 ├─ iosApp/              Xcode 프로젝트 (Gradle 모듈 아님) — SwiftUI 진입점 → MainViewController
 ├─ shared/              KMP — App(graph) 루트, iOS 프레임워크 산출
 │   ├─ app/             AppGraph(직접 작성한 DI)·DebugControls·resolveTheme·SystemBarsEffect·AppShell(4탭 쉘)
+│   │   ├─ mvi/         MviViewModel·NoEffect·CollectEffects(화면 상태 구조, §2-7)
 │   │   └─ navigation/  AppKey(NavKey)·TopLevelTab·TabNavigator(탭별 백스택 규칙)
 │   ├─ platform/        공식 앱·웹 바로가기(OfficialLinkLauncher + 순수 함수 launchPlan)
 │   └─ feature/…        기능 화면(패키지 단위 — 기능별 모듈은 1인 개발에 과하다): me/(나 v0·라이선스·카탈로그 화면),
@@ -64,7 +65,7 @@ Oratio/
 ├─ docs/
 └─ gradle/libs.versions.toml
 ```
-- Compose UI: 공통 컴포넌트는 `core:designsystem`, `shared/feature/`에는 기능 화면(`XxxRoute` + 상태만 받는 `XxxScreen`)과 기능 전용 조각만. 화면·컴포넌트마다 `@Preview`(`OratioPreview`) — [03-design-system.md](03-design-system.md) §9, 저장소 `CLAUDE.md`.
+- Compose UI: 공통 컴포넌트는 `core:designsystem`, `shared/feature/`에는 기능 화면(`XxxRoute` + 상태와 `onIntent`만 받는 `XxxScreen`, 구조는 §2-7)과 기능 전용 조각만. 화면·컴포넌트마다 `@Preview`(`OratioPreview`) — [03-design-system.md](03-design-system.md) §9, 저장소 `CLAUDE.md`.
 - Xcode 프로젝트 파일(pbxproj)은 손으로 만들지 않는다 → JetBrains KMP 위저드 산출물(Android + iOS, UI 공유)을 기반으로 한다.
 
 ### 2-3. 의존 방향
@@ -126,14 +127,66 @@ internal fun appEntryProvider(graph, navigator): (NavKey) -> NavEntry<NavKey> //
   - `push(key)`: 선택된 탭에 연다. 탭 루트 키면 그 탭으로 전환. 같은 키는 스택마다 한 번만(이미 있으면 그 화면까지 돌아감). 같은 비루트 키를 오늘과 다른 탭 스택에 동시에 두지 않는다(둘 다 화면 목록에 올라간다).
 - **상태 저장**: 탭 스택은 `rememberNavBackStack(appSavedStateConfiguration, …)`(kotlinx-serialization, iOS는 리플렉션이 없어 sealed 하위 타입 등록), 선택 탭은 이름으로 `rememberSaveable`. Android 설정 변경·프로세스 종료 후 복원 확인(나 › 디자인 카탈로그와 스크롤까지). iOS는 앱을 다시 켜면 오늘에서 시작한다.
 - **데코레이터**: 탭마다 `rememberSaveableStateHolderNavEntryDecorator()` + `rememberViewModelStoreNavEntryDecorator()`를 `rememberDecoratedNavEntries`로 매 구성마다 적용한다 → 보이지 않는 탭도 상태·ViewModel을 유지하고, 팝된 항목의 ViewModel은 정리된다.
-- **화면 추가 방법**: `AppKey`에 `@Serializable data object`(인자가 있으면 `data class`)를 더하고 `appEntryProvider`에 `entry<Key> { … }` 한 줄을 넣는다. 상태가 있는 화면은 항목 범위의 ViewModel을 **명시적 initializer**로 만든다: `viewModel { SomeViewModel(graph.settings, …) }`(iOS에는 리플렉션 기본 팩토리가 없다). 내비게이션은 `navigator.push(key)`·`navigator.select(tab)`·`navigator.back()`을 콜백으로 넘긴다. 예: F1 오늘 화면은 `entry<TodayKey> { TodayRoute(graph, onOpenMe = { navigator.select(TopLevelTab.ME) }) }`이다.
+- **화면 추가 방법**: `AppKey`에 `@Serializable data object`(인자가 있으면 `data class`)를 더하고 `appEntryProvider`에 `entry<Key> { … }` 한 줄을 넣는다. 상태가 있는 화면은 항목 범위의 ViewModel을 **명시적 initializer**로 만든다: `viewModel { SomeViewModel(graph.settings, …) }`(iOS에는 리플렉션 기본 팩토리가 없다). 내비게이션은 `navigator.push(key)`·`navigator.select(tab)`·`navigator.back()`을 콜백으로 넘기고, Route가 ViewModel의 effect를 받아 그 콜백을 부른다(§2-7). 예: F1 오늘 화면은 `entry<TodayKey> { TodayRoute(graph, onOpenMe = { navigator.select(TopLevelTab.ME) }) }`이다.
 - **인셋**: 하단 바가 내비게이션 바(iOS 홈 인디케이터)를 패딩하므로 NavDisplay에서는 아래쪽 `navigationBars`를 소비한다. 상태 표시줄은 각 화면이 패딩한다(OratioTopBar, 오늘은 직접).
 - **전환**: 모든 이동(뒤로·예측 뒤로 포함) 200ms 크로스페이드(`OratioMotion.DURATION_MIN_MILLIS`). 시스템 '동작 줄이기'(Android: 애니메이션 삭제 = animator 배율 0, iOS: Reduce Motion)면 전환 없음. 같은 값을 `OratioTheme(reduceMotion)`에도 넘겨 테마 색 전환도 즉시 바뀐다. 앱 복귀 때 다시 읽는다(`rememberReduceMotion()`, expect/actual).
 - **화면**: 기도 = `feature/pray/PrayHomeRoute` — 기능마다 카드 하나(designsystem의 `OratioFeatureCard`: 이름 heading·설명·상태·버튼). 카드와 화면 등록은 각 기능 패키지가 맡는다(`RosaryHomeCard`·`rosaryEntries`, `NovenaHomeCard`·`novenaEntries`). 기능 안쪽 화면의 `AppKey`는 같은 패키지의 별도 파일에 둔다(`NovenaKeys.kt` 등). 함께 = `EmptyState`(초대 문구 + 나로 가는 버튼). 묵주기도 신비 종류 `RosaryMystery`(core:data `rosary/`, 저장 id·요일 규칙 RVM 38)와 한국어 이름(`feature/pray/MysteryNames.kt`)은 F2·F3가 함께 쓴다. `RosaryKey(mystery)`로 특정 신비를 지정해 묵주기도를 열 수 있다(F3 → F2). 오늘 = F1 `feature/today/TodayScreen`(전례일 헤더·성월·체크리스트·바로가기, [08-f1-verification.md](08-f1-verification.md)). 나 = §2-6. 디자인 카탈로그 = `OratioTopBar("디자인 카탈로그", 뒤로)` + `DesignCatalog`(앱의 현재 accent로 시작, `LocalThemeAccent`).
 
 ### 2-6. 나 v0 (shared `feature/me/`)
-- `MeViewModel(settings, debug)` — 상태는 `meUiState(AppSettings)` 순수 매핑(단위 테스트), 변경은 모두 `SettingsRepository.update { … }`(원자적, 정규화) → 저장된 값이 다시 흘러와 화면·테마·오늘 체크리스트가 재시작 없이 바뀐다.
+- `MeViewModel(settings, debug)` — 상태는 `meUiState(AppSettings, developer)` 순수 매핑(단위 테스트; 디버그 빌드의 개발자 구역도 같은 `MeUiState.developer`), 변경은 모두 `SettingsRepository.update { … }`(원자적, 정규화) → 저장된 값이 다시 흘러와 화면·테마·오늘 체크리스트가 재시작 없이 바뀐다.
 - 구성: 오늘의 기도(체크리스트 5항목 토글 — `enabledChecklist`, 삼종기도에는 부활 시기 안내), 화면 모드 칩(시스템 설정·라이트·다크), 테마 색 칩(자동 + 녹색·자색·장미색·금색·홍색, 견본 + 텍스트), "다른 설정은 곧 추가됩니다" 안내, 앱 정보(오픈소스 라이선스: 번들 폰트 OFL·아이콘 Apache-2.0 원문), 디버그 빌드에만 개발자(디자인 카탈로그, 시계 프리셋과 1초마다 갱신되는 "앱 시각 · 기도일" 상태 줄, 실제 시각으로).
+
+### 2-7. 화면 상태 구조 (MVI, 2026-10-10)
+화면은 라이브러리 없이 **state · intent · effect** 세 가지로 짓는다. 기반은 `shared/app/mvi/`에 있다(테스트: `MviViewModelTest`).
+```kotlin
+internal abstract class MviViewModel<S, in I, E>(scope: CoroutineScope) : ViewModel(scope) {
+    abstract val state: StateFlow<S>                 // 화면이 그리는 모든 것 — 불변 XxxUiState
+    abstract fun onIntent(intent: I)                 // 사용자가 한 일 — 들어오는 길은 이것 하나
+    val effects: Flow<E>                             // 한 번 하고 잊는 일 — Channel(BUFFERED).receiveAsFlow()
+    protected fun sendEffect(effect: E)              // 순서를 지키고 버리지 않는다(버퍼가 차면 차례를 기다린다)
+    fun discardPendingEffects()                      // 아직 아무도 받지 않은 effect를 버린다
+    protected fun <T> Flow<T>.toState(initialValue: T): StateFlow<T>   // stateIn(WhileSubscribed(5초))
+}
+internal sealed interface NoEffect                   // effect가 없는 화면의 E
+@Composable internal fun <E> CollectEffects(effects: Flow<E>, onEffect: (E) -> Unit)   // STARTED일 때만 받는다
+@Composable internal fun DiscardPendingEffectsOnLeave(viewModel: MviViewModel<*, *, *>)
+```
+- **이름**: 화면마다 `XxxUiState`(기존 유지), `sealed interface XxxIntent`, `sealed interface XxxEffect`를 `XxxIntent.kt`에 둔다.
+  - Intent는 사용자의 동작으로 짓는다: `CheckChanged(prayerDay, item, done)`, `OpenOfficial(link, target)`, `StartClicked`, `MysteryChosen(mystery)`. 수명주기 신호도 intent다(`ScreenResumed`·`ScreenPaused`).
+  - Effect는 화면이 할 일로 짓는다: `OpenMe`, `OpenPraying`, `NavigateBack`, `Created(novenaId)`.
+  - ViewModel은 `state`·`effects`·`onIntent`만 공개한다. 나머지 도우미는 `private`이다.
+- **state를 만드는 법은 정하지 않는다.**
+  - 저장소·시계를 따라가는 화면(오늘, 나, 목록)은 `combine(...)`을 `toState(initialValue)`로 만든다. 줄이는(reduce) 단계가 없다. 읽기 전의 값은 `null`이다.
+  - 상태를 스스로 가진 화면(시작 화면의 선택·확인, 기도 화면의 세션, 지향 메모)은 `MutableStateFlow`와 `update { }`로 바꾼다.
+  - 두 방식을 섞어도 된다(시작 화면은 `choices`를 저장소 흐름과 `combine`한다).
+- **state와 effect를 나누는 기준**
+  - 계속 참인 것은 state다: 실패한 링크 카드, 한도 도달, 삭제되어 없는 기도. 화면이 다시 그려져도 같아야 한다.
+  - 한 번 일어나는 일은 effect다: 이동, 쓰기를 마친 뒤 다음 화면 열기. 두 번 처리되면 안 된다.
+  - 쓰고 나서 이동하는 일은 쓰기를 마친 뒤 같은 코루틴에서 `sendEffect`를 보낸다(기존 `onReady` 콜백 자리). 쓰기가 먼저라서 다음 화면이 방금 쓴 값을 읽는다.
+  - 읽어 주기(TalkBack·VoiceOver 안내)는 effect로 바꾸지 않는다. 안내문은 화면에 보이는 state에서 정해지고(`rememberProgressAnnouncer`), 플랫폼 호출은 Composable이 맡는다(§5-4, docs/09 §8-5).
+  - 링크·진동 같은 플랫폼 포트는 ViewModel이 주입받아 직접 부른다(`OfficialLinkLauncher`, `Haptics`). 그 결과가 state에 영향을 주기 때문이다(링크 실패 카드). 화면(Composable)이 직접 부를 필요가 있는 것만(키보드·스크롤·안내) Composable에 둔다.
+- **Route**: ViewModel을 만들고, state를 모으고, effect를 받아 내비게이션 콜백으로 옮기고, 화면에 `viewModel::onIntent`를 넘긴다.
+  ```kotlin
+  val viewModel = viewModel { XxxViewModel(graph.…) }
+  val state by viewModel.state.collectAsStateWithLifecycle()
+  CollectEffects(viewModel.effects) { effect -> when (effect) { XxxEffect.OpenMe -> onOpenMe() } }
+  XxxScreen(state, viewModel::onIntent)
+  ```
+  - `CollectEffects`는 화면이 STARTED일 때만 받는다. 그동안(백그라운드, 설정 변경 중) 보낸 effect는 버퍼에 남았다가 돌아오면 순서대로 한 번 처리된다. 두 곳이 받아도 각 effect는 한 곳에만 간다.
+  - 쓰기 도중 사용자가 탭을 옮기면 effect가 늦게 도착한다. 돌아왔을 때 그 이동이 되면 안 되는 화면은 `DiscardPendingEffectsOnLeave(viewModel)`을 부른다(묵주기도 시작 화면·기도 탭 카드: 기도 화면을 열지 않고 저장한 자리는 시작 화면에서 기다린다, N7). 돌아왔을 때 이어서 처리해도 되는 화면(새 기도 만들기: "탭을 떠났다가 돌아오면 다시 부른다")은 부르지 않는다.
+  - 이동에 조건이 있으면(탭 확인, 맨 위 화면 확인) 그 확인은 effect를 받는 쪽(`TabNavigator` 확장·`entry`)에 둔다.
+- **Screen**: `XxxScreen(state, onIntent: (XxxIntent) -> Unit)`. `Actions` 클래스와 콜백 목록을 두지 않는다. 뒤로 버튼도 `BackClicked` intent이고 Route가 `NavigateBack` effect로 받는다.
+  - 화면 안의 조각: 화면 하나의 일부로 그 화면의 여러 동작을 보내는 구역은 **그 화면의 intent**를 받는다(`TodayNovenaSectionView(section, onIntent: (TodayIntent) -> Unit)`).
+  - 자기 ViewModel이 있는 카드(기도 탭의 `RosaryHomeCard`)는 **자기 intent**를 받는다(`RosaryHomeIntent`).
+  - 상태도 ViewModel도 없고 동작이 하나뿐인 조각(`MissedDaysCard`의 두 버튼, `NovenaHomeCard`, `OratioButton` 같은 디자인 시스템 부품)은 콜백 람다를 받는다. 여러 화면이 쓰는 조각이 한 화면의 intent 타입을 알면 안 되기 때문이다.
+  - ViewModel이 없는 정적 화면(`LicensesRoute`: 번들 파일을 한 번 읽는다, `DesignCatalogScreen`, `TogetherPlaceholder`)은 `onBack`·`onOpenMe` 콜백 그대로다. 상태도 규칙도 없어 intent를 두면 이름만 늘어난다. 상태나 쓰기가 생기면 이 구조로 바꾼다.
+  - 입력 중인 글자·선택(새 기도 양식의 `TextFieldState`, 상세 화면의 달력/칸 보기)처럼 저장하지 않는 화면 안 상태는 Composable의 saveable 상태로 두고, 완성된 값만 intent에 담는다(`Submitted(draft, prayerDay)`).
+  - 디버그 빌드 도구(`NovenaDebugSection`의 시계 버튼)는 제품 동작이 아니라 `DebugControls`를 바로 부른다.
+- **테스트**: ViewModel 테스트는 `onIntent`로 구동하고 state와 effect를 확인한다.
+  - effect는 화면처럼 `backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.collect { received += it } }`로 모은다. "쓰고 나서 연다" 순서는 쓰기 기록과 effect를 같은 목록에 넣어 확인한다(`RosaryStartViewModelTest`의 `events`).
+  - 이동만 하는 intent는 "effect가 나가고, 저장소 호출이 없다"를 함께 확인한다.
+  - 새 ViewModel은 `MviViewModelTest`가 보증하는 것(수집 전 effect 보관, 한 번만 전달, 순서, 버리기)을 다시 시험하지 않는다.
+  - state 계산은 순수 함수(`buildTodayUiState` 등)로 따로 시험한다.
 
 ---
 

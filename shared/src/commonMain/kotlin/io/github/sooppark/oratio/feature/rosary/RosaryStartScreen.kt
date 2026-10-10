@@ -18,6 +18,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
+import io.github.sooppark.oratio.app.mvi.CollectEffects
+import io.github.sooppark.oratio.app.mvi.DiscardPendingEffectsOnLeave
 import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
 import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
@@ -43,30 +45,20 @@ internal fun RosaryStartRoute(graph: AppGraph, mystery: RosaryMystery?, onPray: 
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
-        viewModel.onResume()
+        viewModel.onIntent(RosaryStartIntent.ScreenResumed)
         onPauseOrDispose { }
     }
-    RosaryStartScreen(
-        state = state,
-        actions = RosaryStartActions(
-            onResume = { viewModel.resume(onPray) },
-            onChoose = viewModel::choose,
-            onStart = { viewModel.start(onPray) },
-            onCancelNewStart = viewModel::cancelNewStart,
-            onHapticsChange = viewModel::setHapticsEnabled,
-            onBack = onBack,
-        ),
-    )
+    // [onPray] opens the praying screen only while the user stays on the 기도 tab (openPraying): an effect
+    // that arrives after a tab switch is dropped, and the saved position waits on this screen.
+    DiscardPendingEffectsOnLeave(viewModel)
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            RosaryStartEffect.OpenPraying -> onPray()
+            RosaryStartEffect.NavigateBack -> onBack()
+        }
+    }
+    RosaryStartScreen(state, viewModel::onIntent)
 }
-
-internal class RosaryStartActions(
-    val onResume: () -> Unit,
-    val onChoose: (RosaryMystery) -> Unit,
-    val onStart: () -> Unit,
-    val onCancelNewStart: () -> Unit,
-    val onHapticsChange: (Boolean) -> Unit,
-    val onBack: () -> Unit,
-)
 
 /**
  * Resume card (when a rosary is in progress) → "prayed today" card → the set chips and the start
@@ -76,16 +68,16 @@ internal class RosaryStartActions(
  * @param state null while loading (a few milliseconds): only the bar is drawn.
  */
 @Composable
-internal fun RosaryStartScreen(state: RosaryStartUiState?, actions: RosaryStartActions) {
-    OratioScrollingScreen(title = RosaryCopy.TITLE, onBack = actions.onBack, verticalSpacing = OratioTheme.spacing.lg) {
+internal fun RosaryStartScreen(state: RosaryStartUiState?, onIntent: (RosaryStartIntent) -> Unit) {
+    OratioScrollingScreen(title = RosaryCopy.TITLE, onBack = { onIntent(RosaryStartIntent.BackClicked) }, verticalSpacing = OratioTheme.spacing.lg) {
         if (state == null) return@OratioScrollingScreen
-        state.resume?.let { ResumeCardView(it, actions.onResume) }
+        state.resume?.let { ResumeCardView(it) { onIntent(RosaryStartIntent.ResumeClicked) } }
         state.prayedTitle?.let { PrayedCard(it) }
-        SetSection(state, actions)
+        SetSection(state, onIntent)
         OratioToggle(
             label = RosaryCopy.HAPTICS_LABEL,
             checked = state.hapticsEnabled && state.hapticsAvailable,
-            onCheckedChange = actions.onHapticsChange,
+            onCheckedChange = { onIntent(RosaryStartIntent.HapticsChanged(it)) },
             description = state.hapticsDescription,
             enabled = state.hapticsAvailable,
         )
@@ -122,29 +114,34 @@ private fun PrayedCard(title: String) {
 }
 
 @Composable
-private fun SetSection(state: RosaryStartUiState, actions: RosaryStartActions) {
+private fun SetSection(state: RosaryStartUiState, onIntent: (RosaryStartIntent) -> Unit) {
     val theme = OratioTheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.sm)) {
         OratioSectionHeader(state.setTitle, supporting = state.setSupporting)
         state.boundaryNote?.let { OratioText(it, theme.typography.bodyMedium, color = theme.colors.inkMuted) }
         Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(theme.spacing.xs)) {
             state.choices.forEach { choice ->
-                OratioChip(choice.label, choice.selected, onClick = { actions.onChoose(choice.mystery) }, modifier = Modifier.fillMaxWidth())
+                OratioChip(choice.label, choice.selected, onClick = { onIntent(RosaryStartIntent.MysteryChosen(choice.mystery)) }, modifier = Modifier.fillMaxWidth())
             }
         }
         val confirmation = state.confirmation
         if (confirmation == null) {
             OratioButton(
                 text = state.startLabel,
-                onClick = actions.onStart,
+                onClick = { onIntent(RosaryStartIntent.StartClicked) },
                 modifier = Modifier.fillMaxWidth(),
                 variant = if (state.progress == null) OratioButtonVariant.Primary else OratioButtonVariant.Secondary,
             )
         } else {
             // Inline confirmation instead of a dialog (no focus jump on iOS, CMP-9333); announced when it appears.
             OratioText(confirmation, theme.typography.bodyLarge, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            OratioButton(RosaryCopy.CONFIRM_YES, actions.onStart, Modifier.fillMaxWidth())
-            OratioButton(RosaryCopy.CONFIRM_NO, actions.onCancelNewStart, Modifier.fillMaxWidth(), variant = OratioButtonVariant.Secondary)
+            OratioButton(RosaryCopy.CONFIRM_YES, { onIntent(RosaryStartIntent.StartClicked) }, Modifier.fillMaxWidth())
+            OratioButton(
+                RosaryCopy.CONFIRM_NO,
+                { onIntent(RosaryStartIntent.NewStartCancelled) },
+                Modifier.fillMaxWidth(),
+                variant = OratioButtonVariant.Secondary,
+            )
         }
         OratioText(RosaryCopy.START_CAPTION, theme.typography.bodyMedium, color = theme.colors.inkMuted)
     }
@@ -164,29 +161,29 @@ private fun OrderGuide(lines: List<Phrase>) {
 @Preview
 @Composable
 private fun RosaryStartDaySetPreview() = OratioPreview {
-    RosaryStartScreen(previewStartState(), PreviewStartActions)
+    RosaryStartScreen(previewStartState(), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun RosaryStartResumePreview() = OratioPreview {
-    RosaryStartScreen(previewStartState(progress = PreviewOldProgress), PreviewStartActions)
+    RosaryStartScreen(previewStartState(progress = PreviewOldProgress), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun RosaryStartConfirmPreview() = OratioPreview {
-    RosaryStartScreen(previewStartState(progress = PreviewProgress, confirming = true), PreviewStartActions)
+    RosaryStartScreen(previewStartState(progress = PreviewProgress, confirming = true), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun RosaryStartPrayedDarkPreview() = OratioPreview(darkTheme = true) {
-    RosaryStartScreen(previewStartState(prayedToday = true), PreviewStartActions)
+    RosaryStartScreen(previewStartState(prayedToday = true), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun RosaryStartLoadingPreview() = OratioPreview {
-    RosaryStartScreen(null, PreviewStartActions)
+    RosaryStartScreen(null, onIntent = {})
 }

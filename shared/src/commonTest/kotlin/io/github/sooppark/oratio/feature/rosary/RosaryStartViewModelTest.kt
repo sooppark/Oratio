@@ -35,6 +35,8 @@ class RosaryStartViewModelTest {
         val records: FakeRecords,
         val haptics: FakeHaptics,
         val events: MutableList<String>,
+        /** The effects received so far, collected like the Route does. */
+        val effects: List<RosaryStartEffect>,
     ) {
         val state: RosaryStartUiState get() = assertNotNull(viewModel.state.value)
     }
@@ -46,8 +48,16 @@ class RosaryStartViewModelTest {
         val haptics = FakeHaptics()
         val viewModel = RosaryStartViewModel(todayProviderAt(now), rosary, records, haptics, requested, scope = viewModelScope().first)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+        val effects = mutableListOf<RosaryStartEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.effects.collect { effect ->
+                effects += effect
+                // In the same list as the writes, so the order "written, then open" is checked.
+                if (effect == RosaryStartEffect.OpenPraying) events += "open praying"
+            }
+        }
         runCurrent()
-        return Fixture(viewModel, rosary, records, haptics, events)
+        return Fixture(viewModel, rosary, records, haptics, events, effects)
     }
 
     @Test
@@ -77,11 +87,9 @@ class RosaryStartViewModelTest {
             assertEquals("환희의 신비 · 토요일", choices.single { it.selected }.label)
         }
 
-        var ready = 0
-        screen.viewModel.start { ready++ }
+        screen.viewModel.onIntent(RosaryStartIntent.StartClicked)
         runCurrent()
-        assertEquals(listOf("save joyful 0:0 $saturday"), screen.events)
-        assertEquals(1, ready)
+        assertEquals(listOf("save joyful 0:0 $saturday", "open praying"), screen.events)
     }
 
     @Test
@@ -97,7 +105,7 @@ class RosaryStartViewModelTest {
             // Monday's own set still carries its weekday.
             assertEquals("환희의 신비 · 월요일", choices.first().label)
         }
-        screen.viewModel.choose(RosaryMystery.GLORIOUS)
+        screen.viewModel.onIntent(RosaryStartIntent.MysteryChosen(RosaryMystery.GLORIOUS))
         runCurrent()
         assertEquals(RosaryMystery.GLORIOUS, screen.state.chosen)
         assertEquals("영광의 신비로 새로 시작하기", screen.state.startLabel)
@@ -106,22 +114,20 @@ class RosaryStartViewModelTest {
     @Test
     fun startingAnotherSetNeedsConfirmationWhileOneIsInProgress() = runTest {
         val screen = open("2026-10-05T20:00", inProgressMonday, requested = RosaryMystery.LUMINOUS)
-        var ready = 0
 
-        screen.viewModel.start { ready++ }
+        screen.viewModel.onIntent(RosaryStartIntent.StartClicked)
         runCurrent()
         assertEquals("새로 시작하면 이어 바치던 자리(고통의 신비 · 2단 4번째 알)는 지워져요.", screen.state.confirmation)
         assertEquals(emptyList(), screen.events)
 
-        screen.viewModel.cancelNewStart()
+        screen.viewModel.onIntent(RosaryStartIntent.NewStartCancelled)
         runCurrent()
         assertNull(screen.state.confirmation)
 
-        screen.viewModel.start { ready++ }
-        screen.viewModel.start { ready++ } // 네, 새로 시작해요
+        screen.viewModel.onIntent(RosaryStartIntent.StartClicked)
+        screen.viewModel.onIntent(RosaryStartIntent.StartClicked) // 네, 새로 시작해요
         runCurrent()
-        assertEquals(listOf("save luminous 0:0 $monday"), screen.events)
-        assertEquals(1, ready)
+        assertEquals(listOf("save luminous 0:0 $monday", "open praying"), screen.events)
         assertNull(screen.state.confirmation)
         assertEquals("빛의 신비 · 시작 기도 차례예요", screen.state.resume?.position)
     }
@@ -134,7 +140,7 @@ class RosaryStartViewModelTest {
         assertEquals("10월 2일 (금)에 시작한 기도예요. 이어서 바치면 10월 4일 (일) 기도로 기록돼요.", note.text)
         assertEquals("10월 2일 금요일에 시작한 기도예요. 이어서 바치면 10월 4일 일요일 기도로 기록돼요.", note.spoken)
 
-        screen.viewModel.resume { screen.events += "open praying" }
+        screen.viewModel.onIntent(RosaryStartIntent.ResumeClicked)
         runCurrent()
         assertEquals(listOf("redate $sunday", "open praying"), screen.events)
         assertEquals(sunday, screen.rosary.stored.value?.prayerDay)
@@ -142,7 +148,7 @@ class RosaryStartViewModelTest {
 
         // Same prayer day: nothing to move.
         val today = open("2026-10-05T20:00", inProgressMonday)
-        today.viewModel.resume { today.events += "open praying" }
+        today.viewModel.onIntent(RosaryStartIntent.ResumeClicked)
         runCurrent()
         assertEquals(listOf("open praying"), today.events)
     }
@@ -154,21 +160,32 @@ class RosaryStartViewModelTest {
         assertTrue(screen.state.hapticsAvailable)
         assertEquals(RosaryCopy.HAPTICS_DESCRIPTION, screen.state.hapticsDescription)
 
-        screen.viewModel.setHapticsEnabled(false)
+        screen.viewModel.onIntent(RosaryStartIntent.HapticsChanged(false))
         runCurrent()
         assertFalse(screen.rosary.prefs.value.hapticsEnabled)
         assertFalse(screen.state.hapticsEnabled)
 
         // Battery saver turned on while away: said when the screen comes back.
         screen.haptics.available = HapticAvailability.POWER_SAVING
-        screen.viewModel.onResume()
+        screen.viewModel.onIntent(RosaryStartIntent.ScreenResumed)
         runCurrent()
         assertEquals("${RosaryCopy.HAPTICS_DESCRIPTION} ${RosaryCopy.POWER_SAVING}", screen.state.hapticsDescription)
 
         screen.haptics.available = HapticAvailability.NO_VIBRATOR
-        screen.viewModel.onResume()
+        screen.viewModel.onIntent(RosaryStartIntent.ScreenResumed)
         runCurrent()
         assertFalse(screen.state.hapticsAvailable)
         assertEquals(RosaryCopy.NO_VIBRATOR, screen.state.hapticsDescription)
+    }
+
+    @Test
+    fun backIsAnEffectAndWritesNothing() = runTest {
+        val screen = open("2026-10-05T20:00", inProgressMonday)
+
+        screen.viewModel.onIntent(RosaryStartIntent.BackClicked)
+        runCurrent()
+
+        assertEquals(listOf<RosaryStartEffect>(RosaryStartEffect.NavigateBack), screen.effects)
+        assertEquals(emptyList(), screen.events)
     }
 }

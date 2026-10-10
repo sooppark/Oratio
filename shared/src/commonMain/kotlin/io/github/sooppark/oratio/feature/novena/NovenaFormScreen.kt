@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
+import io.github.sooppark.oratio.app.mvi.CollectEffects
 import io.github.sooppark.oratio.app.navigation.NovenaFormMode
 import io.github.sooppark.oratio.core.data.novena.MysteryCycle
 import io.github.sooppark.oratio.core.data.novena.NovenaDraft
@@ -55,12 +56,16 @@ import kotlinx.datetime.LocalDate
 @Composable
 internal fun NovenaFormRoute(graph: AppGraph, mode: NovenaFormMode, onBack: () -> Unit, onCreated: (Long) -> Unit) {
     val viewModel = viewModel { NovenaFormViewModel(graph.today, graph.novenas) }
-    val context by viewModel.context.collectAsStateWithLifecycle()
-    val outcome by viewModel.outcome.collectAsStateWithLifecycle()
-    LaunchedEffect(outcome) {
-        (outcome as? FormOutcome.Created)?.let { onCreated(it.id) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    // Not discarded when the tab is left: the effect waits and is handled when the form is shown on
+    // the 기도 tab again (onCreated checks the tab), as the entry's comment says.
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is NovenaFormEffect.Created -> onCreated(effect.novenaId)
+            NovenaFormEffect.NavigateBack -> onBack()
+        }
     }
-    NovenaFormScreen(mode, context, outcome == FormOutcome.LimitReached, onBack, onSubmit = viewModel::submit)
+    NovenaFormScreen(mode, state, viewModel::onIntent)
 }
 
 /**
@@ -69,13 +74,7 @@ internal fun NovenaFormRoute(graph: AppGraph, mode: NovenaFormMode, onBack: () -
  * Choices survive configuration changes and process death (saveable state).
  */
 @Composable
-internal fun NovenaFormScreen(
-    mode: NovenaFormMode,
-    context: NovenaFormContext?,
-    limitReached: Boolean,
-    onBack: () -> Unit,
-    onSubmit: (NovenaDraft, LocalDate) -> Unit,
-) {
+internal fun NovenaFormScreen(mode: NovenaFormMode, context: NovenaFormContext?, onIntent: (NovenaFormIntent) -> Unit) {
     val theme = OratioTheme
     var kind by rememberSaveable { mutableStateOf(NovenaKind.FIFTY_FOUR) }
     // Null until the user picks a cycle: until then the kind's default is shown (NovenaFormInput.cycle).
@@ -86,13 +85,13 @@ internal fun NovenaFormScreen(
     val intentionField = rememberTextFieldState()
     val title = if (mode == NovenaFormMode.NEW) NovenaCopy.FORM_NEW_TITLE else NovenaCopy.FORM_IMPORT_TITLE
 
-    OratioScrollingScreen(title = title, onBack = onBack, verticalSpacing = theme.spacing.lg) {
+    OratioScrollingScreen(title = title, onBack = { onIntent(NovenaFormIntent.BackClicked) }, verticalSpacing = theme.spacing.lg) {
         if (context == null) return@OratioScrollingScreen
         val prayerDay = context.snapshot.prayerDay
         if (mode == NovenaFormMode.IMPORT) KeepImportFieldsInStep(dayField, monthField, dateField, kind, prayerDay)
 
         val input = NovenaFormInput(kind, pickedCycle, dayField.text.toString(), monthField.text.toString(), dateField.text.toString())
-        val state = novenaFormUiState(mode, input, context.snapshot, intentionField.text.toString(), context.atCap || limitReached)
+        val state = novenaFormUiState(mode, input, context.snapshot, intentionField.text.toString(), context.atCap || context.limitReached)
 
         Section(NovenaCopy.KIND_SECTION) {
             Choices(state.kinds, selected = kind, label = NovenaCopy::kindName) { kind = it }
@@ -139,7 +138,7 @@ internal fun NovenaFormScreen(
         }
         OratioButton(
             state.submitLabel,
-            onClick = { state.draft?.let { onSubmit(it, prayerDay) } },
+            onClick = { state.draft?.let { onIntent(NovenaFormIntent.Submitted(it, prayerDay)) } },
             modifier = Modifier.fillMaxWidth(),
             enabled = state.canSubmit,
         )
@@ -261,17 +260,17 @@ private fun KeepImportFieldsInStep(
 @Preview
 @Composable
 private fun NovenaFormNewPreview() = OratioPreview {
-    NovenaFormScreen(NovenaFormMode.NEW, NovenaFormContext(PreviewSnapshot, atCap = false), limitReached = false, onBack = {}, onSubmit = { _, _ -> })
+    NovenaFormScreen(NovenaFormMode.NEW, NovenaFormContext(PreviewSnapshot, atCap = false), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun NovenaFormImportPreview() = OratioPreview {
-    NovenaFormScreen(NovenaFormMode.IMPORT, NovenaFormContext(PreviewSnapshot, atCap = false), limitReached = false, onBack = {}, onSubmit = { _, _ -> })
+    NovenaFormScreen(NovenaFormMode.IMPORT, NovenaFormContext(PreviewSnapshot, atCap = false), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun NovenaFormAtCapDarkPreview() = OratioPreview(darkTheme = true) {
-    NovenaFormScreen(NovenaFormMode.NEW, NovenaFormContext(PreviewSnapshot, atCap = true), limitReached = false, onBack = {}, onSubmit = { _, _ -> })
+    NovenaFormScreen(NovenaFormMode.NEW, NovenaFormContext(PreviewSnapshot, atCap = true), onIntent = {})
 }

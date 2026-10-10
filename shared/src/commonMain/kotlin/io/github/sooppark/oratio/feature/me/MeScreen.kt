@@ -12,9 +12,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
 import io.github.sooppark.oratio.app.ClockPreset
+import io.github.sooppark.oratio.app.mvi.CollectEffects
 import io.github.sooppark.oratio.app.toOratioAccent
 import io.github.sooppark.oratio.core.data.settings.AppSettings
-import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.settings.PinnedAccent
 import io.github.sooppark.oratio.core.data.settings.ThemeMode
 import io.github.sooppark.oratio.core.designsystem.OratioAccent
@@ -36,49 +36,21 @@ import io.github.sooppark.oratio.core.designsystem.oratioColors
 internal fun MeRoute(graph: AppGraph, onOpenLicenses: () -> Unit, onOpenDesignCatalog: () -> Unit) {
     val viewModel = viewModel { MeViewModel(graph.settings, graph.debug) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val clock by viewModel.debugClock.collectAsStateWithLifecycle()
-    MeScreen(
-        state = state,
-        onChecklistItemChange = viewModel::setChecklistItem,
-        onThemeModeChange = viewModel::setThemeMode,
-        onPinnedAccentChange = viewModel::setPinnedAccent,
-        onOpenLicenses = onOpenLicenses,
-        developer = if (viewModel.showsDeveloperSection) {
-            DeveloperActions(
-                clock = clock,
-                clockPresets = viewModel.clockPresets,
-                onOpenDesignCatalog = onOpenDesignCatalog,
-                onApplyClockPreset = viewModel::applyClockPreset,
-                onResetClock = viewModel::resetClock,
-            )
-        } else {
-            null
-        },
-    )
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            MeEffect.OpenLicenses -> onOpenLicenses()
+            MeEffect.OpenDesignCatalog -> onOpenDesignCatalog()
+        }
+    }
+    MeScreen(state, viewModel::onIntent)
 }
-
-/** What the 개발자 section shows and does; absent in release builds. */
-internal class DeveloperActions(
-    val clock: DebugClockStatus?,
-    val clockPresets: List<ClockPreset>,
-    val onOpenDesignCatalog: () -> Unit,
-    val onApplyClockPreset: (ClockPreset) -> Unit,
-    val onResetClock: () -> Unit,
-)
 
 /**
  * 나 v0: which prayers the 오늘 checklist shows, theme mode, pinned accent, the licences, and in
  * debug builds a 개발자 section (design catalog, clock presets). Each change is saved at once.
  */
 @Composable
-internal fun MeScreen(
-    state: MeUiState?,
-    onChecklistItemChange: (ChecklistItem, Boolean) -> Unit,
-    onThemeModeChange: (ThemeMode) -> Unit,
-    onPinnedAccentChange: (PinnedAccent?) -> Unit,
-    onOpenLicenses: () -> Unit,
-    developer: DeveloperActions?,
-) {
+internal fun MeScreen(state: MeUiState?, onIntent: (MeIntent) -> Unit) {
     val theme = OratioTheme
     OratioScrollingScreen(title = "나", verticalSpacing = theme.spacing.xl) {
         if (state != null) {
@@ -89,7 +61,7 @@ internal fun MeScreen(
                         OratioToggle(
                             label = row.label,
                             checked = row.enabled,
-                            onCheckedChange = { onChecklistItemChange(row.item, it) },
+                            onCheckedChange = { onIntent(MeIntent.ChecklistItemChanged(row.item, it)) },
                             description = row.description,
                         )
                     }
@@ -99,7 +71,7 @@ internal fun MeScreen(
             OratioSection("화면 모드") {
                 OratioChipGroup {
                     ThemeMode.entries.forEach { mode ->
-                        OratioChip(label = mode.label, selected = mode == state.themeMode, onClick = { onThemeModeChange(mode) })
+                        OratioChip(label = mode.label, selected = mode == state.themeMode, onClick = { onIntent(MeIntent.ThemeModeSelected(mode)) })
                     }
                 }
             }
@@ -110,13 +82,13 @@ internal fun MeScreen(
                     OratioChip(
                         label = AUTO_ACCENT_LABEL,
                         selected = state.pinnedAccent == null,
-                        onClick = { onPinnedAccentChange(null) },
+                        onClick = { onIntent(MeIntent.PinnedAccentSelected(null)) },
                     )
                     PinnedAccent.entries.forEach { accent ->
                         OratioChip(
                             label = accent.label,
                             selected = accent == state.pinnedAccent,
-                            onClick = { onPinnedAccentChange(accent) },
+                            onClick = { onIntent(MeIntent.PinnedAccentSelected(accent)) },
                             swatch = oratioColors(accent.toOratioAccent(), colors.isDark, colors.isHighContrast).accent,
                         )
                     }
@@ -131,86 +103,69 @@ internal fun MeScreen(
         OratioSection("앱 정보") {
             OratioButton(
                 text = "오픈소스 라이선스",
-                onClick = onOpenLicenses,
+                onClick = { onIntent(MeIntent.OpenLicenses) },
                 variant = OratioButtonVariant.Secondary,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
 
-        developer?.let { DeveloperSection(it) }
+        state?.developer?.let { DeveloperSection(it, onIntent) }
     }
 }
 
 @Composable
-private fun DeveloperSection(actions: DeveloperActions) {
+private fun DeveloperSection(developer: DeveloperUiState, onIntent: (MeIntent) -> Unit) {
     val theme = OratioTheme
     OratioSection("개발자", supporting = "디버그 빌드에만 보여요. 전례일·성인 이름은 아직 검수 전 초안이에요(docs/07).") {
         OratioButton(
             text = "디자인 카탈로그",
-            onClick = actions.onOpenDesignCatalog,
+            onClick = { onIntent(MeIntent.OpenDesignCatalog) },
             variant = OratioButtonVariant.Secondary,
             modifier = Modifier.fillMaxWidth(),
         )
         OratioText("시계 프리셋", theme.typography.label)
-        actions.clock?.let { clock ->
-            OratioText(clock.summary, theme.typography.bodyMedium)
-            OratioText(clock.note, theme.typography.caption, color = theme.colors.inkMuted)
-        }
+        OratioText(developer.clock.summary, theme.typography.bodyMedium)
+        OratioText(developer.clock.note, theme.typography.caption, color = theme.colors.inkMuted)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs),
             verticalArrangement = Arrangement.spacedBy(theme.spacing.xs),
         ) {
-            actions.clockPresets.forEach { preset ->
-                OratioButton(preset.label, onClick = { actions.onApplyClockPreset(preset) }, variant = OratioButtonVariant.Secondary)
+            developer.clockPresets.forEach { preset ->
+                OratioButton(preset.label, onClick = { onIntent(MeIntent.ClockPresetSelected(preset)) }, variant = OratioButtonVariant.Secondary)
             }
             OratioButton(
                 text = "실제 시각으로",
-                onClick = actions.onResetClock,
+                onClick = { onIntent(MeIntent.ClockReset) },
                 variant = OratioButtonVariant.Text,
-                enabled = actions.clock?.shifted == true,
+                enabled = developer.clock.shifted,
             )
         }
     }
 }
 
-private val PreviewDeveloper = DeveloperActions(
-    clock = DebugClockStatus(summary = "앱 시각 2026-10-03 02:59:41 · 기도일 2026-10-02", shifted = true),
+private val PreviewDeveloper = DeveloperUiState(
     clockPresets = listOf(ClockPreset.TODAY_BEFORE_BOUNDARY),
-    onOpenDesignCatalog = {},
-    onApplyClockPreset = {},
-    onResetClock = {},
+    clock = DebugClockStatus(summary = "앱 시각 2026-10-03 02:59:41 · 기도일 2026-10-02", shifted = true),
 )
-
-@Composable
-private fun MeScreenPreviewBody(state: MeUiState?, developer: DeveloperActions? = null) {
-    MeScreen(
-        state = state,
-        onChecklistItemChange = { _, _ -> },
-        onThemeModeChange = {},
-        onPinnedAccentChange = {},
-        onOpenLicenses = {},
-        developer = developer,
-    )
-}
 
 @Preview
 @Composable
 private fun MeScreenPreview() = OratioPreview {
-    MeScreenPreviewBody(meUiState(AppSettings()))
+    MeScreen(meUiState(AppSettings()), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun MeScreenPinnedAccentDarkPreview() = OratioPreview(accent = OratioAccent.Gold, darkTheme = true) {
-    MeScreenPreviewBody(meUiState(AppSettings(themeMode = ThemeMode.DARK, pinnedAccent = PinnedAccent.GOLD)))
+    MeScreen(meUiState(AppSettings(themeMode = ThemeMode.DARK, pinnedAccent = PinnedAccent.GOLD)), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun MeScreenDeveloperPreview() = OratioPreview {
-    MeScreenPreviewBody(meUiState(AppSettings()), PreviewDeveloper)
+    MeScreen(meUiState(AppSettings(), PreviewDeveloper), onIntent = {})
 }
 
 @Preview
 @Composable
-private fun MeScreenLoadingPreview() = OratioPreview { MeScreenPreviewBody(state = null) }
+private fun MeScreenLoadingPreview() = OratioPreview { MeScreen(state = null, onIntent = {}) }

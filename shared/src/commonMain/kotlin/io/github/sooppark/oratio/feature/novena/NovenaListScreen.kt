@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
+import io.github.sooppark.oratio.app.mvi.CollectEffects
 import io.github.sooppark.oratio.app.DebugControls
 import io.github.sooppark.oratio.app.navigation.NovenaFormMode
 import io.github.sooppark.oratio.core.designsystem.OratioPreview
@@ -45,15 +46,14 @@ internal fun NovenaListRoute(
 ) {
     val viewModel = viewModel { NovenaListViewModel(graph.today, graph.novenas) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    NovenaListScreen(
-        state = state,
-        onBack = onBack,
-        onOpen = onOpen,
-        onStart = onStart,
-        onKeep = viewModel::keepMissed,
-        onContinue = viewModel::continueMissed,
-        debug = graph.debug,
-    )
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is NovenaListEffect.OpenDetail -> onOpen(effect.novenaId)
+            is NovenaListEffect.OpenForm -> onStart(effect.mode)
+            NovenaListEffect.NavigateBack -> onBack()
+        }
+    }
+    NovenaListScreen(state, viewModel::onIntent, debug = graph.debug)
 }
 
 /**
@@ -61,39 +61,31 @@ internal fun NovenaListRoute(
  * start, the cap, and the past novenas. Debug builds add the app-date buttons at the end.
  */
 @Composable
-internal fun NovenaListScreen(
-    state: NovenaListUiState?,
-    onBack: () -> Unit,
-    onOpen: (Long) -> Unit,
-    onStart: (NovenaFormMode) -> Unit,
-    onKeep: (Long, LocalDate) -> Unit,
-    onContinue: (Long, LocalDate) -> Unit,
-    debug: DebugControls?,
-) {
+internal fun NovenaListScreen(state: NovenaListUiState?, onIntent: (NovenaListIntent) -> Unit, debug: DebugControls?) {
     val theme = OratioTheme
-    OratioScrollingScreen(title = NovenaCopy.LIST_TITLE, onBack = onBack, verticalSpacing = theme.spacing.lg) {
+    OratioScrollingScreen(title = NovenaCopy.LIST_TITLE, onBack = { onIntent(NovenaListIntent.BackClicked) }, verticalSpacing = theme.spacing.lg) {
         if (state == null) return@OratioScrollingScreen
         if (state.isEmpty) {
             EmptyState(NovenaCopy.EMPTY_TITLE, NovenaCopy.EMPTY_MESSAGE)
-            StartButtons(enabled = true, onStart = onStart)
+            StartButtons(enabled = true, onIntent)
         } else {
             if (state.active.isNotEmpty()) {
                 OratioSectionHeader(NovenaCopy.ACTIVE_SECTION)
                 state.active.forEach { item ->
                     ActiveCard(
                         item = item,
-                        onOpen = { onOpen(item.id) },
-                        onKeep = { onKeep(item.id, state.prayerDay) },
-                        onContinue = { onContinue(item.id, state.prayerDay) },
+                        onOpen = { onIntent(NovenaListIntent.NovenaClicked(item.id)) },
+                        onKeep = { onIntent(NovenaListIntent.KeepMissedClicked(item.id, state.prayerDay)) },
+                        onContinue = { onIntent(NovenaListIntent.ContinueMissedClicked(item.id, state.prayerDay)) },
                     )
                 }
             }
             if (!state.canStart) OratioText(NovenaCopy.CAP_NOTE, theme.typography.bodyMedium, color = theme.colors.inkMuted)
-            StartButtons(enabled = state.canStart, onStart = onStart)
+            StartButtons(enabled = state.canStart, onIntent)
             if (state.past.isNotEmpty()) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.xs)) {
                     OratioSectionHeader(NovenaCopy.PAST_SECTION)
-                    state.past.forEach { PastRow(it, onOpen = { onOpen(it.id) }) }
+                    state.past.forEach { PastRow(it, onOpen = { onIntent(NovenaListIntent.NovenaClicked(it.id)) }) }
                 }
             }
         }
@@ -124,13 +116,13 @@ private fun ActiveCard(item: NovenaListItem, onOpen: () -> Unit, onKeep: () -> U
 }
 
 @Composable
-private fun StartButtons(enabled: Boolean, onStart: (NovenaFormMode) -> Unit) {
+private fun StartButtons(enabled: Boolean, onIntent: (NovenaListIntent) -> Unit) {
     val theme = OratioTheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.xs)) {
-        OratioButton(NovenaCopy.START_NEW, onClick = { onStart(NovenaFormMode.NEW) }, modifier = Modifier.fillMaxWidth(), enabled = enabled)
+        OratioButton(NovenaCopy.START_NEW, onClick = { onIntent(NovenaListIntent.StartClicked(NovenaFormMode.NEW)) }, modifier = Modifier.fillMaxWidth(), enabled = enabled)
         OratioButton(
             NovenaCopy.IMPORT,
-            onClick = { onStart(NovenaFormMode.IMPORT) },
+            onClick = { onIntent(NovenaListIntent.StartClicked(NovenaFormMode.IMPORT)) },
             modifier = Modifier.fillMaxWidth(),
             variant = OratioButtonVariant.Secondary,
             enabled = enabled,
@@ -166,7 +158,7 @@ private fun PastRow(item: NovenaPastItem, onOpen: () -> Unit) {
 
 @Composable
 private fun ListPreviewBody(state: NovenaListUiState?) {
-    NovenaListScreen(state, onBack = {}, onOpen = {}, onStart = {}, onKeep = { _, _ -> }, onContinue = { _, _ -> }, debug = null)
+    NovenaListScreen(state, onIntent = {}, debug = null)
 }
 
 @Preview

@@ -483,7 +483,7 @@
 |---|---|---|
 | 두 곳 이상에서 쓰거나 특정 기능을 모르는 UI(카드·버튼·화면 틀·입력·진행 표시·빈 상태) | `core/designsystem/.../component/` + 카탈로그 예시(`CatalogComponents.kt`) + §6 명세 | `OratioCard`, `BeadCounter`, `NovenaProgress` |
 | 한 기능의 화면과, 그 기능의 도메인 타입을 받는 조각 | `shared/.../feature/<기능>/` | `TodayScreen`, `MissedDaysCard(novena)` |
-| ViewModel·AppGraph·내비게이션 연결 | `shared/.../feature/<기능>/`의 `XxxRoute` | `TodayRoute` |
+| ViewModel·AppGraph·내비게이션 연결 | `shared/.../feature/<기능>/`의 `XxxRoute` (화면은 `XxxScreen(state, onIntent)`, docs/04 §2-7) | `TodayRoute` |
 
 - 기능 패키지에 만든 조각을 다른 기능이 쓰게 되면 그때 디자인 시스템으로 옮긴다. 기능의 도메인 타입 대신 표시용 값(문자열·상태 enum)을 받게 바꾼다.
 - 디자인 시스템 컴포넌트는 `shared`·`core:liturgy`·`core:data`를 모른다(docs/04 §2-3).
@@ -494,16 +494,17 @@
   @Preview
   @Composable
   private fun TodayScreenPreview() = OratioPreview {
-      TodayScreen(previewState(LocalDate(2026, 10, 3)), previewActions)
+      TodayScreen(previewState(LocalDate(2026, 10, 3)), onIntent = {})
   }
   ```
 - 주요 상태를 하나씩 보여 준다(빈 상태·내용 있음·완료, 라이트·다크(`OratioPreview(darkTheme = true)`), 필요하면 고대비·큰 글자(`@Preview(fontScale = 2f)`)).
 - 화면 상태는 순수 함수가 있으면 그것으로 만든다(예: `buildTodayUiState` + 고정 날짜 — 실제 전례력 엔진 결과). 가짜 값은 직접 쓴 자리표시 문장만(CBCK 본문 금지).
-- ViewModel·저장소·네트워크·`AppGraph`를 부르지 않는다. 콜백은 빈 람다.
+- ViewModel·저장소·네트워크·`AppGraph`를 부르지 않는다. `onIntent`와 콜백은 빈 람다(`onIntent = {}`).
 - 렌더링: Android Studio(Android 대상). iOS 화면은 시뮬레이터와 `iosTest`의 `runComposeUiTest`로 확인한다.
 
 ### 9-3. 적용 현황
 - 이 규칙은 2026-10-05에 정했고, 같은 날 기존 코드에 적용했다.
   - 옮긴 컴포넌트: `app/ScrollingScreen` → `OratioScrollingScreen`, `feature/pray/PrayFeatureCard` → `OratioFeatureCard`(§6-17). 두 기능 화면(`me`·`novena`)에 같은 모양이 따로 있던 `Section`·`ChipRow`는 `OratioSection`·`OratioChipGroup`, 도메인 타입을 모르는 `NumberField`와 지향 메모 입력 칸의 틀은 `OratioNumberField`·`OratioTextArea`로 옮겼다.
   - 남긴 것(기능 전용): `MissedDaysCard`(54일기도 `MissedPrompt`), `TodayNovenaSectionView`, `StepButton`(54일기도 양식의 ± 버튼 — 한 기능에서만 쓴다), `DevotionCard`·`LinkFailureCard`(오늘), `PrayedCard`(묵주기도). 다른 기능이 쓰게 되면 그때 옮긴다(§9-1).
+  - 화면 상태 구조(2026-10-10): 모든 화면이 `XxxScreen(state, onIntent)`다. 이전의 `XxxActions`·콜백 목록과 `previewActions`는 없앴고 Preview는 `onIntent = {}`를 넘긴다(docs/04 §2-7).
   - `@Preview`: `core:designsystem`의 모든 컴포넌트와 `shared/feature`의 모든 화면(`XxxScreen`)에 같은 파일 아래쪽 `private` Preview를 달았다. 상태를 `Route`와 `Screen`으로 나누지 않았던 화면(기도 홈, 라이선스, 묵주기도 홈 카드)은 나눴다.

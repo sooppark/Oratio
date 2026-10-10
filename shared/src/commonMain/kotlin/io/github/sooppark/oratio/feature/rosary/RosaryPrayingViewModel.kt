@@ -1,6 +1,6 @@
 package io.github.sooppark.oratio.feature.rosary
 
-import androidx.lifecycle.ViewModel
+import io.github.sooppark.oratio.app.mvi.MviViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.sooppark.oratio.core.data.records.PrayerRecordRepository
 import io.github.sooppark.oratio.core.data.rosary.RosaryProgress
@@ -14,13 +14,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -39,7 +37,7 @@ import kotlinx.datetime.LocalDate
  *   flash back to an older bead.
  * - **Every move is written**, in order, through one queue that finishes even when the screen is
  *   closed right after a tap ([persist]); only process death can lose the write in flight (one bead).
- * - **Taps count only while the screen is resumed** ([onResume]..[onPause]), and not within the
+ * - **Taps count only while the screen is resumed** ([RosaryPrayingIntent.ScreenResumed]..[RosaryPrayingIntent.ScreenPaused]), and not within the
  *   double-tap gap after it comes to the front. Navigation keeps a screen below resumed while it
  *   fades in or out, so the second tap of a double tap on "이어서 바치기" and a tap on a screen
  *   that is already leaving move no bead (docs/09 §5-2, §5-3).
@@ -56,18 +54,18 @@ internal class RosaryPrayingViewModel(
     private val order: RosaryOrder = RosaryContent.order,
     private val gate: RosaryTapGate = RosaryTapGate(),
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
-) : ViewModel(scope) {
+) : MviViewModel<RosaryPrayingUiState, RosaryPrayingIntent, RosaryPrayingEffect>(scope) {
 
     private val session = MutableStateFlow<PrayingSession>(PrayingSession.Loading)
     private var hapticsEnabled = true
     private var resumed = false
     private val writes = Mutex()
 
-    val state: StateFlow<RosaryPrayingUiState> = combine(
+    override val state: StateFlow<RosaryPrayingUiState> = combine(
         session,
         today.today.map<_, LocalDate?> { it.prayerDay }.onStart { emit(null) },
     ) { session, prayerDay -> buildRosaryPrayingUiState(session, prayerDay, order) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = RosaryPrayingUiState.Loading)
+        .toState(initialValue = RosaryPrayingUiState.Loading)
 
     init {
         viewModelScope.launch {
@@ -88,8 +86,18 @@ internal class RosaryPrayingViewModel(
         }
     }
 
+    override fun onIntent(intent: RosaryPrayingIntent) {
+        when (intent) {
+            RosaryPrayingIntent.AdvanceTapped -> advance()
+            RosaryPrayingIntent.UndoClicked -> undo()
+            RosaryPrayingIntent.ScreenResumed -> onResume()
+            RosaryPrayingIntent.ScreenPaused -> onPause()
+            RosaryPrayingIntent.BackClicked -> sendEffect(RosaryPrayingEffect.NavigateBack)
+        }
+    }
+
     /** The tap area: one bead forward (an accidental double tap counts once). */
-    fun advance() {
+    private fun advance() {
         val current = session.value as? PrayingSession.Active ?: return
         if (!resumed || !gate.accept()) return
         val transition = order.advance(current.index)
@@ -106,7 +114,7 @@ internal class RosaryPrayingViewModel(
     }
 
     /** "한 알 되돌리기". */
-    fun undo() {
+    private fun undo() {
         val current = session.value as? PrayingSession.Active ?: return
         if (!resumed) return
         val transition = order.undo(current.index) ?: return
@@ -117,14 +125,14 @@ internal class RosaryPrayingViewModel(
      * The screen is in front (opened, or back from the background): taps count again after the
      * double-tap gap, and the vibration is warmed up so the next bead responds at once.
      */
-    fun onResume() {
+    private fun onResume() {
         resumed = true
         gate.hold()
         haptics.prepare()
     }
 
     /** The screen is fading in or out, or the app is in the background: taps are not beads. */
-    fun onPause() {
+    private fun onPause() {
         resumed = false
     }
 
@@ -148,9 +156,5 @@ internal class RosaryPrayingViewModel(
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             withContext(NonCancellable) { writes.withLock { write() } }
         }
-    }
-
-    private companion object {
-        const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }

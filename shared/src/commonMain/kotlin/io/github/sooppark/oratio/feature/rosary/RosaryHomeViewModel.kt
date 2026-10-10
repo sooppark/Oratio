@@ -1,6 +1,6 @@
 package io.github.sooppark.oratio.feature.rosary
 
-import androidx.lifecycle.ViewModel
+import io.github.sooppark.oratio.app.mvi.MviViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.sooppark.oratio.core.data.records.PrayerRecordRepository
 import io.github.sooppark.oratio.core.data.rosary.RosaryRepository
@@ -10,11 +10,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -27,29 +25,36 @@ internal class RosaryHomeViewModel(
     private val rosary: RosaryRepository,
     records: PrayerRecordRepository,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
-) : ViewModel(scope) {
+) : MviViewModel<RosaryHomeUiState?, RosaryHomeIntent, RosaryHomeEffect>(scope) {
 
     /** null until storage and the clock are read. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val state: StateFlow<RosaryHomeUiState?> = today.today
+    override val state: StateFlow<RosaryHomeUiState?> = today.today
         .flatMapLatest { snapshot ->
             combine(rosary.progress, records.completedOn(snapshot.prayerDay)) { progress, done ->
                 rosaryHomeState(snapshot, progress, ChecklistItem.ROSARY in done)
             }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
+        .toState(initialValue = null)
 
-    /** "이어서 바치기" on the card: like the start screen's, a rosary from another prayer day moves to this one ([redatedDay]). */
-    fun resume(onReady: () -> Unit) {
+    override fun onIntent(intent: RosaryHomeIntent) {
+        when (intent) {
+            // The card as last shown decides, also while it is covered and not collecting.
+            RosaryHomeIntent.ActionClicked -> if (state.value?.resumes == true) resume() else sendEffect(RosaryHomeEffect.OpenStart)
+        }
+    }
+
+    /**
+     * "이어서 바치기" on the card: like the start screen's, a rosary from another prayer day moves to
+     * this one ([redatedDay]). The praying screen opens ([RosaryHomeEffect.OpenPraying]) only after
+     * the write, so it reads what was just written.
+     */
+    private fun resume() {
         val current = state.value ?: return
         val progress = current.progress ?: return
         viewModelScope.launch {
             redatedDay(progress, current.snapshot)?.let { rosary.redate(it) }
-            onReady()
+            sendEffect(RosaryHomeEffect.OpenPraying)
         }
-    }
-
-    private companion object {
-        const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }

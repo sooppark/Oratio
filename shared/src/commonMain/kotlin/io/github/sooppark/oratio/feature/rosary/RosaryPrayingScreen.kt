@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
+import io.github.sooppark.oratio.app.mvi.CollectEffects
 import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
@@ -59,11 +60,16 @@ internal fun RosaryPrayingRoute(graph: AppGraph, onBack: () -> Unit) {
     val viewModel = viewModel { RosaryPrayingViewModel(graph.today, graph.rosary, graph.prayerRecords, graph.haptics) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
-        viewModel.onResume()
-        onPauseOrDispose { viewModel.onPause() }
+        viewModel.onIntent(RosaryPrayingIntent.ScreenResumed)
+        onPauseOrDispose { viewModel.onIntent(RosaryPrayingIntent.ScreenPaused) }
+    }
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            RosaryPrayingEffect.NavigateBack -> onBack()
+        }
     }
     if (state is RosaryPrayingUiState.Praying) KeepScreenOnEffect()
-    RosaryPrayingScreen(state, onAdvance = viewModel::advance, onUndo = viewModel::undo, onBack = onBack)
+    RosaryPrayingScreen(state, viewModel::onIntent)
 }
 
 /**
@@ -74,7 +80,8 @@ internal fun RosaryPrayingRoute(graph: AppGraph, onBack: () -> Unit) {
  * 뒤로, 묵주기도 (heading), 한 알 되돌리기, then the one "다음 알" button.
  */
 @Composable
-internal fun RosaryPrayingScreen(state: RosaryPrayingUiState, onAdvance: () -> Unit, onUndo: () -> Unit, onBack: () -> Unit) {
+internal fun RosaryPrayingScreen(state: RosaryPrayingUiState, onIntent: (RosaryPrayingIntent) -> Unit) {
+    val onBack = { onIntent(RosaryPrayingIntent.BackClicked) }
     val theme = OratioTheme
     // Android: every move and the completion are announced (TalkBack rate-limits and interrupts live regions).
     val announce = rememberProgressAnnouncer()
@@ -85,7 +92,7 @@ internal fun RosaryPrayingScreen(state: RosaryPrayingUiState, onAdvance: () -> U
                 OratioTopBar(title = RosaryCopy.TITLE, onBack = onBack)
                 if (state is RosaryPrayingUiState.Praying) {
                     Row(Modifier.padding(horizontal = theme.spacing.screenHorizontal).padding(bottom = theme.spacing.sm)) {
-                        OratioButton(RosaryCopy.UNDO, onUndo, variant = OratioButtonVariant.Secondary, enabled = state.canUndo)
+                        OratioButton(RosaryCopy.UNDO, { onIntent(RosaryPrayingIntent.UndoClicked) }, variant = OratioButtonVariant.Secondary, enabled = state.canUndo)
                     }
                 }
             }
@@ -108,7 +115,7 @@ internal fun RosaryPrayingScreen(state: RosaryPrayingUiState, onAdvance: () -> U
                         prayers = state.prayers,
                         beads = state.beads,
                         stateDescription = state.spokenState,
-                        onAdvance = onAdvance,
+                        onAdvance = { onIntent(RosaryPrayingIntent.AdvanceTapped) },
                         modifier = Modifier.fillMaxWidth().weight(1f),
                         advanceLabel = state.advanceLabel,
                         advanceActionLabel = state.advanceActionLabel,
@@ -170,29 +177,29 @@ private const val BAND_FRACTION = 0.4f
 @Preview
 @Composable
 private fun RosaryPrayingStartPreview() = OratioPreview {
-    RosaryPrayingScreen(previewPrayingState(stepIndex = 0), onAdvance = {}, onUndo = {}, onBack = {})
+    RosaryPrayingScreen(previewPrayingState(stepIndex = 0), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun RosaryPrayingMiddlePreview() = OratioPreview {
-    RosaryPrayingScreen(previewPrayingState(stepIndex = 20), onAdvance = {}, onUndo = {}, onBack = {})
+    RosaryPrayingScreen(previewPrayingState(stepIndex = 20), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun RosaryPrayingMiddleDarkPreview() = OratioPreview(darkTheme = true) {
-    RosaryPrayingScreen(previewPrayingState(stepIndex = 20), onAdvance = {}, onUndo = {}, onBack = {})
+    RosaryPrayingScreen(previewPrayingState(stepIndex = 20), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun RosaryPrayingCompletedPreview() = OratioPreview {
-    RosaryPrayingScreen(previewCompletedState(), onAdvance = {}, onUndo = {}, onBack = {})
+    RosaryPrayingScreen(previewCompletedState(), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun RosaryPrayingNoSessionPreview() = OratioPreview {
-    RosaryPrayingScreen(RosaryPrayingUiState.NoSession, onAdvance = {}, onUndo = {}, onBack = {})
+    RosaryPrayingScreen(RosaryPrayingUiState.NoSession, onIntent = {})
 }
