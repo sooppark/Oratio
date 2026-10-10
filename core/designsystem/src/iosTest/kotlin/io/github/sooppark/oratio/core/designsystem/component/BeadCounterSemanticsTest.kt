@@ -27,14 +27,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * BeadCounter (docs/02 §8-3: "스크린 리더에서 탭 영역이 '다음 알' 버튼으로 읽히고, 진행할 때마다
- * 위치가 안내된다"). Runs without an OratioTheme, like the other component tests. Prayer names
- * only; no prayer text.
+ * BeadCounter의 접근성을 확인한다(docs/02 §8-3: "스크린 리더에서 탭 영역이 '다음 알' 버튼으로 읽히고, 진행할 때마다
+ * 위치가 안내된다"). 다른 컴포넌트 테스트처럼 OratioTheme 없이 실행한다. 기도 이름만 쓰고 기도문은 쓰지 않는다.
  */
 @OptIn(ExperimentalTestApi::class)
 class BeadCounterSemanticsTest {
 
-    /** A counter in one decade; each advance moves one bead (and reports it through [onAdvanced]). */
+    /** 한 단짜리 카운터를 띄운다. 넘길 때마다 알이 하나 움직이고 [onAdvanced]로 알려 준다. */
     private fun androidx.compose.ui.test.ComposeUiTest.showCounter(
         startBead: Int = 4,
         announce: ((String) -> Unit)? = null,
@@ -56,15 +55,19 @@ class BeadCounterSemanticsTest {
                 },
                 hint = "기도를 바친 뒤 화면 어디든 누르면 다음 알로 넘어가요",
                 announce = announce,
-                // Tall enough that the content fits: scrolling is then off.
+                // 내용이 들어갈 만큼 높게 잡아 스크롤이 꺼지게 한다.
                 modifier = Modifier.fillMaxWidth().height(640.dp),
             )
         }
     }
 
+    /** 탭 영역은 현재 위치를 담은 "다음 알" 버튼 하나다. */
     @Test
     fun tapAreaIsOneNextBeadButtonWithItsPosition() = runComposeUiTest {
+        // given
         showCounter()
+
+        // when & then
         onAllNodes(hasClickAction()).assertCountEquals(1)
         onNode(hasClickAction())
             .assert(withRole(Role.Button))
@@ -75,58 +78,83 @@ class BeadCounterSemanticsTest {
             .assertHeightIsAtLeast(48.dp)
     }
 
+    /** 탭 영역은 polite 라이브 리전이다. */
     @Test
     fun tapAreaIsAPoliteLiveRegion() = runComposeUiTest {
+        // given
         showCounter()
+
+        // when & then
         onNode(hasClickAction()).assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
     }
 
+    /** announcer가 있으면 라이브 리전 대신 새 상태를 한 번씩 소리 내어 알린다. */
     @Test
     fun withAnAnnouncerEachNewStateIsSpokenOnceInsteadOfALiveRegion() = runComposeUiTest {
-        // Android: TalkBack skips repeated live-region changes of one node, so the screen announces itself.
+        // given
+        // Android: TalkBack은 한 노드의 라이브 리전 변경이 반복되면 건너뛰므로 화면이 직접 알린다.
         val spoken = mutableListOf<String>()
         showCounter(announce = { spoken += it })
         val counter = onNode(hasClickAction())
         counter.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
-        // The first state is read on focus, not announced.
+        // 첫 상태는 포커스를 받을 때 읽히므로 알리지 않는다.
         assertEquals(emptyList(), spoken)
 
+        // when
         counter.performClick()
         counter.performClick()
         waitForIdle()
+
+        // then
         assertEquals(listOf("2단 5번째 알, 성모송", "2단 6번째 알, 성모송"), spoken)
         counter.assert(withState("2단 6번째 알, 성모송"))
     }
 
+    /** 누르면 앞으로 넘어가고 새 상태가 노출된다. */
     @Test
     fun clickingAdvancesAndTheNewStateIsExposed() = runComposeUiTest {
+        // given
         var advanced = 0
         showCounter(onAdvanced = { advanced = it })
+
+        // when
         onNode(hasClickAction()).performClick()
+
+        // then
         assertEquals(5, advanced)
         onNode(hasClickAction()).assert(withState("2단 5번째 알, 성모송"))
     }
 
+    /** 화면의 글자와 알 그림은 따로 읽히지 않는다. */
     @Test
     fun visibleTextAndBeadsAreNotReadSeparately() = runComposeUiTest {
+        // given
         showCounter()
-        // The merged tree is what screen readers get.
+
+        // when & then
+        // 화면 낭독기는 병합된 트리를 받는다.
         listOf("고통의 신비", "2단", "4번째 알", "지금 바칠 기도", "성모송", "다음 알로 넘어가요").forEach { text ->
             onAllNodesWithText(text, substring = true).assertCountEquals(0)
         }
         onAllNodes(withRole(Role.Image), useUnmergedTree = true).assertCountEquals(0)
     }
 
+    /** 몇 dp 미끄러진 탭도 앞으로 넘어간다. */
     @Test
     fun aTapThatSlidesAFewDpStillAdvances() = runComposeUiTest {
+        // given
         var advances = 0
         showCounter(onAdvanced = { advances++ })
-        // Seniors often tap with a slight slide: past the touch slop (about 8dp), but still a tap.
+
+        // when
+        // 어르신은 살짝 미끄러지며 누르는 일이 잦다. 터치 슬롭(약 8dp)은 넘지만 여전히 탭이다.
         onNode(hasClickAction()).performTouchInput {
             down(center)
             moveBy(Offset(0f, 20.dp.toPx()))
             up()
         }
+
+        // then
         assertEquals(1, advances)
     }
 }

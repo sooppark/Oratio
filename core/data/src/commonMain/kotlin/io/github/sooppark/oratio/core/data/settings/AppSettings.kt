@@ -2,7 +2,7 @@ package io.github.sooppark.oratio.core.data.settings
 
 import kotlinx.datetime.LocalTime
 
-/** App-wide light/dark choice. [SYSTEM] follows the device setting. */
+/** 앱 전체의 라이트·다크 선택. [SYSTEM]은 기기 설정을 따른다. */
 enum class ThemeMode(internal val storageId: String) {
     SYSTEM("system"),
     LIGHT("light"),
@@ -10,8 +10,8 @@ enum class ThemeMode(internal val storageId: String) {
 }
 
 /**
- * Accent the user pinned instead of the day's liturgical colour. This module's own enum:
- * `shared` maps it to the design system's accent, so `core:data` stays free of Compose.
+ * 사용자가 그날의 전례색 대신 고정한 강조색. 이 모듈 고유의 enum이다. `shared`가 이것을 디자인 시스템의
+ * 강조색으로 옮기므로 `core:data`에는 Compose가 들어오지 않는다.
  */
 enum class PinnedAccent(internal val storageId: String) {
     GREEN("green"),
@@ -21,7 +21,7 @@ enum class PinnedAccent(internal val storageId: String) {
     RED("red"),
 }
 
-/** Daily checklist items (F1). [storageId] is what records and settings store; never the ordinal. */
+/** 매일 체크리스트 항목(F1). [storageId]가 기록과 설정에 저장되는 값이며 순서값(ordinal)은 저장하지 않는다. */
 enum class ChecklistItem(val storageId: String) {
     ANGELUS("angelus"),
     MORNING("morning"),
@@ -31,18 +31,18 @@ enum class ChecklistItem(val storageId: String) {
     ;
 
     companion object {
-        /** The item stored under [storageId], or null for an id this version does not know. */
+        /** [storageId]로 저장된 항목. 이 버전이 모르는 id이면 null. */
         fun fromStorageId(storageId: String): ChecklistItem? = entries.firstOrNull { it.storageId == storageId }
     }
 }
 
 /**
- * User settings (docs/04 §6-2). Every value is valid by construction of [SettingsRepository]:
- * it stores and emits only [normalized] settings.
+ * 사용자 설정(docs/04 §6-2). [SettingsRepository]가 [normalized] 설정만 저장하고 내보내므로 모든 값이
+ * 구성상 올바르다.
  *
- * @property prayerScalePercent in-app prayer text scale, [PRAYER_SCALE_RANGE] in steps of [PRAYER_SCALE_STEP].
- * @property prayerDayBoundary local time at which the prayer day starts (docs/04 §6-2), within
- *   [BOUNDARY_EARLIEST]..[BOUNDARY_LATEST].
+ * @property prayerScalePercent 앱 안 기도문 글자 배율. [PRAYER_SCALE_RANGE] 안에서 [PRAYER_SCALE_STEP] 단위다.
+ * @property prayerDayBoundary 기도일이 시작하는 현지 시각(docs/04 §6-2).
+ *   [BOUNDARY_EARLIEST]..[BOUNDARY_LATEST] 안이다.
  */
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -52,7 +52,7 @@ data class AppSettings(
     val prayerDayBoundary: LocalTime = DEFAULT_PRAYER_DAY_BOUNDARY,
     val enabledChecklist: Set<ChecklistItem> = DEFAULT_CHECKLIST,
 ) {
-    /** Clamps out-of-range values: scale snapped to the nearest step, boundary into its window. */
+    /** 범위를 벗어난 값을 맞춘다: 배율은 가장 가까운 단계로, 경계는 허용 구간 안으로. */
     fun normalized(): AppSettings = copy(
         prayerScalePercent = normalizePrayerScale(prayerScalePercent),
         prayerDayBoundary = normalizeBoundary(prayerDayBoundary),
@@ -67,7 +67,7 @@ data class AppSettings(
         val BOUNDARY_EARLIEST: LocalTime = LocalTime(0, 0)
         val BOUNDARY_LATEST: LocalTime = LocalTime(5, 0)
 
-        /** On by default: 삼종기도 and 묵주기도 (product decision, plan §1). */
+        /** 기본값은 켜짐: 삼종기도와 묵주기도(제품 결정, plan §1). */
         val DEFAULT_CHECKLIST: Set<ChecklistItem> = setOf(ChecklistItem.ANGELUS, ChecklistItem.ROSARY)
 
         internal fun normalizePrayerScale(percent: Int): Int {
@@ -77,7 +77,7 @@ data class AppSettings(
         }
 
         internal fun normalizeBoundary(boundary: LocalTime): LocalTime {
-            // Minute precision: seconds would make the boundary unreadable in the UI.
+            // 분 단위 정밀도: 초 단위가 있으면 UI에서 경계를 읽기 어렵다.
             val minutes = (boundary.hour * 60 + boundary.minute)
                 .coerceIn(BOUNDARY_EARLIEST.minutesOfDay(), BOUNDARY_LATEST.minutesOfDay())
             return LocalTime(minutes / 60, minutes % 60)

@@ -20,16 +20,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 /**
- * Text primitive of the design system. Use it for every Korean display string (docs/03 §4-4).
+ * 디자인 시스템의 글 기본 요소다. 한국어 표시 문자열에는 모두 이것을 쓴다(docs/03 §4-4).
  *
- * With [keepKoreanWords] on (the default) it draws [KoreanLineBreak.insertWordJoiners] of [text],
- * so lines break only between words (어절), never between syllables. Semantics always carry
- * [text] without any U+2060, tagged with the style's locale, so screen readers and copy never see
- * the joiners. Semantics set through [modifier] are applied on top: `heading()` is kept, and
- * `clearAndSetSemantics {}` hides the text from accessibility.
+ * [keepKoreanWords]가 켜져 있으면(기본값) [text]에 [KoreanLineBreak.insertWordJoiners]를 적용해 그리므로
+ * 줄은 어절 사이에서만 바뀌고 음절 사이에서는 바뀌지 않는다. 시맨틱스에는 항상 U+2060이 없는 [text]를
+ * 스타일의 로캘과 함께 실어, 스크린 리더와 복사가 joiner를 보지 않게 한다.
+ * [modifier]로 지정한 시맨틱스는 그 위에 적용된다. `heading()`은 유지되고
+ * `clearAndSetSemantics {}`는 글을 접근성에서 숨긴다.
  *
- * @param color overrides the style colour when specified.
- * @param keepKoreanWords false draws [text] as given (only for before/after comparisons).
+ * @param color 지정하면 스타일의 색을 덮어쓴다.
+ * @param keepKoreanWords false면 [text]를 그대로 그린다(보정 전후 비교용으로만 쓴다).
  */
 @Composable
 fun OratioText(
@@ -45,7 +45,7 @@ fun OratioText(
     val semantics = remember(text, style.localeList) { oratioTextSemantics(text, style.localeList) }
     BasicText(
         text = display,
-        // Same layout node as the text: replaces its semantics (the display string) with the original.
+        // 글과 같은 레이아웃 노드: 시맨틱스(표시 문자열)를 원문으로 바꾼다.
         modifier = modifier.clearAndSetSemantics { this.text = semantics },
         style = if (color.isSpecified) style.copy(color = color) else style,
         overflow = overflow,
@@ -53,11 +53,11 @@ fun OratioText(
     )
 }
 
-/** The string [OratioText] draws. */
+/** [OratioText]가 그리는 문자열. */
 internal fun oratioTextDisplay(text: String, keepKoreanWords: Boolean): String =
     if (keepKoreanWords) KoreanLineBreak.insertWordJoiners(text) else text
 
-/** The semantics text of [OratioText]: [text] without U+2060, tagged with [localeList] when given. */
+/** [OratioText]의 시맨틱스 글: U+2060을 뺀 [text]이며, [localeList]가 있으면 로캘을 붙인다. */
 internal fun oratioTextSemantics(text: String, localeList: LocaleList?): AnnotatedString {
     val plain = KoreanLineBreak.removeWordJoiners(text)
     return if (localeList == null) AnnotatedString(plain) else AnnotatedString(plain, SpanStyle(localeList = localeList))

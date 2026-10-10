@@ -24,18 +24,17 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
- * Choice chip (docs/03 §6-8): pill, at least 48dp tall.
+ * 선택 칩(docs/03 §6-8): 알약 모양, 높이 48dp 이상.
  *
- * Selected = accent outline + accentContainer + a check mark; unselected = inkSubtle outline on
- * paperRaised. The container alone is nearly invisible (1.11–1.17:1 against paper), so the check
- * mark always carries the state.
+ * 선택됨 = 강조색 윤곽 + accentContainer + 체크 표시. 선택 안 됨 = paperRaised 위의 inkSubtle 윤곽.
+ * 컨테이너만으로는 종이와 거의 구별되지 않으므로(1.11–1.17:1) 체크 표시가 항상 상태를 나타낸다.
  *
- * Accessibility: the label is the only text read; the check mark and [swatch] are decorative.
- * With [Role.RadioButton] (default; put the chips in a `Modifier.selectableGroup()`) or
- * [Role.Tab] the chip is selectable (selected / not selected); with [Role.Checkbox] or
- * [Role.Switch] it is toggleable (checked / not checked) for multi-choice groups.
+ * 접근성: 읽히는 글은 라벨뿐이고 체크 표시와 [swatch]는 장식이다.
+ * [Role.RadioButton](기본값. 칩을 `Modifier.selectableGroup()`에 둔다)이나
+ * [Role.Tab]이면 칩은 선택 가능하다(선택됨 / 선택 안 됨). 여러 개를 고르는 묶음에서
+ * [Role.Checkbox]나 [Role.Switch]이면 토글 가능하다(켜짐 / 꺼짐).
  *
- * @param swatch an optional colour dot before the label (the label must still name the colour).
+ * @param swatch 라벨 앞의 선택적인 색 점(라벨도 색 이름을 밝혀야 한다).
  */
 @Composable
 fun OratioChip(

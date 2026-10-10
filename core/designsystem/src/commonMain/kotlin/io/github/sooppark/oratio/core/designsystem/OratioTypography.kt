@@ -9,8 +9,8 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.sp
 
 /**
- * In-app prayer text scale (docs/03 §4-3). Applied on top of the system font scale to the prayer
- * styles only: prayer size = system font scale × prayer scale.
+ * 앱 안 기도문 글자 배율(docs/03 §4-3). 시스템 글자 배율 위에 기도문 스타일에만 곱한다.
+ * 기도문 크기 = 시스템 글자 배율 × 기도문 배율.
  */
 object PrayerScale {
     const val MIN: Float = 0.9f
@@ -18,41 +18,40 @@ object PrayerScale {
     const val DEFAULT: Float = 1.0f
     const val STEP: Float = 0.1f
 
-    /** Clamps [scale] to [MIN]..[MAX]; NaN falls back to [DEFAULT]. */
+    /** [scale]을 [MIN]..[MAX]로 제한하며, NaN이면 [DEFAULT]로 되돌린다. */
     fun coerce(scale: Float): Float = if (scale.isNaN()) DEFAULT else scale.coerceIn(MIN, MAX)
 }
 
 /**
- * Type styles of docs/03 §4-2. Serif = Noto Serif KR, Sans = Pretendard.
+ * docs/03 §4-2의 글자 스타일. 세리프 = Noto Serif KR, 산세리프 = Pretendard.
  *
- * - Prayer styles ([prayerDisplay], [prayerBody], [prayerResponse], [rubric]) multiply font size
- *   and line height by the theme's prayer scale (0.9–2.0); UI styles follow the system font
- *   scale only (they are plain `sp`).
- * - Styles carry their default text colour (ink; rubric = inkMuted, which is ink in high-contrast
- *   mode) so `BasicText(text, style = …)` is readable in both themes without extra arguments.
- * - All styles are tagged `ko-KR` (screen-reader language and CJK glyph selection).
+ * - 기도문 스타일([prayerDisplay], [prayerBody], [prayerResponse], [rubric])은 글자 크기와 줄 높이에
+ *   테마의 기도문 배율(0.9–2.0)을 곱한다. UI 스타일은 시스템 글자 배율만 따른다(평범한 `sp`다).
+ * - 스타일은 기본 글자색을 가진다(ink. rubric = inkMuted이며, 고대비 모드에서는 ink다).
+ *   그래서 `BasicText(text, style = …)`가 추가 인자 없이도 두 테마에서 읽힌다.
+ * - 모든 스타일에 `ko-KR`을 붙인다(스크린 리더 언어와 CJK 글리프 선택).
  */
 @Immutable
 class OratioTypography internal constructor(
-    /** Serif SemiBold 28/40 — prayer title. */
+    /** 세리프 SemiBold 28/40 — 기도문 제목. */
     val prayerDisplay: TextStyle,
-    /** Serif Regular 20/34 — prayer body. */
+    /** 세리프 Regular 20/34 — 기도문 본문. */
     val prayerBody: TextStyle,
-    /** Serif SemiBold 20/34 — response (told apart by weight, never by colour alone). */
+    /** 세리프 SemiBold 20/34 — 응답(색만이 아니라 굵기로도 구별한다). */
     val prayerResponse: TextStyle,
-    /** Sans Regular 14/20, inkMuted — rubric inside prayer text. */
+    /** 산세리프 Regular 14/20, inkMuted — 기도문 안의 지시문. */
     val rubric: TextStyle,
-    /** Sans SemiBold 22/30 — screen title. */
+    /** 산세리프 SemiBold 22/30 — 화면 제목. */
     val titleLarge: TextStyle,
-    /** Sans SemiBold 18/26 — section and card title. */
+    /** 산세리프 SemiBold 18/26 — 섹션과 카드 제목. */
     val titleMedium: TextStyle,
-    /** Sans Regular 17/26 — UI body. */
+    /** 산세리프 Regular 17/26 — UI 본문. */
     val bodyLarge: TextStyle,
-    /** Sans Regular 15/22 — UI body. */
+    /** 산세리프 Regular 15/22 — UI 본문. */
     val bodyMedium: TextStyle,
-    /** Sans Medium 13/18 — buttons, chips. */
+    /** 산세리프 Medium 13/18 — 버튼, 칩. */
     val label: TextStyle,
-    /** Sans Regular 12/16 — metadata. */
+    /** 산세리프 Regular 12/16 — 메타데이터. */
     val caption: TextStyle,
 )
 

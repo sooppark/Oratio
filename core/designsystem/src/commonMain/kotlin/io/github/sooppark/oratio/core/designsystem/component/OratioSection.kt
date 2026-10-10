@@ -21,8 +21,8 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
- * A titled group (docs/03 §6-17): an [OratioSectionHeader] ([title], optional [supporting]) over
- * its [content], [spacing] apart. Fills the width.
+ * 제목이 붙은 묶음(docs/03 §6-17): [OratioSectionHeader]([title], 선택적인 [supporting]) 아래에
+ * [content]가 [spacing] 간격으로 온다. 너비를 채운다.
  */
 @Composable
 fun OratioSection(
@@ -39,8 +39,8 @@ fun OratioSection(
 }
 
 /**
- * Single-choice [OratioChip]s that wrap at large font sizes, as a selectable group for screen
- * readers (docs/03 §6-17). Put the chips with the default `Role.RadioButton` inside.
+ * 큰 글자에서 줄바꿈되는 단일 선택 [OratioChip]들이며 스크린 리더용 선택 묶음이다(docs/03 §6-17).
+ * 칩은 기본 `Role.RadioButton`으로 안에 둔다.
  */
 @Composable
 fun OratioChipGroup(modifier: Modifier = Modifier, content: @Composable () -> Unit) {

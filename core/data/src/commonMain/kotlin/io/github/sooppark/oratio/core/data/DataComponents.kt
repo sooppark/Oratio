@@ -19,10 +19,10 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 
 /**
- * The storage-backed repositories, created once per process by the platform factory
- * (`createDataComponents(context)` on Android, `createDataComponents()` on iOS) and held by the
- * app graph. DataStore allows only one instance per file, so never create this twice. Settings and
- * the rosary in progress are separate files (the rosary is written on every tap).
+ * 저장소를 쓰는 리포지토리 모음. 플랫폼 팩토리(Android는 `createDataComponents(context)`, iOS는
+ * `createDataComponents()`)가 프로세스당 한 번 만들고 앱 그래프가 들고 있다. DataStore는 파일당
+ * 인스턴스를 하나만 허용하므로 이것을 두 번 만들면 안 된다. 설정과 진행 중인 묵주기도는 별도 파일이다
+ * (묵주기도는 탭할 때마다 기록한다).
  */
 class DataComponents internal constructor(
     val settings: SettingsRepository,
@@ -43,11 +43,11 @@ internal fun dataComponents(
         novenas = RoomNovenaRepository(database.novenaDao()),
     )
 
-/** Same driver on every platform (bundled SQLite), queries off the main thread. */
+/** 모든 플랫폼에서 같은 드라이버(번들 SQLite)를 쓰고, 쿼리는 메인 스레드 밖에서 돌린다. */
 internal fun RoomDatabase.Builder<OratioDatabase>.buildOratioDatabase(): OratioDatabase =
     setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()
 
-/** Lives as long as the process, like the DataStore it serves. */
+/** 프로세스가 사는 동안 유지한다. 이것이 받쳐 주는 DataStore와 같다. */
 internal fun dataStoreScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

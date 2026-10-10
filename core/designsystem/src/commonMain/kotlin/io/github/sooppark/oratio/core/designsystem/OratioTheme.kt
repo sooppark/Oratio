@@ -17,7 +17,7 @@ private val DefaultColors = oratioColors(OratioAccent.Green, darkTheme = false)
 private val DefaultSpacing = OratioSpacing()
 private val DefaultShapes = OratioShapes()
 
-// Colours animate on theme changes, so readers are tracked (compositionLocalOf).
+// 테마가 바뀌면 색이 애니메이션되므로 읽는 쪽이 추적하도록 compositionLocalOf를 쓴다.
 private val LocalOratioColors = compositionLocalOf { DefaultColors }
 private val LocalOratioTypography = compositionLocalOf {
     oratioTypography(FontFamily.Serif, FontFamily.SansSerif, DefaultColors.ink, DefaultColors.inkMuted, PrayerScale.DEFAULT)
@@ -27,15 +27,15 @@ private val LocalOratioShapes = staticCompositionLocalOf { DefaultShapes }
 private val LocalOratioPrayerScale = staticCompositionLocalOf { PrayerScale.DEFAULT }
 
 /**
- * Oratio theme root (docs/03 §2–§5, §8). Built on Compose foundation only — no Material.
+ * Oratio 테마 루트(docs/03 §2–§5, §8). Compose foundation만으로 만들며 Material은 쓰지 않는다.
  *
- * @param accent visual accent set; `shared` maps the liturgical colour to it (docs/03 §3-1).
- * @param darkTheme night-prayer palette.
- * @param highContrast swaps neutral roles one step darker (docs/03 §2-6). Callers should turn it
- *   on by default when the system "increase contrast" setting is on.
- * @param prayerScale in-app prayer text scale, clamped to [PrayerScale.MIN]..[PrayerScale.MAX].
- * @param reduceMotion when true, colour changes apply instantly instead of animating over
- *   [OratioMotion.THEME_TRANSITION_MILLIS] (pass the system "reduce motion" setting).
+ * @param accent 시각적 강조색 묶음. `shared`가 전례색을 여기에 대응시킨다(docs/03 §3-1).
+ * @param darkTheme 밤 기도용 팔레트.
+ * @param highContrast 중립색 역할을 한 단계 더 어둡게 바꾼다(docs/03 §2-6). 호출하는 쪽은
+ *   시스템의 "대비 높이기" 설정이 켜져 있으면 기본으로 켜야 한다.
+ * @param prayerScale 앱 안 기도문 글자 배율이며 [PrayerScale.MIN]..[PrayerScale.MAX]로 제한된다.
+ * @param reduceMotion true면 색 변화가 [OratioMotion.THEME_TRANSITION_MILLIS] 동안 애니메이션되지 않고
+ *   즉시 적용된다(시스템의 "동작 줄이기" 설정을 넘긴다).
  */
 @Composable
 fun OratioTheme(
@@ -64,7 +64,7 @@ fun OratioTheme(
     )
 }
 
-/** Accessors for the values provided by the nearest [OratioTheme]. */
+/** 가장 가까운 [OratioTheme]이 제공하는 값에 접근하는 객체. */
 object OratioTheme {
     val colors: OratioColors
         @Composable @ReadOnlyComposable
@@ -82,7 +82,7 @@ object OratioTheme {
         @Composable @ReadOnlyComposable
         get() = LocalOratioShapes.current
 
-    /** Clamped prayer scale already applied to the prayer styles of [typography]. */
+    /** [typography]의 기도문 스타일에 이미 적용된, 제한된 기도문 배율. */
     val prayerScale: Float
         @Composable @ReadOnlyComposable
         get() = LocalOratioPrayerScale.current

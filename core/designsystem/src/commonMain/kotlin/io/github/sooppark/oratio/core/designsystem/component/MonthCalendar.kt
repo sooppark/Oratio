@@ -38,9 +38,9 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
- * One date of a [CalendarMonthModel] grid. Dates that belong to the novena have a [key] (the day
- * number), a [mark] with its [markLabel] word and a [spokenLabel]; other dates show only their
- * number and are not exposed to screen readers.
+ * [CalendarMonthModel] 격자의 날짜 하나. 노베나에 속한 날짜는 [key](일차 번호),
+ * [markLabel] 글이 붙은 [mark], [spokenLabel]을 가지며, 다른 날짜는 숫자만 보이고
+ * 스크린 리더에는 드러나지 않는다.
  */
 @Immutable
 class CalendarDay(
@@ -51,7 +51,7 @@ class CalendarDay(
     val spokenLabel: String? = null,
 )
 
-/** One line of the list shown instead of the grid: "7월 3일 (금) · 1일째 · 환희의 신비" + the mark. */
+/** 격자 대신 보여 주는 목록의 한 줄: "7월 3일 (금) · 1일째 · 환희의 신비"와 표시. */
 @Immutable
 class CalendarAgendaRow(
     val key: Int,
@@ -62,11 +62,11 @@ class CalendarAgendaRow(
 )
 
 /**
- * A month for [MonthCalendar], built by the feature (the design system knows no dates).
+ * [MonthCalendar]용 한 달이며 기능이 만든다(디자인 시스템은 날짜를 모른다).
  *
- * @param weekdayLabels 7 labels, in the order of the week columns.
- * @param weeks rows of 7; null = a blank before the 1st or after the last date.
- * @param agenda the novena's days of this month, for the list form.
+ * @param weekdayLabels 요일 열 순서대로 7개 라벨.
+ * @param weeks 7칸짜리 행들. null = 1일 앞이나 마지막 날짜 뒤의 빈 칸.
+ * @param agenda 목록 형태를 위한 이 달의 novena 날들.
  */
 @Immutable
 class CalendarMonthModel(
@@ -77,16 +77,16 @@ class CalendarMonthModel(
 )
 
 /**
- * A month of a novena (docs/03 §6-6 달력 보기): [CalendarMonthModel.title] as a heading, then a
- * 7-column grid when 48dp cells fit ([monthGridFits]), otherwise a list with one row per novena day.
- * The grid may spill 12dp into each screen margin to fit 48dp cells on 352dp-wide screens.
+ * novena의 한 달(docs/03 §6-6 달력 보기): [CalendarMonthModel.title]을 제목으로 보여 주고, 48dp 칸이 들어가면
+ * ([monthGridFits]) 7열 격자를, 아니면 novena 날마다 한 줄인 목록을 보여 준다.
+ * 352dp 너비 화면에서 48dp 칸을 맞추려고 격자가 화면 여백 안으로 양쪽 12dp씩 넘칠 수 있다.
  *
- * Accessibility: only novena days are focusable (Button, read as their spoken label, selected when
- * [selectedKey]); the weekday row and other dates are visual only.
+ * 접근성: novena 날만 초점을 받는다(Button이며 spoken 라벨로 읽히고, [selectedKey]면 선택됨).
+ * 요일 줄과 다른 날짜는 시각 요소일 뿐이다.
  *
- * @param forceAgenda always the list (catalog and tests).
- * @param actions what can be done to the day with that key without opening it, offered as
- *   screen-reader custom actions in both forms — as [NovenaCell.actions] are in [NovenaProgress].
+ * @param forceAgenda 항상 목록으로 보인다(카탈로그와 테스트용).
+ * @param actions 그 key의 날을 열지 않고 할 수 있는 일이며, 두 형태 모두에서 스크린 리더
+ *   사용자 지정 동작으로 제공된다. [NovenaProgress]의 [NovenaCell.actions]와 같다.
  */
 @Composable
 fun MonthCalendar(
@@ -115,13 +115,13 @@ fun MonthCalendar(
 }
 
 /**
- * Whether the 7-column grid fits: cells of at least 48dp across [availableWidth] plus the margin
- * spill, and a font scale of at most 1.15× (beyond that the word under the date would wrap).
+ * 7열 격자가 맞는지 여부: [availableWidth]와 여백 넘침을 합쳐 칸이 48dp 이상이고,
+ * 글자 배율이 1.15× 이하여야 한다(그 이상이면 날짜 아래 글이 줄바꿈된다).
  */
 fun monthGridFits(availableWidth: Dp, fontScale: Float): Boolean =
     fontScale <= 1.15f && (availableWidth + CALENDAR_SPILL) / 7 >= 48.dp
 
-/** 12dp into each 20dp screen margin. */
+/** 20dp 화면 여백 안으로 12dp. */
 private val CALENDAR_SPILL: Dp = 24.dp
 
 @Composable
@@ -214,7 +214,7 @@ private fun AgendaRow(row: CalendarAgendaRow, selected: Boolean, openLabel: Stri
     }
 }
 
-/** A short sample month: the 1st is a Wednesday, the sample run starts on the 3rd. */
+/** 짧은 샘플 달: 1일이 수요일이고 샘플 기간은 3일에 시작한다. */
 private val PreviewMonth = run {
     val marks = listOf(NovenaMark.Done, NovenaMark.Done, NovenaMark.MadeUp, NovenaMark.Missed, NovenaMark.Today, NovenaMark.Upcoming, NovenaMark.Upcoming)
     val words = listOf("완료", "완료", "보충", "미완료", "오늘", "예정", "예정")

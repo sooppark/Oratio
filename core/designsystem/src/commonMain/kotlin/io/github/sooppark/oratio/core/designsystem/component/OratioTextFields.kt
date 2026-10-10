@@ -35,19 +35,19 @@ import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
-// Plain foundation text fields in the design system's look (docs/03 §6-17). Each has an explicit
-// label in semantics: iOS VoiceOver may not read a Compose text field otherwise (CMP-10207).
-// Korean IME behaviour is a device check.
+// 디자인 시스템 모양의 평범한 foundation 입력란(docs/03 §6-17). 모두 시맨틱스에 명시적인
+// 라벨을 둔다. 그러지 않으면 iOS VoiceOver가 Compose 입력란을 읽지 못할 수 있다(CMP-10207).
+// 한국어 IME 동작은 기기에서 확인해야 한다.
 
-/** Digits only (numbers are never composed by an IME). */
+/** 숫자만(숫자는 IME로 조합하지 않는다). */
 private val DigitsOnly = InputTransformation {
     if (!asCharSequence().all { it.isDigit() }) revertAllChanges()
 }
 
 /**
- * A number of at most [maxDigits] digits with the numeric keyboard, at least 48dp tall. [label] is
- * what screen readers say for it. The keyboard's Done key (Android) clears focus; the iOS number
- * pad has none, so a tap beside the field does it there ([OratioScrollingScreen]).
+ * 숫자 키보드로 입력하는 최대 [maxDigits]자리 숫자이며 높이는 48dp 이상이다. [label]은
+ * 스크린 리더가 읽는 말이다. 키보드의 완료 키(Android)는 초점을 지우고, iOS 숫자
+ * 패드에는 그 키가 없어 입력란 옆을 탭하면 지워진다([OratioScrollingScreen]).
  */
 @Composable
 fun OratioNumberField(state: TextFieldState, label: String, modifier: Modifier = Modifier, maxDigits: Int = 2) {
@@ -67,8 +67,8 @@ fun OratioNumberField(state: TextFieldState, label: String, modifier: Modifier =
 }
 
 /**
- * A free-text area of several lines (at least [minLines]), at most [maxChars] characters, with a
- * [placeholder] while empty. [label] is what screen readers say for it.
+ * 여러 줄(최소 [minLines])의 자유 입력 영역이며 최대 [maxChars]자이고, 비어 있는 동안에는
+ * [placeholder]를 보여 준다. [label]은 스크린 리더가 읽는 말이다.
  */
 @Composable
 fun OratioTextArea(
@@ -98,7 +98,7 @@ fun OratioTextArea(
     )
 }
 
-/** inkSubtle outline (an interactive boundary, 3:1) on paperRaised, 48dp minimum. */
+/** paperRaised 위의 inkSubtle 윤곽(상호작용 경계, 3:1), 최소 48dp. */
 @Composable
 private fun FieldFrame(content: @Composable () -> Unit) {
     val theme = OratioTheme

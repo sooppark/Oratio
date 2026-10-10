@@ -14,17 +14,17 @@ import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
 /*
- * Room schema v2 (docs/04 §6-2): one row per novena, its 이어 가기 shifts and its prayed days.
- * Plain text and integer columns, no type converters (same style as `prayer_check`): dates are
- * ISO `yyyy-MM-dd`, kinds are storage ids, times are epoch milliseconds. Shifts and days are
- * deleted with their novena (ON DELETE CASCADE; Room turns foreign keys on when it opens the file).
+ * Room 스키마 v2(docs/04 §6-2): 9일·54일기도마다 한 행, 그 이어 가기 이동, 기도한 날.
+ * 일반 텍스트·정수 열만 쓰고 타입 변환기는 없다(`prayer_check`와 같은 방식). 날짜는 ISO `yyyy-MM-dd`,
+ * 종류는 저장 id, 시각은 epoch 밀리초다. 이동과 날은 기도와 함께 지워진다(ON DELETE CASCADE.
+ * Room이 파일을 열 때 외래 키를 켠다).
  */
 
 /**
- * @property id never reused (AUTOINCREMENT), so F5 can build stable notification ids from it.
- * @property startDate day 1 before any shift.
- * @property reminderMinutes F5 hook: local minute of the day, null = no reminder. F3 never writes it.
- * @property archivedAtMs null = not archived. Archiving is one-way in P0 (review N2).
+ * @property id 재사용하지 않는다(AUTOINCREMENT). F5가 이것으로 안정적인 알림 id를 만들 수 있다.
+ * @property startDate 이동 전의 1일째 날짜.
+ * @property reminderMinutes F5 훅: 하루 중 현지 분. null이면 알림 없음. F3은 쓰지 않는다.
+ * @property archivedAtMs null이면 보관하지 않음. 보관은 P0에서 되돌릴 수 없다(review N2).
  */
 @Entity(tableName = "novena")
 internal data class NovenaEntity(
@@ -40,7 +40,7 @@ internal data class NovenaEntity(
     @ColumnInfo(name = "created_at_ms") val createdAtMs: Long,
 )
 
-/** One 이어 가기: from [seq] on, day [fromDay] falls on [newDate]. */
+/** 이어 가기 한 번: [seq]부터 [fromDay]일째가 [newDate]에 놓인다. */
 @Entity(
     tableName = "novena_shift",
     primaryKeys = ["novena_id", "seq"],
@@ -56,7 +56,7 @@ internal data class NovenaShiftEntity(
     @ColumnInfo(name = "created_at_ms") val createdAtMs: Long,
 )
 
-/** One prayed day. [kind] is "on_day" or "makeup"; [prayedOn] the prayer day it was prayed. */
+/** 기도한 하루. [kind]는 "on_day" 또는 "makeup", [prayedOn]은 기도한 기도일이다. */
 @Entity(
     tableName = "novena_day",
     primaryKeys = ["novena_id", "day"],
@@ -72,7 +72,7 @@ internal data class NovenaDayEntity(
     @ColumnInfo(name = "checked_at_ms") val checkedAtMs: Long,
 )
 
-/** A novena row with its shifts and days, read in one transaction. */
+/** 이동과 날이 딸린 9일·54일기도 행. 한 트랜잭션으로 읽는다. */
 internal data class NovenaWithDetails(
     @Embedded val novena: NovenaEntity,
     @Relation(parentColumns = ["id"], entityColumns = ["novena_id"]) val shifts: List<NovenaShiftEntity>,
@@ -118,11 +118,10 @@ internal abstract class NovenaDao {
     abstract suspend fun recordsFromExcept(id: Long, fromDay: Int, exceptDay: Int): Int
 
     /**
-     * 이어 가기, atomically. Re-checks what the rules decided on a possibly older read — the same
-     * shift is not there yet (a second tap), and no day from the shift's first day on has a record
-     * except today's — then inserts [shift] with the next free `seq` (whatever [shift] says) and
-     * moves today's record from [movedFrom] to the shift's first day. False, writing nothing, when
-     * a check fails.
+     * 이어 가기를 원자적으로 한다. 규칙이 더 오래된 읽기를 바탕으로 정한 것을 다시 확인한 뒤 — 같은 이동이
+     * 아직 없고(두 번 탭), 이동 첫날부터 오늘 외에는 기록이 없다 — [shift]를 다음 빈 `seq`로 넣고([shift]가
+     * 말하는 값과 상관없이) 오늘의 기록을 [movedFrom]에서 이동 첫날로 옮긴다. 확인에 실패하면 아무것도
+     * 쓰지 않고 false를 돌려준다.
      */
     @Transaction
     open suspend fun applyContinue(shift: NovenaShiftEntity, movedFrom: Int?): Boolean {
@@ -144,7 +143,7 @@ internal abstract class NovenaDao {
     @Query("UPDATE novena SET intention = :text WHERE id = :id")
     abstract suspend fun setIntention(id: Long, text: String?)
 
-    /** Archives [id] if it is not archived yet; returns the number of rows changed. */
+    /** [id]가 아직 보관되지 않았으면 보관하고, 바뀐 행 수를 돌려준다. */
     @Query("UPDATE novena SET archived_at_ms = :ms WHERE id = :id AND archived_at_ms IS NULL")
     abstract suspend fun archive(id: Long, ms: Long): Int
 
@@ -152,5 +151,5 @@ internal abstract class NovenaDao {
     abstract suspend fun delete(id: Long)
 }
 
-/** A day number no record has. */
+/** 어떤 기록도 갖지 않는 일차 번호. */
 private const val NO_DAY = -1

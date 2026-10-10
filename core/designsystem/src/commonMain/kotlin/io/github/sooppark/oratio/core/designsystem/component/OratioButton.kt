@@ -21,28 +21,28 @@ import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
-/** Visual weight of an [OratioButton] (docs/03 §6-7). */
+/** [OratioButton]의 시각적 비중(docs/03 §6-7). */
 enum class OratioButtonVariant {
-    /** Accent fill + onAccent text: the main action of a screen. */
+    /** 강조색 채움 + onAccent 글자: 화면의 주된 동작. */
     Primary,
 
-    /** inkSubtle outline + accent text: secondary actions. */
+    /** inkSubtle 윤곽 + 강조색 글자: 보조 동작. */
     Secondary,
 
-    /** Accent text only: low-emphasis actions. */
+    /** 강조색 글자만: 비중이 낮은 동작. */
     Text,
 }
 
 /**
- * Button (docs/03 §6-7): at least 48dp tall, Button role, label style text.
+ * 버튼(docs/03 §6-7): 높이 48dp 이상, Button 역할, 라벨 스타일 글.
  *
- * Icons are decorative (the text says it all). Disabled buttons draw inkSubtle text and outline
- * (WCAG 1.4.3 exemption for inactive components, §2-4) and are announced as disabled.
- * Secondary and Text draw accent text: do not place them on paperSunken in light mode (Rose and
- * Gold fall below 4.5:1 there, §2-4).
+ * 아이콘은 장식이다(글이 모든 것을 말한다). 비활성 버튼은 inkSubtle 글자와 윤곽을 그리고
+ * (WCAG 1.4.3의 비활성 컴포넌트 예외, §2-4) 비활성으로 안내된다.
+ * Secondary와 Text는 강조색 글자를 그리므로 라이트 모드의 paperSunken 위에 두지 않는다
+ * (Rose와 Gold는 거기서 4.5:1 미만이다, §2-4).
  *
- * @param onClickLabel what the action does, when the text alone does not say it (e.g. that a
- *   button opens another app); screen readers read it as the action.
+ * @param onClickLabel 글만으로는 동작을 알 수 없을 때 동작의 뜻(예: 버튼이 다른 앱을 연다는 것).
+ *   스크린 리더가 이를 동작으로 읽는다.
  */
 @Composable
 fun OratioButton(

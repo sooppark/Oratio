@@ -28,8 +28,8 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
-// Building blocks of DesignCatalog only. Product components live in the `component` package (docs/03 §6).
-// All text goes through OratioText, so Korean breaks only between words (docs/03 §4-4).
+// DesignCatalog 전용 부품이다. 제품 컴포넌트는 `component` 패키지에 둔다(docs/03 §6).
+// 모든 글은 OratioText를 거치므로 한국어는 어절 사이에서만 줄바꿈된다(docs/03 §4-4).
 
 @Composable
 internal fun SectionTitle(title: String) {
@@ -43,8 +43,8 @@ internal fun Caption(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * −/+ stepper with 48dp buttons. The value node carries "label value" and is announced as it
- * changes; the visible label is kept out of semantics so it is not read twice.
+ * −/+ 스테퍼이며 버튼은 48dp다. 값 노드가 "라벨 값"을 가지고 바뀔 때마다 읽히고,
+ * 보이는 라벨은 두 번 읽히지 않도록 시맨틱스에서 뺀다.
  */
 @Composable
 internal fun Stepper(
@@ -85,31 +85,31 @@ internal fun Stepper(
 private fun StepButton(symbol: String, description: String, enabled: Boolean, onClick: () -> Unit) {
     val theme = OratioTheme
     val colors = theme.colors
-    // Disabled text uses inkSubtle (WCAG 1.4.3 exemption for inactive components, §2-4).
+    // 비활성 글자는 inkSubtle을 쓴다(WCAG 1.4.3의 비활성 컴포넌트 예외, §2-4).
     val content = if (enabled) colors.ink else colors.inkSubtle
     Box(
         modifier = Modifier
             .sizeIn(minWidth = theme.spacing.minTouchTarget, minHeight = theme.spacing.minTouchTarget)
             .border(1.dp, colors.inkSubtle, theme.shapes.small)
             .background(colors.paperRaised, theme.shapes.small)
-            // clickable merges descendants into the button node; the description is its only label.
+            // clickable은 자손을 버튼 노드로 합치므로 description이 유일한 라벨이다.
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        // The symbol is visual only; the button is announced by [description] alone (docs/06 §6-7).
+        // 기호는 시각 요소일 뿐이고, 버튼은 [description]만으로 읽힌다(docs/06 §6-7).
         OratioText(symbol, theme.typography.titleLarge, Modifier.clearAndSetSemantics {}, color = content)
     }
 }
 
-/** A colour square with a non-text boundary (inkSubtle ≥ 3:1) so paper-coloured swatches stay visible. */
+/** 글자가 아닌 경계(inkSubtle ≥ 3:1)를 가진 색 사각형이며, 종이색 견본도 보이게 한다. */
 @Composable
 internal fun Swatch(color: Color, modifier: Modifier = Modifier) {
     val theme = OratioTheme
     Box(modifier.size(40.dp).background(color, theme.shapes.small).border(1.dp, theme.colors.inkSubtle, theme.shapes.small))
 }
 
-/** A filled sample with text drawn in [content] on [surface], labelled with their contrast. */
+/** [surface] 위에 [content] 색 글자를 그린 채워진 견본이며, 대비를 함께 적는다. */
 @Composable
 internal fun ContrastSample(text: String, content: Color, surface: Color, modifier: Modifier = Modifier) {
     val theme = OratioTheme
@@ -125,17 +125,17 @@ internal fun ContrastSample(text: String, content: Color, surface: Color, modifi
     }
 }
 
-/** "#RRGGBB" of an opaque colour. */
+/** 불투명한 색의 "#RRGGBB" 문자열. */
 internal fun Color.hex(): String =
     "#" + (toArgb() and 0xFFFFFF).toString(16).uppercase().padStart(6, '0')
 
-/** "14.17:1" with two decimals. */
+/** 소수 둘째 자리까지 적은 "14.17:1" 문자열. */
 internal fun formatRatio(ratio: Double): String {
     val hundredths = (ratio * 100).roundToLong()
     return "${hundredths / 100}.${(hundredths % 100).toString().padStart(2, '0')}:1"
 }
 
-/** "20.0" with one decimal. */
+/** 소수 첫째 자리까지 적은 "20.0" 문자열. */
 internal fun formatOneDecimal(value: Float): String {
     val tenths = (value * 10).roundToInt()
     return "${tenths / 10}.${tenths % 10}"

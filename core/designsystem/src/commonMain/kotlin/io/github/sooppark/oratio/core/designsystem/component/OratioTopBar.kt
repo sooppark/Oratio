@@ -30,14 +30,14 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
- * Screen title bar with an optional back button (docs/03 §6-11), on the paper background.
+ * 선택적인 뒤로 가기 버튼이 있는 화면 제목 바(docs/03 §6-11)이며 종이 배경 위에 둔다.
  *
- * The title (titleLarge) is a heading and wraps to more lines at large font sizes instead of
- * being cut. The back button is a 48dp button announced as [backLabel].
+ * 제목(titleLarge)은 제목 노드이고, 큰 글자에서는 잘리지 않고 여러 줄로 줄바꿈된다.
+ * 뒤로 가기 버튼은 [backLabel]로 안내되는 48dp 버튼이다.
  *
- * @param showDivider draws the line divider at the bottom (e.g. once the content scrolls under it).
- * @param windowInsets padding inside the bar so its background reaches under the status bar.
- * @param actions trailing buttons; give each a 48dp touch target and a label.
+ * @param showDivider 아래쪽에 선 구분선을 그린다(예: 내용이 그 아래로 스크롤될 때).
+ * @param windowInsets 바 안쪽 여백이며 배경이 상태 바 아래까지 닿게 한다.
+ * @param actions 뒤쪽 버튼들. 각각 48dp 터치 영역과 라벨을 준다.
  */
 @Composable
 fun OratioTopBar(

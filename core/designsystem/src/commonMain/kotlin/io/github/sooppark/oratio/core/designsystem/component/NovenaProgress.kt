@@ -62,37 +62,37 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * How one day of a 54-day or 9-day novena looks (docs/03 §6-6). Every mark is a colour **and** an
- * icon **and** a visible word, so no state depends on colour alone (docs/02 §8-4).
+ * 54일 또는 9일 novena의 하루가 어떻게 보이는지(docs/03 §6-6). 모든 표시는 색, 아이콘,
+ * 눈에 보이는 글자를 함께 쓰므로 어떤 상태도 색에만 기대지 않는다(docs/02 §8-4).
  */
 enum class NovenaMark {
-    /** 완료 — accent fill, check. */
+    /** 완료 — 강조색 채움, 체크. */
     Done,
 
-    /** 보충 — accent container with a 2dp accent outline, history arrow. */
+    /** 보충 — 2dp 강조색 윤곽이 있는 강조 컨테이너, 되돌림 화살표. */
     MadeUp,
 
-    /** 가져옴 — sunken paper, download arrow. */
+    /** 가져옴 — 가라앉은 종이, 내려받기 화살표. */
     Imported,
 
-    /** 미완료 — paper with a dashed outline, dash. */
+    /** 미완료 — 점선 윤곽의 종이, 대시. */
     Missed,
 
-    /** 오늘 — raised paper with a 3dp accent outline, calendar icon. */
+    /** 오늘 — 3dp 강조색 윤곽의 떠오른 종이, 달력 아이콘. */
     Today,
 
-    /** 예정 — paper, empty circle. */
+    /** 예정 — 종이, 빈 원. */
     Upcoming,
 }
 
 /**
- * One day cell.
+ * 하루 칸 하나.
  *
- * @param dayLabel the big number ("12").
- * @param markLabel the visible state word ("완료").
- * @param spokenLabel everything a screen reader says for the cell, e.g. "12일째, 8월 3일 월요일,
- *   청원, 고통의 신비, 미완료". The visible number, icon and word are not read separately.
- * @param actions what can be done to the day without opening it (screen-reader custom actions).
+ * @param dayLabel 큰 숫자("12").
+ * @param markLabel 눈에 보이는 상태 글("완료").
+ * @param spokenLabel 스크린 리더가 칸에 대해 읽는 전부. 예: "12일째, 8월 3일 월요일,
+ *   청원, 고통의 신비, 미완료". 보이는 숫자, 아이콘, 글은 따로 읽지 않는다.
+ * @param actions 그날을 열지 않고 할 수 있는 일(스크린 리더 사용자 지정 동작).
  */
 @Immutable
 class NovenaCell(
@@ -104,11 +104,11 @@ class NovenaCell(
     val actions: List<NovenaCellAction> = emptyList(),
 )
 
-/** A custom accessibility action of a [NovenaCell] (e.g. "그날 바쳤어요"). */
+/** [NovenaCell]의 접근성 사용자 지정 동작(예: "그날 바쳤어요"). */
 @Immutable
 class NovenaCellAction(val label: String, val onAction: () -> Unit)
 
-/** [actions] as screen-reader custom actions (none when empty): a day's cell in the grid or the calendar. */
+/** [actions]를 스크린 리더 사용자 지정 동작으로 바꾼다(비어 있으면 없음). 격자나 달력의 하루 칸에 쓴다. */
 internal fun SemanticsPropertyReceiver.offer(actions: List<NovenaCellAction>) {
     if (actions.isEmpty()) return
     customActions = actions.map { action ->
@@ -120,9 +120,9 @@ internal fun SemanticsPropertyReceiver.offer(actions: List<NovenaCellAction>) {
 }
 
 /**
- * A titled group of cells (청원 days, 감사 days). [title] is a heading; [spokenTitle] is what a
- * screen reader says for it when the visible title has symbols ("청원 · 1–27일째" →
- * "청원, 1일째부터 27일째까지").
+ * 제목이 붙은 칸 묶음(청원 days, 감사 days). [title]은 제목이고, [spokenTitle]은 보이는 제목에
+ * 기호가 있을 때("청원 · 1–27일째") 스크린 리더가 읽는 말이다
+ * ("청원, 1일째부터 27일째까지").
  */
 @Immutable
 class NovenaCellSection(
@@ -133,12 +133,11 @@ class NovenaCellSection(
 )
 
 /**
- * 54칸 (or 9칸) view of a novena (docs/03 §6-6): the [sections] as grids of day cells that keep
- * at least 48dp at every width and font scale ([novenaGridColumns]). Cell heights wrap their
- * content, never clip it.
+ * novena의 54칸(또는 9칸) 보기(docs/03 §6-6): [sections]를 하루 칸 격자로 보여 주며 어떤 너비와
+ * 글자 배율에서도 칸이 48dp 이상이다([novenaGridColumns]). 칸 높이는 내용에 맞추며 내용을 자르지 않는다.
  *
- * Accessibility: each cell is one Button node read as its [NovenaCell.spokenLabel], selected when
- * it is [selectedDay], with [openLabel] as its click action and the cell's custom actions.
+ * 접근성: 칸마다 Button 노드 하나이며 [NovenaCell.spokenLabel]로 읽히고, [selectedDay]이면 선택됨이다.
+ * 클릭 동작은 [openLabel]이고 칸의 사용자 지정 동작도 함께 있다.
  */
 @Composable
 fun NovenaProgress(
@@ -187,7 +186,7 @@ fun NovenaProgress(
     }
 }
 
-/** The marks with their words, as plain text (icons are decorative). */
+/** 표시와 그 글을 일반 글로 보여 준다(아이콘은 장식이다). */
 @Composable
 fun NovenaLegend(labels: Map<NovenaMark, String>, modifier: Modifier = Modifier) {
     val theme = OratioTheme
@@ -200,7 +199,7 @@ fun NovenaLegend(labels: Map<NovenaMark, String>, modifier: Modifier = Modifier)
     }
 }
 
-/** A mark inline — its icon and [label] in the mark's colours — for panels, lists and the legend. Read as [label]. */
+/** 표시 하나를 줄 안에 보여 준다. 표시의 색으로 칠한 아이콘과 [label]이며 패널, 목록, 범례에 쓴다. [label]로 읽힌다. */
 @Composable
 fun NovenaMarkBadge(mark: NovenaMark, label: String, modifier: Modifier = Modifier) {
     val theme = OratioTheme
@@ -221,10 +220,10 @@ fun NovenaMarkBadge(mark: NovenaMark, label: String, modifier: Modifier = Modifi
 }
 
 /**
- * Columns of the 54칸 grid for [availableWidth] and the system [fontScale], keeping every cell at
- * least 48dp wide with [CELL_GAP] between cells: 9 (≥ 464dp), 6 (≥ 308dp), else 3; at a large
- * font 3 (> 1.15×) or 2 (> 2.0×), so the word under the number never clips. Thresholds are
- * estimates from the type sizes (to be checked on devices at 1.15 / 1.3 / 2.0 and iOS AX5).
+ * [availableWidth]와 시스템 [fontScale]에 맞춘 54칸 격자의 열 수이며, 칸 사이 [CELL_GAP]을 두고
+ * 모든 칸이 48dp 이상이 되게 한다. 9(≥ 464dp), 6(≥ 308dp), 그 밖에는 3이고, 글자가 크면
+ * 3(> 1.15×) 또는 2(> 2.0×)라서 숫자 아래 글이 잘리지 않는다. 임계값은
+ * 글자 크기에서 구한 추정치이며 기기에서 1.15 / 1.3 / 2.0과 iOS AX5로 확인해야 한다.
  */
 fun novenaGridColumns(availableWidth: Dp, fontScale: Float): Int = when {
     fontScale > 2.0f -> 2
@@ -234,15 +233,15 @@ fun novenaGridColumns(availableWidth: Dp, fontScale: Float): Int = when {
     else -> 3
 }
 
-/** Width that [columns] cells of 48dp with [CELL_GAP] between them need. */
+/** 48dp 칸 [columns]개와 그 사이 [CELL_GAP]이 필요로 하는 너비. */
 private fun gridWidth(columns: Int): Dp = MIN_CELL * columns + CELL_GAP * (columns - 1)
 
-/** Gap between grid cells. */
+/** 격자 칸 사이 간격. */
 internal val CELL_GAP: Dp = 4.dp
 
 private val MIN_CELL: Dp = 48.dp
 
-/** One day: number, icon and word in the mark's colours; a 2dp ink ring around it when selected. */
+/** 하루: 표시의 색으로 칠한 숫자, 아이콘, 글. 선택되면 둘레에 2dp ink 고리가 붙는다. */
 @Composable
 internal fun NovenaDayCell(
     cell: NovenaCell,
@@ -257,7 +256,7 @@ internal fun NovenaDayCell(
     Column(
         modifier = modifier
             .defaultMinSize(minWidth = theme.spacing.minTouchTarget, minHeight = theme.spacing.minTouchTarget)
-            // Outermost, so this node's semantics are exactly these (and the texts inside are not read again).
+            // 가장 바깥에 두므로 이 노드의 시맨틱스가 정확히 이것이 된다(안의 글은 다시 읽히지 않는다).
             .clearAndSetSemantics {
                 contentDescription = cell.spokenLabel
                 role = Role.Button
@@ -300,11 +299,11 @@ private fun MarkIcon(mark: NovenaMark, tint: Color, size: Dp) {
     )
 }
 
-/** Colours of a mark in the current theme. Role colours only — no new hex values (docs/03 §2). */
+/** 현재 테마에서 표시의 색. 역할 색만 쓰며 새 hex 값은 없다(docs/03 §2). */
 @Immutable
 internal class NovenaMarkStyle(
     val fill: Color,
-    /** Number and word. */
+    /** 숫자와 글. */
     val content: Color,
     val icon: Color,
     val outline: Color,
@@ -328,7 +327,7 @@ internal fun novenaMarkStyle(mark: NovenaMark, colors: OratioColors): NovenaMark
     NovenaMark.Upcoming -> NovenaMarkStyle(colors.paper, colors.inkMuted, colors.inkSubtle, colors.line, 1.dp, dashed = false)
 }
 
-/** Marks whose outline carries the state (so it must stand out at 3:1); the others are decorative. */
+/** 윤곽이 상태를 나타내는 표시(그래서 3:1로 눈에 띄어야 한다). 나머지는 장식이다. */
 internal val NovenaMark.outlineCarriesState: Boolean
     get() = this == NovenaMark.Done || this == NovenaMark.MadeUp || this == NovenaMark.Missed || this == NovenaMark.Today
 
@@ -342,7 +341,7 @@ internal val NovenaMark.icon: DrawableResource
         NovenaMark.Upcoming -> Res.drawable.icon_radio_button_unchecked
     }
 
-/** The mark's outline: solid, or dashed for 미완료. */
+/** 표시의 윤곽: 실선이며, 미완료는 점선이다. */
 internal fun Modifier.markOutline(style: NovenaMarkStyle, shape: Shape): Modifier =
     if (!style.dashed) {
         border(style.outlineWidth, style.outline, shape)

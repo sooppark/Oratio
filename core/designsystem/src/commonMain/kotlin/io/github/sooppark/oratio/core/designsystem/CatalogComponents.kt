@@ -36,8 +36,8 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioTopBar
 import io.github.sooppark.oratio.core.designsystem.component.TodayChecklistItem
 import io.github.sooppark.oratio.core.designsystem.component.liturgicalDayHeaderSpokenLabel
 
-// 컴포넌트 section of DesignCatalog: every product component (docs/03 §6) in the current theme,
-// with working state. Day names are sample data; all other strings are self-written placeholders.
+// DesignCatalog의 컴포넌트 섹션: 제품 컴포넌트 전부(docs/03 §6)를 현재 테마로 보여 주며
+// 상태도 실제로 바뀐다. 요일 이름은 샘플 데이터이고, 나머지 문자열은 모두 직접 쓴 자리표시자다.
 
 private class HeaderSample(
     val name: String,
@@ -110,7 +110,7 @@ internal fun ComponentShowcase() {
     ScreenPartsShowcase()
 }
 
-/** A component name caption above [content], optionally framed with a line border. */
+/** [content] 위에 붙는 컴포넌트 이름 캡션이며, 필요하면 선 테두리로 감싼다. */
 @Composable
 internal fun Specimen(name: String, framed: Boolean = false, content: @Composable () -> Unit) {
     val theme = OratioTheme

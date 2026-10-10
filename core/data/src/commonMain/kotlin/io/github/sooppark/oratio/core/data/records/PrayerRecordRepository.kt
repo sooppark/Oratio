@@ -7,14 +7,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
-/** Which checklist items were prayed on which prayer day (docs/04 §6-2). Stored on the device only. */
+/** 어느 기도일에 어떤 체크리스트 항목을 기도했는지(docs/04 §6-2). 기기에만 저장한다. */
 interface PrayerRecordRepository {
-    /** Items completed on [prayerDay], then every change. Ids this version does not know are left out. */
+    /** [prayerDay]에 완료한 항목, 이후 모든 변경과 함께. 이 버전이 모르는 id는 뺀다. */
     fun completedOn(prayerDay: LocalDate): Flow<Set<ChecklistItem>>
 
     /**
-     * Marks [item] done or not done on [prayerDay]. Pass the prayer day the user was looking at,
-     * not "today": a check made just after the boundary still belongs to the list on screen.
+     * [prayerDay]에 [item]을 했음 또는 안 했음으로 표시한다. 사용자가 보던 기도일을 넘긴다. "오늘"이 아니다.
+     * 경계 직후의 체크도 화면에 있던 목록에 속한다.
      */
     suspend fun setCompleted(prayerDay: LocalDate, item: ChecklistItem, done: Boolean)
 }

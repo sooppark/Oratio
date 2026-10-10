@@ -3,10 +3,10 @@ package io.github.sooppark.oratio.core.designsystem
 import androidx.compose.ui.graphics.Color
 
 /**
- * Raw colour tokens with the confirmed hex values of docs/03 §2-1 and §2-2.
+ * docs/03 §2-1, §2-2에서 확정한 hex 값의 원시 색 토큰이다.
  *
- * Internal on purpose: screens read role slots from [OratioColors] (built by [oratioColors]),
- * never raw tokens, so the contrast rules of docs/03 §2-3–§2-6 cannot be bypassed.
+ * 의도적으로 internal이다. 화면은 원시 토큰이 아니라 [OratioColors]의 역할 슬롯([oratioColors]가 만든다)을
+ * 읽으므로 docs/03 §2-3–§2-6의 대비 규칙을 우회할 수 없다.
  */
 internal class NeutralTokens(
     val paper: Color,
@@ -18,7 +18,7 @@ internal class NeutralTokens(
     val inkSubtle: Color,
 )
 
-/** One accent of docs/03 §2-2. There is deliberately no dark container hex (§2-3). */
+/** docs/03 §2-2의 강조색 하나다. 어두운 컨테이너 hex는 일부러 없다(§2-3). */
 internal class AccentTokens(
     val accentLight: Color,
     val containerLight: Color,

@@ -40,19 +40,19 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
 
 /**
- * Design-system catalog — a verification harness, **not a product screen** (docs/03 §8).
+ * 디자인 시스템 카탈로그 — 검증용 도구이며 **제품 화면이 아니다**(docs/03 §8).
  *
- * Owns its own state and wraps its own [OratioTheme], so every toggle works without the host:
- * accent (5, with text labels), dark, high contrast, prayer scale 0.9–2.0 in 0.1 steps and the
- * U+2060 line-break fix (type specimens only). Shows every product component of the `component`
- * package in the current theme (working toggles), neutral and accent swatches with measured
- * contrast, every type style, a line-break before/after comparison, spacing and shape samples and
- * the bundled font and icon licences. All sample sentences are self-written placeholders.
+ * 자체 상태를 갖고 자체 [OratioTheme]를 씌우므로 호스트 없이도 모든 토글이 동작한다:
+ * 강조색(5가지, 글자 라벨 포함), 다크, 고대비, 0.1 단위 0.9–2.0 기도문 배율,
+ * U+2060 줄바꿈 보정(글꼴 견본에만). `component` 패키지의 제품 컴포넌트 전부를
+ * 현재 테마로 보여 주고(토글 동작), 중립색·강조색 견본과 측정한 대비, 모든 글꼴 스타일,
+ * 줄바꿈 보정 전후 비교, 간격·모양 견본, 번들 글꼴·아이콘 라이선스를 담는다.
+ * 모든 샘플 문장은 직접 쓴 자리표시자다.
  *
- * All catalog text is drawn with [OratioText], so Korean breaks only between words; the one
- * exception is the "보정 전" side of the comparison.
+ * 모든 카탈로그 글은 [OratioText]로 그리므로 한국어는 어절 사이에서만 줄바꿈된다.
+ * 유일한 예외는 비교의 "보정 전" 쪽이다.
  *
- * Applies `safeDrawingPadding` itself and paints the paper background edge to edge.
+ * `safeDrawingPadding`을 스스로 적용하고 종이 배경을 가장자리까지 칠한다.
  */
 @Composable
 fun DesignCatalog(initialAccent: OratioAccent, modifier: Modifier = Modifier) {
@@ -118,7 +118,7 @@ fun DesignCatalog(initialAccent: OratioAccent, modifier: Modifier = Modifier) {
     }
 }
 
-// Prayer scale handled as integer percent so 0.1 steps never drift (0.9 + 0.1 * n).
+// 기도문 배율은 정수 퍼센트로 다뤄 0.1 단위가 어긋나지 않게 한다(0.9 + 0.1 * n).
 private val MIN_PERCENT = (PrayerScale.MIN * 100).roundToInt()
 private val MAX_PERCENT = (PrayerScale.MAX * 100).roundToInt()
 private val STEP_PERCENT = (PrayerScale.STEP * 100).roundToInt()
@@ -345,7 +345,7 @@ private fun SpacingBar(name: String, value: Dp) {
 private fun Licenses() {
     val theme = OratioTheme
     val lines by produceState<List<String>?>(initialValue = null) {
-        // Each source is read on its own, so one missing file never hides the others.
+        // 각 출처를 따로 읽으므로 파일 하나가 없어도 나머지가 가려지지 않는다.
         val fonts = readOrReport("글꼴") {
             readFontLicenses().map { license ->
                 val copyright = license.text.lineSequence().firstOrNull { "Copyright" in it || "©" in it }?.trim()

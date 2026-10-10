@@ -7,8 +7,8 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * docs/03 §2-5: every pair below must pass, otherwise the build fails.
- * Also pins the measured values of §2-4, including the documented forbidden/limited pairs.
+ * docs/03 §2-5: 아래 모든 색 쌍이 기준을 통과해야 하며, 하나라도 못 미치면 빌드가 실패한다.
+ * §2-4에 적은 측정값과, 문서에 적은 금지·제한 쌍도 함께 고정한다.
  */
 class ContrastMatrixTest {
 
@@ -76,55 +76,83 @@ class ContrastMatrixTest {
         }
     }
 
-    // --- §2-5 matrix -------------------------------------------------------------------------
+    // --- §2-5 대비 표 -------------------------------------------------------------------------
 
+    /** ink·inkMuted 글자는 모든 바탕에서 4.5:1 이상이다. */
     @Test
-    fun neutralTextMeets4_5OnEverySurface() = assertAllPass(neutralText(highContrast = false), 12)
+    fun neutralTextMeets4_5OnEverySurface() {
+        // when & then
+        assertAllPass(neutralText(highContrast = false), 12)
+    }
 
+    /** 강조색 세트(onAccent/accent, onAccentContainer/accentContainer)는 4.5:1 이상이다. */
     @Test
-    fun accentSetPairsMeet4_5() = assertAllPass(accentSet(highContrast = false), 20)
+    fun accentSetPairsMeet4_5() {
+        // when & then
+        assertAllPass(accentSet(highContrast = false), 20)
+    }
 
+    /** 강조색 글자는 paper·paperRaised 위에서 4.5:1 이상이다. */
     @Test
-    fun accentTextMeets4_5OnPaperAndPaperRaised() = assertAllPass(accentText(highContrast = false), 20)
+    fun accentTextMeets4_5OnPaperAndPaperRaised() {
+        // when & then
+        assertAllPass(accentText(highContrast = false), 20)
+    }
 
+    /** inkSubtle은 글자가 아닌 경계로서 3:1 이상이다. */
     @Test
-    fun inkSubtleMeets3_0AsNonTextBoundary() = assertAllPass(nonTextBoundary(highContrast = false), 6)
+    fun inkSubtleMeets3_0AsNonTextBoundary() {
+        // when & then
+        assertAllPass(nonTextBoundary(highContrast = false), 6)
+    }
 
+    /** 고대비 모드에서도 대비 표 전체가 통과한다. */
     @Test
     fun highContrastModeKeepsTheWholeMatrixPassing() {
+        // when & then
         assertAllPass(neutralText(highContrast = true), 12)
         assertAllPass(accentSet(highContrast = true), 20)
         assertAllPass(accentText(highContrast = true), 20)
         assertAllPass(nonTextBoundary(highContrast = true), 6)
     }
 
+    /** 고대비에서 구분선은 글자가 아닌 요소의 대비(3:1)에 이른다. */
     @Test
     fun highContrastDividerReachesNonTextContrast() {
-        // §2-6 swaps line for inkSubtle, so dividers become real 3:1 boundaries.
+        // given
+        // §2-6은 line을 inkSubtle로 바꾸므로 구분선이 실제 3:1 경계가 된다.
         val checks = modes.flatMap { dark ->
             val colors = oratioColors(OratioAccent.Green, dark, highContrast = true)
             surfaces(colors).map { (surface, bg) ->
                 Check("line(HC)/$surface (${mode(dark)})", contrastRatio(colors.line, bg), 3.0)
             }
         }
+
+        // when & then
         assertAllPass(checks, 6)
     }
 
-    // --- §2-3 / §2-6 role mapping ---------------------------------------------------------------
+    // --- §2-3 / §2-6 역할 매핑 ---------------------------------------------------------------
 
+    /** 강조색 세트는 기존 토큰만으로 만든다. */
     @Test
     fun accentSetIsBuiltFromExistingTokensOnly() {
+        // given
         val light = ColorTokens.NeutralsLight
         val dark = ColorTokens.NeutralsDark
         OratioAccent.entries.forEach { accent ->
             val tokens = ColorTokens.accent(accent)
+
+            // when
             val l = oratioColors(accent, darkTheme = false)
+            val d = oratioColors(accent, darkTheme = true)
+
+            // then
             assertEquals(tokens.accentLight, l.accent, "$accent accent L")
             assertEquals(light.paperRaised, l.onAccent, "$accent onAccent L")
             assertEquals(tokens.containerLight, l.accentContainer, "$accent accentContainer L")
             assertEquals(light.ink, l.onAccentContainer, "$accent onAccentContainer L")
 
-            val d = oratioColors(accent, darkTheme = true)
             assertEquals(tokens.accentDark, d.accent, "$accent accent D")
             assertEquals(dark.paper, d.onAccent, "$accent onAccent D")
             assertEquals(dark.paperRaised, d.accentContainer, "$accent accentContainer D")
@@ -132,13 +160,18 @@ class ContrastMatrixTest {
         }
     }
 
+    /** 고대비는 중립색 역할을 한 단계 진하게 바꾸고 강조색은 그대로 둔다. */
     @Test
     fun highContrastSwapsNeutralRolesOneStepDarkerAndKeepsAccents() {
         modes.forEach { dark ->
+            // given
             val n = ColorTokens.neutrals(dark)
             OratioAccent.entries.forEach { accent ->
+                // when
                 val base = oratioColors(accent, dark, highContrast = false)
                 val hc = oratioColors(accent, dark, highContrast = true)
+
+                // then
                 assertEquals(n.inkMuted, base.inkMuted)
                 assertEquals(n.ink, hc.inkMuted, "secondary text -> ink")
                 assertEquals(n.inkMuted, hc.inkSubtle, "disabled/boundary -> inkMuted")
@@ -157,10 +190,12 @@ class ContrastMatrixTest {
         }
     }
 
-    // --- §2-4 measured values, incl. forbidden / limited pairs ------------------------------------
+    // --- §2-4 측정값(금지·제한 쌍 포함) ------------------------------------
 
+    /** 중립색의 대비 측정값이 §2-4와 같다. */
     @Test
     fun neutralMeasurementsMatchSection2_4() {
+        // given
         val expected = mapOf(
             "ink L" to listOf(14.17, 14.91, 12.99),
             "ink D" to listOf(14.64, 13.28, 15.56),
@@ -171,9 +206,11 @@ class ContrastMatrixTest {
             "line L" to listOf(1.29, 1.36, 1.19),
             "line D" to listOf(1.45, 1.32, 1.54),
         )
+
         modes.forEach { dark ->
             val n = ColorTokens.neutrals(dark)
             val bgs = listOf(n.paper, n.paperRaised, n.paperSunken)
+            // when & then
             listOf("ink" to n.ink, "inkMuted" to n.inkMuted, "inkSubtle" to n.inkSubtle, "line" to n.line)
                 .forEach { (name, fg) ->
                     val key = "$name ${mode(dark)}"
@@ -182,9 +219,11 @@ class ContrastMatrixTest {
         }
     }
 
+    /** 강조색의 대비 측정값이 §2-4와 같다. */
     @Test
     fun accentMeasurementsMatchSection2_4() {
-        // onAccent/accent L, onAccentContainer/container L, accent/paper L, accent/paperSunken L,
+        // given
+        // 순서: onAccent/accent L, onAccentContainer/container L, accent/paper L, accent/paperSunken L,
         // onAccent/accent D, accent/paperRaised D
         val expected = mapOf(
             OratioAccent.Green to listOf(6.22, 12.82, 5.91, 5.41, 7.59, 6.88),
@@ -193,7 +232,9 @@ class ContrastMatrixTest {
             OratioAccent.Gold to listOf(4.96, 12.75, 4.72, 4.32, 9.25, 8.39),
             OratioAccent.Red to listOf(7.12, 12.09, 6.76, 6.20, 6.90, 6.26),
         )
+
         OratioAccent.entries.forEach { accent ->
+            // when
             val l = oratioColors(accent, darkTheme = false)
             val d = oratioColors(accent, darkTheme = true)
             val actual = listOf(
@@ -204,59 +245,80 @@ class ContrastMatrixTest {
                 contrastRatio(d.onAccent, d.accent),
                 contrastRatio(d.accent, d.paperRaised),
             ).map { it.round2() }
+
+            // then
             assertEquals(expected.getValue(accent), actual, accent.name)
         }
     }
 
+    /** inkSubtle은 글자 색으로 쓰기에 대비가 모자란다. */
     @Test
     fun inkSubtleIsNotTextSafe() {
-        // Why inkSubtle is restricted to disabled state / boundaries (§2-1, §2-4).
+        // given
+        // inkSubtle을 비활성 상태·경계에만 쓰는 이유다(§2-1, §2-4).
         val light = ColorTokens.NeutralsLight
+        val dark = ColorTokens.NeutralsDark
+
+        // when & then
         listOf(light.paper, light.paperRaised, light.paperSunken).forEach {
             assertTrue(contrastRatio(light.inkSubtle, it) < 4.5, "inkSubtle L must stay a non-text colour")
         }
-        val dark = ColorTokens.NeutralsDark
         assertTrue(contrastRatio(dark.inkSubtle, dark.paperRaised) < 4.5, "inkSubtle D on paperRaised")
     }
 
+    /** 라이트 paperSunken 위의 강조색 글자는 금지 쌍이다. */
     @Test
     fun forbiddenPairAccentTextOnLightPaperSunken() {
-        // §2-4 / §2-5: accent text on paperSunken (L) is forbidden because Rose and Gold fail.
+        // when
+        // §2-4 / §2-5: Rose와 Gold가 통과하지 못하므로 paperSunken(L) 위의 강조색 글자는 금지다.
         val failing = OratioAccent.entries.filter {
             val c = oratioColors(it, darkTheme = false)
             contrastRatio(c.accent, c.paperSunken) < 4.5
         }
+
+        // then
         assertEquals(listOf(OratioAccent.Rose, OratioAccent.Gold), failing)
     }
 
+    /** Rose와 Gold는 라이트 컨테이너 위 강조색 글자가 4.5:1에 못 미쳐서, onAccentContainer를 ink로 쓴다. */
     @Test
     fun accentTextOnLightContainerFailsForRoseAndGoldSoOnAccentContainerIsInk() {
+        // when
         val ratios = OratioAccent.entries.associateWith {
             val tokens = ColorTokens.accent(it)
             contrastRatio(tokens.accentLight, tokens.containerLight).round2()
         }
+
+        // then
         assertEquals(4.27, ratios[OratioAccent.Rose])
         assertEquals(4.24, ratios[OratioAccent.Gold])
         assertEquals(listOf(OratioAccent.Rose, OratioAccent.Gold), ratios.filterValues { it < 4.5 }.keys.toList())
     }
 
+    /** line은 장식용일 뿐이어서 모든 바탕에서 3:1 미만이다. */
     @Test
     fun lineIsDecorativeOnly() {
         modes.forEach { dark ->
+            // given
             val c = oratioColors(OratioAccent.Green, dark)
             surfaces(c).forEach { (surface, bg) ->
+                // when & then
                 assertTrue(contrastRatio(c.line, bg) < 3.0, "line/$surface (${mode(dark)}) is below 3:1 by design")
             }
         }
     }
 
+    /** 라이트 컨테이너는 paper와 거의 구분되지 않는다. */
     @Test
     fun lightContainerIsBarelyDistinguishableFromPaper() {
-        // §2-3: 1.11–1.17:1 — selection must never be shown by the container surface alone.
+        // when
+        // §2-3: 1.11–1.17:1이므로 컨테이너 면만으로 선택 상태를 나타내면 안 된다.
         val ratios = OratioAccent.entries.map {
             val c = oratioColors(it, darkTheme = false)
             contrastRatio(c.accentContainer, c.paper).round2()
         }
+
+        // then
         assertEquals(listOf(1.11, 1.15, 1.14, 1.11, 1.17), ratios)
     }
 

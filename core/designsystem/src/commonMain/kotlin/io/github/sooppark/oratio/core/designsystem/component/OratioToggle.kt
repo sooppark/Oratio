@@ -25,14 +25,14 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
- * Settings switch (docs/03 §6-9): the whole row (≥ 48dp) toggles.
+ * 설정 스위치(docs/03 §6-9): 행 전체(≥ 48dp)가 토글된다.
  *
- * On = accent track with the thumb at the end; off = inkSubtle outline with the thumb at the
- * start; the visible 켜짐/꺼짐 text says it in words too.
+ * 켜짐 = 끝에 손잡이가 있는 강조색 트랙, 꺼짐 = 시작에 손잡이가 있는 inkSubtle 윤곽이며,
+ * 눈에 보이는 켜짐/꺼짐 글도 말로 같은 것을 알려 준다.
  *
- * Accessibility: one node with the Switch role, text = [label] (+ [description]) and an explicit
- * state description 켜짐/꺼짐 — iOS VoiceOver does not announce "off" by itself (CMP-10834). The
- * visible state text is not read a second time.
+ * 접근성: Switch 역할의 노드 하나이며 글은 [label](+ [description])이고 상태 설명은
+ * 명시적으로 켜짐/꺼짐이다. iOS VoiceOver는 "off"를 스스로 안내하지 않는다(CMP-10834).
+ * 보이는 상태 글은 다시 읽히지 않는다.
  */
 @Composable
 fun OratioToggle(
@@ -58,7 +58,7 @@ fun OratioToggle(
         horizontalArrangement = Arrangement.spacedBy(theme.spacing.sm),
     ) {
         Column(Modifier.weight(1f)) {
-            // Disabled text uses inkSubtle (WCAG 1.4.3 exemption for inactive components, §2-4).
+            // 비활성 글자는 inkSubtle을 쓴다(WCAG 1.4.3의 비활성 컴포넌트 예외, §2-4).
             OratioText(label, typography.bodyLarge, color = if (enabled) colors.ink else colors.inkSubtle)
             description?.let {
                 OratioText(it, typography.bodyMedium, color = if (enabled) colors.inkMuted else colors.inkSubtle)
@@ -74,7 +74,7 @@ fun OratioToggle(
     }
 }
 
-/** 52 × 32 track. Decorative: the row carries the semantics. */
+/** 52 × 32 트랙. 장식용이며 시맨틱스는 행이 가진다. */
 @Composable
 private fun SwitchTrack(checked: Boolean, enabled: Boolean) {
     val theme = OratioTheme
