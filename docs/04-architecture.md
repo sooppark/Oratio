@@ -382,7 +382,7 @@ F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화�
 ```
 | 필드 | 규칙 |
 |---|---|
-| blocks.type | rubric(지시문) / versicle(선창) / response(응답) / body(본문) → [03-design-system.md](03-design-system.md) §4-2 스타일에 대응 |
+| blocks.type | rubric(지시문) / versicle(선창, 기도서 ○) / response(응답, ●) / together(다 함께, ◎) / sign(성호를 그으며, ╋) / body(본문) → [03-design-system.md](03-design-system.md) §4-2 스타일에 대응 |
 | source | 승인받은 출처(예: 가톨릭 기도서 판차). 승인 전에는 null |
 | copyright | CBCK가 지정하는 저작권 표기 문구. 승인 전에는 null |
 | locale (추가 제안) | 다국어 확장 대비 |

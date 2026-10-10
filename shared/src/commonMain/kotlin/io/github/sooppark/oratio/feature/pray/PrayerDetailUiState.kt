@@ -38,5 +38,7 @@ private fun PrayerBlockType.toTextBlockType(): PrayerTextBlockType = when (this)
     PrayerBlockType.RUBRIC -> PrayerTextBlockType.Rubric
     PrayerBlockType.VERSICLE -> PrayerTextBlockType.Versicle
     PrayerBlockType.RESPONSE -> PrayerTextBlockType.Response
+    PrayerBlockType.TOGETHER -> PrayerTextBlockType.Together
+    PrayerBlockType.SIGN -> PrayerTextBlockType.Sign
     PrayerBlockType.BODY -> PrayerTextBlockType.Body
 }

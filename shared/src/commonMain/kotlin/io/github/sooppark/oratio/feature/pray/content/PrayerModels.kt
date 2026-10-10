@@ -39,6 +39,12 @@ internal enum class PrayerBlockType(val json: String) {
     RUBRIC("rubric"),
     VERSICLE("versicle"),
     RESPONSE("response"),
+
+    /** 다 함께 바치는 부분(기도서의 ◎). */
+    TOGETHER("together"),
+
+    /** 성호를 그으며 바치는 부분(기도서의 ╋). */
+    SIGN("sign"),
     BODY("body"),
     ;
 
