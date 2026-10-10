@@ -247,7 +247,7 @@
 >
 > **구현 현황(P0)**: 6-1·6-4·6-5(F2)·6-6(F3, 달력 `MonthCalendar` 포함)·6-7·6-8·6-9·6-11·6-12·6-14, 6-16, 6-17을 `core:designsystem`의 `io.github.sooppark.oratio.core.designsystem.component` 패키지에 구현했다.
 > 각 표의 **구현** 줄이 실제 시그니처와 명세와 달라진 점이다(이름은 코드가 정답). 테마 없이도(`OratioTheme` 밖, 시스템 글꼴) 기본값으로 그려진다.
-> 나머지(6-2 PrayerText · 6-3 PrayerListItem · 6-10 FontScaleSlider · 6-13 ShareCard · 6-15 Sheet)는 명세만 있다.
+> 6-2 PrayerText · 6-3 PrayerListItem도 구현했다(2026-10-10, 기도 탭 목록과 기도 상세). 나머지(6-10 FontScaleSlider · 6-13 ShareCard · 6-15 Sheet)는 명세만 있다.
 
 ### 6-1. LiturgicalDayHeader
 | 항목 | 내용 |
@@ -266,6 +266,7 @@
 | 상태 | 본문 있음 / 본문 미승인(이름·순서만, 안내 문구 표시) |
 | 복사 | **기본은 없음**(복사 버튼 숨김, 텍스트 선택 끔). 콘텐츠가 `licenseStatus = approved`이고 `copyAllowed = true`(CBCK 승인 범위에 복사 포함, [04-architecture.md](04-architecture.md) §6-1)일 때만 "전체 복사" 버튼을 보인다. 허락 여부는 05 §9-4에서 문의 중이다. 허락되면 원문(U+2060 제거)을 복사한다 |
 | 접근성 | 표시 문자열에만 U+2060 적용, semantics(그리고 허락된 복사)에는 원문. 응답 블록은 "응답" 의미를 semantics에 포함. 텍스트 locale ko-KR 지정(CMP 1.12부터 VoiceOver LocaleList 지원) |
+| 구현 | `PrayerText(blocks: List<PrayerTextBlock>, modifier = Modifier, responseLabel: String = "응답")` + `enum class PrayerTextBlockType { Title, Rubric, Versicle, Response, Body }`, `data class PrayerTextBlock(type, text)`(도메인 타입을 모르는 표시용 값). 스타일: Title = prayerDisplay(제목 의미), Rubric = rubric, Versicle·Body = prayerBody, Response = prayerResponse(굵게). 블록 사이 간격 md, 모두 `OratioText`. 응답 블록은 `stateDescription = responseLabel`로 "응답"을 알린다. 배율은 테마의 `prayerScale`이 스타일에 이미 들어 있어 따로 받지 않는다(고정 높이 없음, 2.0에서 더 높아짐 — `PrayerComponentsSemanticsTest`). `Column`이라 `LazyColumn`이 아니다. **복사·선택·공유 동작이 없다**("전체 복사" 버튼은 허락 범위가 정해진 뒤 `copyAllowed`와 함께 추가). `fontChoice`(명조/고딕)는 F6 설정이 생길 때 추가한다. 본문 미승인 상태는 이 컴포넌트가 아니라 화면이 그린다(`PrayerDetailScreen`: 이름·분류 + `EmptyState` 안내) |
 
 ### 6-3. PrayerListItem
 | 항목 | 내용 |
@@ -274,6 +275,7 @@
 | 주요 속성 | `title`, `subtitle`(분류·진행 상태, 선택), `leading`(아이콘, 선택), `trailing`(진행 표시·화살표), `onClick` |
 | 상태 | 기본 / 눌림 / 진행 중(trailing에 일차 표시) / 비활성 |
 | 접근성 | 줄 전체가 하나의 버튼. 라벨 = 제목 + 부제. 최소 높이 48dp 이상, 시스템 최대 배율에서 줄 높이가 늘어남 |
+| 구현 | `PrayerListItem(title, onClick, modifier = Modifier, subtitle: String? = null, leading: (@Composable () -> Unit)? = null, trailing: (@Composable () -> Unit)? = { › }, enabled = true, showDivider = true)`. 줄 전체가 `clickable(role = Button)` 하나, 높이 `minTouchTarget`(48dp) 이상, 글은 bodyLarge 제목 + bodyMedium inkMuted 부제(`OratioText`, 어절 줄바꿈). 기본 trailing `›`는 장식이라 낭독하지 않는다. 비활성이면 글이 inkSubtle이고 눌러도 반응이 없다. 아래에 1dp `line` 구분선. 기도 탭 목록은 본문이 없는 기도에 부제 "본문은 준비 중이에요"를 글로 붙여 상태를 색에 기대지 않는다 |
 
 ### 6-4. TodayChecklistItem
 | 항목 | 내용 |
@@ -465,7 +467,7 @@
 | `object KoreanLineBreak { WORD_JOINER; insertWordJoiners(text); removeWordJoiners(text) }` | §4-4 U+2060 유틸 |
 | `OratioText(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified, maxLines: Int = Int.MAX_VALUE, overflow: TextOverflow = TextOverflow.Clip, keepKoreanWords: Boolean = true)` | `BasicText` 래퍼 — 표시 문자열에 `KoreanLineBreak.insertWordJoiners`를 적용하고, semantics(그리고 허락된 복사)에는 원문을 둔다. 모든 한국어 표시 텍스트의 기본 진입점(§4-4 적용 범위) |
 | `DesignCatalog(initialAccent: OratioAccent, modifier)` | 검증용 카탈로그. 자기 `OratioTheme`과 상태를 갖고, 배경을 칠하고 `safeDrawingPadding`을 직접 적용한다. 칩·토글은 `OratioChip`·`OratioToggle`을 쓰고, '컴포넌트' 섹션이 있다 |
-| `component.*` (P0) | `LiturgicalDayHeader` · `LiturgicalDayEmphasis` · `liturgicalDayHeaderSpokenLabel` · `TodayChecklistItem` · `OratioBottomBar` · `OratioBottomBarItem` · `OratioTopBar` · `OratioButton` · `OratioButtonVariant` · `OratioToggle` · `OratioChip` · `OratioCard` · `OratioSectionHeader` · `OratioScrollingScreen` · `OratioFeatureCard` · `OratioSection` · `OratioChipGroup` · `OratioNumberField` · `OratioTextArea` · `EmptyState` · `OratioIcon` · `OratioIconImage` · `readIconLicense`, F2 `BeadCounter` · `BeadStripItem` · `BeadShape` · `BeadMark`, F3 `NovenaProgress` · `NovenaCellSection` · `NovenaCell` · `NovenaCellAction` · `NovenaMark` · `NovenaLegend` · `NovenaMarkBadge` · `novenaGridColumns` · `MonthCalendar` · `CalendarMonthModel` · `CalendarDay` · `CalendarAgendaRow` · `monthGridFits` — 시그니처는 §6 각 표의 **구현** 줄과 §6-16 |
+| `component.*` (P0) | `PrayerText` · `PrayerTextBlock` · `PrayerTextBlockType` · `PrayerListItem` · `LiturgicalDayHeader` · `LiturgicalDayEmphasis` · `liturgicalDayHeaderSpokenLabel` · `TodayChecklistItem` · `OratioBottomBar` · `OratioBottomBarItem` · `OratioTopBar` · `OratioButton` · `OratioButtonVariant` · `OratioToggle` · `OratioChip` · `OratioCard` · `OratioSectionHeader` · `OratioScrollingScreen` · `OratioFeatureCard` · `OratioSection` · `OratioChipGroup` · `OratioNumberField` · `OratioTextArea` · `EmptyState` · `OratioIcon` · `OratioIconImage` · `readIconLicense`, F2 `BeadCounter` · `BeadStripItem` · `BeadShape` · `BeadMark`, F3 `NovenaProgress` · `NovenaCellSection` · `NovenaCell` · `NovenaCellAction` · `NovenaMark` · `NovenaLegend` · `NovenaMarkBadge` · `novenaGridColumns` · `MonthCalendar` · `CalendarMonthModel` · `CalendarDay` · `CalendarAgendaRow` · `monthGridFits` — 시그니처는 §6 각 표의 **구현** 줄과 §6-16 |
 | `OratioPreview(accent: OratioAccent = Green, darkTheme = false, highContrast = false, content)` | `@Preview`용 틀 — `OratioTheme(reduceMotion = true)` + paper 배경(§9) |
 | `FontLicense` / `suspend fun readFontLicenses()` | 번들 폰트 OFL 원문(`composeResources/files/licenses/`)을 읽는다(오픈소스 라이선스 화면용) |
 

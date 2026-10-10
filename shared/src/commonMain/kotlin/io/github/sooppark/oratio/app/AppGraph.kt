@@ -5,6 +5,7 @@ import io.github.sooppark.oratio.core.data.records.PrayerRecordRepository
 import io.github.sooppark.oratio.core.data.rosary.RosaryRepository
 import io.github.sooppark.oratio.core.data.settings.SettingsRepository
 import io.github.sooppark.oratio.core.data.time.TodayProvider
+import io.github.sooppark.oratio.feature.pray.content.PrayerRepository
 import io.github.sooppark.oratio.platform.Haptics
 import io.github.sooppark.oratio.platform.OfficialLinkLauncher
 import kotlinx.coroutines.flow.map
@@ -18,6 +19,7 @@ import kotlin.time.Clock
  *
  * 멤버는 internal이어서 호스트 앱과 iOS 프레임워크 헤더에는 불투명한 타입으로 보인다.
  *
+ * @property prayers 기도 목록과 본문(번들 목록 + 로컬 본문 파일). 기본값이 곧 앱의 연결이다.
  * @property debug 개발자 컨트롤. 릴리스 빌드에서는 null이다.
  */
 class AppGraph internal constructor(
@@ -30,6 +32,7 @@ class AppGraph internal constructor(
     internal val novenas: NovenaRepository,
     internal val config: AppConfig,
     internal val debug: DebugControls?,
+    internal val prayers: PrayerRepository = PrayerRepository(),
 )
 
 /** UI가 분기할 수 있는 빌드 사실. */

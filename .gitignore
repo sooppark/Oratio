@@ -38,3 +38,7 @@ androidApp/release/
 
 # OS
 .DS_Store
+
+# 로컬 기도문 본문 — 공식 기도문은 저장소에 올리지 않는다(README "기도문 본문 채우기", docs/04 §6-1)
+shared/src/commonMain/composeResources/files/prayers.local.json
+content/prayers.local.txt

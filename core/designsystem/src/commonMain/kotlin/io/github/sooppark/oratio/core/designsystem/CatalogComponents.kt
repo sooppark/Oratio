@@ -32,6 +32,10 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioIcon
 import io.github.sooppark.oratio.core.designsystem.component.OratioIconImage
 import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
 import io.github.sooppark.oratio.core.designsystem.component.OratioToggle
+import io.github.sooppark.oratio.core.designsystem.component.PrayerListItem
+import io.github.sooppark.oratio.core.designsystem.component.PrayerText
+import io.github.sooppark.oratio.core.designsystem.component.PrayerTextBlock
+import io.github.sooppark.oratio.core.designsystem.component.PrayerTextBlockType
 import io.github.sooppark.oratio.core.designsystem.component.OratioTopBar
 import io.github.sooppark.oratio.core.designsystem.component.TodayChecklistItem
 import io.github.sooppark.oratio.core.designsystem.component.liturgicalDayHeaderSpokenLabel
@@ -97,6 +101,7 @@ internal fun ComponentShowcase() {
     Caption("제품 화면이 쓰는 컴포넌트를 현재 테마로 보여 준다. 체크·토글·칩·탭·버튼은 실제로 동작한다.")
     NovenaShowcase()
     TopBarSample()
+    PrayerSample()
     HeaderSamples.forEach { HeaderSampleView(it) }
     ChecklistSample()
     ButtonSample()
@@ -152,6 +157,26 @@ private fun HeaderSampleView(sample: HeaderSample) {
             emphasis = sample.emphasis,
         )
         Caption("낭독: $spoken")
+    }
+}
+
+@Composable
+private fun PrayerSample() {
+    var opened by rememberSaveable { mutableStateOf(0) }
+    Specimen("PrayerListItem — 누른 횟수 $opened") {
+        PrayerListItem("자리표시 기도", onClick = { opened++ })
+        PrayerListItem("부제가 있는 자리표시 기도", onClick = { opened++ }, subtitle = "본문은 준비 중이에요")
+    }
+    Specimen("PrayerText — 기도문 배율을 따른다") {
+        PrayerText(
+            listOf(
+                PrayerTextBlock(PrayerTextBlockType.Title, "자리표시 기도"),
+                PrayerTextBlock(PrayerTextBlockType.Rubric, "자리표시 지시문입니다."),
+                PrayerTextBlock(PrayerTextBlockType.Versicle, "자리표시 선창 문장입니다."),
+                PrayerTextBlock(PrayerTextBlockType.Response, "자리표시 응답 문장입니다."),
+                PrayerTextBlock(PrayerTextBlockType.Body, "이 문장은 레이아웃을 확인하려고 직접 쓴 자리표시 본문입니다."),
+            ),
+        )
     }
 }
 
