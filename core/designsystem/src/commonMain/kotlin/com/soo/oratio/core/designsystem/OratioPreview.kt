@@ -22,9 +22,10 @@ fun OratioPreview(
     accent: OratioAccent = OratioAccent.Green,
     darkTheme: Boolean = false,
     highContrast: Boolean = false,
+    prayerScale: Float = PrayerScale.DEFAULT,
     content: @Composable () -> Unit,
 ) {
-    OratioTheme(accent = accent, darkTheme = darkTheme, highContrast = highContrast, reduceMotion = true) {
+    OratioTheme(accent = accent, darkTheme = darkTheme, highContrast = highContrast, prayerScale = prayerScale, reduceMotion = true) {
         Box(Modifier.background(OratioTheme.colors.paper)) { content() }
     }
 }

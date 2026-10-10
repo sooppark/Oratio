@@ -12,12 +12,18 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 
 /**
  * 디자인 시스템의 글 기본 요소다. 한국어 표시 문자열에는 모두 이것을 쓴다(docs/03 §4-4).
@@ -30,6 +36,7 @@ import androidx.compose.ui.unit.dp
  *
  * @param color 지정하면 스타일의 색을 덮어쓴다.
  * @param keepKoreanWords false면 [text]를 그대로 그린다(보정 전후 비교용으로만 쓴다).
+ * @param restLineIndent 지정하면 줄(`\n`)마다 문단을 나누고, 화면 폭 때문에 꺾인 줄만 이만큼 들여 쓴다(기도문).
  */
 @Composable
 fun OratioText(
@@ -40,17 +47,28 @@ fun OratioText(
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
     keepKoreanWords: Boolean = true,
+    restLineIndent: TextUnit = TextUnit.Unspecified,
 ) {
     val display = remember(text, keepKoreanWords) { oratioTextDisplay(text, keepKoreanWords) }
     val semantics = remember(text, style.localeList) { oratioTextSemantics(text, style.localeList) }
     BasicText(
-        text = display,
+        text = if (restLineIndent.isSpecified) hangingParagraphs(display, restLineIndent) else AnnotatedString(display),
         // 글과 같은 레이아웃 노드: 시맨틱스(표시 문자열)를 원문으로 바꾼다.
         modifier = modifier.clearAndSetSemantics { this.text = semantics },
         style = if (color.isSpecified) style.copy(color = color) else style,
         overflow = overflow,
         maxLines = maxLines,
     )
+}
+
+/**
+ * [text]의 줄(`\n`)마다 따로 문단을 만들고, 화면 폭 때문에 꺾인 줄만 [restLine]만큼 들여 쓴다.
+ * `TextIndent`만 주면 iOS(Skia)는 `\n` 뒤의 새 줄까지 들여 쓰므로 줄마다 `ParagraphStyle`을 건다.
+ */
+internal fun hangingParagraphs(text: String, restLine: TextUnit): AnnotatedString = buildAnnotatedString {
+    text.split('\n').forEach { line ->
+        withStyle(ParagraphStyle(textIndent = TextIndent(restLine = restLine))) { append(line) }
+    }
 }
 
 /** [OratioText]가 그리는 문자열. */

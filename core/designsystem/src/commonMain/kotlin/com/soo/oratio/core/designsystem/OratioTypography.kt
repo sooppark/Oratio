@@ -18,6 +18,12 @@ object PrayerScale {
     const val DEFAULT: Float = 1.0f
     const val STEP: Float = 0.1f
 
+    /** 이 배율부터 기도문 행간을 [TIGHT_LINE_RATIO]배로 줄인다. */
+    const val TIGHT_LINE_FROM: Float = 1.5f
+
+    /** 큰 배율에서의 기도문 행간(글자 크기 대비). 평소 본문은 1.7배다. */
+    const val TIGHT_LINE_RATIO: Float = 1.5f
+
     /** [scale]을 [MIN]..[MAX]로 제한하며, NaN이면 [DEFAULT]로 되돌린다. */
     fun coerce(scale: Float): Float = if (scale.isNaN()) DEFAULT else scale.coerceIn(MIN, MAX)
 }
@@ -57,6 +63,13 @@ class OratioTypography internal constructor(
 
 private val KoreanLocale = LocaleList("ko-KR")
 
+/**
+ * 기도문 배율이 [PrayerScale.TIGHT_LINE_FROM] 이상이면 행간을 글자 크기의 [PrayerScale.TIGHT_LINE_RATIO]배까지 줄인다.
+ * 글자가 커질수록 넓은 행간은 오히려 읽기를 늦춘다(고령 독자 임계 크기 연구, docs/03 §4-3).
+ */
+internal fun prayerLineHeight(size: Float, lineHeight: Float, scale: Float): Float =
+    if (scale >= PrayerScale.TIGHT_LINE_FROM) minOf(lineHeight, size * PrayerScale.TIGHT_LINE_RATIO) else lineHeight
+
 internal fun oratioTypography(
     serif: FontFamily,
     sans: FontFamily,
@@ -77,7 +90,7 @@ internal fun oratioTypography(
         )
 
     fun prayer(family: FontFamily, weight: FontWeight, size: Float, lineHeight: Float, color: Color = ink) =
-        style(family, weight, size, lineHeight, color, scale)
+        style(family, weight, size, prayerLineHeight(size, lineHeight, scale), color, scale)
 
     fun ui(weight: FontWeight, size: Float, lineHeight: Float) =
         style(sans, weight, size, lineHeight, ink, factor = 1f)

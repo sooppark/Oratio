@@ -14,6 +14,12 @@ internal object PrayCopy {
     const val DETAIL_UNAVAILABLE_TITLE = "본문은 아직 준비 중이에요"
     const val DETAIL_UNAVAILABLE_MESSAGE = "이 기도의 본문은 아직 앱에 담기지 않았어요. 준비되면 이곳에서 읽으실 수 있어요."
 
+    const val DETAIL_TEXT_SMALLER = "글자 작게"
+    const val DETAIL_TEXT_LARGER = "글자 크게"
+
+    /** 지금 기도문 글자 배율. 스크린 리더도 이 글을 읽는다. */
+    fun detailScale(percent: Int): String = "글자 $percent%"
+
     const val DETAIL_NOT_FOUND_TITLE = "기도를 찾을 수 없어요"
     const val DETAIL_NOT_FOUND_MESSAGE = "기도 목록으로 돌아가 다른 기도를 골라 볼까요?"
 }
