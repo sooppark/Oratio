@@ -18,6 +18,7 @@ class ResolveThemeTest {
 
     @Test
     fun themeModeDecidesDarkness() {
+        // given
         val cases = listOf(
             Triple(ThemeMode.SYSTEM, false, false),
             Triple(ThemeMode.SYSTEM, true, true),
@@ -27,16 +28,22 @@ class ResolveThemeTest {
             Triple(ThemeMode.DARK, true, true),
         )
         cases.forEach { (mode, systemDark, expected) ->
+            // when
             val theme = resolveTheme(AppSettings(themeMode = mode), ordinaryDay, systemDark)
+
+            // then
             assertEquals(expected, theme.darkTheme, "mode $mode, system dark $systemDark")
         }
     }
 
     @Test
     fun unpinnedAccentIsTheDaysThemeAccent() {
-        // Delegates to themeAccent(day) (ThemeAccent.kt owns the day → accent rule), whatever that rule becomes.
+        // themeAccent(day)에 맡긴다(날 → 강조색 규칙은 ThemeAccent.kt가 가지며, 그 규칙이 바뀌어도 성립한다).
         listOf("2026-10-03", "2026-12-13", "2026-03-29", "2026-04-05", "2026-05-24", "2026-12-25").forEach { iso ->
+            // given
             val day = LiturgicalCalendar.dayOf(LocalDate.parse(iso))
+
+            // when & then
             assertEquals(themeAccent(day), resolveTheme(AppSettings(), day, systemDark = false).accent, iso)
         }
     }
@@ -45,7 +52,10 @@ class ResolveThemeTest {
     fun pinnedAccentWinsOverEveryDayColour() {
         PinnedAccent.entries.forEach { pinned ->
             LiturgicalColor.entries.forEach { color ->
+                // when
                 val theme = resolveTheme(AppSettings(pinnedAccent = pinned), ordinaryDay.copy(color = color), systemDark = true)
+
+                // then
                 assertEquals(pinned.toOratioAccent(), theme.accent, "pinned $pinned on $color")
             }
         }
@@ -53,6 +63,7 @@ class ResolveThemeTest {
 
     @Test
     fun pinMappingCoversEveryAccentOnce() {
+        // when & then
         assertEquals(
             mapOf(
                 PinnedAccent.GREEN to OratioAccent.Green,
@@ -68,7 +79,10 @@ class ResolveThemeTest {
 
     @Test
     fun contrastAndPrayerScalePassThrough() {
+        // when
         val theme = resolveTheme(AppSettings(highContrast = true, prayerScalePercent = 150), ordinaryDay, systemDark = false)
+
+        // then
         assertEquals(true, theme.highContrast)
         assertEquals(1.5f, theme.prayerScale)
         assertEquals(1.0f, resolveTheme(AppSettings(), ordinaryDay, systemDark = false).prayerScale)

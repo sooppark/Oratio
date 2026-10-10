@@ -12,6 +12,7 @@ class LaunchPlanTest {
 
     @Test
     fun dailyMissalUrlUsesThePaddedDate() {
+        // when & then
         assertEquals("https://missa.cbck.or.kr/DailyMissa/20261003", OfficialLinks.dailyMissalUrl(oct3))
         assertEquals("https://missa.cbck.or.kr/DailyMissa/20260105", OfficialLinks.dailyMissalUrl(LocalDate(2026, 1, 5)))
         assertEquals("https://missa.cbck.or.kr/DailyMissa/20281231", OfficialLinks.dailyMissalUrl(LocalDate(2028, 12, 31)))
@@ -19,6 +20,7 @@ class LaunchPlanTest {
 
     @Test
     fun androidTriesTheAppThenWebThenStores() {
+        // when & then
         assertEquals(
             listOf(
                 AndroidApp("pk.catholic.missa"),
@@ -41,6 +43,7 @@ class LaunchPlanTest {
 
     @Test
     fun iosOpensTheWebThenTheAppStore() {
+        // when & then
         assertEquals(
             listOf(Web("https://missa.cbck.or.kr/DailyMissa/20261003"), Store("https://apps.apple.com/kr/app/id346753847")),
             launchPlan(OfficialLink.DAILY_MISSAL, oct3, LinkPlatform.IOS),
@@ -53,6 +56,7 @@ class LaunchPlanTest {
 
     @Test
     fun explicitTargetsOfferOnlyThatKind() {
+        // when & then
         assertEquals(
             listOf(Web("https://missa.cbck.or.kr/DailyMissa/20261003")),
             launchPlan(OfficialLink.DAILY_MISSAL, oct3, LinkPlatform.ANDROID, LinkTarget.WEB),
@@ -70,6 +74,7 @@ class LaunchPlanTest {
 
     @Test
     fun theBibleLinkDoesNotDependOnTheDate() {
+        // when & then
         assertEquals(
             launchPlan(OfficialLink.BIBLE, oct3, LinkPlatform.ANDROID),
             launchPlan(OfficialLink.BIBLE, LocalDate(2030, 6, 1), LinkPlatform.ANDROID),
