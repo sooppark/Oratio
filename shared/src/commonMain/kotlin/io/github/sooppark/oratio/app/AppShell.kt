@@ -42,6 +42,7 @@ import io.github.sooppark.oratio.feature.me.DesignCatalogScreen
 import io.github.sooppark.oratio.feature.me.LicensesRoute
 import io.github.sooppark.oratio.feature.me.MeRoute
 import io.github.sooppark.oratio.feature.novena.novenaEntries
+import io.github.sooppark.oratio.feature.pray.prayerEntries
 import io.github.sooppark.oratio.feature.placeholder.TogetherPlaceholder
 import io.github.sooppark.oratio.feature.pray.PrayHomeRoute
 import io.github.sooppark.oratio.feature.rosary.rosaryEntries
@@ -121,6 +122,9 @@ internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey
     }
     entry<LicensesKey> { LicensesRoute(onBack = { navigator.back() }) }
     entry<DesignCatalogKey> { DesignCatalogScreen(onBack = { navigator.back() }) }
+
+    // 기도 탭의 기도문 상세
+    prayerEntries(graph, navigator)
 
     // F2 묵주기도
     rosaryEntries(graph, navigator)
