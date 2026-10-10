@@ -20,8 +20,8 @@ import io.github.sooppark.oratio.core.designsystem.component.BeadShape
 import io.github.sooppark.oratio.core.designsystem.component.BeadStripItem
 
 /**
- * BeadCounter in the 컴포넌트 section: one decade (a large bead and ten small ones) that a tap
- * moves through and wraps around. Strings are self-written placeholders; no prayer names or text.
+ * BeadCounter를 컴포넌트 섹션에서 보여 준다: 큰 알 하나와 작은 알 열 개로 된 한 단을 탭할 때마다
+ * 넘기고 끝에서 처음으로 돌아간다. 문자열은 직접 쓴 자리표시자이며 기도 이름이나 본문은 없다.
  */
 @Composable
 internal fun BeadCounterSample() {

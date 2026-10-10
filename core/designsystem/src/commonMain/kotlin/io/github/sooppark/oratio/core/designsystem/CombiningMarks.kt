@@ -1,10 +1,10 @@
 package io.github.sooppark.oratio.core.designsystem
 
 /**
- * True when [codePoint] is above the BMP (≥ U+10000) and has General_Category Mn, Mc or Me.
+ * [codePoint]가 BMP 위(≥ U+10000)에 있고 General_Category가 Mn, Mc, Me이면 true다.
  *
- * Kotlin's common [Char.category] only covers the BMP, so these marks come from
- * [SUPPLEMENTARY_MARK_RANGES]. BMP marks are left to [Char.category].
+ * Kotlin common의 [Char.category]는 BMP만 다루므로 이 표지들은 [SUPPLEMENTARY_MARK_RANGES]에서 찾는다.
+ * BMP 표지는 [Char.category]에 맡긴다.
  */
 internal fun isSupplementaryCombiningMark(codePoint: Int): Boolean {
     var low = 0
@@ -21,10 +21,10 @@ internal fun isSupplementaryCombiningMark(codePoint: Int): Boolean {
 }
 
 /**
- * Inclusive `start, end` pairs, sorted and disjoint: every code point ≥ U+10000 whose
- * General_Category is Mn, Mc or Me in Unicode 18.0.0 `UnicodeData.txt`
- * (SHA-256 0736451de439ae7baf1425136617da495e09ee5afbe6e394374db7009ea08950), with consecutive
- * code points merged. 1,203 code points in 143 ranges. Regenerate the same way on a Unicode update.
+ * 포함 구간 `start, end` 쌍이며 정렬되어 있고 서로 겹치지 않는다. Unicode 18.0.0 `UnicodeData.txt`
+ * (SHA-256 0736451de439ae7baf1425136617da495e09ee5afbe6e394374db7009ea08950)에서 General_Category가
+ * Mn, Mc, Me인 U+10000 이상의 모든 코드 포인트를 연속된 것끼리 합친 것이다. 143개 구간에
+ * 코드 포인트 1,203개. Unicode가 올라가면 같은 방법으로 다시 만든다.
  */
 internal val SUPPLEMENTARY_MARK_RANGES: IntArray = intArrayOf(
     0x101FD, 0x101FD, 0x102E0, 0x102E0, 0x10376, 0x1037A, 0x10A01, 0x10A03, 0x10A05, 0x10A06, 0x10A0C, 0x10A0F,

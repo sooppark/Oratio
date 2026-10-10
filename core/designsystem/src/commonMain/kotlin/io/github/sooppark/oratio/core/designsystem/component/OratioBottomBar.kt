@@ -35,23 +35,23 @@ import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
-/** One tab of [OratioBottomBar]: an always-visible text label with an icon. */
+/** [OratioBottomBar]의 탭 하나: 항상 보이는 글 라벨과 아이콘. */
 @Immutable
 class OratioBottomBarItem(val label: String, val icon: OratioIcon)
 
 /**
- * Bottom tab bar (docs/03 §6-12), drawn on paperRaised with a line divider on top.
+ * 하단 탭 바(docs/03 §6-12)이며 paperRaised 위에 그리고 위쪽에 선 구분선을 둔다.
  *
- * The selected tab shows an accent indicator bar above the icon, an accent icon and a SemiBold
- * label; the others are inkMuted — selection is shown by shape and weight, not colour alone.
- * Labels are always shown; there are no badges.
+ * 선택된 탭은 아이콘 위의 강조색 표시줄, 강조색 아이콘, SemiBold 라벨을 보여 주고
+ * 나머지는 inkMuted이다. 선택을 색만이 아니라 모양과 굵기로 나타낸다.
+ * 라벨은 항상 보이며 배지는 없다.
  *
- * Accessibility (CMP-9822 — TabRow semantics are missing, so they are set here): the row is a
- * selectable group with collection info (1 × [items].size); each tab is selectable with the Tab
- * role and its collection position ("4개 중 1번째"). [onSelect] is called for the selected tab
- * too (re-selecting a tab can pop it to its root).
+ * 접근성(CMP-9822 — TabRow 시맨틱스가 없어서 여기서 설정한다): 행은 선택 가능한 묶음이고
+ * 컬렉션 정보(1 × [items].size)를 가진다. 각 탭은 Tab 역할과 컬렉션 위치("4개 중 1번째")로
+ * 선택 가능하다. [onSelect]는 이미 선택된 탭에도 호출된다
+ * (선택된 탭을 다시 고르면 루트로 돌아갈 수 있다).
  *
- * @param windowInsets padding inside the bar so its background reaches under the system bar.
+ * @param windowInsets 바 안쪽 여백이며 배경이 시스템 바 아래까지 닿게 한다.
  */
 @Composable
 fun OratioBottomBar(

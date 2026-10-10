@@ -27,20 +27,18 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
- * A screen of the shell (docs/03 §6-17): [OratioTopBar] (it pads the status bar) over a vertically scrolling
- * column with the screen margins, on paper. The bar's divider appears once the content scrolls
- * under it; children are [verticalSpacing] apart. The bottom inset belongs to the tab bar, so it
- * is not padded here.
+ * 셸의 화면 하나(docs/03 §6-17): [OratioTopBar](상태 바 여백을 포함) 아래에 화면 여백이 있는 세로
+ * 스크롤 열을 종이 위에 둔다. 내용이 그 아래로 스크롤되면 바의 구분선이 나타나고,
+ * 자식은 [verticalSpacing]만큼 떨어진다. 아래쪽 인셋은 탭 바 몫이므로 여기서는 여백을 주지 않는다.
  *
- * A plain scrolling Column, not a lazy list: screens are short, and lazy lists make iOS
- * VoiceOver read too much (CMP-10735).
+ * 지연 목록이 아니라 평범한 스크롤 Column이다. 화면이 짧고, 지연 목록은 iOS
+ * VoiceOver가 너무 많이 읽게 한다(CMP-10735).
  *
- * The keyboard (F3's forms): the scrolling part ends where the keyboard begins
- * ([WindowInsetsRulers.Ime], so the tab bar under the screen is not counted twice), so the end of
- * the form — its button — can always be scrolled into view, and a focused field that the keyboard
- * would cover is scrolled up into view. A tap that nothing on the screen takes (a heading, a gap)
- * clears focus, which closes the keyboard: the iOS number pad has no key for that. Both platforms
- * leave the keyboard to this screen — Android `adjustResize`, iOS `OnFocusBehavior.DoNothing`.
+ * 키보드(F3의 폼): 스크롤되는 부분은 키보드가 시작되는 곳에서 끝나므로
+ * ([WindowInsetsRulers.Ime]를 써서 화면 아래의 탭 바를 두 번 세지 않는다) 폼의 끝, 곧 버튼을
+ * 언제나 스크롤해 볼 수 있고, 키보드가 가릴 초점 입력란은 위로 스크롤되어 보인다.
+ * 화면에서 아무것도 받지 않는 탭(제목, 빈 틈)은 초점을 지워 키보드를 닫는다. iOS 숫자 패드에는
+ * 그럴 키가 없다. 두 플랫폼 모두 키보드를 이 화면에 맡긴다. Android는 `adjustResize`, iOS는 `OnFocusBehavior.DoNothing`이다.
  */
 @Composable
 fun OratioScrollingScreen(
@@ -52,7 +50,7 @@ fun OratioScrollingScreen(
 ) {
     val theme = OratioTheme
     val scroll = rememberScrollState()
-    // Derived, so scrolling recomposes only when the divider appears or disappears.
+    // 파생값이므로 구분선이 나타나거나 사라질 때만 스크롤이 리컴포즈한다.
     val scrolled by remember(scroll) { derivedStateOf { scroll.value > 0 } }
     val focusManager = LocalFocusManager.current
     Column(modifier.fillMaxSize().background(theme.colors.paper)) {
@@ -72,7 +70,7 @@ fun OratioScrollingScreen(
     }
 }
 
-/** Clears focus on a tap that no child consumed (children's clickables and text fields take theirs). */
+/** 자식이 처리하지 않은 탭에서 초점을 지운다(자식의 clickable과 입력란은 자기 탭을 가져간다). */
 private fun Modifier.clearFocusOnTap(focusManager: FocusManager): Modifier =
     pointerInput(focusManager) { detectTapGestures(onTap = { focusManager.clearFocus() }) }
 

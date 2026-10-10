@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** 4pt spacing grid of docs/03 §5: 4 · 8 · 12 · 16 · 20 · 24 · 32 · 48. */
+/** docs/03 §5의 4pt 간격 격자: 4 · 8 · 12 · 16 · 20 · 24 · 32 · 48. */
 @Immutable
 class OratioSpacing internal constructor(
     val xxs: Dp = 4.dp,
@@ -17,26 +17,26 @@ class OratioSpacing internal constructor(
     val xl: Dp = 24.dp,
     val xxl: Dp = 32.dp,
     val xxxl: Dp = 48.dp,
-    /** Left/right screen margin (= [lg]). */
+    /** 화면 좌우 여백(= [lg]). */
     val screenHorizontal: Dp = 20.dp,
-    /** Minimum touch target for every interactive element (docs/03 §1, §7-1). */
+    /** 모든 상호작용 요소의 최소 터치 영역(docs/03 §1, §7-1). */
     val minTouchTarget: Dp = 48.dp,
 )
 
-/** Corner shapes of docs/03 §5. */
+/** docs/03 §5의 모서리 모양. */
 @Immutable
 class OratioShapes internal constructor(
     val small: Shape = RoundedCornerShape(8.dp),
-    /** Cards. */
+    /** 카드. */
     val medium: Shape = RoundedCornerShape(12.dp),
-    /** Sheets. */
+    /** 시트. */
     val large: Shape = RoundedCornerShape(20.dp),
     val pill: Shape = RoundedCornerShape(percent = 50),
 )
 
 /**
- * Elevation of docs/03 §5: surfaces are flat by default; cards use a 1dp line border instead of
- * a shadow. Shadows are reserved for sheets and dialogs (values are set with those components).
+ * docs/03 §5의 고도: 표면은 기본적으로 평평하고, 카드는 그림자 대신 1dp 선 테두리를 쓴다.
+ * 그림자는 시트와 대화상자에만 쓴다(값은 그 컴포넌트와 함께 정한다).
  */
 object OratioElevation {
     val None: Dp = 0.dp
@@ -44,8 +44,8 @@ object OratioElevation {
 }
 
 /**
- * Motion of docs/03 §3-5 and §5: transitions take 200–300ms; with the system "reduce motion"
- * setting they switch instantly (`OratioTheme(reduceMotion = true)`).
+ * docs/03 §3-5, §5의 모션: 전환은 200–300ms이며, 시스템 "동작 줄이기"
+ * 설정에서는 즉시 바뀐다(`OratioTheme(reduceMotion = true)`).
  */
 object OratioMotion {
     const val DURATION_MIN_MILLIS: Int = 200
