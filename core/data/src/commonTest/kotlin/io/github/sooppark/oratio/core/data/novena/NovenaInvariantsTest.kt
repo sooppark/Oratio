@@ -12,23 +12,25 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * Seeded random histories through [NovenaRules] (the same functions the repository uses). After
- * every step:
- * - I1 planned dates strictly increase; consecutive days are one day apart except at a shift's first day.
- * - I2 every record has `prayedOn ≥ plannedDate(day)`; an on-day record has `prayedOn == plannedDate(day)`.
- * - I3 이어 가기 moves no record except today's, which goes to the shift's first day (review S1);
- *   no other recorded day changes its date.
- * - I4 imported days stay `1..todayDay − 1` of the creation day, and no record sits on them.
+ * 시드를 고정한 무작위 이력을 [NovenaRules](저장소가 쓰는 것과 같은 함수)에 통과시킨다. 매 단계 뒤에 다음을 확인한다.
+ * - I1 계획한 날짜는 엄격하게 늘어난다. 연속한 날은 하루 간격이며, 일정 이동의 첫날만 예외다.
+ * - I2 모든 기록은 `prayedOn ≥ plannedDate(day)`이고, 그날 바친 기록은 `prayedOn == plannedDate(day)`이다.
+ * - I3 이어 가기는 오늘 기록 외에는 어떤 기록도 옮기지 않으며, 오늘 기록은 일정 이동의 첫날로 간다(리뷰 S1).
+ *   기록된 다른 날의 날짜는 바뀌지 않는다.
+ * - I4 가져온 날은 생성한 날의 `1..todayDay − 1`로 유지되고, 그 날에는 기록이 없다.
  */
 class NovenaInvariantsTest {
     private val now = FIXED_INSTANT
 
+    /** 무작위 이력에서도 날짜는 늘어나고 기록은 사실과 맞는다. */
     @Test
     fun randomHistoriesKeepDatesIncreasingAndRecordsTruthful() {
+        // given
         val random = Random(20261005)
         var continues = 0
         var continuesAfterTickingToday = 0
         repeat(500) { history ->
+            // given
             val kind = NovenaKind.entries.random(random)
             val creationDay = if (random.nextInt(4) == 0) random.nextInt(2, kind.length + 1) else 1
             var p = LocalDate(2026, 1, 1).plus(random.nextInt(0, 2_000), DateTimeUnit.DAY)
@@ -37,6 +39,7 @@ class NovenaInvariantsTest {
 
             repeat(80) { step ->
                 repeat(random.nextInt(0, 4)) {
+                    // when
                     val where = "history $history step $step"
                     novena = when (random.nextInt(7)) {
                         0 -> mark(novena, novena.dayOn(p), p, RecordKind.ON_DAY)
@@ -52,32 +55,42 @@ class NovenaInvariantsTest {
                             ?.let { novena.copy(missedAcknowledgedThrough = maxOf(novena.missedAcknowledgedThrough, it)) } ?: novena
                         else -> novena
                     }
+
+                    // then
                     checkInvariants(novena, creationDay, where)
                 }
                 p = p.plus(if (random.nextInt(4) == 0) random.nextInt(2, 5) else 1, DateTimeUnit.DAY)
             }
         }
-        // The generator really exercised 이어 가기, including after ticking today.
+        // then: 생성기가 오늘을 표시한 뒤의 경우를 포함해 이어 가기를 실제로 실행했다.
         assertTrue(continues > 1_000, "continues: $continues")
         assertTrue(continuesAfterTickingToday > 100, "continues after ticking today: $continuesAfterTickingToday")
     }
 
+    /** 이어 가기는 오늘 기록만 옮긴다. */
     @Test
     fun continuingMovesOnlyTodaysRecord() {
-        // A user who often skips days and always answers 이어 가기, sometimes after ticking today first.
+        // given: 날을 자주 거르고 늘 이어 가기로 답하는 사용자다. 가끔 오늘을 먼저 표시한다.
         val random = Random(7)
         repeat(200) { history ->
             val creationDay = 1
             var p = LocalDate(2027, 12, 1).plus(random.nextInt(0, 120), DateTimeUnit.DAY)
             var novena = NovenaRules.newNovena(NovenaDraft(NovenaKind.FIFTY_FOUR, MysteryCycle.FOUR_DAY), p, 1, now)!!
             repeat(120) { step ->
+                // given
                 if (random.nextBoolean()) novena = mark(novena, novena.dayOn(p), p, RecordKind.ON_DAY)
+
+                // when
                 NovenaRules.continuePlan(novena, p)?.let { plan ->
                     val prayedBefore = novena.prayedDays()
                     novena = continued(novena, plan, p, "history $history step $step")
+
+                    // then
                     assertNull(novena.missedRun(p), "answered")
                     assertEquals(prayedBefore, novena.prayedDays(), "이어 가기 never loses a record")
                 }
+
+                // then
                 checkInvariants(novena, creationDay, "history $history step $step")
                 p = p.plus(random.nextInt(1, 4), DateTimeUnit.DAY)
             }
@@ -89,7 +102,7 @@ class NovenaInvariantsTest {
         return novena.copy(records = novena.records + (record.day to record))
     }
 
-    /** Applies [plan] and checks I3. */
+    /** [plan]을 적용하고 I3를 확인한다. */
     private fun continued(before: Novena, plan: ContinuePlan, p: LocalDate, where: String): Novena {
         val after = NovenaRules.applyContinue(before, plan)
         assertEquals(p, after.plannedDate(plan.shift.fromDay), "$where: the run's first day is today")
