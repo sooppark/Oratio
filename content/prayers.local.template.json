@@ -1,0 +1,156 @@
+{
+  "_readme": "이 파일을 shared/src/commonMain/composeResources/files/prayers.local.json 으로 복사한 뒤, 채울 기도의 blocks에 본문을 붙여 넣으세요. 복사본은 git에 올라가지 않아요. 자세한 방법은 README의 '기도문 본문 채우기'를 보세요.",
+  "schemaVersion": 1,
+  "prayers": [
+    {
+      "id": "sign-of-the-cross",
+      "title": "성호경",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "lords-prayer",
+      "title": "주님의 기도",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "hail-mary",
+      "title": "성모송",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "glory-be",
+      "title": "영광송",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "apostles-creed",
+      "title": "사도신경",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "fatima-prayer",
+      "title": "구원을 비는 기도",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "hail-holy-queen",
+      "title": "성모 찬송",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "morning-prayer",
+      "title": "아침 기도",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "evening-prayer",
+      "title": "저녁 기도",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "angelus",
+      "title": "삼종기도",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "regina-caeli",
+      "title": "부활 삼종기도",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "grace-before-meals",
+      "title": "식사 전 기도",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "grace-after-meals",
+      "title": "식사 후 기도",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "confiteor",
+      "title": "고백 기도",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    },
+    {
+      "id": "act-of-contrition",
+      "title": "통회 기도",
+      "blocks": [
+        { "type": "rubric",   "text": "" },
+        { "type": "versicle", "text": "" },
+        { "type": "response", "text": "" },
+        { "type": "body",     "text": "" }
+      ]
+    }
+  ]
+}
