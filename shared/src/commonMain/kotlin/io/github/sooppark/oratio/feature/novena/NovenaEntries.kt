@@ -11,7 +11,7 @@ import io.github.sooppark.oratio.app.navigation.NovenaKey
 import io.github.sooppark.oratio.app.navigation.RosaryKey
 import io.github.sooppark.oratio.app.navigation.TabNavigator
 import io.github.sooppark.oratio.app.navigation.TopLevelTab
-import io.github.sooppark.oratio.feature.pray.PrayFeatureCard
+import io.github.sooppark.oratio.core.designsystem.component.OratioFeatureCard
 
 /** F3 54일·9일기도's destinations, registered by the app shell. All live on the 기도 tab. */
 internal fun EntryProviderScope<NavKey>.novenaEntries(graph: AppGraph, navigator: TabNavigator) {
@@ -60,7 +60,7 @@ internal fun EntryProviderScope<NavKey>.novenaEntries(graph: AppGraph, navigator
 /** F3's card on the 기도 home. */
 @Composable
 internal fun NovenaHomeCard(onOpen: () -> Unit) {
-    PrayFeatureCard(
+    OratioFeatureCard(
         title = "54일·9일기도",
         description = "시작한 날만 알려 주시면 오늘이 며칠째인지, 청원과 감사 중 어디인지, 오늘은 어떤 신비인지 세어 드려요.",
         actionLabel = "54일·9일기도 보기",

@@ -19,7 +19,7 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioIcon
 import io.github.sooppark.oratio.core.designsystem.component.OratioIconImage
-import io.github.sooppark.oratio.feature.pray.PrayFeatureCard
+import io.github.sooppark.oratio.core.designsystem.component.OratioFeatureCard
 
 /**
  * F2's card on the 기도 home: the day's set, the rosary in progress (이어서 바치기 goes straight to
@@ -30,7 +30,7 @@ internal fun RosaryHomeCard(graph: AppGraph, navigator: TabNavigator) {
     val viewModel = viewModel { RosaryHomeViewModel(graph.today, graph.rosary, graph.prayerRecords) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val current = state
-    PrayFeatureCard(
+    OratioFeatureCard(
         title = RosaryCopy.TITLE,
         description = RosaryCopy.HOME_DESCRIPTION,
         actionLabel = current?.actionLabel ?: RosaryCopy.HOME_START,
