@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace = "io.github.sooppark.oratio"
+    namespace = "com.soo.oratio"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "io.github.sooppark.oratio"
+        applicationId = "com.soo.oratio"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

@@ -996,11 +996,11 @@ Concilium 영문판 기준 구조, 한국어는 통용 명칭. **한국어판 �
 ## 12. 패키지명
 | 항목 | 값 |
 |---|---|
-| Android applicationId | `io.github.sooppark.oratio` |
-| iOS bundle id | `io.github.sooppark.oratio` |
-| Kotlin 루트 패키지 | `io.github.sooppark.oratio` |
-| 모듈 namespace | 앱 모듈과 달라야 한다(AGP 9 KMP 라이브러리 제약). 권장: `io.github.sooppark.oratio.shared`, `.designsystem`, `.liturgy` |
-| App Group (P1 위젯) | 권장: `group.io.github.sooppark.oratio` |
+| Android applicationId | `com.soo.oratio` |
+| iOS bundle id | `com.soo.oratio` |
+| Kotlin 루트 패키지 | `com.soo.oratio` |
+| 모듈 namespace | 앱 모듈과 달라야 한다(AGP 9 KMP 라이브러리 제약). 권장: `com.soo.oratio.shared`, `.designsystem`, `.liturgy` |
+| App Group (P1 위젯) | 권장: `group.com.soo.oratio` |
 
 ---
 

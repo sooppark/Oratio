@@ -11,7 +11,7 @@ kotlin {
     jvm()
 
     android {
-        namespace = "io.github.sooppark.oratio.core.liturgy"
+        namespace = "com.soo.oratio.core.liturgy"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
 

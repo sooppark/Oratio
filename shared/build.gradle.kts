@@ -14,7 +14,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "io.github.sooppark.oratio.shared"
+        namespace = "com.soo.oratio.shared"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
 
@@ -36,7 +36,7 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
-            binaryOption("bundleId", "io.github.sooppark.oratio.shared")
+            binaryOption("bundleId", "com.soo.oratio.shared")
         }
     }
 
@@ -79,5 +79,5 @@ dependencies {
 compose.resources {
     // Res 클래스는 이 모듈 안에서만 쓴다. 지금은 로컬 기도문 파일(`files/prayers.local.json`, git 무시)을
     // 읽는 데만 쓰며, 파일이 없어도 앱은 동작한다(docs/04 §6-1).
-    packageOfResClass = "io.github.sooppark.oratio.shared.generated.resources"
+    packageOfResClass = "com.soo.oratio.shared.generated.resources"
 }

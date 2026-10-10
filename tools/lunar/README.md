@@ -1,7 +1,7 @@
 # 음력 명절 표 생성기
 
 설(음력 1월 1일)과 한가위(음력 8월 15일)의 양력 날짜를 2020–2050년 범위로 계산해
-`core/liturgy/src/commonMain/kotlin/io/github/sooppark/oratio/core/liturgy/data/LunarHolidayTable.kt`를 생성합니다.
+`core/liturgy/src/commonMain/kotlin/com/soo/oratio/core/liturgy/data/LunarHolidayTable.kt`를 생성합니다.
 
 개발할 때만 쓰는 도구입니다. 앱은 실행 중에 음력을 계산하지 않고 네트워크도 호출하지 않으며, 생성된 표만 읽습니다.
 

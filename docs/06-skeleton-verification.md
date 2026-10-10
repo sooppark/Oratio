@@ -73,8 +73,8 @@ rm -rf core/liturgy/build/test-results core/designsystem/build/test-results shar
 
 ```bash
 ./gradlew :androidApp:clean :androidApp:assembleDebug     # 2회 반복, 두 번 다 18,591,992 B
-adb uninstall io.github.sooppark.oratio && adb install androidApp/build/outputs/apk/debug/androidApp-debug.apk
-adb shell am start -W -n io.github.sooppark.oratio/.MainActivity   # Status: ok
+adb uninstall com.soo.oratio && adb install androidApp/build/outputs/apk/debug/androidApp-debug.apk
+adb shell am start -W -n com.soo.oratio/.MainActivity   # Status: ok
 adb exec-out screencap -p > <파일>.png
 ```
 
@@ -93,9 +93,9 @@ adb exec-out screencap -p > <파일>.png
 xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
   -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' \
   -derivedDataPath build/ios-derived-data build                    # ** BUILD SUCCEEDED **
-xcrun simctl uninstall booted io.github.sooppark.oratio
+xcrun simctl uninstall booted com.soo.oratio
 xcrun simctl install booted build/ios-derived-data/Build/Products/Debug-iphonesimulator/Oratio.app
-xcrun simctl launch booted io.github.sooppark.oratio
+xcrun simctl launch booted com.soo.oratio
 xcrun simctl io booted screenshot <파일>.png
 ```
 
@@ -107,7 +107,7 @@ xcrun simctl io booted screenshot <파일>.png
 
 **iOS 화면 조작 (보완 검증)**: 시뮬레이터에는 스크롤·탭을 스크립트로 넣는 도구가 없어, 커밋하지 않는 UI 테스트 전용
 Xcode 프로젝트를 임시 폴더에 따로 만들었다(CocoaPods에 들어 있는 `xcodeproj` gem으로 생성, 대상 앱 없음).
-테스트는 `XCUIApplication(bundleIdentifier: "io.github.sooppark.oratio")`로 **위 명령으로 설치한 앱을 그대로** 띄우고,
+테스트는 `XCUIApplication(bundleIdentifier: "com.soo.oratio")`로 **위 명령으로 설치한 앱을 그대로** 띄우고,
 천천히 끌어 스크롤(`press(forDuration:thenDragTo:)`)·탭·`XCUIScreen.main.screenshot()`·`app.debugDescription`(접근성 스냅샷)을 한다.
 앱 코드와 iosApp 프로젝트는 바꾸지 않았다.
 
