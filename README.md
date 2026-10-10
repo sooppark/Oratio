@@ -2,6 +2,7 @@
 
 한국 천주교 신자를 위한 기도 앱 POC입니다. "오늘의 전례 안에서, 혼자 그리고 함께 바치는 기도"를 목표로 하며,
 Kotlin Multiplatform + Compose Multiplatform 공유 UI로 Android와 iOS를 함께 만듭니다.
+기기에 보이는 앱 이름은 **늘기도**(앱 ID `com.soo.oratio`)이고, 저장소·코드 이름은 Oratio 그대로입니다. 앱 아이콘은 `androidApp/src/main/res/drawable/ic_launcher_*.xml`과 `tools/app-icon/render.swift`(iOS PNG 생성)에 있습니다.
 
 > 현재 단계: **P0 F1·F2·F3 완료, 다음은 F5 알림**(진행 상황은 [`tasks/todo.md`](tasks/todo.md) 맨 위, 작업 규칙은 [`CLAUDE.md`](CLAUDE.md)). 앱을 켜면 하단 4탭(오늘·기도·함께·나)이 뜹니다. 오늘 탭은 F1 화면(전례일 헤더·성월·기도 체크리스트·진행 중인 54일·9일기도·바로가기), 기도 탭은 묵주기도(F2)·54일·9일기도(F3) 카드와 분류별 기도 목록(기도문 상세), 함께는 준비 중 안내입니다.
 > 기도문·성경·매일미사 등 CBCK 저작권 본문은 승인 전까지 저장소에 넣지 않습니다. 화면의 예문은 모두 직접 쓴 자리표시 문장입니다.
