@@ -56,11 +56,12 @@ Oratio/
 │   │   └─ navigation/  AppKey(NavKey)·TopLevelTab·TabNavigator(탭별 백스택 규칙)
 │   ├─ platform/        공식 앱·웹 바로가기(OfficialLinkLauncher + 순수 함수 launchPlan)
 │   └─ feature/…        기능 화면(패키지 단위 — 기능별 모듈은 1인 개발에 과하다): me/(나 v0·라이선스·카탈로그 화면),
-│                       today/(F1 오늘), pray/(기도 탭 홈 — 기능별 카드), rosary/·novena/(F2·F3 — 진입점·카드·화면을
+│                       today/(F1 오늘), pray/(기도 탭 홈 — 기능별 카드와 분류별 기도 목록·기도문 상세, `content/`에 기도 목록 콘텐츠·로컬 본문 병합), rosary/·novena/(F2·F3 — 진입점·카드·화면을
 │                       자기 패키지에서 등록), placeholder/(함께 빈 상태)
 ├─ core/designsystem/   KMP — 토큰, OratioTheme, 폰트(composeResources), 공통 컴포넌트(`component/` — 화면 틀 `OratioScrollingScreen`·`OratioFeatureCard` 포함), `OratioPreview`, 카탈로그 화면
 ├─ core/liturgy/        KMP(순수 Kotlin, UI 의존 없음, JVM 타깃 포함) — 전례 시기·전례색 엔진
 ├─ core/data/           KMP(Compose 없음, JVM 타깃 포함) — 설정(DataStore)·기도 기록(Room 3)·기도일·TodayProvider
+├─ content/             콘텐츠 템플릿 — `prayers.local.template.json`(로컬 기도문 본문 파일의 빈 템플릿, §6-1)
 ├─ scripts/test-counts.sh  모듈·타깃별 테스트 수 집계(누락·0개·실패면 종료 코드 1)
 ├─ docs/
 └─ gradle/libs.versions.toml
@@ -130,7 +131,7 @@ internal fun appEntryProvider(graph, navigator): (NavKey) -> NavEntry<NavKey> //
 - **화면 추가 방법**: `AppKey`에 `@Serializable data object`(인자가 있으면 `data class`)를 더하고 `appEntryProvider`에 `entry<Key> { … }` 한 줄을 넣는다. 상태가 있는 화면은 항목 범위의 ViewModel을 **명시적 initializer**로 만든다: `viewModel { SomeViewModel(graph.settings, …) }`(iOS에는 리플렉션 기본 팩토리가 없다). 내비게이션은 `navigator.push(key)`·`navigator.select(tab)`·`navigator.back()`을 콜백으로 넘기고, Route가 ViewModel의 effect를 받아 그 콜백을 부른다(§2-7). 예: F1 오늘 화면은 `entry<TodayKey> { TodayRoute(graph, onOpenMe = { navigator.select(TopLevelTab.ME) }) }`이다.
 - **인셋**: 하단 바가 내비게이션 바(iOS 홈 인디케이터)를 패딩하므로 NavDisplay에서는 아래쪽 `navigationBars`를 소비한다. 상태 표시줄은 각 화면이 패딩한다(OratioTopBar, 오늘은 직접).
 - **전환**: 모든 이동(뒤로·예측 뒤로 포함) 200ms 크로스페이드(`OratioMotion.DURATION_MIN_MILLIS`). 시스템 '동작 줄이기'(Android: 애니메이션 삭제 = animator 배율 0, iOS: Reduce Motion)면 전환 없음. 같은 값을 `OratioTheme(reduceMotion)`에도 넘겨 테마 색 전환도 즉시 바뀐다. 앱 복귀 때 다시 읽는다(`rememberReduceMotion()`, expect/actual).
-- **화면**: 기도 = `feature/pray/PrayHomeRoute` — 기능마다 카드 하나(designsystem의 `OratioFeatureCard`: 이름 heading·설명·상태·버튼). 카드와 화면 등록은 각 기능 패키지가 맡는다(`RosaryHomeCard`·`rosaryEntries`, `NovenaHomeCard`·`novenaEntries`). 기능 안쪽 화면의 `AppKey`는 같은 패키지의 별도 파일에 둔다(`NovenaKeys.kt` 등). 함께 = `EmptyState`(초대 문구 + 나로 가는 버튼). 묵주기도 신비 종류 `RosaryMystery`(core:data `rosary/`, 저장 id·요일 규칙 RVM 38)와 한국어 이름(`feature/pray/MysteryNames.kt`)은 F2·F3가 함께 쓴다. `RosaryKey(mystery)`로 특정 신비를 지정해 묵주기도를 열 수 있다(F3 → F2). 오늘 = F1 `feature/today/TodayScreen`(전례일 헤더·성월·체크리스트·바로가기, [08-f1-verification.md](08-f1-verification.md)). 나 = §2-6. 디자인 카탈로그 = `OratioTopBar("디자인 카탈로그", 뒤로)` + `DesignCatalog`(앱의 현재 accent로 시작, `LocalThemeAccent`).
+- **화면**: 기도 = `feature/pray/PrayHomeRoute` — 위쪽 "안내하며 바치는 기도" 구역에 기능마다 카드 하나(designsystem의 `OratioFeatureCard`: 이름 heading·설명·상태·버튼), 그 아래에 분류별 기도 목록(`PrayerListItem`, MVI: `PrayHomeUiState`·`PrayHomeIntent.PrayerClicked`·`PrayHomeEffect.OpenPrayer`). 줄을 누르면 `PrayerDetailKey(prayerId)`(`app/navigation/PrayerKeys.kt`)로 기도 상세 `PrayerDetailRoute`를 연다(`prayerEntries`). 상세는 `PrayerDetailUiState`(Loading·Text·Unavailable·NotFound)를 그리며 본문이 있으면 `PrayerText`, 없으면 이름·분류와 안내만 보인다. 두 화면 모두 `graph.prayers`(`PrayerRepository`, §6-1)에서 목록을 읽는다. 카드와 화면 등록은 각 기능 패키지가 맡는다(`RosaryHomeCard`·`rosaryEntries`, `NovenaHomeCard`·`novenaEntries`). 기능 안쪽 화면의 `AppKey`는 같은 패키지의 별도 파일에 둔다(`NovenaKeys.kt` 등). 함께 = `EmptyState`(초대 문구 + 나로 가는 버튼). 묵주기도 신비 종류 `RosaryMystery`(core:data `rosary/`, 저장 id·요일 규칙 RVM 38)와 한국어 이름(`feature/pray/MysteryNames.kt`)은 F2·F3가 함께 쓴다. `RosaryKey(mystery)`로 특정 신비를 지정해 묵주기도를 열 수 있다(F3 → F2). 오늘 = F1 `feature/today/TodayScreen`(전례일 헤더·성월·체크리스트·바로가기, [08-f1-verification.md](08-f1-verification.md)). 나 = §2-6. 디자인 카탈로그 = `OratioTopBar("디자인 카탈로그", 뒤로)` + `DesignCatalog`(앱의 현재 accent로 시작, `LocalThemeAccent`).
 
 ### 2-6. 나 v0 (shared `feature/me/`)
 - `MeViewModel(settings, debug)` — 상태는 `meUiState(AppSettings, developer)` 순수 매핑(단위 테스트; 디버그 빌드의 개발자 구역도 같은 `MeUiState.developer`), 변경은 모두 `SettingsRepository.update { … }`(원자적, 정규화) → 저장된 값이 다시 흘러와 화면·테마·오늘 체크리스트가 재시작 없이 바뀐다.
@@ -385,10 +386,21 @@ F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화�
 | source | 승인받은 출처(예: 가톨릭 기도서 판차). 승인 전에는 null |
 | copyright | CBCK가 지정하는 저작권 표기 문구. 승인 전에는 null |
 | locale (추가 제안) | 다국어 확장 대비 |
-| licenseStatus (추가 제안) | approved / pending / placeholder. **approved만 본문을 표시**하고, 나머지는 이름·순서만 보여 준다 |
+| licenseStatus | approved / **local** / pending / placeholder. **approved와 local만 본문을 표시**하고(블록이 하나 이상 있을 때), 나머지는 이름·분류만 보여 주며 "본문은 아직 준비 중이에요" 안내를 띄운다. `local`은 로컬 파일을 합친 결과에만 생기는 상태다(아래) |
 | copyAllowed (추가 제안) | CBCK 승인 범위에 복사가 들어 있을 때만 true. 기본 false. `licenseStatus = approved`이면서 true일 때만 PrayerText가 "전체 복사" 버튼을 보인다([03-design-system.md](03-design-system.md) §6-2). 허락 여부는 [05-cbck-license-request.md](05-cbck-license-request.md) §9-4에서 문의 중이며, 그 전에는 복사·공유 기능이 없다(05 §4) |
 
 - 본문은 승인 후 탑재한다. 그 전에는 이름과 순서(기도 id 목록)만 번들한다.
+
+**기도 목록 콘텐츠와 로컬 본문 (기도 탭, 2026-10-10)**
+| 항목 | 내용 |
+|---|---|
+| 번들 목록 | `feature/pray/content/PrayerCatalogJson.kt`의 `PRAYER_CATALOG_JSON`(Kotlin 문자열, 묵주기도 순서 JSON과 같은 방식이라 모든 대상의 테스트가 앱이 싣는 내용을 검사). 항목 = `id`·`title`·`category`(`basic` 기본 기도 / `occasion` 때에 맞는 기도 / `confession` 고백·청원)·`order`·`licenseStatus: "placeholder"`·`blocks: []`. 15개. 같은 기도 id는 묵주기도 순서 JSON과 같은 이름을 쓴다 |
+| 로컬 본문 파일 | `shared/src/commonMain/composeResources/files/prayers.local.json`. **`.gitignore`에 올라 있어** 저장소에 들어가지 않는다. 번들 목록과 같은 스키마이고 `id`·`blocks`만 읽는다. composeResources라서 Android APK 자산과 iOS 앱 번들에 함께 패키징되고(`Res.readBytes("files/prayers.local.json")`), 파일이 없으면 읽기가 실패해 번들 목록만 쓴다 |
+| 합치기 | 앱이 처음 목록을 불러올 때 한 번(`PrayerRepository.load()`): 번들 목록에 로컬 블록을 **`id`로** 덮어쓴다. 합쳐진 항목의 `licenseStatus`는 `local`이 되고 제목·분류·순서는 번들 목록이 정한다. 번들에 없는 `id`, 블록이 없거나 본문이 빈 항목, 모르는 `type`의 블록은 무시한다. 이미 `approved` 본문이 있는 항목은 로컬 파일이 덮어쓰지 않는다 |
+| 오류 | 로컬 파일이 없거나·읽을 수 없거나·JSON이 깨졌거나·항목 하나가 깨졌어도 예외를 던지지 않는다. 깨진 항목만 건너뛰고(파일 전체가 깨졌으면 번들 목록만) 앱은 계속 동작한다 |
+| 템플릿 | 저장소의 `content/prayers.local.template.json` — 모든 `id`와 비어 있는 블록 칸(종류별 `text: ""`). 사용법은 README "기도문 본문 채우기" |
+| 복사·공유 | 없다. 기도 상세는 `copyAllowed`와 무관하게 복사·선택·공유 동작을 두지 않는다(허락 범위가 정해지기 전, 05 §4) |
+| 배포 | 로컬 파일이 들어간 빌드는 배포하지 않는다. 허락이 나면 `approved`로 번들 목록에 옮기고 로컬 파일 방식은 개발자 전용으로 남긴다 |
 - 묵주기도·54일기도 순서도 같은 방식(기도 id + 반복 횟수 목록)으로 표현하고, 순서 자체는 지도 신부 감수 후 고정한다.
 
 ### 6-2. 로컬 저장과 기도일

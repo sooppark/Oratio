@@ -1,6 +1,6 @@
 # Oratio — 작업 체크리스트
 
-# 현재 상태 — 2026-10-05 (새 세션은 여기부터)
+# 현재 상태 — 2026-10-10 (새 세션은 여기부터)
 
 - **main**: P0 1단계(앱 기반·F1 오늘), JDK 21, 기도 탭 홈, F2 묵주기도, F3 54일·9일기도가 모두 병합되어 있다(PR #12–#18, squash).
   테스트 971개(README 표, `scripts/test-counts.sh`). 작업 규칙은 저장소 루트 `CLAUDE.md`, 교훈은 `tasks/lessons.md`.
@@ -18,8 +18,16 @@
     - 내용: `shared/app/mvi/`의 `MviViewModel<S, I, E>`·`NoEffect`·`CollectEffects`. 화면 9개(오늘·나·묵주기도 시작/기도/기도 탭 카드·54일기도 목록/양식/상세/지향 메모)가 `XxxScreen(state, onIntent)`·`XxxIntent`·`XxxEffect`로 바뀌고, `XxxActions`·콜백 목록·ViewModel 공개 메서드는 없어졌다. 정적 화면 3개(라이선스·디자인 카탈로그·함께)는 콜백 그대로(이유는 docs/04 §2-7).
     - 증거: 결과 삭제 후 `allTests --no-build-cache` 971개 실패 0(941 → 971: shared 165→180 · 162→177, 타깃마다 +15 = 기반 8 + 이동 effect·쓰기 없음 등 새 테스트 7), `scripts/test-counts.sh` 일치. `:androidApp:assembleDebug`·`assembleRelease`·`:shared:linkDebugFrameworkIosSimulatorArm64` 성공. 화면 동작은 에뮬레이터·시뮬레이터에서 보지 않았다(ViewModel 테스트와 컴파일만) — 사용자 확인 대기에 올렸다.
 
+- **기도 탭 기도 목록·기도문 상세**(`feat/prayer-list`, docs/02 §7, docs/04 §6-1): 기도 탭 홈이 "안내하며 바치는 기도"(묵주기도·54일기도 카드) 아래에 분류별 기도 목록(기본 7·때에 맞는 6·고백·청원 2)을 보이고, 줄을 누르면 기도문 상세(`PrayerDetailKey`)가 열린다.
+  - [x] 디자인 시스템 `PrayerText`·`PrayerListItem`(docs/03 §6-2·§6-3), 화면 둘 MVI·Route/Screen·`@Preview`, 번들 목록 JSON(본문 0자)과 로컬 본문 병합(`prayers.local.json`, `licenseStatus: local`).
+    - 증거: 결과 삭제 후 `allTests --no-build-cache` 1040개 실패 0(971 → 1040: shared 180→212·177→207, designsystem iOS 96→103), `scripts/test-counts.sh` 일치. `:androidApp:assembleDebug`·`assembleRelease`·`:shared:linkDebugFrameworkIosSimulatorArm64` 성공.
+    - 로컬 파일 패키징: 자리표시 내용의 임시 `prayers.local.json`을 두고 debug APK의 `assets/composeResources/io.github.sooppark.oratio.shared.generated.resources/files/prayers.local.json`에 들어간 것, iOS 시뮬레이터 테스트에서 `Res`로 읽혀 목록에 `local`로 합쳐지는 것(임시 테스트, 커밋 안 함)을 확인한 뒤 파일을 지웠다. `git check-ignore` 통과, `git status` 깨끗.
+    - 화면 동작은 에뮬레이터·시뮬레이터에서 보지 않았다(ViewModel·시맨틱스 테스트와 컴파일만) — 사용자 확인 대기에 올렸다.
+  - **사용자 할 일: 기도문 본문은 사용자가 직접 붙여 넣는다.** `content/prayers.local.template.json`을 `shared/src/commonMain/composeResources/files/prayers.local.json`으로 복사해 채우고 다시 빌드한다(README "기도문 본문 채우기"). 저장소에는 본문을 넣지 않고, 이 파일이 든 빌드는 배포하지 않는다.
+
 ## 사용자 확인 대기 (단계별 항목을 모아 둠)
 - [ ] MVI 리팩터링 기기 확인: 오늘 '기도 고르기'·나 라이선스·카탈로그 이동, 묵주기도 시작·이어서 바치기(기도 탭 카드 포함)·기도 중 뒤로, 54일기도 만들기·지향 메모 저장·삭제 뒤 나가기
+- [ ] 기도 탭 기기 확인: 기도 목록 분류·줄 누르기·상세(본문 없음 안내, 로컬 파일로 본문 채운 뒤 응답 굵기·기도문 배율·큰 글자), 묵주기도·54일기도 카드가 그대로 열리는지, VoiceOver·TalkBack에서 목록 줄(제목+부제)과 응답 낭독
 - [ ] 스크린샷 확인: docs/08(F1), docs/09(F2), docs/10(F3)
 - [ ] 한국어 축일·성인 이름 약 120개를 매일미사와 대조(docs/07). 끝나야 출시 게이트(`-Poratio.releaseGate=true`)를 통과한다.
 - [ ] 지도 신부 확인

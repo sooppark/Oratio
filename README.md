@@ -3,7 +3,7 @@
 한국 천주교 신자를 위한 기도 앱 POC입니다. "오늘의 전례 안에서, 혼자 그리고 함께 바치는 기도"를 목표로 하며,
 Kotlin Multiplatform + Compose Multiplatform 공유 UI로 Android와 iOS를 함께 만듭니다.
 
-> 현재 단계: **P0 F1·F2·F3 완료, 다음은 F5 알림**(진행 상황은 [`tasks/todo.md`](tasks/todo.md) 맨 위, 작업 규칙은 [`CLAUDE.md`](CLAUDE.md)). 앱을 켜면 하단 4탭(오늘·기도·함께·나)이 뜹니다. 오늘 탭은 F1 화면(전례일 헤더·성월·기도 체크리스트·진행 중인 54일·9일기도·바로가기), 기도 탭은 묵주기도(F2)와 54일·9일기도(F3), 함께는 준비 중 안내입니다.
+> 현재 단계: **P0 F1·F2·F3 완료, 다음은 F5 알림**(진행 상황은 [`tasks/todo.md`](tasks/todo.md) 맨 위, 작업 규칙은 [`CLAUDE.md`](CLAUDE.md)). 앱을 켜면 하단 4탭(오늘·기도·함께·나)이 뜹니다. 오늘 탭은 F1 화면(전례일 헤더·성월·기도 체크리스트·진행 중인 54일·9일기도·바로가기), 기도 탭은 묵주기도(F2)·54일·9일기도(F3) 카드와 분류별 기도 목록(기도문 상세), 함께는 준비 중 안내입니다.
 > 기도문·성경·매일미사 등 CBCK 저작권 본문은 승인 전까지 저장소에 넣지 않습니다. 화면의 예문은 모두 직접 쓴 자리표시 문장입니다.
 
 ## 모듈 구조
@@ -12,10 +12,11 @@ Kotlin Multiplatform + Compose Multiplatform 공유 UI로 Android와 iOS를 함�
 |---|---|---|
 | `androidApp/` | `com.android.application` | `OratioApplication`(앱 그래프를 프로세스당 하나 보유), `MainActivity` — 투명 시스템 바로 edge-to-edge를 켜고 `App(graph)`만 호스팅. `<queries>`에 매일미사·가톨릭성경 패키지 |
 | `iosApp/` | Xcode 프로젝트 (Gradle 모듈 아님) | SwiftUI 진입점 → `MainViewControllerKt.MainViewController()`(안에서 `App(iosAppGraph)`). 공유 스킴 `iosApp` |
-| `shared/` | KMP 라이브러리 + Compose | `App(graph)`(설정 → 오늘 → `resolveTheme` → `OratioTheme`·`SystemBarsEffect` → `AppShell`), `app/`(직접 작성한 `AppGraph`, 디버그 전용 `DebugControls` 시계 프리셋, `resolveTheme`, `SystemBarsEffect`, 4탭 쉘 `AppShell`과 `navigation/`의 `AppKey`·`TabNavigator` — Navigation 3, 탭별 백스택), `feature/me/`(나 v0: 체크리스트 항목·화면 모드·테마 색, 라이선스, 개발자 메뉴), `feature/today/`(F1 오늘), `feature/pray/`(기도 탭 홈 — 기능별 카드), `feature/rosary/`·`feature/novena/`(F2·F3 진입점), `feature/placeholder/`(함께 안내), `platform/`(매일미사·성경 공식 앱/웹 바로가기 `launchPlan`), `ThemeAccent.kt`, iOS 프레임워크 `Shared`(static) |
-| `core/designsystem/` | KMP 라이브러리 + Compose (Material 미사용) | 색 토큰(라이트·다크·고대비, accent 5종)·대비 계산, `OratioTheme`, 타이포·간격·모양·모션, `OratioText`·`KoreanLineBreak`(한국어 어절 줄바꿈, U+2060), 공통 컴포넌트(화면 틀 `OratioScrollingScreen`·`OratioFeatureCard` 등)와 `OratioPreview`, 번들 폰트(Noto Serif KR 2종·Pretendard 3종)와 OFL 원문, `DesignCatalog`. 폰트 상세는 [`core/designsystem/FONTS.md`](core/designsystem/FONTS.md) |
+| `shared/` | KMP 라이브러리 + Compose | `App(graph)`(설정 → 오늘 → `resolveTheme` → `OratioTheme`·`SystemBarsEffect` → `AppShell`), `app/`(직접 작성한 `AppGraph`, 디버그 전용 `DebugControls` 시계 프리셋, `resolveTheme`, `SystemBarsEffect`, 4탭 쉘 `AppShell`과 `navigation/`의 `AppKey`·`TabNavigator` — Navigation 3, 탭별 백스택), `feature/me/`(나 v0: 체크리스트 항목·화면 모드·테마 색, 라이선스, 개발자 메뉴), `feature/today/`(F1 오늘), `feature/pray/`(기도 탭 홈 — 기능별 카드와 분류별 기도 목록, 기도문 상세, `content/`의 기도 목록 콘텐츠·로컬 본문 병합), `feature/rosary/`·`feature/novena/`(F2·F3 진입점), `feature/placeholder/`(함께 안내), `platform/`(매일미사·성경 공식 앱/웹 바로가기 `launchPlan`), `ThemeAccent.kt`, iOS 프레임워크 `Shared`(static) |
+| `core/designsystem/` | KMP 라이브러리 + Compose (Material 미사용) | 색 토큰(라이트·다크·고대비, accent 5종)·대비 계산, `OratioTheme`, 타이포·간격·모양·모션, `OratioText`·`KoreanLineBreak`(한국어 어절 줄바꿈, U+2060), 공통 컴포넌트(화면 틀 `OratioScrollingScreen`·`OratioFeatureCard`, 기도문 `PrayerText`·`PrayerListItem` 등)와 `OratioPreview`, 번들 폰트(Noto Serif KR 2종·Pretendard 3종)와 OFL 원문, `DesignCatalog`. 폰트 상세는 [`core/designsystem/FONTS.md`](core/designsystem/FONTS.md) |
 | `core/liturgy/` | KMP 라이브러리 (순수 Kotlin, UI 의존 없음) | `LiturgicalCalendar` — 부활절·이동 축일·시기·주간·독서 주기, 13단계 등급과 이동 규칙, 시간 전례·보편 전례력(대축일·축일·의무 기념일)·한국 고유 전례일, 설·한가위(2020–2050). `ko` 패키지는 한국어 표기(검수 전 초안, [docs/07](docs/07-liturgical-calendar-review.md)). 시계를 읽지 않는다. JVM 타깃으로 빠른 테스트 |
 | `core/data/` | KMP 라이브러리 (Compose 없음, JVM 타깃 포함) | 설정 `SettingsRepository`(DataStore Preferences), 기도 기록 `PrayerRecordRepository`(Room 3 + 번들 SQLite, 스키마 `core/data/schemas/`), 기도일 `PrayerDay`, 오늘 `TodayProvider`(자정·03:00 경계에 갱신), 플랫폼별 `createDataComponents()`. Room·DataStore 타입은 internal |
+| `content/` | 콘텐츠 템플릿 | `prayers.local.template.json` — 로컬 기도문 본문 파일의 빈 템플릿(아래 "기도문 본문 채우기") |
 | `scripts/test-counts.sh` | 스크립트 | 모듈·타깃별 테스트 수 집계, 누락·0개·실패면 종료 코드 1 |
 
 의존 방향: `androidApp → shared`, `shared → core:designsystem`, `shared → core:liturgy`, `shared → core:data`.
@@ -87,6 +88,35 @@ xcrun simctl launch booted io.github.sooppark.oratio
   `iOS 26.x is not installed` 오류가 나면 `xcodebuild -downloadPlatform iOS`로 설치합니다.
 - 실기기에 설치하려면 `iosApp/Configuration/Config.xcconfig`의 `TEAM_ID`에 Apple 개발자 팀 ID를 넣습니다.
 
+## 기도문 본문 채우기 (내 기기에서만)
+
+기도문 본문(CBCK 저작)은 저장소에 올리지 않습니다. 기도 목록의 이름·분류·순서만 앱에 들어 있고, 본문은 아래 **로컬 파일**에 직접 붙여 넣으면 그 빌드에서만 보입니다.
+
+1. 템플릿을 로컬 경로로 복사합니다(복사본은 `.gitignore`에 올라 있어 `git status`에 나타나지 않습니다).
+   ```bash
+   cp content/prayers.local.template.json shared/src/commonMain/composeResources/files/prayers.local.json
+   ```
+2. 복사본에서 채울 기도의 `blocks`에 본문을 붙여 넣습니다. 칸은 종류별로 하나씩이고, 쓰지 않는 칸은 `"text": ""`로 두거나 지워도 됩니다. 같은 종류를 여러 번 써도 되고 쓴 순서대로 나옵니다.
+
+   | `type` | 쓰임 | 화면 모양 |
+   |---|---|---|
+   | `rubric` | 지시문("다 함께" 등) | 작은 고딕, 흐린 글자 |
+   | `versicle` | 선창 | 명조 본문 |
+   | `response` | 응답 | 명조 굵게, 스크린 리더는 "응답"이라고 알림 |
+   | `body` | 본문 | 명조 본문 |
+
+   ```json
+   { "id": "hail-mary", "title": "성모송", "blocks": [
+     { "type": "body", "text": "여기에 본문을 붙여 넣으세요." }
+   ] }
+   ```
+   - `id`가 번들 목록과 같은 항목만 합쳐집니다(제목·분류·순서는 번들 목록이 정합니다). 모르는 `id`, 본문이 빈 칸, 모르는 `type`은 건너뜁니다.
+   - 줄바꿈은 `\n`으로 씁니다. 파일이 깨졌거나 없으면 앱은 번들 목록만으로 동작하고 크래시하지 않습니다.
+3. 다시 빌드합니다(`./gradlew :androidApp:installDebug` 또는 Xcode 실행). 파일은 Android APK와 iOS 앱 번들 양쪽에 들어갑니다. 본문이 합쳐진 기도는 목록에서 "준비 중" 표시가 사라지고 상세에 본문이 나옵니다.
+
+- 이 파일이 들어간 빌드(APK·IPA)를 다른 사람에게 배포하지 마세요. 본문 사용 허락이 정해지기 전에는 로컬에서만 씁니다([docs/05](docs/05-cbck-license-request.md)).
+- 본문이 허락되어 저장소에 넣기로 정해지면 `licenseStatus: "approved"`로 번들 목록(`PrayerCatalogJson.kt`)에 옮깁니다([docs/04 §6-1](docs/04-architecture.md)).
+
 ## 화면 미리 보기 (Compose Preview)
 
 Android Studio에서 화면이나 컴포넌트 파일(예: `feature/today/TodayScreen.kt`, `component/OratioButton.kt`)을 열고 Split 또는 Design 보기를 고르면 `@Preview`가 그려집니다(Android 대상만, iOS 미리 보기는 Compose Multiplatform이 지원하지 않음). 규칙은 [`CLAUDE.md`](CLAUDE.md) "Compose UI 규칙"과 [docs/03 §9](docs/03-design-system.md).
@@ -97,7 +127,9 @@ Android Studio에서 화면이나 컴포넌트 파일(예: `feature/today/TodayS
   뒤로(Android 뒤로 버튼·iOS 왼쪽 가장자리 스와이프)는 탭 안에서 한 단계 → 다른 탭의 첫 화면이면 오늘로 → 오늘 첫 화면이면 앱을 나갑니다(Android).
   화면 전환은 200ms 크로스페이드이고, 시스템의 동작 줄이기(애니메이션 삭제)가 켜져 있으면 바로 바뀝니다.
 - **오늘**: F1 화면 — 전례일 헤더, 성월 안내, 기도 체크리스트, 매일미사·성경 바로가기([docs/08](docs/08-f1-verification.md)). 자정·기도일 경계(03:00)·앱 복귀 때 재시작 없이 바뀝니다.
-- **기도**: 묵주기도·54일·9일기도 카드. 누르면 각 기능 화면으로 갑니다.
+- **기도**: 위쪽 '안내하며 바치는 기도'에 묵주기도·54일·9일기도 카드가 있고(누르면 각 기능 화면), 그 아래에 기도 목록이 분류별로 이어집니다
+  (기본 기도 7 · 때에 맞는 기도 6 · 고백·청원 2). 줄을 누르면 기도문 전체를 읽는 화면이 열립니다. 기도문 본문은 저작권 때문에 저장소에 없어서,
+  본문이 없는 기도는 이름·분류와 "본문은 아직 준비 중이에요" 안내만 보입니다. 내 기기에서만 본문을 보려면 아래 "기도문 본문 채우기"를 따르세요. 복사·공유는 없습니다.
 - **묵주기도**(F2, [docs/02 §8-3](docs/02-product.md)): 기도 탭 카드에 오늘의 신비·이어서 바칠 위치·오늘 바침이 보입니다. 시작 화면에서 신비를 고르면(기본은 기도일의 요일 신비)
   기도 화면이 열리고, '한 알 되돌리기' 아래 영역 어디든 누르면 한 알씩 넘어갑니다(61탭). 알마다 짧게, 한 단을 마치면 더 강하게, 다 마치면 다른 진동이 울리고, 위치는 화면과 스크린 리더로도 알려 줍니다.
   탭마다 기기에 저장해 앱을 다시 켜도 이어서 바칠 수 있고, 기도 중에는 화면이 꺼지지 않으며 하단 탭이 숨습니다. 마치면 오늘 체크리스트에 기도일 기준으로 기록됩니다.
@@ -130,13 +162,13 @@ scripts/test-counts.sh                     # 모듈·타깃별 표. 누락·0개
 | 모듈 | 타깃 | 테스트 |
 |---|---|---|
 | core/liturgy | jvmTest · iosSimulatorArm64Test | 117 · 111 (jvm에만 검수 문서 동기화·출시 게이트 테스트가 더 있음) |
-| core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 69 · 96 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
+| core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 69 · 103 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
 | core/data | jvmTest · iosSimulatorArm64Test | 113 · 108 (jvm에만 java.time 오라클·스키마 파일 테스트가 더 있음) |
-| shared | testAndroidHostTest · iosSimulatorArm64Test | 165 · 162 (Android host에만 진동 계획 테스트가 더 있음) |
-| 합계 | | 971 |
+| shared | testAndroidHostTest · iosSimulatorArm64Test | 212 · 207 (Android host에만 진동 계획 테스트와 템플릿·.gitignore 파일 테스트가 더 있음) |
+| 합계 | | 1040 |
 
 - `BUILD SUCCESSFUL`만 보지 말고 결과 XML의 테스트 수를 확인합니다. 테스트 소스가 없으면 `NO-SOURCE`로도 통과하고, Gradle의 `failOnNoDiscoveredTests`는 iOS 네이티브 테스트를 다루지 않습니다.
-  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=180`처럼 넘깁니다.
+  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=212`처럼 넘깁니다.
 - core:data는 Android host 테스트 대신 `jvm()` 타깃으로 테스트합니다(번들 SQLite 네이티브 라이브러리가 Android host 테스트에서는 로드되지 않음).
 - iOS 시뮬레이터 테스트(`iosSimulatorArm64Test`)는 시뮬레이터를 자동으로 부팅하므로 시간이 더 걸립니다.
 
