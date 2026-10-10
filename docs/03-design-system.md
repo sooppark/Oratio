@@ -245,7 +245,7 @@
 > 공통: 터치 영역 48dp 이상 · 상태는 색 + 아이콘/텍스트로 표시 · 스크린 리더 라벨 필수 · 한국어 텍스트는 `OratioText`로 표시(§4-4) · 샘플 문장은 자체 작성.
 > 보이는 기호(✓·−·+·색 견본)는 장식이다 — 스크린 리더에는 라벨·상태 설명만 간다(골격 카탈로그에서 기호까지 읽히던 문제, [06-skeleton-verification.md](06-skeleton-verification.md) §6-7).
 >
-> **구현 현황(P0)**: 6-1·6-4·6-5(F2)·6-6(F3, 달력 `MonthCalendar` 포함)·6-7·6-8·6-9·6-11·6-12·6-14와 6-16을 `core:designsystem`의 `io.github.sooppark.oratio.core.designsystem.component` 패키지에 구현했다.
+> **구현 현황(P0)**: 6-1·6-4·6-5(F2)·6-6(F3, 달력 `MonthCalendar` 포함)·6-7·6-8·6-9·6-11·6-12·6-14, 6-16, 6-17을 `core:designsystem`의 `io.github.sooppark.oratio.core.designsystem.component` 패키지에 구현했다.
 > 각 표의 **구현** 줄이 실제 시그니처와 명세와 달라진 점이다(이름은 코드가 정답). 테마 없이도(`OratioTheme` 밖, 시스템 글꼴) 기본값으로 그려진다.
 > 나머지(6-2 PrayerText · 6-3 PrayerListItem · 6-10 FontScaleSlider · 6-13 ShareCard · 6-15 Sheet)는 명세만 있다.
 
@@ -392,6 +392,17 @@
 | OratioIcon | `enum class OratioIcon { Today, Pray, Together, Me, Check, OpenExternal, Back }`, `OratioIconImage(icon, contentDescription: String?, modifier, tint = Color.Unspecified /* → ink */, size: Dp = 24.dp)`. Material Symbols Outlined 24(Apache-2.0)를 Compose XML 벡터로 변환해 `composeResources/drawable`에 번들(출처·변환: `core/designsystem/ICONS.md`). `contentDescription = null`이면 semantics 노드가 없다(장식). 크기는 dp 고정이라 시스템 글꼴 배율을 따르지 않는다 |
 | 라이선스 | `suspend fun readIconLicense(): String` — 번들 Apache-2.0 원문(`files/licenses/MaterialSymbols-Apache-2.0.txt`), 오픈소스 라이선스 화면용 |
 
+### 6-17. 화면 틀과 묶음 — OratioScrollingScreen · OratioFeatureCard · OratioSection · OratioChipGroup · 입력 칸 (2026-10-05 §9 적용으로 `shared`에서 옮김)
+| 항목 | 내용 |
+|---|---|
+| OratioScrollingScreen | `OratioScrollingScreen(title, modifier, onBack: (() -> Unit)? = null, verticalSpacing: Dp = md, content: @Composable ColumnScope.() -> Unit)` — 모든 화면의 틀. `OratioTopBar`(상태 막대 여백 포함) 아래 세로 스크롤 `Column`(화면 가로 여백, 종이 배경). 스크롤하면 막대 밑에 구분선이 생긴다. 아래쪽 여백은 탭 막대 몫이라 채우지 않는다. `LazyColumn`이 아니라 `Column`이다(iOS VoiceOver가 너무 많이 읽음, CMP-10735). **자판**: 스크롤 영역이 자판 위(`WindowInsetsRulers.Ime`)에서 끝나 양식 끝의 버튼까지 스크롤할 수 있고, 자판에 가린 칸은 위로 스크롤된다. 아무것도 받지 않는 곳(제목·빈 곳)을 누르면 포커스가 풀려 자판이 닫힌다(iOS 숫자판엔 닫기 키가 없다). 두 플랫폼 모두 자판을 화면에 맡긴다(Android `adjustResize`, iOS `OnFocusBehavior.DoNothing`) |
+| OratioFeatureCard | `OratioFeatureCard(title, description, actionLabel, onAction, modifier, status: @Composable ColumnScope.() -> Unit = {})` — 기능 진입 카드. 이름(titleMedium, heading — 스크린 리더가 카드 사이를 건너뛴다)·설명(bodyMedium inkMuted)·`status`(진행 상태 등, 선택)·전폭 `OratioButton` 하나. 폭을 스스로 채운다. 기도 탭 홈의 F2·F3 카드가 쓴다 |
+| OratioSection | `OratioSection(title, modifier, supporting: String? = null, spacing: Dp = sm, content: @Composable ColumnScope.() -> Unit)` — `OratioSectionHeader` 아래에 내용을 `spacing` 간격으로 쌓은 묶음. 전폭 |
+| OratioChipGroup | `OratioChipGroup(modifier, content)` — `OratioChip`(기본 `Role.RadioButton`)을 감싸는 `FlowRow` + `selectableGroup()`. 큰 글자에서 줄이 바뀌고, 스크린 리더는 하나 고르기 묶음으로 읽는다. 간격 xs |
+| OratioNumberField | `OratioNumberField(state: TextFieldState, label, modifier, maxDigits = 2)` — 숫자 전용(IME가 조합하지 않는 값), 숫자 키보드, 폭 72dp·높이 48dp 이상. `label`이 스크린 리더가 읽는 이름이다(iOS VoiceOver가 Compose 입력 칸을 못 읽을 수 있음, CMP-10207). 완료 키(Android)는 포커스를 푼다 |
+| OratioTextArea | `OratioTextArea(state, label, placeholder, maxChars, minLines, modifier)` — 여러 줄 입력, 최대 `maxChars`자, 비었을 때 `placeholder`(inkMuted). 윤곽선 inkSubtle(조작 경계 3:1)·paperRaised 면 |
+| 도메인 | 모두 기능·도메인 타입을 모른다. 문구와 한도는 호출하는 기능이 넘긴다(예: 54일기도의 `IntentionField`는 지향 메모 문구·글자 수를 넘기는 얇은 래퍼) |
+
 ---
 
 ## 7. 접근성 기준
@@ -454,7 +465,7 @@
 | `object KoreanLineBreak { WORD_JOINER; insertWordJoiners(text); removeWordJoiners(text) }` | §4-4 U+2060 유틸 |
 | `OratioText(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified, maxLines: Int = Int.MAX_VALUE, overflow: TextOverflow = TextOverflow.Clip, keepKoreanWords: Boolean = true)` | `BasicText` 래퍼 — 표시 문자열에 `KoreanLineBreak.insertWordJoiners`를 적용하고, semantics(그리고 허락된 복사)에는 원문을 둔다. 모든 한국어 표시 텍스트의 기본 진입점(§4-4 적용 범위) |
 | `DesignCatalog(initialAccent: OratioAccent, modifier)` | 검증용 카탈로그. 자기 `OratioTheme`과 상태를 갖고, 배경을 칠하고 `safeDrawingPadding`을 직접 적용한다. 칩·토글은 `OratioChip`·`OratioToggle`을 쓰고, '컴포넌트' 섹션이 있다 |
-| `component.*` (P0) | `LiturgicalDayHeader` · `LiturgicalDayEmphasis` · `liturgicalDayHeaderSpokenLabel` · `TodayChecklistItem` · `OratioBottomBar` · `OratioBottomBarItem` · `OratioTopBar` · `OratioButton` · `OratioButtonVariant` · `OratioToggle` · `OratioChip` · `OratioCard` · `OratioSectionHeader` · `EmptyState` · `OratioIcon` · `OratioIconImage` · `readIconLicense`, F2 `BeadCounter` · `BeadStripItem` · `BeadShape` · `BeadMark`, F3 `NovenaProgress` · `NovenaCellSection` · `NovenaCell` · `NovenaCellAction` · `NovenaMark` · `NovenaLegend` · `NovenaMarkBadge` · `novenaGridColumns` · `MonthCalendar` · `CalendarMonthModel` · `CalendarDay` · `CalendarAgendaRow` · `monthGridFits` — 시그니처는 §6 각 표의 **구현** 줄과 §6-16 |
+| `component.*` (P0) | `LiturgicalDayHeader` · `LiturgicalDayEmphasis` · `liturgicalDayHeaderSpokenLabel` · `TodayChecklistItem` · `OratioBottomBar` · `OratioBottomBarItem` · `OratioTopBar` · `OratioButton` · `OratioButtonVariant` · `OratioToggle` · `OratioChip` · `OratioCard` · `OratioSectionHeader` · `OratioScrollingScreen` · `OratioFeatureCard` · `OratioSection` · `OratioChipGroup` · `OratioNumberField` · `OratioTextArea` · `EmptyState` · `OratioIcon` · `OratioIconImage` · `readIconLicense`, F2 `BeadCounter` · `BeadStripItem` · `BeadShape` · `BeadMark`, F3 `NovenaProgress` · `NovenaCellSection` · `NovenaCell` · `NovenaCellAction` · `NovenaMark` · `NovenaLegend` · `NovenaMarkBadge` · `novenaGridColumns` · `MonthCalendar` · `CalendarMonthModel` · `CalendarDay` · `CalendarAgendaRow` · `monthGridFits` — 시그니처는 §6 각 표의 **구현** 줄과 §6-16 |
 | `OratioPreview(accent: OratioAccent = Green, darkTheme = false, highContrast = false, content)` | `@Preview`용 틀 — `OratioTheme(reduceMotion = true)` + paper 배경(§9) |
 | `FontLicense` / `suspend fun readFontLicenses()` | 번들 폰트 OFL 원문(`composeResources/files/licenses/`)을 읽는다(오픈소스 라이선스 화면용) |
 
@@ -492,8 +503,7 @@
 - 렌더링: Android Studio(Android 대상). iOS 화면은 시뮬레이터와 `iosTest`의 `runComposeUiTest`로 확인한다.
 
 ### 9-3. 적용 현황
-- 이 규칙은 2026-10-05에 정했다. 예시로 `OratioButton`과 `TodayScreen`(라이트·대축일 다크)에 Preview가 있다.
-- 기존 코드에 남은 일(`tasks/todo.md` "현재 상태"):
-  - `shared`의 `app/ScrollingScreen`(모든 화면의 틀)과 `feature/pray/PrayFeatureCard`(F2·F3 카드)를 디자인 시스템으로 옮긴다.
-  - 나머지 화면·컴포넌트에 Preview를 더한다.
-
+- 이 규칙은 2026-10-05에 정했고, 같은 날 기존 코드에 적용했다.
+  - 옮긴 컴포넌트: `app/ScrollingScreen` → `OratioScrollingScreen`, `feature/pray/PrayFeatureCard` → `OratioFeatureCard`(§6-17). 두 기능 화면(`me`·`novena`)에 같은 모양이 따로 있던 `Section`·`ChipRow`는 `OratioSection`·`OratioChipGroup`, 도메인 타입을 모르는 `NumberField`와 지향 메모 입력 칸의 틀은 `OratioNumberField`·`OratioTextArea`로 옮겼다.
+  - 남긴 것(기능 전용): `MissedDaysCard`(54일기도 `MissedPrompt`), `TodayNovenaSectionView`, `StepButton`(54일기도 양식의 ± 버튼 — 한 기능에서만 쓴다), `DevotionCard`·`LinkFailureCard`(오늘), `PrayedCard`(묵주기도). 다른 기능이 쓰게 되면 그때 옮긴다(§9-1).
+  - `@Preview`: `core:designsystem`의 모든 컴포넌트와 `shared/feature`의 모든 화면(`XxxScreen`)에 같은 파일 아래쪽 `private` Preview를 달았다. 상태를 `Route`와 `Screen`으로 나누지 않았던 화면(기도 홈, 라이선스, 묵주기도 홈 카드)은 나눴다.

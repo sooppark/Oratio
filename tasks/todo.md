@@ -10,8 +10,10 @@
   - 시작 전에 계획을 세워 사용자 확인을 받는다.
   - 그 뒤 순서: F4 영적 예물(사용자가 Supabase 프로젝트를 만들어야 함) → F6·F7 → F8(분석 도구 선택 필요).
 - **바로 할 수 있는 정리**: Compose UI 규칙(`CLAUDE.md`, docs/03 §9, 2026-10-05) 적용.
-  - [ ] `app/ScrollingScreen`(모든 화면의 틀)과 `feature/pray/PrayFeatureCard`(F2·F3 카드)를 `core:designsystem`으로 옮긴다.
-  - [ ] 나머지 화면·컴포넌트에 `@Preview`를 단다. 지금은 `OratioButton`과 `TodayScreen`에만 있다.
+  - [x] `app/ScrollingScreen`(모든 화면의 틀)과 `feature/pray/PrayFeatureCard`(F2·F3 카드)를 `core:designsystem`으로 옮긴다.
+    - 증거: `OratioScrollingScreen`·`OratioFeatureCard`(+ 두 기능에 같은 모양이 따로 있던 `OratioSection`·`OratioChipGroup`, 도메인 모르는 `OratioNumberField`·`OratioTextArea`)로 옮김, `allTests` 941개 그대로 통과(0 실패), `:androidApp:assembleDebug`·`linkDebugFrameworkIosSimulatorArm64` 성공. 기능 전용 조각을 남긴 이유는 docs/03 §9-3.
+  - [x] 나머지 화면·컴포넌트에 `@Preview`를 단다.
+    - 증거: `core:designsystem` 컴포넌트와 `shared/feature` 모든 화면 파일 아래쪽에 `private` Preview(`grep -rc '@Preview'`로 파일별 개수). Android Studio 렌더링은 사용자가 확인한다(헤드리스 환경이라 렌더링은 못 봤고, 두 플랫폼 컴파일만 확인).
 
 ## 사용자 확인 대기 (단계별 항목을 모아 둠)
 - [ ] 스크린샷 확인: docs/08(F1), docs/09(F2), docs/10(F3)
