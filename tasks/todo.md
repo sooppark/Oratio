@@ -2,8 +2,18 @@
 
 # 현재 상태 — 2026-10-10 (새 세션은 여기부터)
 
-- **main**: P0 1단계(앱 기반·F1 오늘), JDK 21, 기도 탭 홈, F2 묵주기도, F3 54일·9일기도가 모두 병합되어 있다(PR #12–#18, squash).
-  테스트 971개(README 표, `scripts/test-counts.sh`). 작업 규칙은 저장소 루트 `CLAUDE.md`, 교훈은 `tasks/lessons.md`.
+- **main**: P0 1단계(앱 기반·F1 오늘), JDK 21, 기도 탭, F2 묵주기도, F3 54일·9일기도, Compose 규칙·Preview, MVI 전환,
+  주석 한국어·given-when-then, 기도 목록·기도문 상세와 가독성 개선이 모두 병합되어 있다(PR #12–#22, squash).
+  테스트 1040개(README 표, `scripts/test-counts.sh`). 작업 규칙은 저장소 루트 `CLAUDE.md`, 교훈은 `tasks/lessons.md`.
+- **바로 다음: 디자인 전체 개편**(사용자 요청, 2026-10-10). 사용자가 개편 방향을 정하면 계획을 세워 확인받는다.
+  - 현재 화면 스크린샷: 저장소 밖 `../Oratio-screenshots/2026-10-10/`(`phone/` Galaxy S25 29장, `emulator/` 12장 — 54일기도 상세·지향 메모·묵주기도 완료 등).
+    저장소에 넣지 않는 이유: 기도 상세 화면에 사용자가 붙여 넣은 기도문 본문이 보인다.
+  - 다크 모드·iOS 스크린샷은 아직 없다.
+- **기도문 본문(로컬, git 제외)**: `content/prayers.local.txt`에 사용자가 붙여 넣고 `python3 tools/prayers/txt2json.py`로
+  `shared/src/commonMain/composeResources/files/prayers.local.json`을 만든다(README "기도문 본문 채우기").
+  저장소에 CBCK 본문을 넣지 않는다 — Claude가 본문을 직접 쓰거나 웹에서 옮겨 적지 않는다(저작권·정확성, 2026-10-10 결정).
+  - 2026-10-10 현재 `## morning-prayer` 제목 줄이 빠져 아침 기도 본문이 성모 찬송 아래에 붙어 있다(사용자가 고칠 것).
+- **실기기**: Galaxy S25(SM-S931N, USB)에 debug 빌드 설치·확인 중. iOS는 iPhone 16(iOS 18.5) 시뮬레이터.
 - **다음 기능**: F5 알림(docs/02 §8-6, docs/04 §5-1).
   - 범위: 삼종기도 6·12·18시, 묵주기도·54일기도 리마인더, iOS 대기 알림 64개 이하.
   - F2·F3가 남긴 연결 지점: `RosaryRepository.progress`, `novenas` flow, `reminder_minutes` 열, `NovenaLimits`.
