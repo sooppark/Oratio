@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import io.github.sooppark.oratio.app.LocalThemeAccent
 import io.github.sooppark.oratio.core.designsystem.DesignCatalog
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioTopBar
 
@@ -29,3 +31,7 @@ internal fun DesignCatalogScreen(onBack: () -> Unit) {
         )
     }
 }
+
+@Preview
+@Composable
+private fun DesignCatalogScreenPreview() = OratioPreview { DesignCatalogScreen(onBack = {}) }

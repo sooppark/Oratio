@@ -3,9 +3,13 @@ package io.github.sooppark.oratio.feature.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import io.github.sooppark.oratio.core.data.novena.Novena
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioCard
@@ -14,6 +18,10 @@ import io.github.sooppark.oratio.core.designsystem.component.TodayChecklistItem
 import io.github.sooppark.oratio.feature.novena.MissedDaysCard
 import io.github.sooppark.oratio.feature.novena.MissedPrompt
 import io.github.sooppark.oratio.feature.novena.NovenaCopy
+import io.github.sooppark.oratio.feature.novena.PreviewMissed
+import io.github.sooppark.oratio.feature.novena.PreviewNine
+import io.github.sooppark.oratio.feature.novena.PreviewOngoing
+import io.github.sooppark.oratio.feature.novena.PreviewPrayerDay
 import io.github.sooppark.oratio.feature.novena.missedPrompt
 import kotlinx.datetime.LocalDate
 
@@ -86,3 +94,21 @@ internal fun TodayNovenaSectionView(section: TodayNovenaSection, actions: TodayN
 }
 
 internal const val TODAY_NOVENA_NOTE = "기록과 달력은 기도 탭에서 볼 수 있어요."
+
+private val previewNovenaActions = TodayNovenaActions(onPrayedChange = { _, _, _, _ -> }, onContinue = { _, _ -> }, onKeep = { _, _ -> })
+
+@Preview
+@Composable
+private fun TodayNovenaSectionPreview() = OratioPreview {
+    todayNovenaSection(listOf(PreviewOngoing, PreviewNine), PreviewPrayerDay)?.let {
+        Column(Modifier.padding(16.dp)) { TodayNovenaSectionView(it, previewNovenaActions) }
+    }
+}
+
+@Preview
+@Composable
+private fun TodayNovenaSectionMissedDarkPreview() = OratioPreview(darkTheme = true) {
+    todayNovenaSection(listOf(PreviewMissed), PreviewPrayerDay)?.let {
+        Column(Modifier.padding(16.dp)) { TodayNovenaSectionView(it, previewNovenaActions) }
+    }
+}

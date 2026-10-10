@@ -252,3 +252,9 @@ private fun TodayScreenPreview() = OratioPreview {
 private fun TodayScreenSolemnityDarkPreview() = OratioPreview(accent = OratioAccent.Gold, darkTheme = true) {
     TodayScreen(previewState(LocalDate(2026, 12, 25)), previewActions)
 }
+
+@Preview(fontScale = 2f)
+@Composable
+private fun TodayScreenLargeFontPreview() = OratioPreview {
+    TodayScreen(previewState(LocalDate(2026, 10, 3), done = ChecklistItem.entries.toSet()), previewActions)
+}

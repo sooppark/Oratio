@@ -7,23 +7,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
 import io.github.sooppark.oratio.app.ClockPreset
-import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.app.toOratioAccent
+import io.github.sooppark.oratio.core.data.settings.AppSettings
 import io.github.sooppark.oratio.core.data.settings.ChecklistItem
 import io.github.sooppark.oratio.core.data.settings.PinnedAccent
 import io.github.sooppark.oratio.core.data.settings.ThemeMode
+import io.github.sooppark.oratio.core.designsystem.OratioAccent
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioButton
 import io.github.sooppark.oratio.core.designsystem.component.OratioButtonVariant
 import io.github.sooppark.oratio.core.designsystem.component.OratioCard
 import io.github.sooppark.oratio.core.designsystem.component.OratioChip
-import io.github.sooppark.oratio.core.designsystem.component.OratioSection
 import io.github.sooppark.oratio.core.designsystem.component.OratioChipGroup
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
+import io.github.sooppark.oratio.core.designsystem.component.OratioSection
 import io.github.sooppark.oratio.core.designsystem.component.OratioToggle
 import io.github.sooppark.oratio.core.designsystem.oratioColors
 
@@ -168,3 +172,45 @@ private fun DeveloperSection(actions: DeveloperActions) {
         }
     }
 }
+
+private val PreviewDeveloper = DeveloperActions(
+    clock = DebugClockStatus(summary = "앱 시각 2026-10-03 02:59:41 · 기도일 2026-10-02", shifted = true),
+    clockPresets = listOf(ClockPreset.TODAY_BEFORE_BOUNDARY),
+    onOpenDesignCatalog = {},
+    onApplyClockPreset = {},
+    onResetClock = {},
+)
+
+@Composable
+private fun MeScreenPreviewBody(state: MeUiState?, developer: DeveloperActions? = null) {
+    MeScreen(
+        state = state,
+        onChecklistItemChange = { _, _ -> },
+        onThemeModeChange = {},
+        onPinnedAccentChange = {},
+        onOpenLicenses = {},
+        developer = developer,
+    )
+}
+
+@Preview
+@Composable
+private fun MeScreenPreview() = OratioPreview {
+    MeScreenPreviewBody(meUiState(AppSettings()))
+}
+
+@Preview
+@Composable
+private fun MeScreenPinnedAccentDarkPreview() = OratioPreview(accent = OratioAccent.Gold, darkTheme = true) {
+    MeScreenPreviewBody(meUiState(AppSettings(themeMode = ThemeMode.DARK, pinnedAccent = PinnedAccent.GOLD)))
+}
+
+@Preview
+@Composable
+private fun MeScreenDeveloperPreview() = OratioPreview {
+    MeScreenPreviewBody(meUiState(AppSettings()), PreviewDeveloper)
+}
+
+@Preview
+@Composable
+private fun MeScreenLoadingPreview() = OratioPreview { MeScreenPreviewBody(state = null) }
