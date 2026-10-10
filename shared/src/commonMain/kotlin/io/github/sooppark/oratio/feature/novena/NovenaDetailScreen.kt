@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
+import io.github.sooppark.oratio.app.mvi.CollectEffects
 import io.github.sooppark.oratio.core.data.novena.Novena
 import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
 import io.github.sooppark.oratio.core.designsystem.OratioPreview
@@ -56,40 +57,18 @@ internal fun NovenaDetailRoute(
     onGone: () -> Unit,
 ) {
     val viewModel = viewModel { NovenaDetailViewModel(graph.today, graph.novenas, novenaId) }
-    val content by viewModel.content.collectAsStateWithLifecycle()
-    LaunchedEffect(content) { if (content == NovenaDetailContent.Gone) onGone() }
+    val content by viewModel.state.collectAsStateWithLifecycle()
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is NovenaDetailEffect.OpenRosary -> onOpenRosary(effect.mystery)
+            NovenaDetailEffect.OpenIntentionEditor -> onEditIntention()
+            NovenaDetailEffect.Gone -> onGone()
+            NovenaDetailEffect.NavigateBack -> onBack()
+        }
+    }
     val shown = content as? NovenaDetailContent.Shown
-    NovenaDetailScreen(
-        novena = shown?.novena,
-        state = shown?.state,
-        onBack = onBack,
-        actions = NovenaDetailActions(
-            onSetDone = viewModel::setDone,
-            onDayAction = { day, action, prayerDay ->
-                val kind = action.kind.recordKind
-                if (kind == null) viewModel.clear(day) else viewModel.mark(day, kind, prayerDay)
-            },
-            onKeep = viewModel::keepMissed,
-            onContinue = viewModel::continueMissed,
-            onOpenRosary = onOpenRosary,
-            onEditIntention = onEditIntention,
-            onArchive = viewModel::archive,
-            onDelete = viewModel::delete,
-        ),
-    )
+    NovenaDetailScreen(novena = shown?.novena, state = shown?.state, onIntent = viewModel::onIntent)
 }
-
-/** What the detail screen can do. Every prayer day passed is the one shown on screen. */
-internal class NovenaDetailActions(
-    val onSetDone: (day: Int, done: Boolean, prayerDay: LocalDate) -> Unit,
-    val onDayAction: (day: Int, action: DayAction, prayerDay: LocalDate) -> Unit,
-    val onKeep: (LocalDate) -> Unit,
-    val onContinue: (LocalDate) -> Unit,
-    val onOpenRosary: (RosaryMystery) -> Unit,
-    val onEditIntention: () -> Unit,
-    val onArchive: () -> Unit,
-    val onDelete: () -> Unit,
-)
 
 private enum class DetailView { GRID, CALENDAR }
 
@@ -101,17 +80,23 @@ private enum class Confirm { NONE, ARCHIVE, DELETE }
  * 지향 메모 → 보관하기 / 삭제하기 with an inline confirmation (no dialog: CMP-9333).
  */
 @Composable
-internal fun NovenaDetailScreen(novena: Novena?, state: NovenaDetailUiState?, onBack: () -> Unit, actions: NovenaDetailActions) {
+internal fun NovenaDetailScreen(novena: Novena?, state: NovenaDetailUiState?, onIntent: (NovenaDetailIntent) -> Unit) {
     val theme = OratioTheme
     var view by rememberSaveable { mutableStateOf(DetailView.GRID) }
     var selectedDay by rememberSaveable { mutableStateOf<Int?>(null) }
     var confirm by rememberSaveable { mutableStateOf(Confirm.NONE) }
-    OratioScrollingScreen(title = state?.title ?: NovenaCopy.LIST_TITLE, onBack = onBack, verticalSpacing = theme.spacing.lg) {
+    OratioScrollingScreen(title = state?.title ?: NovenaCopy.LIST_TITLE, onBack = { onIntent(NovenaDetailIntent.BackClicked) }, verticalSpacing = theme.spacing.lg) {
         if (novena == null || state == null) return@OratioScrollingScreen
         val prayerDay = state.prayerDay
 
-        TodayCardView(state.today, prayerDay, actions)
-        state.prompt?.let { MissedDaysCard(it, onKeep = { actions.onKeep(prayerDay) }, onContinue = { actions.onContinue(prayerDay) }) }
+        TodayCardView(state.today, prayerDay, onIntent)
+        state.prompt?.let {
+            MissedDaysCard(
+                it,
+                onKeep = { onIntent(NovenaDetailIntent.KeepMissedClicked(prayerDay)) },
+                onContinue = { onIntent(NovenaDetailIntent.ContinueMissedClicked(prayerDay)) },
+            )
+        }
 
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.xxs)) {
             OratioText(state.datesLine, theme.typography.bodyMedium, Modifier.semantics { contentDescription = state.spokenDatesLine })
@@ -134,7 +119,7 @@ internal fun NovenaDetailScreen(novena: Novena?, state: NovenaDetailUiState?, on
         val select: (Int) -> Unit = { day -> selectedDay = if (selectedDay == day) null else day }
         if (view == DetailView.GRID) {
             NovenaProgress(
-                sections = state.sections.map { section -> section.toComponent(prayerDay, actions) },
+                sections = state.sections.map { section -> section.toComponent(prayerDay, onIntent) },
                 selectedDay = selectedDay,
                 onDayClick = select,
             )
@@ -146,13 +131,13 @@ internal fun NovenaDetailScreen(novena: Novena?, state: NovenaDetailUiState?, on
                     month,
                     selectedKey = selectedDay,
                     onSelect = select,
-                    actions = { day -> actionsByDay[day].orEmpty().map { it.toComponent(day, prayerDay, actions) } },
+                    actions = { day -> actionsByDay[day].orEmpty().map { it.toComponent(day, prayerDay, onIntent) } },
                 )
             }
         }
         NovenaLegend(NovenaCopy.legend)
 
-        selectedDay?.takeIf { it in 1..novena.length }?.let { day -> DayPanelView(dayPanel(novena, day, prayerDay), prayerDay, actions) }
+        selectedDay?.takeIf { it in 1..novena.length }?.let { day -> DayPanelView(dayPanel(novena, day, prayerDay), prayerDay, onIntent) }
 
         if (state.history.isNotEmpty()) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.xs)) {
@@ -163,12 +148,12 @@ internal fun NovenaDetailScreen(novena: Novena?, state: NovenaDetailUiState?, on
             }
         }
 
-        IntentionSection(state.intention, archived = state.archived, onEdit = actions.onEditIntention)
-        ManageSection(state.archived, confirm, onConfirm = { confirm = it }, actions = actions)
+        IntentionSection(state.intention, archived = state.archived, onEdit = { onIntent(NovenaDetailIntent.EditIntentionClicked) })
+        ManageSection(state.archived, confirm, onConfirm = { confirm = it }, onIntent = onIntent)
     }
 }
 
-private fun DaySection.toComponent(prayerDay: LocalDate, actions: NovenaDetailActions) = NovenaCellSection(
+private fun DaySection.toComponent(prayerDay: LocalDate, onIntent: (NovenaDetailIntent) -> Unit) = NovenaCellSection(
     title = title,
     supporting = supporting,
     spokenTitle = spokenTitle,
@@ -179,16 +164,16 @@ private fun DaySection.toComponent(prayerDay: LocalDate, actions: NovenaDetailAc
             markLabel = cell.markLabel,
             spokenLabel = cell.spokenLabel,
             mark = cell.mark,
-            actions = cell.actions.map { it.toComponent(cell.day, prayerDay, actions) },
+            actions = cell.actions.map { it.toComponent(cell.day, prayerDay, onIntent) },
         )
     },
 )
 
-private fun DayAction.toComponent(day: Int, prayerDay: LocalDate, actions: NovenaDetailActions) =
-    NovenaCellAction(label) { actions.onDayAction(day, this, prayerDay) }
+private fun DayAction.toComponent(day: Int, prayerDay: LocalDate, onIntent: (NovenaDetailIntent) -> Unit) =
+    NovenaCellAction(label) { onIntent(NovenaDetailIntent.DayActionChosen(day, this, prayerDay)) }
 
 @Composable
-private fun TodayCardView(card: TodayCard, prayerDay: LocalDate, actions: NovenaDetailActions) {
+private fun TodayCardView(card: TodayCard, prayerDay: LocalDate, onIntent: (NovenaDetailIntent) -> Unit) {
     val theme = OratioTheme
     OratioCard(Modifier.fillMaxWidth()) {
         OratioText(card.heading, theme.typography.label, Modifier.semantics { contentDescription = card.spokenHeading }, color = theme.colors.inkMuted)
@@ -201,14 +186,14 @@ private fun TodayCardView(card: TodayCard, prayerDay: LocalDate, actions: Novena
             TodayChecklistItem(
                 label = card.checkLabel,
                 checked = card.done,
-                onCheckedChange = { done -> actions.onSetDone(card.day, done, prayerDay) },
+                onCheckedChange = { done -> onIntent(NovenaDetailIntent.DayChecked(card.day, done, prayerDay)) },
             )
         }
         card.message?.let { OratioText(it, theme.typography.bodyMedium, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
         card.rosary?.let { mystery ->
             OratioButton(
                 NovenaCopy.rosaryLabel(mystery),
-                onClick = { actions.onOpenRosary(mystery) },
+                onClick = { onIntent(NovenaDetailIntent.OpenRosaryClicked(mystery)) },
                 modifier = Modifier.fillMaxWidth(),
                 variant = OratioButtonVariant.Secondary,
             )
@@ -219,7 +204,7 @@ private fun TodayCardView(card: TodayCard, prayerDay: LocalDate, actions: Novena
 
 /** The selected day. Scrolled into view when a cell is chosen (review N3); its status line is announced when it changes. */
 @Composable
-private fun DayPanelView(panel: DayPanel, prayerDay: LocalDate, actions: NovenaDetailActions) {
+private fun DayPanelView(panel: DayPanel, prayerDay: LocalDate, onIntent: (NovenaDetailIntent) -> Unit) {
     val theme = OratioTheme
     val requester = remember { BringIntoViewRequester() }
     LaunchedEffect(panel.day) { requester.bringIntoView() }
@@ -238,7 +223,7 @@ private fun DayPanelView(panel: DayPanel, prayerDay: LocalDate, actions: NovenaD
         panel.actions.forEach { action ->
             OratioButton(
                 action.label,
-                onClick = { actions.onDayAction(panel.day, action, prayerDay) },
+                onClick = { onIntent(NovenaDetailIntent.DayActionChosen(panel.day, action, prayerDay)) },
                 modifier = Modifier.fillMaxWidth(),
                 variant = OratioButtonVariant.Secondary,
             )
@@ -247,7 +232,7 @@ private fun DayPanelView(panel: DayPanel, prayerDay: LocalDate, actions: NovenaD
         panel.rosary?.let { mystery ->
             OratioButton(
                 NovenaCopy.rosaryLabel(mystery),
-                onClick = { actions.onOpenRosary(mystery) },
+                onClick = { onIntent(NovenaDetailIntent.OpenRosaryClicked(mystery)) },
                 modifier = Modifier.fillMaxWidth(),
                 variant = OratioButtonVariant.Text,
             )
@@ -274,7 +259,7 @@ private fun IntentionSection(intention: String?, archived: Boolean, onEdit: () -
 }
 
 @Composable
-private fun ManageSection(archived: Boolean, confirm: Confirm, onConfirm: (Confirm) -> Unit, actions: NovenaDetailActions) {
+private fun ManageSection(archived: Boolean, confirm: Confirm, onConfirm: (Confirm) -> Unit, onIntent: (NovenaDetailIntent) -> Unit) {
     val theme = OratioTheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.xs)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs)) {
@@ -293,7 +278,7 @@ private fun ManageSection(archived: Boolean, confirm: Confirm, onConfirm: (Confi
                     OratioButton(
                         if (confirm == Confirm.ARCHIVE) NovenaCopy.ARCHIVE else NovenaCopy.DELETE,
                         onClick = {
-                            if (confirm == Confirm.ARCHIVE) actions.onArchive() else actions.onDelete()
+                            onIntent(if (confirm == Confirm.ARCHIVE) NovenaDetailIntent.ArchiveConfirmed else NovenaDetailIntent.DeleteConfirmed)
                             onConfirm(Confirm.NONE)
                         },
                     )
@@ -306,7 +291,7 @@ private fun ManageSection(archived: Boolean, confirm: Confirm, onConfirm: (Confi
 
 @Composable
 private fun DetailPreviewBody(novena: Novena) {
-    NovenaDetailScreen(novena, previewDetailState(novena), onBack = {}, actions = PreviewDetailActions)
+    NovenaDetailScreen(novena, previewDetailState(novena), onIntent = {})
 }
 
 @Preview

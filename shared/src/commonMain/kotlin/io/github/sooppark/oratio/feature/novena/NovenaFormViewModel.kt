@@ -1,6 +1,6 @@
 package io.github.sooppark.oratio.feature.novena
 
-import androidx.lifecycle.ViewModel
+import io.github.sooppark.oratio.app.mvi.MviViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.sooppark.oratio.core.data.novena.CreateResult
 import io.github.sooppark.oratio.core.data.novena.NovenaDraft
@@ -12,53 +12,59 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
-/** The prayer day the form starts on and whether the cap is already reached. */
-internal data class NovenaFormContext(val snapshot: TodaySnapshot, val atCap: Boolean)
-
-/** What came of [NovenaFormViewModel.submit]. */
-internal sealed interface FormOutcome {
-    data class Created(val id: Long) : FormOutcome
-
-    data object LimitReached : FormOutcome
-}
+/**
+ * What the form shows from outside its own fields: the prayer day it starts on, whether the cap is
+ * already reached, and whether the last attempt hit it ([limitReached], e.g. started elsewhere meanwhile).
+ */
+internal data class NovenaFormContext(val snapshot: TodaySnapshot, val atCap: Boolean, val limitReached: Boolean = false)
 
 /**
  * 새 기도 시작 / 진행 중인 기도 가져오기. The fields live in the screen; this keeps the shown prayer
- * day (it turns at the boundary like everywhere else) and creates the novena once.
+ * day (it turns at the boundary like everywhere else) and creates the novena once, then sends
+ * [NovenaFormEffect.Created].
  */
 internal class NovenaFormViewModel(
     today: TodayProvider,
     private val novenas: NovenaRepository,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
-) : ViewModel(scope) {
+) : MviViewModel<NovenaFormContext?, NovenaFormIntent, NovenaFormEffect>(scope) {
 
-    val context: StateFlow<NovenaFormContext?> = combine(today.today, novenas.novenas) { snapshot, all ->
-        NovenaFormContext(snapshot, atCap = all.count { it.isActive(snapshot.prayerDay) } >= NovenaLimits.MAX_ACTIVE)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
+    private val limitReached = MutableStateFlow(false)
 
-    private val _outcome = MutableStateFlow<FormOutcome?>(null)
-    val outcome: StateFlow<FormOutcome?> = _outcome.asStateFlow()
+    /** null until the prayer day and the novenas are read. */
+    override val state: StateFlow<NovenaFormContext?> = combine(today.today, novenas.novenas, limitReached) { snapshot, all, reached ->
+        NovenaFormContext(snapshot, atCap = all.count { it.isActive(snapshot.prayerDay) } >= NovenaLimits.MAX_ACTIVE, limitReached = reached)
+    }.toState(initialValue = null)
 
     private var saving = false
+    private var created = false
+
+    override fun onIntent(intent: NovenaFormIntent) {
+        when (intent) {
+            is NovenaFormIntent.Submitted -> submit(intent.draft, intent.prayerDay)
+            NovenaFormIntent.BackClicked -> sendEffect(NovenaFormEffect.NavigateBack)
+        }
+    }
 
     /** Starts [draft] on [prayerDay] (the prayer day shown in the form). A second tap while saving is ignored. */
-    fun submit(draft: NovenaDraft, prayerDay: LocalDate) {
-        if (saving || _outcome.value is FormOutcome.Created) return
+    private fun submit(draft: NovenaDraft, prayerDay: LocalDate) {
+        if (saving || created) return
         saving = true
         viewModelScope.launch {
             try {
-                _outcome.value = when (val result = novenas.create(draft, prayerDay)) {
-                    is CreateResult.Created -> FormOutcome.Created(result.id)
-                    CreateResult.LimitReached -> FormOutcome.LimitReached
-                    is CreateResult.Invalid -> null
+                when (val result = novenas.create(draft, prayerDay)) {
+                    is CreateResult.Created -> {
+                        created = true
+                        limitReached.value = false
+                        sendEffect(NovenaFormEffect.Created(result.id))
+                    }
+                    CreateResult.LimitReached -> limitReached.value = true
+                    is CreateResult.Invalid -> limitReached.value = false
                 }
             } finally {
                 saving = false

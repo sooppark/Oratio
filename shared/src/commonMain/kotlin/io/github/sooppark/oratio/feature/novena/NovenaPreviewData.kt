@@ -90,14 +90,3 @@ internal val PreviewNovenaListAtCap: NovenaListUiState = novenaListUiState(
 )
 
 internal fun previewDetailState(novena: Novena): NovenaDetailUiState = novenaDetailUiState(novena, PreviewPrayerDay)
-
-internal val PreviewDetailActions = NovenaDetailActions(
-    onSetDone = { _, _, _ -> },
-    onDayAction = { _, _, _ -> },
-    onKeep = {},
-    onContinue = {},
-    onOpenRosary = {},
-    onEditIntention = {},
-    onArchive = {},
-    onDelete = {},
-)

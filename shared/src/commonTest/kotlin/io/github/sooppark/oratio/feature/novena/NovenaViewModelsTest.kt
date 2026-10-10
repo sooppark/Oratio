@@ -1,9 +1,11 @@
 package io.github.sooppark.oratio.feature.novena
 
+import io.github.sooppark.oratio.app.navigation.NovenaFormMode
 import io.github.sooppark.oratio.core.data.novena.MysteryCycle
 import io.github.sooppark.oratio.core.data.novena.NovenaDraft
 import io.github.sooppark.oratio.core.data.novena.NovenaKind
 import io.github.sooppark.oratio.core.data.novena.RecordKind
+import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
 import io.github.sooppark.oratio.core.data.time.TodayProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -48,6 +50,14 @@ class NovenaViewModelsTest {
         runCurrent()
     }
 
+    /** Collects the effects of a ViewModel like its Route does; the list fills as they arrive. */
+    private fun <E> TestScope.effectsOf(effects: Flow<E>): List<E> {
+        val received = mutableListOf<E>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { effects.collect { received += it } }
+        runCurrent()
+        return received
+    }
+
     private fun TestScope.advance(duration: Duration) {
         advanceTimeBy(duration)
         runCurrent()
@@ -58,27 +68,32 @@ class NovenaViewModelsTest {
         val repository = FakeNovenaRepository()
         val today = today("2026-07-25T12:00:00")
         val form = NovenaFormViewModel(today, repository, scope = backgroundScope)
-        collect(form.context)
-        val prayerDay = assertNotNull(form.context.value).snapshot.prayerDay
+        collect(form.state)
+        val created = effectsOf(form.effects)
+        val prayerDay = assertNotNull(form.state.value).snapshot.prayerDay
         assertEquals(day("2026-07-25"), prayerDay)
 
         val draft = NovenaDraft(NovenaKind.FIFTY_FOUR, MysteryCycle.THREE_DAY, todayDay = 23, intention = " 감사 ")
-        form.submit(draft, prayerDay)
-        form.submit(draft, prayerDay) // a second tap while saving
+        form.onIntent(NovenaFormIntent.Submitted(draft, prayerDay))
+        form.onIntent(NovenaFormIntent.Submitted(draft, prayerDay)) // a second tap while saving
         runCurrent()
-        assertEquals(FormOutcome.Created(1), form.outcome.value)
+        assertEquals(listOf<NovenaFormEffect>(NovenaFormEffect.Created(1)), created)
+        form.onIntent(NovenaFormIntent.Submitted(draft, prayerDay)) // …and one after it was created
+        runCurrent()
         assertEquals(1, repository.calls.count { it is FakeNovenaRepository.Call.Create })
-        val created = repository.stored.value.single()
-        assertEquals(day("2026-07-03"), created.startDate)
-        assertEquals("감사", created.intention?.text)
+        val stored = repository.stored.value.single()
+        assertEquals(day("2026-07-03"), stored.startDate)
+        assertEquals("감사", stored.intention?.text)
 
         repeat(3) { repository.create(NovenaDraft(NovenaKind.NINE, MysteryCycle.NONE), prayerDay) }
         val second = NovenaFormViewModel(today, repository, scope = backgroundScope)
-        collect(second.context)
-        assertEquals(true, second.context.value?.atCap)
-        second.submit(NovenaDraft(NovenaKind.NINE, MysteryCycle.NONE), prayerDay)
+        collect(second.state)
+        val notCreated = effectsOf(second.effects)
+        assertEquals(true, second.state.value?.atCap)
+        second.onIntent(NovenaFormIntent.Submitted(NovenaDraft(NovenaKind.NINE, MysteryCycle.NONE), prayerDay))
         runCurrent()
-        assertEquals(FormOutcome.LimitReached, second.outcome.value)
+        assertEquals(true, second.state.value?.limitReached)
+        assertEquals(emptyList(), notCreated)
         assertEquals(4, repository.stored.value.size)
     }
 
@@ -88,16 +103,19 @@ class NovenaViewModelsTest {
         val id = repository.add(novena(intention = "옛 메모")).id
         val memo = NovenaIntentionViewModel(repository, id, scope = backgroundScope)
         runCurrent()
-        assertEquals("옛 메모", memo.initialText.value)
+        val effects = effectsOf(memo.effects)
+        assertEquals("옛 메모", memo.state.value.initialText)
+        assertEquals(emptyList(), effects)
 
-        memo.save("  어머니의 건강을 위하여 \n")
+        memo.onIntent(NovenaIntentionIntent.SaveClicked("  어머니의 건강을 위하여 \n"))
         runCurrent()
-        assertTrue(memo.saved.value)
+        assertEquals(listOf<NovenaIntentionEffect>(NovenaIntentionEffect.Saved), effects)
         assertEquals("어머니의 건강을 위하여", repository.stored.value.single().intention?.text)
 
-        memo.save(null)
+        memo.onIntent(NovenaIntentionIntent.SaveClicked(null))
         runCurrent()
         assertNull(repository.stored.value.single().intention)
+        assertEquals(2, effects.size)
     }
 
     @Test
@@ -114,12 +132,12 @@ class NovenaViewModelsTest {
         advance(1.minutes) // 03:00: the screen turns to 07-18 …
         assertEquals(day("2026-07-18"), list.state.value?.prayerDay)
         // … but the tap belongs to the prompt the user was reading.
-        list.continueMissed(id, shown.prayerDay)
+        list.onIntent(NovenaListIntent.ContinueMissedClicked(id, shown.prayerDay))
         runCurrent()
         assertEquals(FakeNovenaRepository.Call.Continue(id, day("2026-07-17")), repository.calls.last())
         assertEquals(day("2026-07-17"), repository.stored.value.single().plannedDate(12))
 
-        list.keepMissed(id, day("2026-07-18"))
+        list.onIntent(NovenaListIntent.KeepMissedClicked(id, day("2026-07-18")))
         runCurrent()
         assertEquals(FakeNovenaRepository.Call.Keep(id, day("2026-07-18")), repository.calls.last())
     }
@@ -130,18 +148,18 @@ class NovenaViewModelsTest {
         val id = repository.add(novena(onDay = 1..26)).id
         // 2026-07-30 02:59: the prayer day is still 07-29, day 27 (청원's last day).
         val detail = NovenaDetailViewModel(today("2026-07-30T02:59:00"), repository, id, scope = backgroundScope)
-        collect(detail.content)
-        val shown = assertNotNull(detail.content.value as? NovenaDetailContent.Shown).state
+        collect(detail.state)
+        val shown = assertNotNull(detail.state.value as? NovenaDetailContent.Shown).state
         assertEquals(27, shown.today.day)
         assertEquals("27일째 · 청원", shown.today.title)
 
         advance(1.minutes) // the clock passes 03:00 before the tap lands
-        detail.setDone(27, done = true, prayerDay = shown.prayerDay)
+        detail.onIntent(NovenaDetailIntent.DayChecked(27, done = true, prayerDay = shown.prayerDay))
         runCurrent()
         assertEquals(FakeNovenaRepository.Call.Mark(id, 27, day("2026-07-29"), RecordKind.ON_DAY), repository.calls.last())
         assertEquals(day("2026-07-29"), repository.stored.value.single().records.getValue(27).prayedOn)
         // The screen has turned to day 28 (감사), not ticked.
-        val turned = assertNotNull(detail.content.value as? NovenaDetailContent.Shown).state.today
+        val turned = assertNotNull(detail.state.value as? NovenaDetailContent.Shown).state.today
         assertEquals(28, turned.day)
         assertEquals("28일째 · 감사", turned.title)
         assertEquals(false, turned.done)
@@ -152,14 +170,17 @@ class NovenaViewModelsTest {
         val repository = FakeNovenaRepository()
         val id = repository.add(novena(onDay = 1..11)).id
         val detail = NovenaDetailViewModel(today("2026-07-17T20:00:00"), repository, id, scope = backgroundScope)
-        collect(detail.content)
+        collect(detail.state)
+        val effects = effectsOf(detail.effects)
         val p = day("2026-07-17")
 
-        detail.mark(12, RecordKind.MAKEUP, p)
-        detail.keepMissed(p)
-        detail.clear(12)
-        detail.continueMissed(p)
-        detail.archive()
+        val makeup = DayAction(DayAction.Kind.MAKEUP, "보충하기", hint = null)
+        val clear = DayAction(DayAction.Kind.CLEAR, "기록 지우기", hint = null)
+        detail.onIntent(NovenaDetailIntent.DayActionChosen(12, makeup, p))
+        detail.onIntent(NovenaDetailIntent.KeepMissedClicked(p))
+        detail.onIntent(NovenaDetailIntent.DayActionChosen(12, clear, p))
+        detail.onIntent(NovenaDetailIntent.ContinueMissedClicked(p))
+        detail.onIntent(NovenaDetailIntent.ArchiveConfirmed)
         runCurrent()
         assertEquals(
             listOf(
@@ -173,9 +194,62 @@ class NovenaViewModelsTest {
         )
         assertTrue(repository.stored.value.single().archived)
 
-        detail.delete()
+        assertEquals(emptyList(), effects) // archived, not gone
+
+        detail.onIntent(NovenaDetailIntent.DeleteConfirmed)
         runCurrent()
-        assertEquals(NovenaDetailContent.Gone, detail.content.value)
+        assertEquals(NovenaDetailContent.Gone, detail.state.value)
+        assertEquals(listOf<NovenaDetailEffect>(NovenaDetailEffect.Gone), effects)
+    }
+
+    @Test
+    fun aNovenaThatNeverExistedSendsGoneOnce() = runTest {
+        val detail = NovenaDetailViewModel(today("2026-07-17T20:00:00"), FakeNovenaRepository(), novenaId = 99, scope = backgroundScope)
+        collect(detail.state)
+        val effects = effectsOf(detail.effects)
+
+        assertEquals(NovenaDetailContent.Gone, detail.state.value)
+        assertEquals(listOf<NovenaDetailEffect>(NovenaDetailEffect.Gone), effects)
+    }
+
+    @Test
+    fun navigationIntentsAreEffectsAndWriteNothing() = runTest {
+        val repository = FakeNovenaRepository()
+        val id = repository.add(novena(onDay = 1..11)).id
+        val today = today("2026-07-17T20:00:00")
+
+        val list = NovenaListViewModel(today, repository, scope = backgroundScope)
+        val listEffects = effectsOf(list.effects)
+        list.onIntent(NovenaListIntent.NovenaClicked(id))
+        list.onIntent(NovenaListIntent.StartClicked(NovenaFormMode.IMPORT))
+        list.onIntent(NovenaListIntent.BackClicked)
+
+        val form = NovenaFormViewModel(today, repository, scope = backgroundScope)
+        val formEffects = effectsOf(form.effects)
+        form.onIntent(NovenaFormIntent.BackClicked)
+
+        val detail = NovenaDetailViewModel(today, repository, id, scope = backgroundScope)
+        val detailEffects = effectsOf(detail.effects)
+        detail.onIntent(NovenaDetailIntent.OpenRosaryClicked(RosaryMystery.GLORIOUS))
+        detail.onIntent(NovenaDetailIntent.EditIntentionClicked)
+        detail.onIntent(NovenaDetailIntent.BackClicked)
+
+        val memo = NovenaIntentionViewModel(repository, id, scope = backgroundScope)
+        val memoEffects = effectsOf(memo.effects)
+        memo.onIntent(NovenaIntentionIntent.BackClicked)
+        runCurrent()
+
+        assertEquals(
+            listOf(NovenaListEffect.OpenDetail(id), NovenaListEffect.OpenForm(NovenaFormMode.IMPORT), NovenaListEffect.NavigateBack),
+            listEffects,
+        )
+        assertEquals(listOf<NovenaFormEffect>(NovenaFormEffect.NavigateBack), formEffects)
+        assertEquals(
+            listOf(NovenaDetailEffect.OpenRosary(RosaryMystery.GLORIOUS), NovenaDetailEffect.OpenIntentionEditor, NovenaDetailEffect.NavigateBack),
+            detailEffects,
+        )
+        assertEquals(listOf<NovenaIntentionEffect>(NovenaIntentionEffect.NavigateBack), memoEffects)
+        assertEquals(emptyList(), repository.calls)
     }
 }
 
