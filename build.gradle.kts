@@ -1,5 +1,5 @@
 plugins {
-    // Declared once here (apply false) so every module shares one plugin classloader.
+    // 여기서 한 번만 선언해(apply false) 모든 모듈이 플러그인 클래스로더 하나를 공유한다.
     alias(libs.plugins.androidApplication) apply false
     alias(libs.plugins.androidMultiplatformLibrary) apply false
     alias(libs.plugins.kotlinMultiplatform) apply false

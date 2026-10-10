@@ -1,15 +1,15 @@
 [versions]
-# Toolchain — KGP 2.4.20 official compatibility: Gradle 7.6.3–9.7.0, AGP 8.5.2–9.3.1, Xcode 26.4.
-# AGP 9.3.x requires Gradle >= 9.5.0 (wrapper pinned to 9.5.1). Do not move to AGP 9.4.x while on KGP 2.4.x.
+# 툴체인 — KGP 2.4.20 공식 호환 범위: Gradle 7.6.3–9.7.0, AGP 8.5.2–9.3.1, Xcode 26.4.
+# AGP 9.3.x는 Gradle 9.5.0 이상이 필요하다(래퍼는 9.5.1로 고정). KGP 2.4.x를 쓰는 동안은 AGP 9.4.x로 올리지 않는다.
 agp = "9.3.1"
 kotlin = "2.4.20"
-# JVM bytecode target for every JVM/Android compilation. The Gradle daemon itself runs on the JDK named in
-# gradle/gradle-daemon-jvm.properties (21; Gradle finds or downloads it). Keep the two in step.
+# 모든 JVM/Android 컴파일의 JVM 바이트코드 대상. Gradle 데몬 자체는 gradle/gradle-daemon-jvm.properties에 적힌
+# JDK(21, Gradle이 찾거나 내려받는다)로 실행한다. 둘을 함께 맞춰 둔다.
 java = "21"
 composeMultiplatform = "1.12.1"
 
-# Compose Multiplatform 1.12.x ships androidx.compose 1.12 AARs that require compileSdk >= 37.
-# targetSdk stays at 36 (Google Play requirement; opting in to API 37 runtime behaviour is a separate decision).
+# Compose Multiplatform 1.12.x는 compileSdk 37 이상이 필요한 androidx.compose 1.12 AAR을 싣는다.
+# targetSdk는 36으로 둔다(Google Play 요구 사항. API 37 런타임 동작을 적용할지는 별도로 결정한다).
 android-compileSdk = "37"
 android-targetSdk = "36"
 android-minSdk = "26"
@@ -17,35 +17,35 @@ android-minSdk = "26"
 androidx-activity = "1.13.0"
 kotlinx-datetime = "0.8.0"
 
-# P0 foundation (verified 2026-10-03 against Maven Central / Google Maven; see docs/04 §4).
-# Navigation 3 + Lifecycle: the versions Compose Multiplatform 1.12.1 lists in its release table.
+# P0 기반(2026-10-03에 Maven Central / Google Maven에서 확인, docs/04 §4 참고).
+# Navigation 3 + Lifecycle: Compose Multiplatform 1.12.1이 릴리스 표에 적은 버전.
 navigation3 = "1.1.2"
 lifecycle = "2.11.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.11.0"
-# Room 3 (androidx.room3) is the current KMP line; 2.8.5 (androidx.room) is the fallback if the KSP spike fails.
+# Room 3(androidx.room3)이 현재 KMP 계열이다. KSP 스파이크가 실패하면 2.8.5(androidx.room)가 대안이다.
 room3 = "3.0.3"
 sqlite = "2.7.1"
-# KSP versions no longer carry a Kotlin prefix; 2.3.x pairs with Kotlin 2.4.20 (kotlinlang KSP quickstart).
+# KSP 버전에는 더 이상 Kotlin 접두어가 붙지 않는다. 2.3.x가 Kotlin 2.4.20과 짝이다(kotlinlang KSP 퀵스타트).
 ksp = "2.3.12"
-# DataStore pulls kotlinx-serialization-protobuf 1.7.3 (and okio 3.9.1): protobuf is pinned below to match serialization-core.
+# DataStore는 kotlinx-serialization-protobuf 1.7.3(과 okio 3.9.1)을 끌어온다. serialization-core와 맞추려고 protobuf를 아래에 고정한다.
 datastore = "1.2.1"
 
 [libraries]
-# Compose Multiplatform (declared by coordinates; the `compose.*` plugin accessors are deprecated). No Material/Material3.
+# Compose Multiplatform(좌표로 선언한다. `compose.*` 플러그인 접근자는 deprecated이다). Material/Material3는 쓰지 않는다.
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
-# @Preview in commonMain (androidx.compose.ui.tooling.preview.Preview, CMP 1.10+). Android Studio renders previews on the
-# Android target only; ui-tooling goes on androidRuntimeClasspath (AGP 9 KMP library plugin), never into the app.
+# commonMain의 @Preview(androidx.compose.ui.tooling.preview.Preview, CMP 1.10+). Android Studio는 Android 대상에서만
+# 미리보기를 그린다. ui-tooling은 androidRuntimeClasspath(AGP 9 KMP 라이브러리 플러그인)에 넣고 앱에는 넣지 않는다.
 compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
 compose-ui-tooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "composeMultiplatform" }
 
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
-# Compose UI tests run in iosSimulatorArm64Test (Android needs a device test, so not in commonTest of withHostTest modules).
+# Compose UI 테스트는 iosSimulatorArm64Test에서 돌린다(Android는 기기 테스트가 필요해서 withHostTest 모듈의 commonTest에 두지 않는다).
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composeMultiplatform" }
 
 navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }

@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# Counts unit-test results per module and target from the JUnit XML that Gradle writes, and fails
-# when an expected module/target is missing, ran 0 tests, has a different count than expected, or
-# when any test anywhere failed. "BUILD SUCCESSFUL" alone is not evidence: a target with no test
-# sources passes as NO-SOURCE, and Gradle's failOnNoDiscoveredTests does not cover iOS native tests.
+# Gradle이 쓰는 JUnit XML에서 모듈·타깃별 단위 테스트 결과를 세고, 기대한 모듈/타깃이 없거나
+# 테스트가 0개 실행되었거나 기대한 개수와 다르거나, 어디서든 테스트가 하나라도 실패하면
+# 실패 처리한다. "BUILD SUCCESSFUL"만으로는 증거가 아니다. 테스트 소스가 없는 타깃은
+# NO-SOURCE로 통과하고, Gradle의 failOnNoDiscoveredTests는 iOS 네이티브 테스트를 다루지 않는다.
 #
-# Usage:
-#   scripts/test-counts.sh                      # check the default expectations below (exact counts = README table)
-#   scripts/test-counts.sh shared:testAndroidHostTest core/data:jvmTest=38   # check these instead
+# 사용법:
+#   scripts/test-counts.sh                      # 아래의 기본 기대값을 검사(정확한 개수 = README 표)
+#   scripts/test-counts.sh shared:testAndroidHostTest core/data:jvmTest=38   # 대신 이것들을 검사
 #   ORATIO_EXPECTED_TESTS="core/data:jvmTest core/data:iosSimulatorArm64Test" scripts/test-counts.sh
 #
-# Expectation format: <module dir>:<test task dir>[=<exact test count>]
-# Honest run (no stale results, no build cache):
+# 기대값 형식: <모듈 디렉터리>:<테스트 작업 디렉터리>[=<정확한 테스트 개수>]
+# 정직한 실행(오래된 결과 없이, 빌드 캐시 없이):
 #   rm -rf */build/test-results core/*/build/test-results && ./gradlew allTests --no-build-cache && scripts/test-counts.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-# Exact counts, kept equal to the README "예상 테스트 수" table: a test class that silently stops
-# running (or a new one) shows up as COUNT. Update both together when tests are added or removed.
+# 정확한 개수. README의 "예상 테스트 수" 표와 같게 유지한다. 조용히 실행되지 않게 된(또는 새로 생긴) 테스트
+# 클래스는 COUNT에서 드러난다. 테스트를 추가하거나 지울 때 둘을 함께 고친다.
 DEFAULT_EXPECTED="
 core/liturgy:jvmTest=117
 core/liturgy:iosSimulatorArm64Test=111
@@ -40,7 +40,7 @@ else
   expected="${ORATIO_EXPECTED_TESTS:-$DEFAULT_EXPECTED}"
 fi
 
-# One line per XML file: <module> <target> <tests> <failures+errors> <skipped>
+# XML 파일당 한 줄: <모듈> <타깃> <테스트> <실패+오류> <건너뜀>
 attribute() { sed -n "s/.* $1=\"\([0-9]*\)\".*/\1/p" <<<"$2"; }
 rows=""
 shopt -s nullglob

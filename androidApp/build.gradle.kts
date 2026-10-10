@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// Android entry point only (AGP 9: com.android.application cannot share a module with kotlin.multiplatform).
-// Kotlin support is built into AGP 9, so no org.jetbrains.kotlin.android plugin.
+// Android 진입점만 둔다(AGP 9: com.android.application은 kotlin.multiplatform과 한 모듈에 둘 수 없다).
+// Kotlin 지원이 AGP 9에 내장되어 있어 org.jetbrains.kotlin.android 플러그인은 쓰지 않는다.
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
