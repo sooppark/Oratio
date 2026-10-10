@@ -37,7 +37,7 @@ import io.github.sooppark.oratio.core.designsystem.OratioTheme
  *
  * @param showDivider 아래쪽에 선 구분선을 그린다(예: 내용이 그 아래로 스크롤될 때).
  * @param windowInsets 바 안쪽 여백이며 배경이 상태 바 아래까지 닿게 한다.
- * @param actions 뒤쪽 버튼들. 각각 48dp 터치 영역과 라벨을 준다.
+ * @param actions 뒤쪽 버튼들. [OratioTopBarAction]을 쓴다.
  */
 @Composable
 fun OratioTopBar(
@@ -60,18 +60,7 @@ fun OratioTopBar(
                 .padding(start = if (onBack != null) theme.spacing.xxs else theme.spacing.screenHorizontal, end = theme.spacing.xxs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (onBack != null) {
-                Box(
-                    modifier = Modifier
-                        .size(theme.spacing.minTouchTarget)
-                        .clip(theme.shapes.pill)
-                        .clickable(role = Role.Button, onClick = onBack)
-                        .semantics { contentDescription = backLabel },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    OratioIconImage(OratioIcon.Back, contentDescription = null)
-                }
-            }
+            if (onBack != null) OratioTopBarAction(OratioIcon.Back, backLabel, onBack)
             OratioText(
                 text = title,
                 style = theme.typography.titleLarge,
@@ -87,12 +76,29 @@ fun OratioTopBar(
     }
 }
 
+/** 상단 바의 아이콘 버튼(뒤로 가기, 바 오른쪽 동작): 48dp 터치 영역, 스크린 리더는 [label]을 읽는다. */
+@Composable
+fun OratioTopBarAction(icon: OratioIcon, label: String, onClick: () -> Unit) {
+    val theme = OratioTheme
+    Box(
+        modifier = Modifier
+            .size(theme.spacing.minTouchTarget)
+            .clip(theme.shapes.pill)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        OratioIconImage(icon, contentDescription = null)
+    }
+}
+
 @Preview
 @Composable
 private fun OratioTopBarPreview() = OratioPreview {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         OratioTopBar(title = "뒤로 가기가 있는 막대", onBack = {}, showDivider = true)
         OratioTopBar(title = "제목만 있는 막대")
+        OratioTopBar(title = "오른쪽 동작이 있는 막대") { OratioTopBarAction(OratioIcon.Settings, "설정", onClick = {}) }
     }
 }
 

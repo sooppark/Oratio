@@ -349,7 +349,7 @@
 | 주요 속성 | `title`(titleLarge), `onBack`(선택), `actions`(선택) |
 | 상태 | 기본 / 스크롤 시 하단 line 테두리 표시 |
 | 접근성 | 제목은 heading. 뒤로 버튼 라벨 "뒤로". 최대 배율에서 제목이 두 줄로 늘어날 수 있음 |
-| 구현 | `OratioTopBar(title, modifier, onBack: (() -> Unit)? = null, backLabel = "뒤로", showDivider = false, windowInsets = WindowInsets.statusBars, actions: @Composable RowScope.() -> Unit = {})`. paper 면(인셋 아래까지), 최소 높이 56dp, 뒤로 버튼 48dp(Role.Button, contentDescription = `backLabel`, 화살표 아이콘은 장식). 스크롤 시 테두리는 호출 쪽이 `showDivider`로 정한다. `actions`의 버튼은 호출 쪽이 48dp·라벨을 지킨다 |
+| 구현 | `OratioTopBar(title, modifier, onBack: (() -> Unit)? = null, backLabel = "뒤로", showDivider = false, windowInsets = WindowInsets.statusBars, actions: @Composable RowScope.() -> Unit = {})`. paper 면(인셋 아래까지), 최소 높이 56dp, 뒤로 버튼 48dp(Role.Button, contentDescription = `backLabel`, 화살표 아이콘은 장식). 스크롤 시 테두리는 호출 쪽이 `showDivider`로 정한다. `actions`에는 `OratioTopBarAction(icon, label, onClick)`(48dp, Role.Button, contentDescription = `label`, 아이콘은 장식)을 둔다. 뒤로 버튼도 같은 컴포넌트다. 예: 나 탭 오른쪽 위 설정 |
 
 ### 6-12. OratioBottomBar (4탭)
 | 항목 | 내용 |
@@ -397,7 +397,7 @@
 ### 6-17. 화면 틀과 묶음 — OratioScrollingScreen · OratioFeatureCard · OratioSection · OratioChipGroup · 입력 칸 (2026-10-05 §9 적용으로 `shared`에서 옮김)
 | 항목 | 내용 |
 |---|---|
-| OratioScrollingScreen | `OratioScrollingScreen(title, modifier, onBack: (() -> Unit)? = null, verticalSpacing: Dp = md, content: @Composable ColumnScope.() -> Unit)` — 모든 화면의 틀. `OratioTopBar`(상태 막대 여백 포함) 아래 세로 스크롤 `Column`(화면 가로 여백, 종이 배경). 스크롤하면 막대 밑에 구분선이 생긴다. 아래쪽 여백은 탭 막대 몫이라 채우지 않는다. `LazyColumn`이 아니라 `Column`이다(iOS VoiceOver가 너무 많이 읽음, CMP-10735). **자판**: 스크롤 영역이 자판 위(`WindowInsetsRulers.Ime`)에서 끝나 양식 끝의 버튼까지 스크롤할 수 있고, 자판에 가린 칸은 위로 스크롤된다. 아무것도 받지 않는 곳(제목·빈 곳)을 누르면 포커스가 풀려 자판이 닫힌다(iOS 숫자판엔 닫기 키가 없다). 두 플랫폼 모두 자판을 화면에 맡긴다(Android `adjustResize`, iOS `OnFocusBehavior.DoNothing`) |
+| OratioScrollingScreen | `OratioScrollingScreen(title, modifier, onBack: (() -> Unit)? = null, verticalSpacing: Dp = md, actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit)` — 모든 화면의 틀. `OratioTopBar`(상태 막대 여백 포함) 아래 세로 스크롤 `Column`(화면 가로 여백, 종이 배경). 스크롤하면 막대 밑에 구분선이 생긴다. 아래쪽 여백은 탭 막대 몫이라 채우지 않는다. `LazyColumn`이 아니라 `Column`이다(iOS VoiceOver가 너무 많이 읽음, CMP-10735). **자판**: 스크롤 영역이 자판 위(`WindowInsetsRulers.Ime`)에서 끝나 양식 끝의 버튼까지 스크롤할 수 있고, 자판에 가린 칸은 위로 스크롤된다. 아무것도 받지 않는 곳(제목·빈 곳)을 누르면 포커스가 풀려 자판이 닫힌다(iOS 숫자판엔 닫기 키가 없다). 두 플랫폼 모두 자판을 화면에 맡긴다(Android `adjustResize`, iOS `OnFocusBehavior.DoNothing`) |
 | OratioFeatureCard | `OratioFeatureCard(title, description, actionLabel, onAction, modifier, status: @Composable ColumnScope.() -> Unit = {})` — 기능 진입 카드. 이름(titleMedium, heading — 스크린 리더가 카드 사이를 건너뛴다)·설명(bodyMedium inkMuted)·`status`(진행 상태 등, 선택)·전폭 `OratioButton` 하나. 폭을 스스로 채운다. 기도 탭 홈의 F2·F3 카드가 쓴다 |
 | OratioSection | `OratioSection(title, modifier, supporting: String? = null, spacing: Dp = sm, content: @Composable ColumnScope.() -> Unit)` — `OratioSectionHeader` 아래에 내용을 `spacing` 간격으로 쌓은 묶음. 전폭 |
 | OratioChipGroup | `OratioChipGroup(modifier, content)` — `OratioChip`(기본 `Role.RadioButton`)을 감싸는 `FlowRow` + `selectableGroup()`. 큰 글자에서 줄이 바뀌고, 스크린 리더는 하나 고르기 묶음으로 읽는다. 간격 xs |

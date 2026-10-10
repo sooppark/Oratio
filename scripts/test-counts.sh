@@ -25,8 +25,8 @@ core/designsystem:testAndroidHostTest=69
 core/designsystem:iosSimulatorArm64Test=103
 core/data:jvmTest=113
 core/data:iosSimulatorArm64Test=108
-shared:testAndroidHostTest=212
-shared:iosSimulatorArm64Test=207
+shared:testAndroidHostTest=213
+shared:iosSimulatorArm64Test=208
 "
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then

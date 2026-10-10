@@ -28,6 +28,7 @@ class AppKeyTest {
         PrayKey,
         TogetherKey,
         MeKey,
+        SettingsKey,
         DesignCatalogKey,
         LicensesKey,
 
@@ -71,13 +72,13 @@ class AppKeyTest {
     fun aBackStackRoundTripsInOrder() {
         // given
         val serializer = NavBackStackSerializer(navKey)
-        val stack = NavBackStack<NavKey>(MeKey, LicensesKey, DesignCatalogKey)
+        val stack = NavBackStack<NavKey>(MeKey, SettingsKey, LicensesKey)
 
         // when
         val restored = json.decodeFromString(serializer, json.encodeToString(serializer, stack))
 
         // then
-        assertEquals(listOf<NavKey>(MeKey, LicensesKey, DesignCatalogKey), restored.toList())
+        assertEquals(listOf<NavKey>(MeKey, SettingsKey, LicensesKey), restored.toList())
     }
 
     /** [key]에 기록되는 다형성 타입 이름이다. */

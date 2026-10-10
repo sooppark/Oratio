@@ -45,15 +45,19 @@ internal data object NovenaKey : AppKey
 @Serializable
 internal data object TogetherKey : AppKey
 
-/** 나 탭의 루트: 설정 v0. */
+/** 나 탭의 루트: 오늘 체크리스트에 보일 기도. */
 @Serializable
 internal data object MeKey : AppKey
 
-/** 디자인 시스템 카탈로그(디버그 빌드, 나 › 개발자에서 들어간다). */
+/** 설정(나 탭 오른쪽 위 버튼에서 들어간다): 화면 모드, 테마 색, 앱 정보, 개발자. */
+@Serializable
+internal data object SettingsKey : AppKey
+
+/** 디자인 시스템 카탈로그(디버그 빌드, 나 › 설정 › 개발자에서 들어간다). */
 @Serializable
 internal data object DesignCatalogKey : AppKey
 
-/** 번들된 글꼴과 아이콘의 오픈소스 라이선스(나에서 들어간다). */
+/** 번들된 글꼴과 아이콘의 오픈소스 라이선스(나 › 설정에서 들어간다). */
 @Serializable
 internal data object LicensesKey : AppKey
 

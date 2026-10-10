@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -26,7 +27,7 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
- * 셸의 화면 하나(docs/03 §6-17): [OratioTopBar](상태 바 여백을 포함) 아래에 화면 여백이 있는 세로
+ * 셸의 화면 하나(docs/03 §6-17): [OratioTopBar](상태 바 여백을 포함, 오른쪽 [actions]) 아래에 화면 여백이 있는 세로
  * 스크롤 열을 종이 위에 둔다. 내용이 그 아래로 스크롤되면 바의 구분선이 나타나고,
  * 자식은 [verticalSpacing]만큼 떨어진다. 아래쪽 인셋은 탭 바 몫이므로 여기서는 여백을 주지 않는다.
  *
@@ -47,6 +48,7 @@ fun OratioScrollingScreen(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     verticalSpacing: Dp = OratioTheme.spacing.md,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val theme = OratioTheme
@@ -55,7 +57,7 @@ fun OratioScrollingScreen(
     val scrolled by remember(scroll) { derivedStateOf { scroll.value > 0 } }
     val focusManager = LocalFocusManager.current
     Column(modifier.fillMaxSize().background(theme.colors.paper)) {
-        OratioTopBar(title = title, onBack = onBack, showDivider = scrolled)
+        OratioTopBar(title = title, onBack = onBack, showDivider = scrolled, actions = actions)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
