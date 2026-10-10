@@ -407,6 +407,13 @@
 
 ---
 
+### 6-18. OratioQuoteCard (2026-10-10)
+| 항목 | 내용 |
+|---|---|
+| 목적 | 짧은 인용문 한 줄과 출처(오늘 탭 "오늘의 한 말씀") |
+| 구현 | `OratioQuoteCard(text, source, modifier, label: String? = null, backgroundSeed: Int? = null)` — 카드 모양(paperRaised·line 테두리·12dp) 안에 label(caption, inkMuted) → 본문(prayerBody, 기도문 배율 따름) → "— 출처"(caption, inkMuted, 오른쪽 정렬). `backgroundSeed`가 있으면 바탕에 accent 빛 번짐 3개(seed로 자리·크기, 하나당 α 0.08, 겹쳐도 α≈0.22 — 0.10이면 다크 장미색에서 inkMuted가 4.5:1 아래로 떨어진다)를 그린다. 고대비 모드에서는 그리지 않는다. 오늘 탭은 seed로 날짜(epoch day)를 넘겨 날마다 모양이 바뀐다 |
+| 접근성 | 카드 전체를 한 노드로 묶어 라벨·본문·출처를 한 번에 읽는다. 가장 진한 번짐 위에서도 ink·inkMuted 4.5:1(`QuoteGlowContrastTest`) |
+
 ## 7. 접근성 기준
 
 ### 7-1. 기준

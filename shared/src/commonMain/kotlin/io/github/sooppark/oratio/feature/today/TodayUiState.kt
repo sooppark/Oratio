@@ -28,6 +28,7 @@ import kotlinx.datetime.number
   * 전날이다.
  *
   * @property dateLabel "10월 3일 토요일".
+  * @property dailyWord 달력 날짜의 "오늘의 한 말씀"([dailyWordFor]).
   * @property devotion 신심 성월 줄("10월 묵주 기도 성월"). 해당하지 않으면 null이다. 글자로만 보여 주며
   *   색은 바꾸지 않는다(docs/03 §3-4).
   * @property novenas 체크리스트 기도일에 진행 중인 54일·9일기도(F3). 없으면 null이다.
@@ -42,6 +43,7 @@ internal data class TodayUiState(
     val checklist: TodayChecklist,
     val novenas: TodayNovenaSection? = null,
     val linkFailure: OfficialLink? = null,
+    val dailyWord: DailyWord = dailyWordFor(calendarDate),
 )
 
 /**

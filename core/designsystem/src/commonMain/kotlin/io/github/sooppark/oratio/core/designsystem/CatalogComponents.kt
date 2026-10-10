@@ -30,6 +30,7 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioCard
 import io.github.sooppark.oratio.core.designsystem.component.OratioChip
 import io.github.sooppark.oratio.core.designsystem.component.OratioIcon
 import io.github.sooppark.oratio.core.designsystem.component.OratioIconImage
+import io.github.sooppark.oratio.core.designsystem.component.OratioQuoteCard
 import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
 import io.github.sooppark.oratio.core.designsystem.component.OratioToggle
 import io.github.sooppark.oratio.core.designsystem.component.PrayerListItem
@@ -109,6 +110,7 @@ internal fun ComponentShowcase() {
     ToggleSample()
     ChipSample()
     CardSample()
+    QuoteCardSample()
     EmptyStateSample()
     BottomBarSample()
     IconSample()
@@ -270,6 +272,19 @@ private fun CardSample() {
             OratioText("이달의 기도", theme.typography.titleMedium)
             OratioText("한 달 동안 마음에 품을 기도를 이름으로만 안내하는 카드 예시입니다.", theme.typography.bodyMedium)
         }
+    }
+}
+
+@Composable
+private fun QuoteCardSample() {
+    Specimen("OratioQuoteCard") {
+        OratioQuoteCard(
+            text = "직접 쓴 자리표시 인용문이에요. 오늘 탭에서는 날마다 다른 성인의 말이 들어가요.",
+            source = "지은이, 『책 이름』",
+            label = "오늘의 한 말씀",
+            backgroundSeed = 20261010,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
