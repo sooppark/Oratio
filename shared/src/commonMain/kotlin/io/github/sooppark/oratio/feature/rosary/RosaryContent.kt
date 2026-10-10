@@ -4,14 +4,14 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** The bundled rosary order, parsed once on first use. */
+/** 번들된 묵주기도 순서. 처음 쓸 때 한 번 파싱한다. */
 internal object RosaryContent {
     val order: RosaryOrder by lazy { parseRosaryOrder(ROSARY_ORDER_JSON) }
 }
 
 /**
- * The rosary order content file (docs/04 §6-1 schema, `category = "rosary-order"`): prayers by id
- * and name, and the order as bead groups. Holds no prayer text until a prayer is `approved`.
+ * 묵주기도 순서 콘텐츠 파일(docs/04 §6-1 스키마, `category = "rosary-order"`). id와 이름별 기도문, 그리고 알 묶음으로 된
+ * 순서를 담는다. 기도문이 `approved`가 되기 전에는 기도 본문을 담지 않는다.
  */
 @Serializable
 internal data class RosaryOrderDocument(
@@ -29,7 +29,7 @@ internal data class RosaryOrderDocument(
     val copyright: String?,
 )
 
-/** docs/04 §6-1: only `approved` content may show a prayer's text. */
+/** docs/04 §6-1: `approved` 콘텐츠만 기도 본문을 보여 줄 수 있다. */
 @Serializable
 internal enum class LicenseStatus {
     @SerialName("approved") APPROVED,
@@ -37,7 +37,7 @@ internal enum class LicenseStatus {
     @SerialName("placeholder") PLACEHOLDER,
 }
 
-/** The spiritual director's review of the order and the names (docs/02 §8-3). */
+/** 순서와 이름에 대한 영적 지도자의 검토(docs/02 §8-3). */
 @Serializable
 internal enum class ReviewStatus {
     @SerialName("draft") DRAFT,
@@ -52,11 +52,11 @@ internal data class PrayerDto(
     val blocks: List<BlockDto> = emptyList(),
 )
 
-/** A block of prayer text (docs/04 §6-1). P0 ships none. */
+/** 기도 본문 블록(docs/04 §6-1). P0에서는 하나도 싣지 않는다. */
 @Serializable
 internal data class BlockDto(val type: String, val text: String)
 
-/** [decade] is said [decades] times, between [opening] and [closing]. */
+/** [decade]를 [opening]과 [closing] 사이에서 [decades]번 바친다. */
 @Serializable
 internal data class OrderDto(
     val opening: List<GroupDto>,
@@ -65,7 +65,7 @@ internal data class OrderDto(
     val closing: List<GroupDto>,
 )
 
-/** [prayers] said in order on one [bead], [repeat] times in a row. A `none` bead joins the bead before it. */
+/** 한 [bead]에서 차례로 바치는 [prayers]를 [repeat]번 연달아 바친다. `none` 알은 앞의 알에 붙는다. */
 @Serializable
 internal data class GroupDto(val bead: BeadDto, val prayers: List<String>, val repeat: Int = 1)
 
@@ -78,22 +78,21 @@ internal enum class BeadDto {
     @SerialName("none") NONE,
 }
 
-/** Strict: a key this version does not know is an error, so a typo cannot silently drop a field. */
+/** 엄격하게 읽는다. 이 버전이 모르는 키는 오류이므로 오타가 필드를 조용히 떨어뜨리지 못한다. */
 private val ContentJson = Json
 
-/** Reads [json] without checking it; [parseRosaryOrder] checks and flattens. */
+/** [json]을 검사 없이 읽는다. 검사와 평탄화는 [parseRosaryOrder]가 한다. */
 internal fun decodeRosaryOrderDocument(json: String): RosaryOrderDocument =
     ContentJson.decodeFromString(RosaryOrderDocument.serializer(), json)
 
 /**
- * The taps of the rosary described by [json].
+ * [json]이 설명하는 묵주기도의 탭들.
  *
- * Rejects (with [IllegalArgumentException]) what would mislead the person praying: prayer text
- * without an approved licence, a group naming an unknown prayer, a repeat count below 1, a number
- * of decades other than 5, and a bead-less group with no bead before it.
+ * 기도하는 사람을 오도할 것을 [IllegalArgumentException]으로 거부한다. 승인된 라이선스가 없는 기도 본문,
+ * 모르는 기도를 가리키는 묶음, 1 미만의 반복 횟수, 5가 아닌 단 수, 앞에 알이 없는 알 없는 묶음이다.
  *
- * Flattening: `cross`, `large`, `small` and `end` groups give `repeat` steps each; a `none` group's
- * prayers are said on the step before it. The decade is emitted as sections 1..5.
+ * 평탄화: `cross`, `large`, `small`, `end` 묶음은 각각 `repeat`개의 단계를 만든다. `none` 묶음의 기도문은
+ * 그 앞 단계에서 바친다. 단은 1..5 구간으로 내보낸다.
  */
 internal fun parseRosaryOrder(json: String): RosaryOrder {
     val document = decodeRosaryOrderDocument(json)

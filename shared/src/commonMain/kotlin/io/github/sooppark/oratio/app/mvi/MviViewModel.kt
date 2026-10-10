@@ -13,64 +13,60 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The one screen-state convention of the app (docs/04 §2-7), without a library: a screen has
+ * 앱의 단일 화면 상태 규약(docs/04 §2-7)이며 라이브러리 없이 쓴다. 화면은 다음 세 가지를 가진다.
  *
- * - [S] **state** — everything the screen draws, one immutable `XxxUiState`, read from [state];
- * - [I] **intents** — what the user did, a `sealed interface XxxIntent` named as user actions
- *   (`CheckChanged`, `OpenOfficial`), the only way in: [onIntent];
- * - [E] **effects** — one-off things the screen does once and forgets (navigate, say something):
- *   a `sealed interface XxxEffect` read from [effects]; [NoEffect] for a screen without any.
+ * - [S] **state** — 화면이 그리는 모든 것. 불변 `XxxUiState` 하나이며 [state]로 읽는다.
+ * - [I] **intents** — 사용자가 한 일. 사용자 행동으로 이름 붙인 `sealed interface XxxIntent`
+ *   (`CheckChanged`, `OpenOfficial`)이며 들어가는 유일한 길인 [onIntent]로 보낸다.
+ * - [E] **effects** — 화면이 한 번 하고 잊는 일(이동, 안내 말하기). `sealed interface XxxEffect`이며
+ *   [effects]로 읽는다. 효과가 없는 화면은 [NoEffect]를 쓴다.
  *
- * Nothing forces how [state] is made. A screen that owns its state keeps a `MutableStateFlow` and
- * changes it with `update { }` in [onIntent]; a screen whose state follows storage and the clock
- * derives it with `combine(...)` and [toState] and reduces nothing. Either way the ViewModel exposes
- * only [state], [effects] and [onIntent]; every helper is private.
+ * [state]를 만드는 방식은 강제하지 않는다. 상태를 직접 가진 화면은 `MutableStateFlow`를 두고 [onIntent]에서
+ * `update { }`로 바꾼다. 상태가 저장소와 시계를 따르는 화면은 `combine(...)`과 [toState]로 만들며 리듀스하지 않는다.
+ * 어느 쪽이든 ViewModel은 [state], [effects], [onIntent]만 드러내고 나머지 도우미는 모두 private이다.
  *
- * Effects wait in a buffer until a collector (the Route, see [CollectEffects]) is there, so an
- * effect sent while the screen is stopped or being recreated is not lost, and each effect goes to
- * exactly one collection, once. State is for what stays true (a failed link, a loaded list);
- * an effect is for what happens (leave the screen once the write is stored).
+ * 효과는 수집자(Route, [CollectEffects] 참고)가 나타날 때까지 버퍼에서 기다린다. 그래서 화면이 멈췄거나 다시
+ * 만들어지는 동안 보낸 효과도 사라지지 않고, 각 효과는 정확히 한 번의 수집에만 한 번 전달된다. 상태는 계속 참인
+ * 것(실패한 링크, 불러온 목록)을 담고, 효과는 일어나는 일(쓰기가 저장되면 화면을 떠난다)을 담는다.
  *
- * Create it through an explicit initializer (`viewModel { XxxViewModel(graph.…) }`): iOS has no
- * reflection-based default factory.
+ * 명시적 initializer(`viewModel { XxxViewModel(graph.…) }`)로 만든다. iOS에는 리플렉션 기반 기본 팩토리가 없다.
  *
- * @param scope becomes `viewModelScope` (cancelled when the ViewModel is cleared); tests pass their own.
+ * @param scope `viewModelScope`가 된다(ViewModel이 정리될 때 취소된다). 테스트는 자기 것을 넘긴다.
  */
 internal abstract class MviViewModel<S, in I, E>(scope: CoroutineScope) : ViewModel(scope) {
 
-    /** What the screen shows now. */
+    /** 지금 화면이 보여 주는 것. */
     abstract val state: StateFlow<S>
 
     private val effectChannel = Channel<E>(Channel.BUFFERED)
 
-    /** One-off events for the Route, in the order they were sent; collect with [CollectEffects]. */
+    /** Route를 위한 일회성 이벤트이며 보낸 순서대로 나온다. [CollectEffects]로 수집한다. */
     val effects: Flow<E> = effectChannel.receiveAsFlow()
 
-    /** Handles what the user did. Called on the main thread; long work goes into `viewModelScope.launch`. */
+    /** 사용자가 한 일을 처리한다. 메인 스레드에서 호출되며 오래 걸리는 일은 `viewModelScope.launch`에 넣는다. */
     abstract fun onIntent(intent: I)
 
     /**
-     * Queues [effect] for the Route. Never drops and never reorders: started undispatched, so it
-     * is in the queue before this call returns, and when the buffer is full it waits its turn.
+     * [effect]를 Route를 위해 큐에 넣는다. 버리거나 순서를 바꾸지 않는다. undispatched로 시작하므로 이 호출이
+     * 돌아오기 전에 이미 큐에 들어가 있고, 버퍼가 차면 차례를 기다린다.
      */
     protected fun sendEffect(effect: E) {
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { effectChannel.send(effect) }
     }
 
     /**
-     * Drops the effects nobody has taken yet. A Route that must not act on an effect that arrives
-     * after the user has moved on (a tab switch while a write was running) calls this when it
-     * leaves the composition; see [DiscardPendingEffectsOnLeave].
+     * 아직 아무도 받지 않은 효과를 버린다. 사용자가 떠난 뒤(쓰기가 진행되는 동안 탭 전환 등) 도착한 효과에 따라
+     * 행동하면 안 되는 Route가 컴포지션을 떠날 때 이를 호출한다. [DiscardPendingEffectsOnLeave]를 참고한다.
      */
     fun discardPendingEffects() {
         while (effectChannel.tryReceive().isSuccess) {
-            // Drained one by one: a sender waiting on a full buffer is let in by each receive.
+            // 하나씩 비운다. 가득 찬 버퍼에서 기다리던 송신자는 receive 한 번마다 하나씩 들어온다.
         }
     }
 
     /**
-     * [this] as a [StateFlow] that runs while the screen is shown and for [STOP_TIMEOUT_MILLIS]
-     * after, so a quick trip to another tab or a configuration change does not restart the flows.
+     * [this]를 [StateFlow]로 만든다. 화면이 보이는 동안과 그 뒤 [STOP_TIMEOUT_MILLIS] 동안 실행되므로, 다른 탭으로
+     * 잠깐 다녀오거나 구성이 바뀌어도 플로우가 다시 시작되지 않는다.
      */
     protected fun <T> Flow<T>.toState(initialValue: T): StateFlow<T> =
         stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue)
@@ -80,5 +76,5 @@ internal abstract class MviViewModel<S, in I, E>(scope: CoroutineScope) : ViewMo
     }
 }
 
-/** The effect type of a screen that has none. An empty sealed type: no value of it can exist. */
+/** 효과가 없는 화면의 효과 타입. 빈 sealed 타입이라 이 타입의 값은 존재할 수 없다. */
 internal sealed interface NoEffect

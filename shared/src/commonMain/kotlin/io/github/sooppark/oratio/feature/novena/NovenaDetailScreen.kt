@@ -75,9 +75,9 @@ private enum class DetailView { GRID, CALENDAR }
 private enum class Confirm { NONE, ARCHIVE, DELETE }
 
 /**
- * One novena (design §5-5): today card → 기록이 없는 날 prompt → dates and counts → 54칸 or 달력
- * (every month stacked, review S4) with the legend → the selected day's panel → 일정 기록 →
- * 지향 메모 → 보관하기 / 삭제하기 with an inline confirmation (no dialog: CMP-9333).
+ * 기도 하나(design §5-5): 오늘 카드 → 기록이 없는 날 안내 → 날짜와 횟수 → 범례가 있는 54칸 또는 달력
+ * (모든 달을 쌓아 보임, review S4) → 선택한 날의 패널 → 일정 기록 →
+ * 지향 메모 → 인라인 확인이 있는 보관하기 / 삭제하기(대화상자 없음: CMP-9333).
  */
 @Composable
 internal fun NovenaDetailScreen(novena: Novena?, state: NovenaDetailUiState?, onIntent: (NovenaDetailIntent) -> Unit) {
@@ -124,7 +124,7 @@ internal fun NovenaDetailScreen(novena: Novena?, state: NovenaDetailUiState?, on
                 onDayClick = select,
             )
         } else {
-            // The same day actions as the grid's cells, for screen readers (docs/03 §6-6).
+            // 스크린 리더용으로, 격자 칸과 같은 날짜 동작(docs/03 §6-6).
             val actionsByDay = state.sections.flatMap { it.cells }.associate { cell -> cell.day to cell.actions }
             state.months.forEach { month ->
                 MonthCalendar(
@@ -202,7 +202,7 @@ private fun TodayCardView(card: TodayCard, prayerDay: LocalDate, onIntent: (Nove
     }
 }
 
-/** The selected day. Scrolled into view when a cell is chosen (review N3); its status line is announced when it changes. */
+/** 선택한 날. 칸을 고르면 화면 안으로 스크롤되고(review N3), 상태 줄은 바뀔 때 안내된다. */
 @Composable
 private fun DayPanelView(panel: DayPanel, prayerDay: LocalDate, onIntent: (NovenaDetailIntent) -> Unit) {
     val theme = OratioTheme
@@ -242,7 +242,7 @@ private fun DayPanelView(panel: DayPanel, prayerDay: LocalDate, onIntent: (Noven
 
 @Composable
 private fun IntentionSection(intention: String?, archived: Boolean, onEdit: () -> Unit) {
-    // An archived novena takes no memo, so the hint inviting one is not shown either.
+    // 보관된 기도는 메모를 받지 않으므로 메모를 권하는 힌트도 보이지 않는다.
     if (archived && intention == null) return
     val theme = OratioTheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.xs)) {

@@ -3,24 +3,24 @@ package io.github.sooppark.oratio.feature.novena
 import io.github.sooppark.oratio.app.navigation.NovenaFormMode
 import kotlinx.datetime.LocalDate
 
-/** What the user does on the 54일·9일기도 list. */
+/** 사용자가 54일·9일기도 목록에서 하는 일. */
 internal sealed interface NovenaListIntent {
-    /** 보충하기 on the prompt of novena [novenaId] shown for [prayerDay]. */
+    /** [prayerDay]에 표시된 9일기도 [novenaId]의 안내에서 보충하기. */
     data class KeepMissedClicked(val novenaId: Long, val prayerDay: LocalDate) : NovenaListIntent
 
-    /** 이어 가기 on the prompt of novena [novenaId] shown for [prayerDay]. */
+    /** [prayerDay]에 표시된 9일기도 [novenaId]의 안내에서 이어 가기. */
     data class ContinueMissedClicked(val novenaId: Long, val prayerDay: LocalDate) : NovenaListIntent
 
-    /** 열기 on an active card, or a past row. */
+    /** 진행 중인 카드나 지난 줄의 열기. */
     data class NovenaClicked(val novenaId: Long) : NovenaListIntent
 
-    /** 새 기도 시작하기 or 진행 중인 기도 가져오기. */
+    /** 새 기도 시작하기 또는 진행 중인 기도 가져오기. */
     data class StartClicked(val mode: NovenaFormMode) : NovenaListIntent
 
     data object BackClicked : NovenaListIntent
 }
 
-/** One-off things the list asks its Route to do: open the screens it links to. */
+/** 목록이 Route에 시키는 일회성 일: 연결된 화면을 연다. */
 internal sealed interface NovenaListEffect {
     data class OpenDetail(val novenaId: Long) : NovenaListEffect
 

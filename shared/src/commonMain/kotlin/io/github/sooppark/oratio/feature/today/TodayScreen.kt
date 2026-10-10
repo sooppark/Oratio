@@ -44,7 +44,7 @@ import io.github.sooppark.oratio.platform.OfficialLink
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 
-/** The 오늘 tab: its ViewModel lives as long as the tab's root entry (the whole session). */
+/** 오늘 탭: ViewModel은 탭의 루트 엔트리가 있는 동안(세션 내내) 산다. */
 @Composable
 internal fun TodayRoute(graph: AppGraph, onOpenMe: () -> Unit) {
     val viewModel = viewModel { TodayViewModel(graph.today, graph.settings, graph.prayerRecords, graph.officialLinks, graph.novenas) }
@@ -58,14 +58,14 @@ internal fun TodayRoute(graph: AppGraph, onOpenMe: () -> Unit) {
 }
 
 /**
- * F1 오늘 (docs/02 §8-2): date line → liturgical day header → devotion month → the prayer day's
- * checklist → 진행 중인 54일·9일기도 (F3) → 매일미사·성경 shortcuts.
+ * F1 오늘(docs/02 §8-2): 날짜 줄 → 전례일 머리 → 신심 성월 → 기도일의 체크리스트
+ * → 진행 중인 54일·9일기도(F3) → 매일미사·성경 바로가기.
  *
- * A plain scrolling Column, not a lazy list: the screen is short, and lazy lists make iOS
- * VoiceOver read too much (CMP-10735). No top bar: the date line opens the screen, so the screen
- * pads the status bar itself; the tab bar below owns the bottom inset.
+ * 지연 목록이 아닌 일반 스크롤 Column이다. 화면이 짧고, 지연 목록은 iOS VoiceOver가 너무 많이
+ * 읽게 한다(CMP-10735). 상단 바는 없다. 날짜 줄이 화면을 열므로 화면이
+ * 상태 표시줄을 스스로 패딩하고, 아래 탭 바가 하단 인셋을 맡는다.
  *
- * @param state null while loading (a few milliseconds): only the paper is drawn.
+ * @param state 로딩 중(몇 밀리초)에는 null: 종이 바탕만 그린다.
  */
 @Composable
 internal fun TodayScreen(state: TodayUiState?, onIntent: (TodayIntent) -> Unit, modifier: Modifier = Modifier) {
@@ -95,7 +95,7 @@ private fun DayHeader(state: TodayUiState) {
     val header = state.header
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.sm)) {
         OratioText(state.dateLabel, theme.typography.label, color = theme.colors.inkMuted)
-        // One heading node; screen readers say e.g. "연중 시기, 녹색, 연중 제26주간 토요일".
+        // 제목 노드 하나. 스크린 리더는 예컨대 "연중 시기, 녹색, 연중 제26주간 토요일"이라 말한다.
         LiturgicalDayHeader(
             seasonLabel = header.seasonLabel,
             colorLabel = header.colorLabel,
@@ -104,7 +104,7 @@ private fun DayHeader(state: TodayUiState) {
             celebration = header.celebration,
             rankLabel = header.rankLabel,
             emphasis = header.emphasis,
-            // The devotion month has its own card.
+            // 신심 성월에는 자기 카드가 있다.
             devotionNote = null,
         )
         if (header.notes.isNotEmpty() || header.cycles != null) {
@@ -116,7 +116,7 @@ private fun DayHeader(state: TodayUiState) {
     }
 }
 
-/** The devotion month, as words only (docs/03 §3-4). Read as one phrase. */
+/** 신심 성월을 말로만 보인다(docs/03 §3-4). 한 구절로 읽는다. */
 @Composable
 private fun DevotionCard(text: String) {
     val theme = OratioTheme
@@ -174,7 +174,7 @@ private fun ShortcutsSection(failure: OfficialLink?, onIntent: (TodayIntent) -> 
     }
 }
 
-/** Shown instead of an error screen when nothing could be opened (docs/02 §8-2). Announced when it appears. */
+/** 아무것도 열 수 없을 때 오류 화면 대신 보인다(docs/02 §8-2). 나타날 때 안내된다. */
 @Composable
 private fun LinkFailureCard(link: OfficialLink, onIntent: (TodayIntent) -> Unit) {
     val theme = OratioTheme
@@ -197,21 +197,21 @@ private fun LinkFailureCard(link: OfficialLink, onIntent: (TodayIntent) -> Unit)
     }
 }
 
-/** Button name of an official link. */
+/** 공식 링크의 버튼 이름. */
 internal val OfficialLink.label: String
     get() = when (this) {
         OfficialLink.DAILY_MISSAL -> "매일미사"
         OfficialLink.BIBLE -> "성경"
     }
 
-/** Title of the failure card (the object particle depends on the name: 매일미사를 · 성경을). */
+/** 실패 카드의 제목(목적격 조사는 이름에 따라 다르다: 매일미사를 · 성경을). */
 internal val OfficialLink.failureTitle: String
     get() = when (this) {
         OfficialLink.DAILY_MISSAL -> "매일미사를 열지 못했어요"
         OfficialLink.BIBLE -> "성경을 열지 못했어요"
     }
 
-/** What TodayViewModel shows on [date] after the prayer-day boundary, from the real liturgical engine. */
+/** 기도일 경계 이후 [date]에 TodayViewModel이 보여 주는 것, 실제 전례 엔진에서 나온다. */
 private fun previewState(date: LocalDate, done: Set<ChecklistItem> = emptySet()): TodayUiState =
     buildTodayUiState(TodaySnapshot(date, date, TimeZone.UTC, AppSettings.DEFAULT_PRAYER_DAY_BOUNDARY), AppSettings(), done)
 

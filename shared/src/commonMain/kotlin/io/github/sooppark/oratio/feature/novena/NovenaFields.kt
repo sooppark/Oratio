@@ -7,8 +7,8 @@ import io.github.sooppark.oratio.core.data.novena.NovenaRules
 import io.github.sooppark.oratio.core.designsystem.component.OratioTextArea
 
 /**
- * The intention memo (지향 메모): several lines, at most [NovenaRules.INTENTION_MAX_CHARS]
- * characters, a placeholder while empty. Kept on the device only.
+ * 지향 메모: 여러 줄, 최대 [NovenaRules.INTENTION_MAX_CHARS]자,
+ * 비어 있을 때는 자리 표시 글. 기기에만 보관한다.
  */
 @Composable
 internal fun IntentionField(state: TextFieldState, minLines: Int, modifier: Modifier = Modifier) {

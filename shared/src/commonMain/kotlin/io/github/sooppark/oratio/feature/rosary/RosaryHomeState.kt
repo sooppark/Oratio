@@ -7,13 +7,13 @@ import io.github.sooppark.oratio.feature.today.koreanDateLabel
 import io.github.sooppark.oratio.feature.today.koreanShortDateLabel
 
 /**
- * The 묵주기도 card on the 기도 home: what to do next, in this order of precedence —
- * a rosary in progress (이어서 바치기), else the prayer day's rosary already prayed, else the day's set.
+ * 기도 홈의 묵주기도 카드: 다음에 할 일을 이 우선순위로 보인다 —
+ * 진행 중인 묵주기도(이어서 바치기), 아니면 이미 바친 기도일의 묵주기도, 아니면 그날의 묶음.
  *
- * @property snapshot and [progress] are what "이어서 바치기" acts on.
- * @property lines the status under the card's description.
- * @property prayed shows a check mark (decorative; the line says it in words).
- * @property resumes the button continues the rosary in progress instead of opening the start screen.
+ * @property snapshot [progress]와 함께 "이어서 바치기"가 다루는 대상이다.
+ * @property lines 카드 설명 아래의 상태 줄.
+ * @property prayed 체크 표시를 보인다(장식, 줄이 말로도 알려 준다).
+ * @property resumes 버튼이 시작 화면을 열지 않고 진행 중인 묵주기도를 이어 간다.
  */
 internal data class RosaryHomeUiState(
     val snapshot: TodaySnapshot,
@@ -24,7 +24,7 @@ internal data class RosaryHomeUiState(
     val resumes: Boolean,
 )
 
-/** The card for [snapshot]. Pure. [prayedToday]: ROSARY is recorded on the snapshot's prayer day. */
+/** [snapshot]의 카드. 순수. [prayedToday]: 스냅샷의 기도일에 ROSARY가 기록되어 있다. */
 internal fun rosaryHomeState(
     snapshot: TodaySnapshot,
     progress: RosaryProgress?,

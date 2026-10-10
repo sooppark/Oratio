@@ -13,10 +13,10 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
 /**
- * The 54일·9일기도 list: every novena on the current prayer day (it turns at the boundary without
- * a restart, like 오늘), and the 기록이 없는 날 prompt of each active one.
+  * 54일·9일기도 목록: 현재 기도일의 모든 9일기도(오늘처럼 재시작 없이 경계에서 바뀐다)와
+  * 진행 중인 각 기도의 기록이 없는 날 안내.
  *
- * @param scope becomes `viewModelScope`; tests pass their own.
+  * @param scope `viewModelScope`가 된다. 테스트는 자기 것을 넘긴다.
  */
 internal class NovenaListViewModel(
     today: TodayProvider,
@@ -24,7 +24,7 @@ internal class NovenaListViewModel(
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : MviViewModel<NovenaListUiState?, NovenaListIntent, NovenaListEffect>(scope) {
 
-    /** null until the prayer day and the novenas are read. */
+    /** 기도일과 9일기도를 읽기 전에는 null이다. */
     override val state: StateFlow<NovenaListUiState?> = combine(today.today, novenas.novenas) { snapshot, all ->
         novenaListUiState(all, snapshot.prayerDay)
     }.toState(initialValue = null)
@@ -39,12 +39,12 @@ internal class NovenaListViewModel(
         }
     }
 
-    /** 보충하기 for the prompt shown for [prayerDay]. */
+    /** [prayerDay]에 표시된 안내의 보충하기. */
     private fun keepMissed(id: Long, prayerDay: LocalDate) {
         viewModelScope.launch { novenas.keepMissed(id, prayerDay) }
     }
 
-    /** 이어 가기 for the prompt shown for [prayerDay]. */
+    /** [prayerDay]에 표시된 안내의 이어 가기. */
     private fun continueMissed(id: Long, prayerDay: LocalDate) {
         viewModelScope.launch { novenas.continueMissed(id, prayerDay) }
     }

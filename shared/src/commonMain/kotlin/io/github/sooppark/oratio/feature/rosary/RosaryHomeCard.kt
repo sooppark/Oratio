@@ -26,16 +26,16 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioIcon
 import io.github.sooppark.oratio.core.designsystem.component.OratioIconImage
 
 /**
- * F2's card on the 기도 home, connected to its ViewModel: the day's set, the rosary in progress
- * (이어서 바치기 goes straight to the praying screen, with the start screen behind it), or the
- * rosary already prayed today.
+  * 기도 홈의 F2 카드를 ViewModel에 연결한 것: 그날의 신비, 진행 중인 묵주기도
+  * (이어서 바치기는 시작 화면을 뒤에 두고 곧바로 기도 화면으로 간다), 또는
+  * 오늘 이미 바친 묵주기도.
  */
 @Composable
 internal fun RosaryHomeRoute(graph: AppGraph, navigator: TabNavigator) {
     val viewModel = viewModel { RosaryHomeViewModel(graph.today, graph.rosary, graph.prayerRecords) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // The praying screen opens only while the user stays on the 기도 tab (see openRosaryAndPray): an
-    // effect that arrives after a tab switch is dropped, not played when the user comes back.
+    // 기도 화면은 사용자가 기도 탭에 머무는 동안에만 열린다(openRosaryAndPray 참고). 탭을
+    // 바꾼 뒤 도착한 효과는 버리며, 사용자가 돌아왔을 때 재생하지 않는다.
     DiscardPendingEffectsOnLeave(viewModel)
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
@@ -47,8 +47,8 @@ internal fun RosaryHomeRoute(graph: AppGraph, navigator: TabNavigator) {
 }
 
 /**
- * The card for [state] (null while loading: the start label and no status). Part of the 기도 home
- * but owned by this feature, so it sends its own [RosaryHomeIntent].
+  * [state]에 대한 카드(불러오는 동안에는 null: 시작 라벨만 있고 상태는 없다). 기도 홈의 일부이지만
+  * 이 기능이 소유하므로 자신의 [RosaryHomeIntent]를 보낸다.
  */
 @Composable
 internal fun RosaryHomeCard(state: RosaryHomeUiState?, onIntent: (RosaryHomeIntent) -> Unit) {

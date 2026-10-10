@@ -18,15 +18,14 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
 /**
- * What the form shows from outside its own fields: the prayer day it starts on, whether the cap is
- * already reached, and whether the last attempt hit it ([limitReached], e.g. started elsewhere meanwhile).
+ * 입력란 밖에서 폼이 보여 주는 것. 시작하는 기도일, 상한에 이미 닿았는지, 마지막 시도가 상한에 걸렸는지
+ * ([limitReached], 예: 그사이 다른 곳에서 시작했다)이다.
  */
 internal data class NovenaFormContext(val snapshot: TodaySnapshot, val atCap: Boolean, val limitReached: Boolean = false)
 
 /**
- * 새 기도 시작 / 진행 중인 기도 가져오기. The fields live in the screen; this keeps the shown prayer
- * day (it turns at the boundary like everywhere else) and creates the novena once, then sends
- * [NovenaFormEffect.Created].
+ * 새 기도 시작 / 진행 중인 기도 가져오기. 입력란은 화면에 있다. 이 ViewModel은 보이는 기도일(다른 곳처럼
+ * 경계에서 바뀐다)을 유지하고 9일기도를 한 번 만든 뒤 [NovenaFormEffect.Created]를 보낸다.
  */
 internal class NovenaFormViewModel(
     today: TodayProvider,
@@ -36,7 +35,7 @@ internal class NovenaFormViewModel(
 
     private val limitReached = MutableStateFlow(false)
 
-    /** null until the prayer day and the novenas are read. */
+    /** 기도일과 9일기도를 읽기 전에는 null이다. */
     override val state: StateFlow<NovenaFormContext?> = combine(today.today, novenas.novenas, limitReached) { snapshot, all, reached ->
         NovenaFormContext(snapshot, atCap = all.count { it.isActive(snapshot.prayerDay) } >= NovenaLimits.MAX_ACTIVE, limitReached = reached)
     }.toState(initialValue = null)
@@ -51,7 +50,7 @@ internal class NovenaFormViewModel(
         }
     }
 
-    /** Starts [draft] on [prayerDay] (the prayer day shown in the form). A second tap while saving is ignored. */
+    /** [prayerDay](폼에 보이는 기도일)에 [draft]를 시작한다. 저장 중의 두 번째 누름은 무시한다. */
     private fun submit(draft: NovenaDraft, prayerDay: LocalDate) {
         if (saving || created) return
         saving = true

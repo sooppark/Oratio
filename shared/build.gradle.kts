@@ -1,14 +1,14 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// App root: App(graph) composable for both platforms + the iOS framework ("Shared") consumed by iosApp.
-// app/: hand-written AppGraph, theme resolution, system bars, 4-tab shell and navigation;
-// feature/: screens; platform/: official app/web links; ThemeAccent.kt: LiturgicalColor -> OratioAccent.
+// 앱 루트: 두 플랫폼 공용 App(graph) 컴포저블과 iosApp이 쓰는 iOS 프레임워크("Shared").
+// app/: 직접 짠 AppGraph, 테마 결정, 시스템 바, 4개 탭 셸과 내비게이션;
+// feature/: 화면; platform/: 공식 앱·웹 링크; ThemeAccent.kt: LiturgicalColor -> OratioAccent.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
-    // @Serializable navigation keys (Navigation 3 saves back stacks through kotlinx-serialization).
+    // @Serializable 내비게이션 키(Navigation 3은 kotlinx-serialization으로 백 스택을 저장한다).
     alias(libs.plugins.kotlinSerialization)
 }
 
@@ -21,11 +21,11 @@ kotlin {
         compilerOptions {
             jvmTarget = JvmTarget.fromTarget(libs.versions.java.get())
         }
-        // Lets Compose resources of this module and its dependencies (e.g. designsystem fonts) be packaged.
+        // 이 모듈과 의존 모듈의 Compose 리소스(예: designsystem 글꼴)를 패키징할 수 있게 한다.
         androidResources {
             enable = true
         }
-        // Runs commonTest on the JVM: ./gradlew :shared:testAndroidHostTest
+        // JVM에서 commonTest를 실행한다: ./gradlew :shared:testAndroidHostTest
         withHostTest {}
     }
 
@@ -52,16 +52,16 @@ kotlin {
             implementation(libs.compose.components.resources)
             // collectAsStateWithLifecycle, LifecycleResumeEffect (iOS: didBecomeActive -> ON_RESUME).
             implementation(libs.lifecycle.runtime.compose)
-            // 4-tab shell: Navigation 3 back stacks, ViewModels scoped to back-stack entries.
+            // 4개 탭 셸: Navigation 3 백 스택, 백 스택 엔트리에 범위가 묶인 ViewModel.
             implementation(libs.navigation3.ui)
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.viewmodel.navigation3)
             implementation(libs.kotlinx.serialization.core)
-            // Rosary order content JSON (docs/04 §6-1): names, ids and repeat counts, parsed at first use.
+            // 묵주기도 순서 내용 JSON(docs/04 §6-1): 이름, id, 반복 횟수. 처음 쓸 때 파싱한다.
             implementation(libs.kotlinx.serialization.json)
         }
         androidMain.dependencies {
-            // LocalActivity + enableEdgeToEdge for SystemBarsEffect.
+            // SystemBarsEffect용 LocalActivity + enableEdgeToEdge.
             implementation(libs.androidx.activity.compose)
         }
         commonTest.dependencies {
@@ -72,6 +72,6 @@ kotlin {
 }
 
 dependencies {
-    // Renders the screens' @Preview in Android Studio (Android target). Not packaged into the app.
+    // 화면의 @Preview를 Android Studio에서 그린다(Android 타깃). 앱에는 패키징되지 않는다.
     androidRuntimeClasspath(libs.compose.ui.tooling)
 }

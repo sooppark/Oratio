@@ -34,13 +34,13 @@ internal fun NovenaIntentionRoute(graph: AppGraph, novenaId: Long, onBack: () ->
     NovenaIntentionScreen(state.initialText, viewModel::onIntent)
 }
 
-/** 지향 메모 (design §5-5): the whole memo, stored on this device only. */
+/** 지향 메모(design §5-5): 메모 전체이며 이 기기에만 저장된다. */
 @Composable
 internal fun NovenaIntentionScreen(initialText: String?, onIntent: (NovenaIntentionIntent) -> Unit) {
     val theme = OratioTheme
     OratioScrollingScreen(title = NovenaCopy.INTENTION_TITLE, onBack = { onIntent(NovenaIntentionIntent.BackClicked) }) {
         if (initialText == null) return@OratioScrollingScreen
-        // Created once the stored text is known, then kept (saveable) while the user edits.
+        // 저장된 텍스트를 알게 된 뒤 한 번 만들고, 사용자가 편집하는 동안 유지한다(saveable).
         val field: TextFieldState = rememberTextFieldState(initialText)
         IntentionField(field, minLines = 5)
         OratioText(NovenaCopy.INTENTION_PRIVACY, theme.typography.bodyMedium, color = theme.colors.inkMuted)

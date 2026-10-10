@@ -16,15 +16,14 @@ import kotlinx.datetime.number
 import kotlin.time.Instant
 
 /**
- * What the user entered in the start / import form. The text fields are kept as typed.
+ * 시작/가져오기 폼에 사용자가 입력한 것. 텍스트 필드는 입력한 그대로 둔다.
  *
- * Import (review B1): the start date as month and day ([monthText], [dateText]) and the day number
- * of the shown prayer day ([dayText]) are two ways to say the same thing; the screen keeps them in
- * step with [startFieldsForDay] and [dayForStartFields]. The start date wins when both are filled.
+ * 가져오기(리뷰 B1): 시작 날짜인 월·일([monthText], [dateText])과 보여 주는 기도일의 일차([dayText])는
+ * 같은 것을 말하는 두 방식이며, 화면이 [startFieldsForDay]와 [dayForStartFields]로 둘을 맞춘다.
+ * 둘 다 채워져 있으면 시작 날짜가 우선한다.
  *
- * @property cycle the cycle the user picked, or null until they pick one: then the kind's default
- *   applies, so switching to 9일기도 gives 신비 안내 없음 (P4). A pick the kind does not allow
- *   gives the kind's default too, and applies again when the kind allows it.
+ * @property cycle 사용자가 고른 주기이며 고르기 전에는 null이다. 그때는 종류의 기본값이 적용되므로 9일기도로
+ * 바꾸면 신비 안내 없음이 된다(P4). 종류가 허용하지 않는 선택도 종류의 기본값을 주고, 종류가 허용하면 다시 적용된다.
  */
 internal data class NovenaFormInput(
     val kind: NovenaKind = NovenaKind.FIFTY_FOUR,
@@ -35,13 +34,13 @@ internal data class NovenaFormInput(
 )
 
 /**
- * The form as shown.
+ * 보여 주는 폼.
  *
- * @property cycle the cycle shown as chosen and started: the user's pick if [cycles] has it, else the kind's default.
- * @property startNote NEW: when day 1 is ("10월 5일 (월)부터 시작해요.", or yesterday before the boundary).
- * @property problem IMPORT: why the entry cannot be used yet, said kindly; null while empty or valid.
- * @property summary the dates and today's day of what would be started; null until the entry is valid.
- * @property draft what [submitLabel] starts; null until valid. Submitting is also off at the cap.
+ * @property cycle 선택되어 시작될 것으로 보여 주는 주기. [cycles]에 있으면 사용자의 선택이고 아니면 종류의 기본값이다.
+ * @property startNote NEW: 1일차가 언제인지("10월 5일 (월)부터 시작해요.", 경계 이전이면 어제).
+ * @property problem IMPORT: 입력을 아직 쓸 수 없는 이유를 친절하게 적은 것. 비었거나 유효하면 null.
+ * @property summary 시작될 기도의 날짜와 오늘의 일차. 입력이 유효하기 전에는 null.
+ * @property draft [submitLabel]이 시작하는 것. 유효하기 전에는 null. 한도에 이르면 제출도 꺼진다.
  */
 internal data class NovenaFormUiState(
     val title: String,
@@ -58,7 +57,7 @@ internal data class NovenaFormUiState(
     val canSubmit: Boolean get() = draft != null && !atCap
 }
 
-/** "7월 3일 (금) 시작 · 8월 25일 (화) 마침" over "오늘은 23일째 · 청원 · 고통의 신비". */
+/** "7월 3일 (금) 시작 · 8월 25일 (화) 마침" 아래에 "오늘은 23일째 · 청원 · 고통의 신비". */
 internal data class FormSummary(val datesLine: String, val spokenDatesLine: String, val todayLine: String)
 
 internal fun novenaFormUiState(
@@ -93,7 +92,7 @@ internal fun novenaFormUiState(
     )
 }
 
-/** The import's day number, or why there is none yet. */
+/** 가져오기의 일차, 또는 아직 일차가 없는 이유. */
 internal sealed interface ImportDay {
     data class Valid(val day: Int) : ImportDay
 
@@ -103,12 +102,11 @@ internal sealed interface ImportDay {
 }
 
 /**
- * The start fields win: a complete start date must be 1..length − 1 days before [prayerDay]
- * (the latest such date — the year is never asked). Otherwise the day number must be 2..length.
+ * 시작 필드가 우선한다. 완성된 시작 날짜는 [prayerDay]보다 1..length − 1일 전이어야 한다
+ * (그런 날짜 중 가장 늦은 것이며 연도는 묻지 않는다). 아니면 일차가 2..length여야 한다.
  *
- * A day number no day can have is explained even over a valid start date: the screen writes only
- * valid numbers into that field, so it is what the user typed last, and the summary must not
- * quietly say another day.
+ * 어떤 날도 가질 수 없는 일차는 시작 날짜가 유효해도 설명한다. 화면은 그 필드에 유효한 숫자만 쓰므로 이것은
+ * 사용자가 마지막에 입력한 것이고, 요약이 다른 날을 조용히 말해서는 안 된다.
  */
 internal fun importDay(input: NovenaFormInput, prayerDay: LocalDate): ImportDay {
     val kind = input.kind
@@ -133,17 +131,17 @@ internal fun importDay(input: NovenaFormInput, prayerDay: LocalDate): ImportDay 
     return typedDay?.let(ImportDay::Valid) ?: dayProblem
 }
 
-/** [text] as the day number of an import (2..length), or null. */
+/** [text]를 가져오기의 일차(2..length)로 읽은 값, 아니면 null. */
 private fun importDayNumber(text: String, kind: NovenaKind): Int? = text.toIntOrNull()?.takeIf { it in 2..kind.length }
 
-/** The start fields for day [dayText] of a [kind] novena on [prayerDay], or null while [dayText] is not 2..length. */
+/** [prayerDay]의 [kind] 기도에서 [dayText]일차에 해당하는 시작 필드. [dayText]가 2..length가 아니면 null. */
 internal fun startFieldsForDay(dayText: String, kind: NovenaKind, prayerDay: LocalDate): Pair<String, String>? {
     val day = importDayNumber(dayText, kind) ?: return null
     val start = NovenaSchedule.startForToday(prayerDay, day)
     return start.month.number.toString() to start.day.toString()
 }
 
-/** The day number for the start fields, or null while they are incomplete, not a date or out of range. */
+/** 시작 필드에 해당하는 일차. 필드가 덜 채워졌거나 날짜가 아니거나 범위를 벗어나면 null. */
 internal fun dayForStartFields(monthText: String, dateText: String, kind: NovenaKind, prayerDay: LocalDate): String? {
     val start = startDate(monthText, dateText, prayerDay) ?: return null
     return start.daysUntil(prayerDay).let { back -> if (back in 1 until kind.length) (back + 1).toString() else null }

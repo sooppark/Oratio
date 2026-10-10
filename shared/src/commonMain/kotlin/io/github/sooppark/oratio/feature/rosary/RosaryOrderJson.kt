@@ -1,14 +1,14 @@
 package io.github.sooppark.oratio.feature.rosary
 
 /**
- * The rosary order as content JSON (docs/04 §6-1): prayer names, ids and repeat counts only.
+ * 콘텐츠 JSON으로 된 묵주기도 순서(docs/04 §6-1). 기도 이름, id, 반복 횟수만 담는다.
  *
- * - No prayer text: every prayer is `pending` (CBCK request, docs/05) with no `blocks`; the parser
- *   refuses text that is not `approved`.
- * - `reviewStatus: draft`: the order and the eight names wait for the spiritual director's review
- *   (docs/02 §8-3 임시 규칙). Per-decade mystery titles are not content here (docs/04 §9-1).
- * - Kept as a Kotlin string, so every target's unit tests check the very content the app ships.
- *   It moves to `composeResources/files` when approved prayer texts arrive.
+ * - 기도문은 없다. 모든 기도는 `pending`(CBCK 요청, docs/05)이며 `blocks`가 없다. 파서는 `approved`가
+ *   아닌 본문을 거부한다.
+ * - `reviewStatus: draft`: 순서와 여덟 이름은 영성 지도자의 검토를 기다린다
+ *   (docs/02 §8-3 임시 규칙). 단마다의 신비 제목은 여기서 콘텐츠가 아니다(docs/04 §9-1).
+ * - Kotlin 문자열로 두어서 모든 대상의 단위 테스트가 앱이 싣는 바로 그 콘텐츠를 검사한다.
+ *   승인된 기도문이 들어오면 `composeResources/files`로 옮긴다.
  */
 internal const val ROSARY_ORDER_JSON: String = """
 {

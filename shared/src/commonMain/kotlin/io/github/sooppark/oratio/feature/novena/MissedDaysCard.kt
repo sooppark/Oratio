@@ -21,11 +21,11 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioCard
 import kotlinx.datetime.LocalDate
 
 /**
- * The 기록이 없는 날 prompt (docs/02 §8-4): 보충하기 keeps the dates, 이어 가기 starts the run again
- * today. Shown on 오늘, in the list and on the detail screen until answered.
+ * 기록이 없는 날 안내(docs/02 §8-4): 보충하기는 날짜를 그대로 두고, 이어 가기는 오늘부터
+ * 다시 시작한다. 답할 때까지 오늘, 목록, 상세 화면에 보인다.
  *
- * @property heading the novena's name where several can be listed (오늘, list); null on its own screen.
- * @property continueHint what 이어 가기 does, or null when it cannot be chosen.
+ * @property heading 여러 기도가 나열될 수 있는 곳(오늘, 목록)에서의 기도 이름. 자기 화면에서는 null.
+ * @property continueHint 이어 가기가 하는 일, 고를 수 없으면 null.
  */
 internal data class MissedPrompt(
     val novenaId: Long,
@@ -34,7 +34,7 @@ internal data class MissedPrompt(
     val continueHint: String?,
 )
 
-/** The prompt for [novena] on [prayerDay], or null when there is nothing to ask. */
+/** [prayerDay]의 [novena]에 대한 안내, 물어볼 것이 없으면 null. */
 internal fun missedPrompt(novena: Novena, prayerDay: LocalDate, heading: String? = null): MissedPrompt? {
     val run = novena.missedRun(prayerDay) ?: return null
     val todayTicked = novena.dayOn(prayerDay)?.let { novena.records[it]?.kind == RecordKind.ON_DAY } == true

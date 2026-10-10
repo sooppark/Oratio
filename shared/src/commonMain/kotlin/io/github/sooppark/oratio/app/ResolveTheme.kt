@@ -8,7 +8,7 @@ import io.github.sooppark.oratio.core.designsystem.OratioAccent
 import io.github.sooppark.oratio.core.liturgy.LiturgicalDay
 import io.github.sooppark.oratio.themeAccent
 
-/** Everything [io.github.sooppark.oratio.core.designsystem.OratioTheme] needs, decided from settings and the day. */
+/** [io.github.sooppark.oratio.core.designsystem.OratioTheme]이 필요로 하는 모든 것. 설정과 날짜로 정한다. */
 internal data class ResolvedTheme(
     val accent: OratioAccent,
     val darkTheme: Boolean,
@@ -17,8 +17,8 @@ internal data class ResolvedTheme(
 )
 
 /**
- * The app theme for [calendarDay] (the calendar date, not the prayer day: docs/03 §3-3).
- * Pure: the caller passes the system dark setting.
+ * [calendarDay]의 앱 테마(기도일이 아니라 달력 날짜: docs/03 §3-3).
+ * 순수 함수: 시스템 다크 설정은 호출자가 넘긴다.
  */
 internal fun resolveTheme(settings: AppSettings, calendarDay: LiturgicalDay, systemDark: Boolean): ResolvedTheme =
     ResolvedTheme(
@@ -33,12 +33,12 @@ internal fun resolveTheme(settings: AppSettings, calendarDay: LiturgicalDay, sys
     )
 
 /**
- * The resolved theme accent, for screens that need the accent itself rather than its colours
- * (the design catalog starts in it). Provided by App() next to OratioTheme.
+ * 확정된 테마 강조색. 색상이 아니라 강조색 자체가 필요한 화면용이다
+ * (디자인 카탈로그가 그 색으로 시작한다). App()가 OratioTheme 옆에서 제공한다.
  */
 internal val LocalThemeAccent = staticCompositionLocalOf { OratioAccent.Green }
 
-/** `core:data` stores its own enum so it stays free of the design system; this is the bridge. */
+/** `core:data`는 디자인 시스템과 무관하도록 자체 enum을 저장한다. 이것이 둘을 잇는 다리이다. */
 internal fun PinnedAccent.toOratioAccent(): OratioAccent = when (this) {
     PinnedAccent.GREEN -> OratioAccent.Green
     PinnedAccent.VIOLET -> OratioAccent.Violet

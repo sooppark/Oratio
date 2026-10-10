@@ -5,7 +5,7 @@ import io.github.sooppark.oratio.platform.IosHaptics
 import io.github.sooppark.oratio.platform.IosOfficialLinkLauncher
 import kotlin.experimental.ExperimentalNativeApi
 
-/** The iOS graph, created on first use and kept for the process. Debug controls exist in debug binaries. */
+/** iOS 그래프. 처음 쓸 때 만들어 프로세스 동안 유지한다. 디버그 컨트롤은 디버그 바이너리에 있다. */
 @OptIn(ExperimentalNativeApi::class)
 internal val iosAppGraph: AppGraph by lazy {
     val data = createDataComponents()

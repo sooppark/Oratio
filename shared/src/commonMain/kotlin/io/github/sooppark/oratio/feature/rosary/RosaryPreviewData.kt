@@ -8,10 +8,10 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 
-// Fake state for the rosary and 기도 home `@Preview`s (docs/03 §9-2): pure builders with fixed
-// dates, no ViewModel or storage. Only prayer names and the order come from the app's own content.
+// 묵주기도와 기도 홈 `@Preview`용 가짜 상태(docs/03 §9-2): 날짜를 고정한 순수 빌더이며 ViewModel이나
+// 저장소는 없다. 기도 이름과 순서만 앱의 실제 콘텐츠에서 가져온다.
 
-/** Friday 2026-10-09, daytime: the prayer day is the calendar day. */
+/** 2026-10-09 금요일 낮: 기도일은 달력 날짜이다. */
 internal val PreviewSnapshot = TodaySnapshot(
     calendarDate = LocalDate(2026, 10, 9),
     prayerDay = LocalDate(2026, 10, 9),
@@ -19,13 +19,13 @@ internal val PreviewSnapshot = TodaySnapshot(
     boundary = LocalTime(3, 0),
 )
 
-/** 01:30 on 2026-10-10: still the prayer day of the 9th. */
+/** 2026-10-10 01:30: 아직 9일의 기도일이다. */
 internal val PreviewNightSnapshot = PreviewSnapshot.copy(calendarDate = LocalDate(2026, 10, 10))
 
-/** In the second decade, on the same prayer day as [PreviewSnapshot]. */
+/** 둘째 단, [PreviewSnapshot]과 같은 기도일. */
 internal val PreviewProgress = RosaryProgress(RosaryMystery.entries.first(), section = 2, bead = 4, prayerDay = PreviewSnapshot.prayerDay)
 
-/** Started the day before, so the card says which day it will count for. */
+/** 전날 시작해서, 카드가 어느 날로 셀지 말해 준다. */
 internal val PreviewOldProgress = PreviewProgress.copy(prayerDay = LocalDate(2026, 10, 8))
 
 internal fun previewStartState(

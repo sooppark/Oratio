@@ -17,10 +17,9 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.plus
 
 /**
- * Debug builds only: moves the app's date so day numbers, the 03:00 turn and the 기록이 없는 날
- * prompt can be checked on the iOS simulator, whose clock cannot be changed. The shift lives in
- * memory (a restart returns to the real time); records written meanwhile are real — use throwaway
- * novenas.
+ * 디버그 빌드 전용: 앱의 날짜를 옮겨 일차, 03:00 전환, 기록이 없는 날 안내를 시계를 바꿀 수 없는 iOS 시뮬레이터에서
+ * 확인할 수 있게 한다. 이동은 메모리에만 있다(재시작하면 실제 시간으로 돌아간다). 그사이 기록한 것은 실제이므로
+ * 버려도 되는 기도를 쓴다.
  */
 @Composable
 internal fun NovenaDebugSection(debug: DebugControls, prayerDay: LocalDate) {
@@ -44,11 +43,11 @@ private fun DebugButton(label: String, onClick: () -> Unit) {
     OratioButton(label, onClick = onClick, variant = OratioButtonVariant.Secondary)
 }
 
-/** The same local time [days] days later. */
+/** [days]일 뒤의 같은 현지 시각. */
 private fun DebugControls.shiftDays(days: Int) {
     val now = now()
     setLocalNow(LocalDateTime(now.date.plus(days, DateTimeUnit.DAY), now.time))
 }
 
-/** docs/02 §8-4 example: a novena started on this day ends on 2026-08-25. */
+/** docs/02 §8-4 예: 이날 시작한 기도는 2026-08-25에 끝난다. */
 private val DOCS_02_EXAMPLE = LocalDateTime(2026, 7, 3, 12, 0)

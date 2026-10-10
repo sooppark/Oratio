@@ -8,7 +8,7 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioButton
 import io.github.sooppark.oratio.core.designsystem.component.OratioButtonVariant
 import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 
-/** 함께 tab until F4 (영적 예물) arrives: an invitation to choose one's own prayers first. */
+/** F4(영적 예물)가 올 때까지의 함께 탭: 먼저 자기 기도를 고르라는 권유. */
 @Composable
 internal fun TogetherPlaceholder(onOpenMe: () -> Unit) {
     OratioScrollingScreen(title = "함께") {

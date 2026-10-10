@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
-/** The detail screen's content: loading, gone (deleted or never existed), or the novena on the shown prayer day. */
+/** 상세 화면의 내용: 불러오는 중, 사라짐(삭제되었거나 없었음), 또는 보여 주는 기도일의 기도. */
 internal sealed interface NovenaDetailContent {
     data object Gone : NovenaDetailContent
 
@@ -23,12 +23,11 @@ internal sealed interface NovenaDetailContent {
 }
 
 /**
- * One novena (design §5-5). Every write passes the prayer day of the screen the user acted on
- * (03:00 rule, design-review D-6): a tick at 02:59 belongs to yesterday's day even if it lands after 03:00.
+ * 기도 하나(design §5-5). 모든 쓰기는 사용자가 행동한 화면의 기도일을 넘긴다(03:00 규칙, design-review D-6).
+ * 02:59의 틱은 03:00 이후에 도착해도 어제의 날에 속한다.
  *
- * [state] turns [NovenaDetailContent.Gone] when the novena is deleted, and [NovenaDetailEffect.Gone]
- * asks the Route to leave once, whether it was deleted here or never existed (a restored screen of a
- * deleted novena).
+ * 기도가 삭제되면 [state]는 [NovenaDetailContent.Gone]이 되고, [NovenaDetailEffect.Gone]은 여기서 삭제했든 원래
+ * 없었든(삭제된 기도의 복원된 화면) Route에 한 번 떠나라고 요청한다.
  */
 internal class NovenaDetailViewModel(
     today: TodayProvider,
@@ -37,7 +36,7 @@ internal class NovenaDetailViewModel(
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : MviViewModel<NovenaDetailContent?, NovenaDetailIntent, NovenaDetailEffect>(scope) {
 
-    /** null while loading. */
+    /** 불러오는 중에는 null. */
     override val state: StateFlow<NovenaDetailContent?> = combine(today.today, novenas.novena(novenaId)) { snapshot, novena ->
         if (novena == null) NovenaDetailContent.Gone else NovenaDetailContent.Shown(novena, novenaDetailUiState(novena, snapshot.prayerDay))
     }.toState(initialValue = null)
@@ -61,13 +60,13 @@ internal class NovenaDetailViewModel(
             is NovenaDetailIntent.OpenRosaryClicked -> sendEffect(NovenaDetailEffect.OpenRosary(intent.mystery))
             NovenaDetailIntent.EditIntentionClicked -> sendEffect(NovenaDetailEffect.OpenIntentionEditor)
             NovenaDetailIntent.ArchiveConfirmed -> viewModelScope.launch { novenas.archive(novenaId) }
-            // Deletes the novena and its records; [state] then turns Gone.
+            // 기도와 그 기록을 삭제한다. 그러면 [state]가 Gone이 된다.
             NovenaDetailIntent.DeleteConfirmed -> viewModelScope.launch { novenas.delete(novenaId) }
             NovenaDetailIntent.BackClicked -> sendEffect(NovenaDetailEffect.NavigateBack)
         }
     }
 
-    /** Records [day] ([RecordKind.ON_DAY] on its date, or a make-up on [prayerDay]). */
+    /** [day]를 기록한다([RecordKind.ON_DAY]는 그 날짜에, 보충은 [prayerDay]에). */
     private fun mark(day: Int, kind: RecordKind, prayerDay: LocalDate) {
         viewModelScope.launch { novenas.markPrayed(novenaId, day, prayerDay, kind) }
     }
@@ -76,7 +75,7 @@ internal class NovenaDetailViewModel(
         viewModelScope.launch { novenas.clearPrayed(novenaId, day) }
     }
 
-    /** The today card's check row. */
+    /** 오늘 카드의 체크 줄. */
     private fun setDone(day: Int, done: Boolean, prayerDay: LocalDate) {
         if (done) mark(day, RecordKind.ON_DAY, prayerDay) else clear(day)
     }

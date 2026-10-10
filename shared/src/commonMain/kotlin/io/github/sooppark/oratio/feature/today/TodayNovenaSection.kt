@@ -26,12 +26,12 @@ import io.github.sooppark.oratio.feature.novena.missedPrompt
 import kotlinx.datetime.LocalDate
 
 /**
- * 오늘's "진행 중인 기도" (F3, design §5-2): today's day of every active novena as a checklist row,
- * and the 기록이 없는 날 prompts — above the rows, so they are answered before today is ticked
- * (review S1). Ticking a novena day never ticks 묵주기도 (provisional P13), and the memo is not
- * shown here (P15).
+  * 오늘의 "진행 중인 기도"(F3, design §5-2): 진행 중인 모든 9일기도의 오늘 날을 체크리스트 줄로,
+  * 그리고 기록이 없는 날 안내를 줄 위에 둔다. 오늘을 체크하기 전에 답하게 하려는 것이다
+  * (review S1). 9일기도 날을 체크해도 묵주기도는 체크하지 않으며(잠정 P13),
+  * 메모는 여기에 보이지 않는다(P15).
  *
- * @property prayerDay the prayer day of the rows (the same as the checklist's).
+  * @property prayerDay 줄들의 기도일(체크리스트와 같다).
  */
 internal data class TodayNovenaSection(
     val prayerDay: LocalDate,
@@ -39,12 +39,12 @@ internal data class TodayNovenaSection(
     val prompts: List<MissedPrompt>,
 )
 
-/** "54일기도" (or "54일기도 · 7월 3일 시작" when two share a kind) over "12일째 · 청원 · 고통의 신비". */
+/** "54일기도"(같은 종류가 둘이면 "54일기도 · 7월 3일 시작") 아래 "12일째 · 청원 · 고통의 신비". */
 internal data class TodayNovenaRow(val novenaId: Long, val day: Int, val label: String, val detail: String, val done: Boolean)
 
 /**
- * The section for [prayerDay], or null when no active novena has a day or a prompt then. Rows keep the stored order (start date, id).
- * A day already 가져옴 has no row — there is nothing to tick (a prayer day before the import day: another boundary or time zone).
+  * [prayerDay]의 섹션. 그날 날이나 안내가 있는 진행 중인 9일기도가 없으면 null이다. 줄은 저장된 순서(시작일, id)를 따른다.
+  * 이미 가져옴인 날은 줄이 없다. 체크할 것이 없기 때문이다(가져온 날 이전의 기도일: 다른 경계나 시간대).
  */
 internal fun todayNovenaSection(novenas: List<Novena>, prayerDay: LocalDate): TodayNovenaSection? {
     val active = novenas.filter { it.isActive(prayerDay) }
@@ -58,7 +58,7 @@ internal fun todayNovenaSection(novenas: List<Novena>, prayerDay: LocalDate): To
     return if (rows.isEmpty() && prompts.isEmpty()) null else TodayNovenaSection(prayerDay, rows, prompts)
 }
 
-/** The section; it sends the owning screen's [TodayIntent]s, each with the prayer day it shows. */
+/** 섹션. 소유한 화면의 [TodayIntent]를 보내며, 각각 자신이 보여 주는 기도일을 담는다. */
 @Composable
 internal fun TodayNovenaSectionView(section: TodayNovenaSection, onIntent: (TodayIntent) -> Unit) {
     val theme = OratioTheme

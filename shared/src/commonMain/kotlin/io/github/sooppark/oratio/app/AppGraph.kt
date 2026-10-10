@@ -12,13 +12,13 @@ import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 
 /**
- * The app's object graph, wired by hand (docs/04 §3: about six dependencies, so a DI library
- * would add more than it saves; wiring errors are compile errors). One per process: Android's
- * `OratioApplication` holds it, iOS keeps a lazy singleton. Hosts only pass it to [App].
+ * 앱의 객체 그래프. 직접 연결한다(docs/04 §3: 의존성이 여섯 개쯤이라 DI 라이브러리는 얻는 것보다
+ * 더하는 것이 많고, 연결 오류는 컴파일 오류가 된다). 프로세스마다 하나이다. Android는
+ * `OratioApplication`이 들고 있고 iOS는 지연 싱글턴을 둔다. 호스트는 이것을 [App]에 넘기기만 한다.
  *
- * Members are internal, so the host apps and the iOS framework header see an opaque type.
+ * 멤버는 internal이어서 호스트 앱과 iOS 프레임워크 헤더에는 불투명한 타입으로 보인다.
  *
- * @property debug developer controls; null in release builds.
+ * @property debug 개발자 컨트롤. 릴리스 빌드에서는 null이다.
  */
 class AppGraph internal constructor(
     internal val settings: SettingsRepository,
@@ -32,13 +32,13 @@ class AppGraph internal constructor(
     internal val debug: DebugControls?,
 )
 
-/** Build facts the UI may branch on. */
+/** UI가 분기할 수 있는 빌드 사실. */
 internal data class AppConfig(val isDebugBuild: Boolean)
 
 /**
- * Common wiring behind the platform factories (`createAppGraph(context)` on Android, `iosAppGraph`
- * on iOS). In a debug build "now" comes from [DebugControls]' offset clock, so its presets move the
- * whole app (today, prayer day, theme) without touching the device clock.
+ * 플랫폼 팩토리(Android의 `createAppGraph(context)`, iOS의 `iosAppGraph`)가 공유하는 연결 코드.
+ * 디버그 빌드에서는 "지금"이 [DebugControls]의 오프셋 시계에서 오므로, 그 프리셋이 기기 시계를
+ * 건드리지 않고 앱 전체(오늘, 기도일, 테마)를 옮긴다.
  */
 internal fun assembleAppGraph(
     settings: SettingsRepository,

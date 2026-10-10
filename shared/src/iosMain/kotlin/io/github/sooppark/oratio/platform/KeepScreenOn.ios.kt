@@ -10,7 +10,7 @@ import kotlin.experimental.ExperimentalNativeApi
 internal actual fun rememberKeepScreenOnFlag(): (Boolean) -> Unit = remember {
     { on ->
         UIApplication.sharedApplication.idleTimerDisabled = on
-        // Simulator evidence for the device check (the idle timer itself cannot be observed there).
+        // 기기 확인을 위한 시뮬레이터 증거(유휴 타이머 자체는 거기서 관찰할 수 없다).
         if (Platform.isDebugBinary) println("Oratio keepScreenOn=$on")
     }
 }

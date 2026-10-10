@@ -20,14 +20,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The rosary start screen ([RosaryStartUiState]). Follows the clock without a restart: the
- * prayer day's set and the "어제의 신비" wording turn at 03:00.
+ * 묵주기도 시작 화면([RosaryStartUiState]). 다시 시작하지 않아도 시계를 따라간다. 기도일의 묶음과
+ * "어제의 신비" 문구가 03:00에 바뀐다.
  *
- * Start and resume write first and then send [RosaryStartEffect.OpenPraying], so the praying
- * screen opened there reads what was just written.
+ * 시작과 이어 하기는 먼저 쓴 다음 [RosaryStartEffect.OpenPraying]을 보내므로, 거기서 열린 기도
+ * 화면은 방금 쓴 것을 읽는다.
  *
- * @param requested the set asked for by `RosaryKey(mystery)` (F3), or null for the prayer day's set.
- * @param scope becomes `viewModelScope`; tests pass their own.
+ * @param requested `RosaryKey(mystery)`가 요청한 묶음(F3). 없으면 null이며 기도일의 묶음을 쓴다.
+ * @param scope `viewModelScope`가 된다. 테스트는 자체 scope를 넘긴다.
  */
 internal class RosaryStartViewModel(
     today: TodayProvider,
@@ -40,7 +40,7 @@ internal class RosaryStartViewModel(
 
     private val choices = MutableStateFlow(RosaryStartChoices(availability = haptics.availability()))
 
-    /** null until storage and the clock are read (a few milliseconds). */
+    /** 저장소와 시계를 읽기 전(몇 밀리초)에는 null이다. */
     @OptIn(ExperimentalCoroutinesApi::class)
     override val state: StateFlow<RosaryStartUiState?> = today.today
         .flatMapLatest { snapshot ->
@@ -67,8 +67,8 @@ internal class RosaryStartViewModel(
     }
 
     /**
-     * Starts the chosen set at the cross on the prayer day on screen. While another rosary is in
-     * progress the first call only asks for confirmation; the second (네, 새로 시작해요) replaces it.
+     * 선택한 묶음을 화면에 보이는 기도일의 십자가에서 시작한다. 다른 묵주기도가 진행 중이면 첫 호출은
+     * 확인만 요청하고, 두 번째(네, 새로 시작해요)가 그것을 바꾼다.
      */
     private fun start() {
         val current = state.value ?: return
@@ -87,7 +87,7 @@ internal class RosaryStartViewModel(
         choices.update { it.copy(confirming = false) }
     }
 
-    /** Continues the rosary in progress; one from another prayer day now counts for the day on screen ([redatedDay]). */
+    /** 진행 중인 묵주기도를 이어 한다. 다른 기도일의 것은 이제 화면에 보이는 날로 센다([redatedDay]). */
     private fun resume() {
         val current = state.value ?: return
         val progress = current.progress ?: return
@@ -101,7 +101,7 @@ internal class RosaryStartViewModel(
         viewModelScope.launch { rosary.setHapticsEnabled(enabled) }
     }
 
-    /** Battery saver may have changed while the app was away. */
+    /** 앱이 떠난 사이 절전 모드가 바뀌었을 수 있다. */
     private fun onResume() {
         choices.update { it.copy(availability = haptics.availability()) }
     }

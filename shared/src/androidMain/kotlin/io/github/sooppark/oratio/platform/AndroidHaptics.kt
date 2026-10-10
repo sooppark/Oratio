@@ -10,27 +10,27 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 
-/** What to hand the [Vibrator] for one pattern; chosen by the pure [androidVibrationPlan]. */
+/** [Vibrator]에 넘길 진동 하나. 순수 함수 [androidVibrationPlan]이 고른다. */
 internal sealed interface VibrationPlan {
-    /** `VibrationEffect.createPredefined` (API 29+): the device's own tuned effect. */
+    /** `VibrationEffect.createPredefined`(API 29+): 기기가 직접 조정해 둔 효과. */
     data class Predefined(val effectId: Int) : VibrationPlan
 
     data class OneShot(val millis: Long, val amplitude: Int) : VibrationPlan
 
-    /** Off/on durations from an "off" start; [amplitudes] null on devices without amplitude control. */
+    /** "꺼짐"에서 시작하는 꺼짐/켜짐 길이. 진폭 조절이 없는 기기에서는 [amplitudes]가 null. */
     data class Waveform(val timings: List<Long>, val amplitudes: List<Int>?) : VibrationPlan
 }
 
 /**
- * The vibration for [pattern] on API [sdkInt] (docs/04 §5-4). Predefined effects from API 29;
- * before that, one-shots told apart by length, so they differ even without amplitude control.
+ * API [sdkInt]에서 [pattern]에 쓰는 진동(docs/04 §5-4). API 29부터는 미리 정의된 효과를 쓰고,
+ * 그 전에는 길이로 구분한 단발 진동을 써서 진폭 조절이 없어도 서로 다르게 느껴진다.
  *
- * | pattern | API 29+ | API 26–28 |
+ * | 패턴 | API 29+ | API 26–28 |
  * |---|---|---|
  * | LIGHT | EFFECT_TICK | 20 ms |
- * | MEDIUM | EFFECT_HEAVY_CLICK | 60 ms (3× longer) |
- * | SUCCESS | three rising beats | the same |
- * | UNDO | EFFECT_DOUBLE_CLICK | two 20 ms pulses |
+ * | MEDIUM | EFFECT_HEAVY_CLICK | 60 ms (3배 길게) |
+ * | SUCCESS | 점점 세지는 세 박 | 같음 |
+ * | UNDO | EFFECT_DOUBLE_CLICK | 20 ms 두 번 |
  */
 internal fun androidVibrationPlan(pattern: HapticPattern, sdkInt: Int, hasAmplitudeControl: Boolean): VibrationPlan {
     val predefined = sdkInt >= Build.VERSION_CODES.Q
@@ -52,11 +52,11 @@ internal fun androidVibrationPlan(pattern: HapticPattern, sdkInt: Int, hasAmplit
 }
 
 /**
- * [Haptics] on the device vibrator, with usage MEDIA (docs/02 §8-3 임시 규칙 P11): on API 33+ that
- * follows the "미디어 진동" strength, not the "터치 진동" switch that many people turn off to quiet
- * the keyboard; on older versions the system may still treat short effects as touch feedback.
- * Battery saver still suppresses it ([availability] says so). Needs the VIBRATE permission
- * (androidApp manifest; granted at install).
+ * 기기 진동기에 용도 MEDIA로 내보내는 [Haptics](docs/02 §8-3 임시 규칙 P11): API 33+에서는
+ * 많은 사람이 키보드 소리를 줄이려고 끄는 "터치 진동" 스위치가 아니라 "미디어 진동" 세기를
+ * 따른다. 더 낮은 버전에서는 짧은 효과를 시스템이 터치 피드백으로 취급할 수 있다.
+ * 절전 모드는 여전히 진동을 막는다([availability]가 그렇게 알린다). VIBRATE 권한이 필요하다
+ * (androidApp 매니페스트, 설치 시 부여).
  */
 internal class AndroidHaptics(context: Context) : Haptics {
     private val vibrator: Vibrator =
@@ -88,7 +88,7 @@ internal class AndroidHaptics(context: Context) : Haptics {
     }
 }
 
-// androidVibrationPlan returns Predefined only from API 29, where createPredefined exists.
+// androidVibrationPlan은 createPredefined가 있는 API 29부터만 Predefined를 돌려준다.
 @SuppressLint("NewApi")
 private fun VibrationPlan.toEffect(): VibrationEffect = when (this) {
     is VibrationPlan.Predefined -> VibrationEffect.createPredefined(effectId)

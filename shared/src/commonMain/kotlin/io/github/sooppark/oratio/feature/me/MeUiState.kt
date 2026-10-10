@@ -11,18 +11,18 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlin.time.Duration
 
-/** What the 나 screen shows: the settings it edits, already labelled. */
+/** 나 화면이 보여 주는 것: 편집하는 설정, 이미 라벨이 붙어 있다. */
 internal data class MeUiState(
-    /** Every checklist item, in [ChecklistItem] order, with whether 오늘 shows it. */
+    /** 모든 체크리스트 항목을 [ChecklistItem] 순서로, 오늘에 보이는지와 함께. */
     val checklist: List<ChecklistToggle>,
     val themeMode: ThemeMode,
-    /** null = 자동 (the day's liturgical colour). */
+    /** null = 자동(그날의 전례 색). */
     val pinnedAccent: PinnedAccent?,
-    /** The 개발자 section; null in release builds. */
+    /** 개발자 섹션. 릴리스 빌드에서는 null이다. */
     val developer: DeveloperUiState? = null,
 )
 
-/** What the 개발자 section shows (debug builds): the clock presets and the app's clock, updated every second. */
+/** 개발자 섹션이 보여 주는 것(디버그 빌드): 시각 프리셋과 앱의 시계(매초 갱신). */
 internal data class DeveloperUiState(
     val clockPresets: List<ClockPreset>,
     val clock: DebugClockStatus,
@@ -49,11 +49,11 @@ internal fun meUiState(settings: AppSettings, developer: DeveloperUiState? = nul
     developer = developer,
 )
 
-/** [this] with [item] turned on or off in the 오늘 checklist; the other items are kept. */
+/** 오늘 체크리스트에서 [item]을 켜거나 끈 [this]. 다른 항목은 그대로 둔다. */
 internal fun AppSettings.withChecklistItem(item: ChecklistItem, enabled: Boolean): AppSettings =
     copy(enabledChecklist = if (enabled) enabledChecklist + item else enabledChecklist - item)
 
-/** Chip label of a theme mode. */
+/** 테마 모드의 칩 라벨. */
 internal val ThemeMode.label: String
     get() = when (this) {
         ThemeMode.SYSTEM -> "시스템 설정"
@@ -61,7 +61,7 @@ internal val ThemeMode.label: String
         ThemeMode.DARK -> "다크"
     }
 
-/** Chip label of a pinned accent: the colour named in words, never by the swatch alone. */
+/** 고정한 강조색의 칩 라벨: 색을 견본만이 아니라 말로 이름 붙인다. */
 internal val PinnedAccent.label: String
     get() = when (this) {
         PinnedAccent.GREEN -> "녹색"
@@ -71,14 +71,14 @@ internal val PinnedAccent.label: String
         PinnedAccent.RED -> "홍색"
     }
 
-/** Chip label for "no pinned accent". */
+/** "고정한 강조색 없음"의 칩 라벨. */
 internal const val AUTO_ACCENT_LABEL: String = "자동"
 
-/** Status of the debug clock for the 개발자 section. */
+/** 개발자 섹션의 디버그 시계 상태. */
 internal data class DebugClockStatus(
     /** "앱 시각 2026-04-05 02:59:41 · 기도일 2026-04-04". */
     val summary: String,
-    /** Whether the app's clock is shifted from the real time. */
+    /** 앱의 시계가 실제 시각에서 옮겨져 있는지. */
     val shifted: Boolean,
 ) {
     val note: String

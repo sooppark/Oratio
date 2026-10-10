@@ -13,13 +13,13 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
-// Fake state for the `@Preview`s of the 54일·9일기도 screens (CLAUDE.md "Compose UI 규칙"): fixed
-// dates, the real pure state builders, and self-written placeholder text. No prayer text.
+// 54일·9일기도 화면의 `@Preview`용 가짜 상태(CLAUDE.md "Compose UI 규칙"): 고정된
+// 날짜, 실제 순수 상태 빌더, 직접 쓴 자리 표시 글. 기도문은 없다.
 
-/** The prayer day every preview shows: day 12 of [PreviewOngoing]. */
+/** 모든 미리보기가 보여 주는 기도일: [PreviewOngoing]의 12일째. */
 internal val PreviewPrayerDay: LocalDate = LocalDate(2026, 7, 14)
 
-/** The snapshot of [PreviewPrayerDay], noon in Seoul. */
+/** [PreviewPrayerDay]의 스냅샷, 서울 정오. */
 internal val PreviewSnapshot = TodaySnapshot(PreviewPrayerDay, PreviewPrayerDay, TimeZone.of("Asia/Seoul"), LocalTime(3, 0))
 
 private val PreviewInstant = Instant.fromEpochMilliseconds(1_790_000_000_000L)
@@ -52,13 +52,13 @@ private fun previewNovena(
     return base.copy(records = onDay.associateWith { NovenaDayRecord(it, RecordKind.ON_DAY, base.plannedDate(it), PreviewInstant) })
 }
 
-/** A 54-day novena on day 12 with days 1–11 prayed and a memo. */
+/** 12일째이고 1–11일째를 바쳤으며 메모가 있는 54일기도. */
 internal val PreviewOngoing: Novena = previewNovena(1, LocalDate(2026, 7, 3), onDay = 1..11, intention = "직접 쓴 자리표시 지향 메모예요.")
 
-/** A 54-day novena on day 12 whose days 6–11 have no record: the 기록이 없는 날 prompt shows. */
+/** 12일째이고 6–11일째에 기록이 없는 54일기도: 기록이 없는 날 안내가 나온다. */
 internal val PreviewMissed: Novena = previewNovena(2, LocalDate(2026, 7, 3), onDay = 1..5)
 
-/** A 54-day novena begun elsewhere: days 1–8 imported, 이어 가기 once. */
+/** 다른 곳에서 시작한 54일기도: 1–8일째를 가져왔고 이어 가기를 한 번 했다. */
 internal val PreviewImported: Novena = previewNovena(
     id = 3,
     start = LocalDate(2026, 7, 3),
@@ -67,16 +67,16 @@ internal val PreviewImported: Novena = previewNovena(
     shifts = listOf(NovenaShift(seq = 1, fromDay = 9, newDate = LocalDate(2026, 7, 11))),
 )
 
-/** A 9-day novena that is finished (all nine days prayed). */
+/** 끝난 9일기도(아홉 날을 모두 바침). */
 internal val PreviewNineDone: Novena = previewNovena(4, LocalDate(2026, 7, 1), kind = NovenaKind.NINE, onDay = 1..9)
 
-/** A 9-day novena on day 3. */
+/** 3일째인 9일기도. */
 internal val PreviewNine: Novena = previewNovena(5, LocalDate(2026, 7, 12), kind = NovenaKind.NINE, onDay = 1..2)
 
-/** A finished 54-day novena (past list). */
+/** 끝난 54일기도(지난 목록). */
 internal val PreviewFinished: Novena = previewNovena(6, LocalDate(2026, 5, 1), onDay = 1..54)
 
-/** An archived 9-day novena (read-only). */
+/** 보관된 9일기도(읽기 전용). */
 internal val PreviewArchived: Novena = previewNovena(7, LocalDate(2026, 6, 1), kind = NovenaKind.NINE, onDay = 1..4, archived = true)
 
 internal val PreviewNovenaListEmpty: NovenaListUiState = novenaListUiState(emptyList(), PreviewPrayerDay)
