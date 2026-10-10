@@ -39,6 +39,8 @@ class RosaryPrayingViewModelTest {
         val events: MutableList<String>,
         /** The ViewModel's scope: cancelled when the screen is closed for good. */
         val scope: Job,
+        /** The effects received so far, collected like the Route does. */
+        val effects: List<RosaryPrayingEffect>,
     ) {
         val state: RosaryPrayingUiState get() = viewModel.state.value
         val praying: RosaryPrayingUiState.Praying get() = assertIs<RosaryPrayingUiState.Praying>(state)
@@ -46,7 +48,7 @@ class RosaryPrayingViewModelTest {
         /** A tap well apart from the previous one (the double-tap guard lets it through). */
         fun tap() {
             gateTime += 1.seconds
-            viewModel.advance()
+            viewModel.onIntent(RosaryPrayingIntent.AdvanceTapped)
         }
     }
 
@@ -63,9 +65,11 @@ class RosaryPrayingViewModelTest {
         val (scope, job) = viewModelScope()
         val viewModel = RosaryPrayingViewModel(todayProviderAt(now), rosary, records, haptics, gate = RosaryTapGate(time = gateTime), scope = scope)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+        val effects = mutableListOf<RosaryPrayingEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.collect { effects += it } }
         runCurrent()
-        if (resumed) viewModel.onResume()
-        return Fixture(viewModel, rosary, records, haptics, gateTime, events, job)
+        if (resumed) viewModel.onIntent(RosaryPrayingIntent.ScreenResumed)
+        return Fixture(viewModel, rosary, records, haptics, gateTime, events, job, effects)
     }
 
     private fun sorrowful(section: Int, bead: Int, day: LocalDate) = RosaryProgress(RosaryMystery.SORROWFUL, section, bead, day)
@@ -132,7 +136,7 @@ class RosaryPrayingViewModelTest {
         val off = open("2026-10-05T20:00", sorrowful(1, 9, monday), hapticsEnabled = false)
         off.tap()
         off.tap()
-        off.viewModel.undo()
+        off.viewModel.onIntent(RosaryPrayingIntent.UndoClicked)
         assertEquals(emptyList(), off.haptics.played)
         assertEquals("10번째 알", off.praying.position)
     }
@@ -140,7 +144,7 @@ class RosaryPrayingViewModelTest {
     @Test
     fun undoIsSavedAndPlaysItsOwnPattern() = runTest {
         val screen = open("2026-10-05T20:00", sorrowful(2, 0, monday))
-        screen.viewModel.undo()
+        screen.viewModel.onIntent(RosaryPrayingIntent.UndoClicked)
         assertEquals("1단", screen.praying.title)
         assertEquals("10번째 알", screen.praying.position)
         assertEquals("한 알 되돌렸어요. 1단 10번째 알, 성모송, 영광송, 구원을 비는 기도", screen.praying.spokenState)
@@ -150,7 +154,7 @@ class RosaryPrayingViewModelTest {
         // On the cross there is nothing to take back.
         val atCross = open("2026-10-05T20:00", sorrowful(0, 0, monday))
         assertFalse(atCross.praying.canUndo)
-        atCross.viewModel.undo()
+        atCross.viewModel.onIntent(RosaryPrayingIntent.UndoClicked)
         assertEquals(emptyList(), atCross.haptics.played)
         assertEquals(emptyList(), atCross.events)
     }
@@ -160,12 +164,12 @@ class RosaryPrayingViewModelTest {
         val screen = open("2026-10-05T20:00", sorrowful(0, 0, monday))
         screen.tap()
         screen.gateTime += 150.milliseconds
-        screen.viewModel.advance()
+        screen.viewModel.onIntent(RosaryPrayingIntent.AdvanceTapped)
         assertEquals("큰 알", screen.praying.position)
         assertEquals(1, screen.events.size)
 
         screen.gateTime += 400.milliseconds
-        screen.viewModel.advance()
+        screen.viewModel.onIntent(RosaryPrayingIntent.AdvanceTapped)
         assertEquals("1번째 작은 알", screen.praying.position)
         assertEquals(listOf(HapticPattern.LIGHT, HapticPattern.LIGHT), screen.haptics.played)
     }
@@ -174,18 +178,18 @@ class RosaryPrayingViewModelTest {
     fun theSecondTapOfTheDoubleTapThatOpenedTheScreenMovesNoBead() = runTest {
         // "이어서 바치기" tapped twice: the second tap lands on the praying screen while it fades in…
         val screen = open("2026-10-05T20:00", sorrowful(0, 0, monday), resumed = false)
-        screen.viewModel.advance()
+        screen.viewModel.onIntent(RosaryPrayingIntent.AdvanceTapped)
         // …or just after it is resumed.
-        screen.viewModel.onResume()
+        screen.viewModel.onIntent(RosaryPrayingIntent.ScreenResumed)
         screen.gateTime += 150.milliseconds
-        screen.viewModel.advance()
+        screen.viewModel.onIntent(RosaryPrayingIntent.AdvanceTapped)
         assertEquals("십자가", screen.praying.position)
         assertEquals(emptyList(), screen.events)
         assertEquals(emptyList(), screen.haptics.played)
 
         // The double-tap gap after resuming, then a tap is a bead.
         screen.gateTime += 250.milliseconds
-        screen.viewModel.advance()
+        screen.viewModel.onIntent(RosaryPrayingIntent.AdvanceTapped)
         assertEquals("큰 알", screen.praying.position)
         assertEquals(listOf(HapticPattern.LIGHT), screen.haptics.played)
     }
@@ -195,15 +199,15 @@ class RosaryPrayingViewModelTest {
         val screen = open("2026-10-05T20:00", sorrowful(2, 4, monday))
         screen.tap()
         // Back: the screen still fades out under the finger.
-        screen.viewModel.onPause()
+        screen.viewModel.onIntent(RosaryPrayingIntent.ScreenPaused)
         screen.tap()
-        screen.viewModel.undo()
+        screen.viewModel.onIntent(RosaryPrayingIntent.UndoClicked)
         assertEquals("5번째 알", screen.praying.position)
         assertEquals(listOf("save sorrowful 2:5 $monday"), screen.events)
         assertEquals(listOf(HapticPattern.LIGHT), screen.haptics.played)
 
         // Back in front (after a phone call, say): taps count again.
-        screen.viewModel.onResume()
+        screen.viewModel.onIntent(RosaryPrayingIntent.ScreenResumed)
         screen.tap()
         assertEquals("6번째 알", screen.praying.position)
     }
@@ -242,5 +246,17 @@ class RosaryPrayingViewModelTest {
 
         screen.tap()
         assertEquals("save sorrowful 3:6 $sunday", screen.events.last())
+    }
+
+    @Test
+    fun backIsAnEffectAndLeavesTheSavedPositionAlone() = runTest {
+        val screen = open("2026-10-05T20:00", sorrowful(2, 4, monday))
+
+        screen.viewModel.onIntent(RosaryPrayingIntent.BackClicked)
+        runCurrent()
+
+        assertEquals(listOf<RosaryPrayingEffect>(RosaryPrayingEffect.NavigateBack), screen.effects)
+        assertEquals(sorrowful(2, 4, monday), screen.rosary.stored.value)
+        assertEquals(emptyList(), screen.events)
     }
 }

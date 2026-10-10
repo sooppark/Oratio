@@ -42,15 +42,6 @@ internal fun previewStartState(
     requested = null,
 )
 
-internal val PreviewStartActions = RosaryStartActions(
-    onResume = {},
-    onChoose = {},
-    onStart = {},
-    onCancelNewStart = {},
-    onHapticsChange = {},
-    onBack = {},
-)
-
 internal fun previewPrayingState(stepIndex: Int): RosaryPrayingUiState =
     buildRosaryPrayingUiState(
         PrayingSession.Active(RosaryMystery.entries.first(), stepIndex, RosaryMove.ADVANCED, PreviewSnapshot.prayerDay),

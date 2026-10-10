@@ -31,7 +31,7 @@ class RosaryHomeViewModelTest {
         val watching: Job,
     ) {
         fun resume() {
-            viewModel.resume { events += "open praying" }
+            viewModel.onIntent(RosaryHomeIntent.ActionClicked)
         }
     }
 
@@ -41,6 +41,10 @@ class RosaryHomeViewModelTest {
         val rosary = FakeRosary(stored, events = events)
         val viewModel = RosaryHomeViewModel(todayProviderAt(now), rosary, FakeRecords(events), scope = viewModelScope().first)
         val watching = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+        // The Route handles effects whether or not the card's state is collected: here, "open praying" goes in the event list.
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.effects.collect { if (it == RosaryHomeEffect.OpenPraying) events += "open praying" }
+        }
         runCurrent()
         assertTrue(assertNotNull(viewModel.state.value).resumes)
         return Fixture(viewModel, rosary, events, watching)
@@ -85,5 +89,23 @@ class RosaryHomeViewModelTest {
         // Only the day is written, so the newer bead stays.
         assertEquals(listOf("redate $sunday", "open praying"), card.events)
         assertEquals(sorrowful(3, 8, sunday), card.rosary.stored.value)
+    }
+
+    @Test
+    fun withoutARosaryInProgressTheButtonOpensTheStartScreenAndWritesNothing() = runTest {
+        val events = mutableListOf<String>()
+        val rosary = FakeRosary(null, events = events)
+        val viewModel = RosaryHomeViewModel(todayProviderAt("2026-10-04T08:00"), rosary, FakeRecords(events), scope = viewModelScope().first)
+        val effects = mutableListOf<RosaryHomeEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.collect { effects += it } }
+        runCurrent()
+        assertEquals(false, assertNotNull(viewModel.state.value).resumes)
+
+        viewModel.onIntent(RosaryHomeIntent.ActionClicked)
+        runCurrent()
+
+        assertEquals(listOf<RosaryHomeEffect>(RosaryHomeEffect.OpenStart), effects)
+        assertEquals(emptyList(), events)
     }
 }

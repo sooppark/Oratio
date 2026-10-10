@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
+import io.github.sooppark.oratio.app.mvi.CollectEffects
+import io.github.sooppark.oratio.app.mvi.DiscardPendingEffectsOnLeave
 import io.github.sooppark.oratio.app.navigation.RosaryKey
 import io.github.sooppark.oratio.app.navigation.TabNavigator
 import io.github.sooppark.oratio.core.designsystem.OratioPreview
@@ -32,23 +34,29 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioIconImage
 internal fun RosaryHomeRoute(graph: AppGraph, navigator: TabNavigator) {
     val viewModel = viewModel { RosaryHomeViewModel(graph.today, graph.rosary, graph.prayerRecords) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val current = state
-    RosaryHomeCard(
-        state = current,
-        onAction = {
-            if (current?.resumes == true) viewModel.resume { navigator.openRosaryAndPray() } else navigator.push(RosaryKey())
-        },
-    )
+    // The praying screen opens only while the user stays on the 기도 tab (see openRosaryAndPray): an
+    // effect that arrives after a tab switch is dropped, not played when the user comes back.
+    DiscardPendingEffectsOnLeave(viewModel)
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            RosaryHomeEffect.OpenStart -> navigator.push(RosaryKey())
+            RosaryHomeEffect.OpenPraying -> navigator.openRosaryAndPray()
+        }
+    }
+    RosaryHomeCard(state, viewModel::onIntent)
 }
 
-/** The card for [state] (null while loading: the start label and no status); [onAction] is its one button. */
+/**
+ * The card for [state] (null while loading: the start label and no status). Part of the 기도 home
+ * but owned by this feature, so it sends its own [RosaryHomeIntent].
+ */
 @Composable
-internal fun RosaryHomeCard(state: RosaryHomeUiState?, onAction: () -> Unit) {
+internal fun RosaryHomeCard(state: RosaryHomeUiState?, onIntent: (RosaryHomeIntent) -> Unit) {
     OratioFeatureCard(
         title = RosaryCopy.TITLE,
         description = RosaryCopy.HOME_DESCRIPTION,
         actionLabel = state?.actionLabel ?: RosaryCopy.HOME_START,
-        onAction = onAction,
+        onAction = { onIntent(RosaryHomeIntent.ActionClicked) },
         status = { state?.let { RosaryHomeStatus(it) } },
     )
 }
@@ -76,17 +84,17 @@ private fun RosaryHomeStatus(state: RosaryHomeUiState) {
 @Preview
 @Composable
 private fun RosaryHomeCardStartPreview() = OratioPreview {
-    RosaryHomeCard(previewHomeState(), onAction = {})
+    RosaryHomeCard(previewHomeState(), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun RosaryHomeCardResumePreview() = OratioPreview {
-    RosaryHomeCard(previewHomeState(progress = PreviewOldProgress), onAction = {})
+    RosaryHomeCard(previewHomeState(progress = PreviewOldProgress), onIntent = {})
 }
 
 @Preview
 @Composable
 private fun RosaryHomeCardPrayedDarkPreview() = OratioPreview(darkTheme = true) {
-    RosaryHomeCard(previewHomeState(prayedToday = true), onAction = {})
+    RosaryHomeCard(previewHomeState(prayedToday = true), onIntent = {})
 }
