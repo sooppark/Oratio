@@ -1,8 +1,8 @@
 package io.github.sooppark.oratio.core.data.records
 
 /**
- * The database as version 1 of the app left it, copied from `schemas/…/1.json` (the jvm
- * SchemaFilesTest checks that these strings still appear there verbatim).
+ * 앱 버전 1이 남긴 데이터베이스다. `schemas/…/1.json`에서 복사했다(이 문자열이 거기에 그대로 있는지
+ * jvm SchemaFilesTest가 확인한다).
  */
 internal object SchemaV1 {
     const val IDENTITY_HASH = "f0ba4d686db629a692301349f5dc5145"

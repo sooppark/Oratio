@@ -17,9 +17,9 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
- * Card (docs/03 §5): paperRaised, medium (12dp) corners, a 1dp line border instead of a shadow,
- * 16dp padding, children 8dp apart. It does not fill the width by itself — pass
- * `Modifier.fillMaxWidth()` for full-width cards. Not clickable; put buttons inside.
+ * 카드(docs/03 §5): paperRaised, 중간(12dp) 모서리, 그림자 대신 1dp 선 테두리,
+ * 16dp 안쪽 여백, 자식 간격 8dp. 스스로 너비를 채우지 않으므로 전체 너비 카드는
+ * `Modifier.fillMaxWidth()`를 넘긴다. 클릭되지 않으며, 버튼은 안에 둔다.
  */
 @Composable
 fun OratioCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {

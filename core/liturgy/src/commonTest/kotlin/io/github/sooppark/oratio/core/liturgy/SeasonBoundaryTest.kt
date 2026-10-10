@@ -16,10 +16,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Season transitions (docs/04 §7-4) checked on both sides, plus whole-year sweeps. */
+/** 시기 전환(docs/04 §7-4)을 경계 양쪽에서 확인하고, 한 해 전체를 훑어 본다. */
 class SeasonBoundaryTest {
 
-    /** Per-year anchors, derived independently of the engine (Oudin computus + calendar arithmetic). */
+    /** 연도별 기준일. 엔진과 따로 구했다(Oudin 부활 계산 + 달력 산술). */
     private class Anchors(
         val baptism: LocalDate,
         val ashWednesday: LocalDate,
@@ -41,108 +41,151 @@ class SeasonBoundaryTest {
         Anchors(date("2027-01-10"), date("2027-02-10"), date("2027-03-28"), date("2027-05-16"), date("2027-11-28")),
     )
 
+    /** 주님 세례 축일로 성탄 시기가 끝나고 다음 날부터 연중 시기다. */
     @Test
     fun christmasEndsWithTheBaptismOfTheLord() {
         for (a in anchors) {
+            // when & then
             assertDay(a.baptism, CHRISTMAS, WHITE)
             assertDay(a.baptism.plusDays(1), ORDINARY, GREEN)
         }
     }
 
+    /** 재의 수요일부터 사순 시기가 시작된다. */
     @Test
     fun lentBeginsOnAshWednesday() {
         for (a in anchors) {
-            assertDay(a.ashWednesday.minusDays(1), ORDINARY, GREEN) // Shrove Tuesday
+            // when & then
+            assertDay(a.ashWednesday.minusDays(1), ORDINARY, GREEN) // 재의 수요일 전날(참회 화요일)
             assertDay(a.ashWednesday, LENT, VIOLET)
         }
     }
 
+    /** 성지 주일은 사순 시기 안에서 홍색이다. */
     @Test
     fun palmSundayIsRedInsideLent() {
         for (a in anchors) {
+            // when & then
             assertDay(a.palmSunday.minusDays(1), LENT, VIOLET)
             assertDay(a.palmSunday, LENT, RED)
             assertDay(a.palmSunday.plusDays(1), LENT, VIOLET)
         }
     }
 
+    /** 성목요일부터 성삼일이 시작된다. */
     @Test
     fun triduumBeginsOnHolyThursday() {
         for (a in anchors) {
-            assertDay(a.holyThursday.minusDays(1), LENT, VIOLET) // Wednesday of Holy Week
+            // when & then
+            assertDay(a.holyThursday.minusDays(1), LENT, VIOLET) // 성주간 수요일
             assertDay(a.holyThursday, TRIDUUM, WHITE)
         }
     }
 
+    /** 부활 대축일부터 부활 시기가 시작된다. */
     @Test
     fun easterSeasonBeginsOnEasterSunday() {
         for (a in anchors) {
+            // when & then
             assertDay(a.goodFriday, TRIDUUM, RED)
-            assertDay(a.holySaturday, TRIDUUM, VIOLET) // provisional colour (docs/04 §7-5)
+            assertDay(a.holySaturday, TRIDUUM, VIOLET) // 임시 색(docs/04 §7-5)
             assertDay(a.easter, EASTER, WHITE)
         }
     }
 
+    /** 성령 강림 대축일로 부활 시기가 끝난다. */
     @Test
     fun easterSeasonEndsWithPentecost() {
         for (a in anchors) {
+            // when & then
             assertDay(a.pentecost.minusDays(1), EASTER, WHITE)
             assertDay(a.pentecost, EASTER, RED)
-            // Pentecost Monday is Mary, Mother of the Church (white memorial): the season colour is green.
+            // 성령 강림 다음 월요일은 교회의 어머니 복되신 동정 마리아 기념일(백색)이라 시기 색은 녹색이다.
             assertSeason(a.pentecost.plusDays(1), ORDINARY, GREEN)
             assertDay(a.pentecost.plusDays(1), ORDINARY, WHITE)
         }
     }
 
+    /** 대림 시기는 대림 제1주일에 시작한다. */
     @Test
     fun adventBeginsOnItsFirstSunday() {
         for (a in anchors) {
-            // The eve can be a feast (2024-11-30 St Andrew, red): the season colour is what changes here.
+            // when & then
+            // 전날이 축일일 수 있다(2024-11-30 성 안드레아, 홍색). 여기서는 시기 색이 바뀐다.
             assertSeason(a.advent1.minusDays(1), ORDINARY, GREEN)
             assertDay(a.advent1, ADVENT, VIOLET)
         }
-        assertDay("2024-11-30", ORDINARY, RED) // St Andrew
+        // when & then
+        assertDay("2024-11-30", ORDINARY, RED) // 성 안드레아
     }
 
+    /** 성탄 시기는 12월 25일에 시작한다. */
     @Test
     fun christmasBeginsOnDecember25() {
         for (a in anchors) {
+            // when & then
             assertDay(LocalDate(a.year, 12, 24), ADVENT, VIOLET)
             assertDay(LocalDate(a.year, 12, 25), CHRISTMAS, WHITE)
         }
     }
 
+    /** 성탄 시기는 해를 넘겨 이어진다. */
     @Test
     fun christmasSeasonSpansTheYearBoundary() {
-        // January 1 .. Baptism belongs to the Christmas season begun on the previous December 25.
+        // 1월 1일부터 세례 축일까지는 전년 12월 25일에 시작한 성탄 시기에 속한다.
         for (a in anchors) {
+            // given
             val christmas = LocalDate(a.year - 1, 12, 25)
+
+            // when & then
             assertDay(christmas.minusDays(1), ADVENT, VIOLET)
-            // Season colour throughout; the day's colour turns red on St Stephen and the Holy Innocents.
+            // 시기 색은 내내 백색이고, 그날의 색만 성 스테파노와 영아 순교자 축일에 홍색이 된다.
             for (day in christmas..a.baptism) assertSeason(day, CHRISTMAS, WHITE)
             assertDay(a.baptism.plusDays(1), ORDINARY, GREEN)
         }
-        assertDay("2023-12-26", CHRISTMAS, RED) // St Stephen
-        assertDay("2023-12-28", CHRISTMAS, RED) // Holy Innocents
-        assertDay("2023-12-27", CHRISTMAS, WHITE) // St John
+        // when & then
+        assertDay("2023-12-26", CHRISTMAS, RED) // 성 스테파노
+        assertDay("2023-12-28", CHRISTMAS, RED) // 영아 순교자
+        assertDay("2023-12-27", CHRISTMAS, WHITE) // 성 요한
     }
 
-    // The checks below run for every supported year in CalendarSweepTest (one daysIn per year for all sweeps);
-    // here they run on a short range so a failure points at this class.
+    // 아래 검사는 CalendarSweepTest에서 지원하는 모든 연도에 돌린다(모든 훑기가 연도당 daysIn 한 번을 공유한다).
+    // 여기서는 짧은 구간에만 돌려서 실패 시 이 클래스를 가리키게 한다.
 
+    /** 매년 시기가 정해진 순서대로 이어진다. */
     @Test
     fun everyYearRunsThroughTheSeasonsInOrder() {
-        for (year in SAMPLE_YEARS) checkSeasonOrder(year, LiturgicalCalendar.daysIn(year))
+        for (year in SAMPLE_YEARS) {
+            // given
+            val days = LiturgicalCalendar.daysIn(year)
+
+            // when & then
+            checkSeasonOrder(year, days)
+        }
     }
 
+    /** 모든 날이 시기·색 규칙(골격)을 따른다. */
     @Test
     fun everyDayFollowsTheSkeletonSeasonColorRules() {
-        for (year in SAMPLE_YEARS) checkSeasonColors(year, LiturgicalCalendar.daysIn(year))
+        for (year in SAMPLE_YEARS) {
+            // given
+            val days = LiturgicalCalendar.daysIn(year)
+
+            // when & then
+            checkSeasonColors(year, days)
+        }
     }
 
+    /** 부활 주기의 홍색 날이 유지된다. */
     @Test
     fun theEasterCycleKeepsItsRedDays() {
-        for (year in SAMPLE_YEARS) checkEasterCycleRedDays(year, LiturgicalCalendar.daysIn(year))
+        for (year in SAMPLE_YEARS) {
+            // given
+            val days = LiturgicalCalendar.daysIn(year)
+
+            // when & then
+            checkEasterCycleRedDays(year, days)
+        }
     }
 
     internal companion object {
@@ -162,8 +205,7 @@ class SeasonBoundaryTest {
         }
 
         /**
-         * Migrated from the skeleton's colour sweep: the season colour keeps the skeleton rules, and the day's colour is
-         * the celebration's colour when there is one, else the season colour.
+         * 골격의 색 훑기에서 옮겨 왔다. 시기 색은 골격 규칙을 따르고, 그날의 색은 전례일이 있으면 그 색, 없으면 시기 색이다.
          */
         fun checkSeasonColors(year: Int, days: List<LiturgicalDay>) {
             val seasonColor = mapOf(ADVENT to VIOLET, LENT to VIOLET, CHRISTMAS to WHITE, EASTER to WHITE, ORDINARY to GREEN)
@@ -179,13 +221,13 @@ class SeasonBoundaryTest {
             }
         }
 
-        /** The skeleton's red days, now carried by the days' own celebrations (Palm Sunday, Good Friday, Pentecost). */
+        /** 골격의 홍색 날. 이제 각 날의 전례일이 색을 가진다(성지 주일, 성금요일, 성령 강림). */
         fun checkEasterCycleRedDays(year: Int, days: List<LiturgicalDay>) {
             val expectedRed = with(LiturgicalCalendar) { listOf(palmSunday(year), goodFriday(year), pentecost(year)) }
             for (red in expectedRed) checkEquals(RED, days[red.dayOfYear - 1].color) { "$year: color of $red" }
         }
 
-        /** Run-length encoding of the seasons of a year: (season, number of consecutive days). */
+        /** 한 해의 시기를 연속 구간으로 묶는다: (시기, 이어진 날 수). */
         private fun seasonRuns(days: List<LiturgicalDay>): List<Pair<LiturgicalSeason, Int>> {
             val runs = mutableListOf<Pair<LiturgicalSeason, Int>>()
             for (day in days) {

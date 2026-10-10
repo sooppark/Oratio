@@ -5,14 +5,14 @@ import io.github.sooppark.oratio.core.liturgy.LiturgicalRank
 import io.github.sooppark.oratio.core.liturgy.data.CalendarEntry
 import kotlinx.datetime.LocalDate
 
-/** A celebration competing for a day: a catalog row, and where it was moved from when transferred. */
+/** 하루를 두고 겨루는 전례일: 카탈로그의 한 행과, 옮겨 왔다면 그 원래 날짜. */
 internal data class Candidate(val entry: CalendarEntry, val transferredFrom: LocalDate? = null) {
     val level: Int get() = entry.rank.level
 }
 
 /**
- * Order of precedence among candidates (design §3): rank level (UNLY 59), then the tie-breaks
- * T1 source (Proper of Time > General Roman > Korea), T2 person (Lord > Mary > saint), T3 id order (determinism).
+ * 후보 사이의 우선 순서(design §3): 순위 단계(UNLY 59), 그다음 우열 기준
+ * T1 출처(시간 전례 > 보편 > 한국), T2 인물(주님 > 마리아 > 성인), T3 id 순서(결정성).
  */
 internal val precedence: Comparator<Candidate> = compareBy<Candidate>(
     { it.level },
@@ -21,15 +21,15 @@ internal val precedence: Comparator<Candidate> = compareBy<Candidate>(
     { it.entry.id.ordinal },
 )
 
-/** What wins a day, and what happens to the rest (design §3 resolveDay). */
+/** 하루를 차지하는 것과 나머지의 처리(design §3 resolveDay). */
 internal class Resolution(val winner: Candidate?, val rank: LiturgicalRank, val commemorations: List<Candidate>, val optional: List<Candidate>)
 
 /**
- * Decides a day from its temporal [baseRank] and the competing [pool]:
- * - the best candidate wins when its level is at most the temporal day's (a celebration beats an equal-level temporal
- *   day: e.g. Palm Sunday, Ascension); optional memorials never displace the day (they are options);
- * - on privileged weekdays (level 9) the losing memorials become commemorations (UNLY 14 analogue, GIRM 355a);
- * - on plain weekdays (level 13) the optional memorials stay available (P1); anywhere else losers are omitted.
+ * 시간 전례의 [baseRank]와 겨루는 [pool]로 하루를 정한다.
+ * - 가장 좋은 후보의 단계가 시간 전례일의 단계 이하이면 그 후보가 이긴다(같은 단계면 전례일이 시간 전례일을
+ *   이긴다. 예: 성지 주일, 승천). 선택 기념일은 선택지일 뿐이라 그날을 밀어내지 않는다.
+ * - 우선 평일(9단계)에서는 진 기념일이 기념(commemoration)이 된다(UNLY 14 유추, GIRM 355a).
+ * - 일반 평일(13단계)에서는 선택 기념일을 그대로 고를 수 있다(P1). 그 밖에는 진 후보를 생략한다.
  */
 internal fun resolve(baseRank: LiturgicalRank, pool: List<Candidate>): Resolution {
     if (pool.isEmpty()) return Resolution(null, baseRank, emptyList(), emptyList())

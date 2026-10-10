@@ -7,14 +7,12 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.minus
 
 /**
- * Prayer day rule (docs/04 §6-2): a prayer prayed before the boundary (default 03:00) belongs to
- * the previous day.
+ * 기도일 규칙(docs/04 §6-2): 경계(기본 03:00) 전에 한 기도는 전날에 속한다.
  */
 object PrayerDay {
     /**
-     * The prayer day of the local wall-clock [dateTime]. Compares local times — it does not
-     * subtract hours from an instant — so DST shifts never move a prayer to the wrong day:
-     * 02:59 → the day before, 03:00 → that day (boundary 03:00).
+     * 현지 벽시계 [dateTime]의 기도일. 순간에서 시간을 빼지 않고 현지 시각을 비교하므로 서머타임 전환이
+     * 기도를 엉뚱한 날로 옮기지 않는다: 02:59 → 전날, 03:00 → 그날(경계 03:00).
      */
     fun of(dateTime: LocalDateTime, boundary: LocalTime): LocalDate =
         if (dateTime.time < boundary) dateTime.date.minus(ONE_DAY) else dateTime.date

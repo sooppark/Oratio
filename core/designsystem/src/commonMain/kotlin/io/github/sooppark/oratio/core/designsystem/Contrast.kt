@@ -7,9 +7,9 @@ import kotlin.math.min
 import kotlin.math.pow
 
 /**
- * WCAG 2.x relative luminance of an opaque colour, in 0.0 (black) .. 1.0 (white).
+ * 불투명한 색의 WCAG 2.x 상대 휘도이며 0.0(검정)–1.0(흰색) 범위다.
  *
- * The colour is converted to sRGB first; channels are linearised with the 0.04045 threshold.
+ * 먼저 색을 sRGB로 바꾸고, 채널은 0.04045 임계값으로 선형화한다.
  */
 fun relativeLuminance(color: Color): Double {
     require(color.alpha == 1f) { "Contrast is only defined for opaque colours: $color" }
@@ -18,8 +18,8 @@ fun relativeLuminance(color: Color): Double {
 }
 
 /**
- * WCAG 2.x contrast ratio `(L1 + 0.05) / (L2 + 0.05)` between two opaque colours, where L1 is the
- * lighter one. Symmetric; ranges from 1.0 (same colour) to 21.0 (black on white).
+ * 불투명한 두 색 사이의 WCAG 2.x 대비 `(L1 + 0.05) / (L2 + 0.05)`이며 L1이 더 밝은 쪽이다.
+ * 대칭이며 1.0(같은 색)에서 21.0(흰색 위의 검정)까지다.
  */
 fun contrastRatio(a: Color, b: Color): Double {
     val la = relativeLuminance(a)

@@ -17,25 +17,23 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 
 /**
- * Navigation rules of the 4-tab shell, on plain lists so they are unit-tested without Compose UI.
+ * 4탭 셸의 내비게이션 규칙. Compose UI 없이 단위 테스트할 수 있도록 평범한 리스트로 구현한다.
  *
- * Every tab owns a back stack that starts at its root ([TopLevelTab.root]) and is never empty.
- * On screen is the [TopLevelTab.HOME] (오늘) stack with the selected tab's stack on top of it
- * ([visibleKeys]), so back from another tab's root leads home through 오늘 (the Navigation 3
- * "multiple back stacks" recipe).
+ * 탭마다 뿌리([TopLevelTab.root])에서 시작하고 비는 일이 없는 백스택을 하나씩 가진다.
+ * 화면에는 [TopLevelTab.HOME](오늘) 스택 위에 선택한 탭의 스택이 올라간다
+ * ([visibleKeys]). 그래서 다른 탭의 뿌리에서 뒤로 가면 오늘을 거쳐 홈으로 간다(Navigation 3의
+ * "multiple back stacks" 방식).
  *
- * - [select]: switches tabs, keeping each tab's stack; selecting the current tab again returns
- *   it to its root.
- * - [push]: opens a screen on the selected tab (a tab root key switches to that tab instead).
- * - [back]: pops the selected tab; at a tab root goes to 오늘; at 오늘's root returns false so
- *   the system handles it (Android leaves the app).
+ * - [select]: 각 탭의 스택을 유지한 채 탭을 바꾼다. 현재 탭을 다시 선택하면 그 탭의 뿌리로 돌아간다.
+ * - [push]: 선택한 탭에 화면을 연다(탭 뿌리 키이면 그 탭으로 전환한다).
+ * - [back]: 선택한 탭을 한 단계 뒤로 보낸다. 탭의 뿌리에서는 오늘로 가고, 오늘의 뿌리에서는
+ *   false를 돌려 시스템이 처리하게 한다(Android는 앱을 떠난다).
  *
- * A key appears at most once per stack: pushing a key that is already in the stack goes back to
- * it. Do not push the same non-root key on 오늘 and on another tab (both stacks would be on
- * screen with the same key).
+ * 키는 스택마다 한 번만 나타난다. 이미 스택에 있는 키를 push하면 그 키로 돌아간다. 같은 뿌리가
+ * 아닌 키를 오늘과 다른 탭에 함께 push하지 않는다(두 스택이 같은 키로 화면에 함께 놓이게 된다).
  *
- * @param stacks one mutable back stack per tab (the app passes Navigation 3 `NavBackStack`s).
- * @param selectedTab observable selection (the app passes saveable Compose state).
+ * @param stacks 탭마다 하나씩인 변경 가능한 백스택(앱은 Navigation 3 `NavBackStack`을 넘긴다).
+ * @param selectedTab 관찰 가능한 선택값(앱은 저장 가능한 Compose 상태를 넘긴다).
  */
 @Stable
 internal class TabNavigator(
@@ -52,23 +50,23 @@ internal class TabNavigator(
     var selectedTab: TopLevelTab by selectedTab
         private set
 
-    /** The back stack of [tab], root first. */
+    /** [tab]의 백스택. 뿌리가 먼저다. */
     fun stack(tab: TopLevelTab): List<NavKey> = stacks.getValue(tab)
 
-    /** Tabs whose stacks are on screen, bottom first: 오늘, then the selected tab if it is another. */
+    /** 스택이 화면에 올라간 탭. 아래부터 오늘, 그다음 다른 탭이면 선택한 탭이다. */
     val visibleTabs: List<TopLevelTab>
         get() = if (selectedTab == TopLevelTab.HOME) listOf(TopLevelTab.HOME) else listOf(TopLevelTab.HOME, selectedTab)
 
-    /** What the display shows, bottom first; the last key is the current screen. */
+    /** 화면이 보여 줄 키. 아래부터이며 마지막 키가 현재 화면이다. */
     val visibleKeys: List<NavKey>
         get() = visibleTabs.flatMap { stack(it) }
 
-    /** Switches to [tab]; when [tab] is already selected, returns it to its root. */
+    /** [tab]으로 전환한다. 이미 선택한 탭이면 그 탭의 뿌리로 돌린다. */
     fun select(tab: TopLevelTab) {
         if (tab == selectedTab) popToRoot(tab) else selectedTab = tab
     }
 
-    /** Opens [key] on the selected tab, or switches to the tab whose root [key] is. */
+    /** 선택한 탭에 [key]를 연다. [key]가 탭의 뿌리이면 그 탭으로 전환한다. */
     fun push(key: AppKey) {
         val tab = TopLevelTab.ofRoot(key)
         if (tab != null) {
@@ -84,7 +82,7 @@ internal class TabNavigator(
         }
     }
 
-    /** Goes back one step. Returns false only at 오늘's root, where the system should handle back. */
+    /** 한 단계 뒤로 간다. 오늘의 뿌리에서만 false를 돌리며, 이때는 시스템이 뒤로 가기를 처리한다. */
     fun back(): Boolean {
         val stack = stacks.getValue(selectedTab)
         return when {
@@ -107,9 +105,9 @@ internal class TabNavigator(
 }
 
 /**
- * The app's [TabNavigator], kept across recomposition, configuration changes and (Android)
- * process death: each tab's stack is a Navigation 3 back stack saved with
- * [appSavedStateConfiguration], the selected tab is saved by name.
+ * 앱의 [TabNavigator]. 리컴포지션, 구성 변경, (Android의) 프로세스 종료를 거쳐도 유지한다.
+ * 탭마다 스택은 [appSavedStateConfiguration]으로 저장하는 Navigation 3 백스택이고,
+ * 선택한 탭은 이름으로 저장한다.
  */
 @Composable
 internal fun rememberTabNavigator(): TabNavigator {
@@ -124,12 +122,12 @@ private val SelectedTabSaver: Saver<MutableState<TopLevelTab>, String> = Saver(
 )
 
 /**
- * The entries to display: every tab's stack is decorated on every composition — so each tab
- * keeps its screens' saved state (scroll, `rememberSaveable`) and ViewModels while another tab
- * is shown — and the [TabNavigator.visibleTabs] stacks are concatenated.
+ * 화면에 보일 엔트리. 모든 탭의 스택을 매 컴포지션마다 장식해, 다른 탭을 보여 주는 동안에도
+ * 각 탭이 화면의 저장 상태(스크롤, `rememberSaveable`)와 ViewModel을 유지한다.
+ * 그리고 [TabNavigator.visibleTabs]의 스택을 이어 붙인다.
  *
- * ViewModels are scoped to their entry: created on first display, cleared when the entry is
- * popped. Each tab has its own decorators, so the same key in two tabs would not share state.
+ * ViewModel은 엔트리에 묶인다. 처음 보일 때 만들고 엔트리가 pop되면 지운다. 탭마다 장식자가
+ * 따로 있어서 같은 키가 두 탭에 있어도 상태를 공유하지 않는다.
  */
 @Composable
 internal fun TabNavigator.rememberVisibleEntries(entryProvider: (NavKey) -> NavEntry<NavKey>): List<NavEntry<NavKey>> {

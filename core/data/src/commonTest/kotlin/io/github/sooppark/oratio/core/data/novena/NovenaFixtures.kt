@@ -7,7 +7,7 @@ internal val FIXED_INSTANT: Instant = Instant.fromEpochMilliseconds(1_790_000_00
 
 internal fun date(iso: String): LocalDate = LocalDate.parse(iso)
 
-/** A novena for tests; [onDay] days are recorded on their planned date. */
+/** 테스트용 기도다. [onDay]의 날들은 계획한 날짜에 기록된 것으로 한다. */
 internal fun testNovena(
     start: String = "2026-07-03",
     kind: NovenaKind = NovenaKind.FIFTY_FOUR,

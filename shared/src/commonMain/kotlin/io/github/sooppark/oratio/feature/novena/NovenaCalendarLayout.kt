@@ -13,9 +13,9 @@ import kotlinx.datetime.plusMonth
 import kotlinx.datetime.yearMonth
 
 /**
- * 달력 보기 (design §5-7, review S4): every month the novena's planned dates touch, in order
- * (2–3 months, more after 이어 가기), each as a Sunday-first grid model with the novena's days
- * marked as on [prayerDay]. Dates a shift left behind are plain dates.
+  * 달력 보기(design §5-7, review S4): 9일기도의 예정 날짜가 닿는 모든 달을 순서대로
+  * (2~3개월, 이어 가기 뒤에는 더), 각각 일요일 시작 격자 모델로 만들고 9일기도의 날을
+  * [prayerDay] 기준으로 표시한다. 밀려서 비게 된 날짜는 평범한 날짜이다.
  */
 internal fun novenaCalendarMonths(novena: Novena, prayerDay: LocalDate): List<CalendarMonthModel> {
     val dayByDate = novena.plannedDates.withIndex().associate { (index, date) -> date to index + 1 }
@@ -38,7 +38,7 @@ private fun calendarMonth(month: YearMonth, novena: Novena, dayByDate: Map<Local
             spokenLabel = NovenaCopy.spokenCalendarDay(novena, day, status),
         )
     }
-    // Sunday first: Monday (ISO 1) has one blank before it, Sunday (ISO 7) none.
+    // 일요일 시작: 월요일(ISO 1) 앞에는 빈칸이 하나, 일요일(ISO 7) 앞에는 없다.
     val leading = month.firstDay.dayOfWeek.isoDayNumber % 7
     val padded = List(leading) { null } + cells
     val weeks = (padded + List((7 - padded.size % 7) % 7) { null }).chunked(7)

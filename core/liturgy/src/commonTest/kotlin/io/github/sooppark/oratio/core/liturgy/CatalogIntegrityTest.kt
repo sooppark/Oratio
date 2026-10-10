@@ -22,21 +22,27 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** P0 catalog (design §2): Proper of Time + General Roman Calendar (solemnities, feasts, obligatory memorials) + Korea. */
+/** P0 카탈로그(설계 §2): 시간 전례 + 보편 전례력(대축일·축일·의무 기념일) + 한국 고유 전례일. */
 class CatalogIntegrityTest {
 
     private val catalog = Catalog.KOREA
 
+    /** 모든 id가 항목을 정확히 하나씩 가진다. */
     @Test
     fun everyIdHasExactlyOneEntry() {
+        // when & then
         assertEquals(CelebrationId.entries.toSet(), catalog.entries.map { it.id }.toSet())
         assertEquals(CelebrationId.entries.size, catalog.entries.size, "one entry per id")
     }
 
+    /** 항목 수가 설계와 일치한다. */
     @Test
     fun rowCountsMatchTheDesign() {
-        assertEquals(19, ProperOfTime.size, "Proper of Time")
+        // when
         val general = GeneralRomanCalendar.groupingBy { it.grade }.eachCount()
+
+        // then
+        assertEquals(19, ProperOfTime.size, "Proper of Time")
         assertEquals(7, general[SOLEMNITY], "fixed solemnities")
         assertEquals(1, general[null], "All Souls (no grade)")
         assertEquals(24, general[FEAST], "feasts")
@@ -44,11 +50,15 @@ class CatalogIntegrityTest {
         assertEquals(2, KoreaProperCalendar.size, "Korea: elevate 9/20, add 5/29")
     }
 
+    /** P0에는 대축일·축일·의무 기념일만 싣는다. */
     @Test
     fun p0ShipsOnlySolemnitiesFeastsAndObligatoryMemorials() {
+        // when
         val p0 = catalog.entries.filter { it.tier == Tier.P0 }
-        assertEquals(catalog.entries, p0, "no P1/HELD rows in P0")
         val ungraded = p0.filter { it.grade == null }.map { it.id }.toSet()
+
+        // then
+        assertEquals(catalog.entries, p0, "no P1/HELD rows in P0")
         assertEquals(
             setOf(
                 CelebrationId.ASH_WEDNESDAY, CelebrationId.PALM_SUNDAY, CelebrationId.HOLY_THURSDAY,
@@ -59,24 +69,32 @@ class CatalogIntegrityTest {
         assertTrue(p0.all { it.grade == null || it.grade in setOf(SOLEMNITY, FEAST, MEMORIAL) })
     }
 
+    /** 고정 날짜는 유효하고 2월 29일이 아니다. */
     @Test
     fun fixedDatesAreValidAndNeverFebruary29() {
         for (entry in catalog.entries) {
+            // given
             val rule = entry.date as? DateRule.Fixed ?: continue
+
+            // when & then
             assertTrue(!(rule.month == 2 && rule.day == 29), "${entry.id}")
-            LocalDate(2027, rule.month, rule.day) // throws when invalid in a common year
+            LocalDate(2027, rule.month, rule.day) // 평년에 유효하지 않으면 예외가 난다
         }
     }
 
+    /** 순위는 등급·출처·인물을 따른다. */
     @Test
     fun ranksFollowGradeSourceAndPerson() {
+        // given
         fun rank(id: CelebrationId) = assertNotNull(catalog.byId[id]).rank
+
+        // when & then
         assertEquals(LiturgicalRank.PROPER_SOLEMNITY, rank(CelebrationId.KOREAN_MARTYRS))
         assertEquals(KOREA, catalog.byId.getValue(CelebrationId.KOREAN_MARTYRS).source)
         assertEquals(SOLEMNITY, catalog.byId.getValue(CelebrationId.KOREAN_MARTYRS).grade)
         assertEquals(LiturgicalRank.PROPER_MEMORIAL, rank(CelebrationId.PAUL_YUN_JI_CHUNG_AND_COMPANIONS))
         assertEquals(LiturgicalRank.SOLEMNITY, rank(ALL_SOULS))
-        assertEquals(LiturgicalRank.SOLEMNITY, rank(CelebrationId.IMMACULATE_CONCEPTION)) // 12/8: no rank change in Korea
+        assertEquals(LiturgicalRank.SOLEMNITY, rank(CelebrationId.IMMACULATE_CONCEPTION)) // 12/8: 한국에서도 순위가 바뀌지 않는다
         for (id in listOf(
             CelebrationId.PRESENTATION_OF_THE_LORD, CelebrationId.TRANSFIGURATION, CelebrationId.EXALTATION_OF_THE_HOLY_CROSS,
             CelebrationId.DEDICATION_OF_THE_LATERAN_BASILICA, CelebrationId.BAPTISM_OF_THE_LORD, CelebrationId.HOLY_FAMILY,
@@ -93,13 +111,15 @@ class CatalogIntegrityTest {
         assertTrue(catalog.entries.filter { it.source == PROPER_OF_TIME }.all { it.date is DateRule.Movable || it.id in setOf(CelebrationId.CHRISTMAS, CelebrationId.MARY_MOTHER_OF_GOD) })
     }
 
+    /** 색은 GIRM 346을 따른다. */
     @Test
     fun coloursFollowGirm346() {
-        // [oracle] romcal 3.0.0-dev.140 agrees on date, grade and colour of all 99 fixed GRC rows; LitCal 5.7 agrees on
-        // 97 — it still has Mary Magdalene as a memorial (feast since the 2016 decree) and 9/20 in white (martyrs are
-        // red, GIRM 346; CBCK [홍]) (checked 2026-10-03).
+        // [oracle] romcal 3.0.0-dev.140은 고정 GRC 99개 항목의 날짜·등급·색이 모두 일치한다. LitCal 5.7은 97개가 일치한다.
+        // 막달라 마리아를 아직 기념일로 두고(2016 교령부터 축일), 9/20을 백색으로 둔다(순교자는 홍색, GIRM 346; CBCK [홍]).
+        // (2026-10-03 확인)
+        // given
         val red = setOf(
-            // apostles and evangelists except John, martyrs, Passion, Exaltation, Pentecost
+            // 요한을 뺀 사도와 복음사가, 순교자, 주님 수난, 성 십자가 현양, 성령 강림
             CelebrationId.PETER_AND_PAUL, CelebrationId.MARK, CelebrationId.PHILIP_AND_JAMES, CelebrationId.MATTHIAS,
             CelebrationId.THOMAS, CelebrationId.JAMES, CelebrationId.LAWRENCE, CelebrationId.BARTHOLOMEW,
             CelebrationId.EXALTATION_OF_THE_HOLY_CROSS, CelebrationId.MATTHEW, CelebrationId.LUKE, CelebrationId.SIMON_AND_JUDE,
@@ -114,11 +134,14 @@ class CatalogIntegrityTest {
         )
         val violet = setOf(CelebrationId.ASH_WEDNESDAY, CelebrationId.HOLY_SATURDAY, ALL_SOULS)
         for (entry in catalog.entries) {
+            // given
             val expected = when (entry.id) {
                 in red -> RED
                 in violet -> VIOLET
                 else -> WHITE
             }
+
+            // when & then
             assertEquals(expected, entry.color, "${entry.id}")
         }
     }

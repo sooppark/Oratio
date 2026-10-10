@@ -21,12 +21,12 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * docs/02 §8-4 acceptance 8: no wording that blames (design-review D-7 list), in any state the
- * screens can be in (list, form, detail with every day's panel, 오늘's section). Builds the screens' states for a matrix of novenas and prayer days and scans
- * every string they would show or speak.
+ * docs/02 §8-4 acceptance 8: 화면이 놓일 수 있는 모든 상태(목록, 입력, 모든 날의 패널을 가진 상세,
+ * 오늘 영역)에서 탓하는 표현이 없다(디자인 리뷰 D-7 목록). novena와 기도일의 조합마다 화면 상태를 만들어
+ * 화면이 보여 주거나 읽어 줄 모든 문자열을 훑는다.
  */
 class NovenaCopyToneTest {
-    /** Novenas in every situation: kinds × cycles × history (fresh, imported, runs of 1/3/10 days, ticked today, blocked, finished, archived, upcoming). */
+    /** 모든 상황의 novena: 종류 × 주기 × 이력(새로 시작, 가져옴, 1·3·10일 연속, 오늘 체크, 막힘, 마침, 보관, 예정). */
     private fun matrix(): List<Novena> = NovenaKind.entries.flatMap { kind ->
         kind.allowedCycles.flatMap { cycle ->
             val last = kind.length
@@ -56,7 +56,7 @@ class NovenaCopyToneTest {
         }
     }
 
-    /** Prayer days from before the start to well after the end of a novena that starts 07-03. */
+    /** 07-03에 시작하는 novena의 시작 전부터 끝난 한참 뒤까지의 기도일. */
     private val prayerDays: List<LocalDate> = listOf(0, 1, 2, 4, 6, 8, 9, 12, 13, 27, 28, 40, 53, 54, 60, 90)
         .map { day("2026-07-02").plus(it, DateTimeUnit.DAY) }
 
@@ -98,7 +98,7 @@ class NovenaCopyToneTest {
         }
         NovenaDayStatus.entries.forEach { add(NovenaCopy.statusWord(it)) }
 
-        // Forms: new and import, before and after the boundary, every kind of entry.
+        // 입력: 새로 시작과 가져오기, 경계 전후, 모든 종류의 입력.
         listOf(snapshotAt("2026-07-25T12:00"), snapshotAt("2026-07-26T02:30")).forEach { snapshot ->
             NovenaKind.entries.forEach { kind ->
                 val inputs = listOf(
@@ -120,7 +120,7 @@ class NovenaCopyToneTest {
         }
     }
 
-    /** Everything the detail screen shows or speaks for [novena] on [p], including every day's panel. */
+    /** [p]일에 [novena]의 상세 화면이 보여 주거나 읽어 줄 모든 것(모든 날의 패널 포함). */
     private fun MutableList<String>.detailStrings(novena: Novena, p: LocalDate) {
         val screen = novenaDetailUiState(novena, p)
         with(screen.today) { addAll(listOfNotNull(heading, spokenHeading, title, mystery, guide, checkLabel, message)) }
@@ -161,9 +161,14 @@ class NovenaCopyToneTest {
 
     @Test
     fun noGuiltWordsInAnyState() {
+        // given
         val strings = everyString().toSet()
         assertTrue(strings.size > 500, "the matrix produced ${strings.size} distinct strings")
+
+        // when
         val offending = strings.flatMap { text -> GuiltWords.filter { it in text }.map { "\"$text\" contains \"$it\"" } }
+
+        // then
         if (offending.isNotEmpty()) fail(offending.joinToString("\n"))
     }
 }

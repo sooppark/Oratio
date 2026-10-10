@@ -52,8 +52,8 @@ import io.github.sooppark.oratio.platform.KeepScreenOnEffect
 import io.github.sooppark.oratio.platform.rememberProgressAnnouncer
 
 /**
- * F2 praying screen (`RosaryPrayingKey`). The display stays on while a rosary is being prayed
- * here and the app is in front; it is released on leaving, on completion and in the background.
+ * F2 기도 화면(`RosaryPrayingKey`). 묵주기도를 바치는 동안 앱이 앞에 있으면 화면을 켜 둔다.
+ * 떠날 때, 완료했을 때, 백그라운드로 갈 때 해제한다.
  */
 @Composable
 internal fun RosaryPrayingRoute(graph: AppGraph, onBack: () -> Unit) {
@@ -73,17 +73,16 @@ internal fun RosaryPrayingRoute(graph: AppGraph, onBack: () -> Unit) {
 }
 
 /**
- * Top bar → one controls row (한 알 되돌리기) → the [BeadCounter], which takes everything below.
+ * 상단 바 → 컨트롤 줄 하나(한 알 되돌리기) → 그 아래 전부를 차지하는 [BeadCounter].
  *
- * The counter keeps at least 60% of the window at every font size (docs/02 §8-3 결정): the band
- * above it is capped at 40% and scrolls if a very large font needs more. Accessibility order:
- * 뒤로, 묵주기도 (heading), 한 알 되돌리기, then the one "다음 알" button.
+ * 카운터는 모든 글자 크기에서 창의 60% 이상을 유지한다(docs/02 §8-3 결정). 그 위 영역은 40%로 제한하고,
+ * 아주 큰 글자가 더 필요하면 스크롤한다. 접근성 순서: 뒤로, 묵주기도(제목), 한 알 되돌리기, 그리고 "다음 알" 버튼 하나.
  */
 @Composable
 internal fun RosaryPrayingScreen(state: RosaryPrayingUiState, onIntent: (RosaryPrayingIntent) -> Unit) {
     val onBack = { onIntent(RosaryPrayingIntent.BackClicked) }
     val theme = OratioTheme
-    // Android: every move and the completion are announced (TalkBack rate-limits and interrupts live regions).
+    // Android: 모든 이동과 완료를 안내한다(TalkBack이 live region을 속도 제한하고 끊는다).
     val announce = rememberProgressAnnouncer()
     BoxWithConstraints(Modifier.fillMaxSize().background(theme.colors.paper)) {
         val bandMax = maxHeight * BAND_FRACTION
@@ -130,7 +129,7 @@ internal fun RosaryPrayingScreen(state: RosaryPrayingUiState, onIntent: (RosaryP
     }
 }
 
-/** The rest of the window, scrolling, content centred horizontally. */
+/** 창의 나머지 영역. 스크롤하며 내용은 가로 가운데 정렬한다. */
 @Composable
 private fun ColumnScope.FillingColumn(content: @Composable ColumnScope.() -> Unit) {
     Column(
@@ -141,9 +140,8 @@ private fun ColumnScope.FillingColumn(content: @Composable ColumnScope.() -> Uni
 }
 
 /**
- * Announced when it appears: by [announce] where given (Android — the counter disappears, TalkBack
- * moves its focus to 뒤로 and that speech cut a live region's message off, docs/09 §8), otherwise as
- * a new live region (CMP iOS posts it as an announcement).
+ * 나타날 때 안내한다. 주어졌으면 [announce]로(Android — 카운터가 사라지면 TalkBack이 포커스를 뒤로로 옮기고
+ * 그 음성이 live region의 메시지를 끊는다, docs/09 §8), 아니면 새 live region으로(CMP iOS는 이를 안내로 보낸다).
  */
 @Composable
 private fun CompletedView(state: RosaryPrayingUiState.Completed, onDone: () -> Unit, announce: ((String) -> Unit)?) {

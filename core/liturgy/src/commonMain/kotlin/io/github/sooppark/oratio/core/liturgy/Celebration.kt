@@ -2,29 +2,28 @@ package io.github.sooppark.oratio.core.liturgy
 
 import kotlinx.datetime.LocalDate
 
-/** Grade of a celebration (대축일 / 축일 / 기념일 / 선택 기념일). */
+/** 전례일의 등급(대축일 / 축일 / 기념일 / 선택 기념일). */
 enum class CelebrationGrade { SOLEMNITY, FEAST, MEMORIAL, OPTIONAL_MEMORIAL }
 
-/** Which calendar a celebration comes from. Also the tie-break order at equal rank: Proper of Time first. */
+/** 전례일이 어느 달력에서 왔는지. 순위가 같을 때의 우열 순서이기도 하다: 시간 전례가 먼저다. */
 enum class CalendarSource {
-    /** 시간 전례 — the temporal cycle's own celebrations (Christmas, Easter, Trinity, …). */
+    /** 시간 전례 — 시간 전례 주기의 고유 전례일(성탄, 부활, 삼위일체 등). */
     PROPER_OF_TIME,
 
-    /** 보편 전례력 — General Roman Calendar. */
+    /** 보편 전례력(General Roman Calendar). */
     GENERAL_ROMAN,
 
-    /** 한국 고유 전례력 — proper calendar of the Church in Korea (CBCK). */
+    /** 한국 고유 전례력 — 한국 천주교(CBCK)의 고유 달력. */
     KOREA,
 }
 
 /**
- * A celebration kept (or commemorated) on a day.
+ * 어느 날에 지내는(또는 기념하는) 전례일.
  *
- * @property grade null for days that have no grade of their own: Ash Wednesday, Palm Sunday, the Triduum days and
- *   All Souls.
- * @property rank precedence (UNLY 59) of the celebration.
- * @property color the celebration's liturgical colour (GIRM 346).
- * @property transferredFrom the date the celebration was moved from (UNLY 5, 60), or null when kept on its own date.
+ * @property grade 자기 등급이 없는 날은 null이다: 재의 수요일, 성지 주일, 성삼일, 위령의 날.
+ * @property rank 전례일의 우선 순위(UNLY 59).
+ * @property color 전례일의 전례색(GIRM 346).
+ * @property transferredFrom 전례일을 옮겨 온 원래 날짜(UNLY 5, 60). 제 날짜에 지내면 null이다.
  */
 data class Celebration(
     val id: CelebrationId,
@@ -36,12 +35,12 @@ data class Celebration(
 )
 
 /**
- * Every celebration the engine knows. [key] is persisted (widget JSON, F7 name day): append-only, never renamed.
- * Keys are snake_case and match romcal ids where romcal has one (romcal 3.0.0-dev.140, checked 2026-10-03).
- * The declaration order is also the last tie-break (design §3 T3), so new ids are only ever appended.
+ * 엔진이 아는 모든 전례일. [key]는 저장된다(위젯 JSON, F7 축일 알림). 추가만 하고 이름은 바꾸지 않는다.
+ * key는 snake_case이며, romcal에 같은 전례일이 있으면 romcal id와 같다(romcal 3.0.0-dev.140, 2026-10-03 확인).
+ * 선언 순서는 마지막 우열 기준이기도 하므로(design §3 T3) 새 id는 맨 뒤에만 덧붙인다.
  */
 enum class CelebrationId(val key: String) {
-    // Proper of Time
+    // 시간 전례
     CHRISTMAS("nativity_of_the_lord"),
     MARY_MOTHER_OF_GOD("mary_mother_of_god"),
     EPIPHANY("epiphany_of_the_lord"),
@@ -62,7 +61,7 @@ enum class CelebrationId(val key: String) {
     IMMACULATE_HEART("immaculate_heart_of_mary"),
     CHRIST_THE_KING("our_lord_jesus_christ_king_of_the_universe"),
 
-    // General Roman Calendar, by date
+    // 보편 전례력, 날짜순
     BASIL_AND_GREGORY("basil_the_great_and_gregory_nazianzen_bishops"),
     ANTHONY_ABBOT("anthony_of_egypt_abbot"),
     AGNES("agnes_of_rome_virgin"),
@@ -129,7 +128,7 @@ enum class CelebrationId(val key: String) {
     OUR_LADY_OF_SORROWS("our_lady_of_sorrows"),
     CORNELIUS_AND_CYPRIAN("cornelius_i_pope_and_cyprian_of_carthage_bishop_martyrs"),
 
-    /** 9/20 — a memorial in the General Roman Calendar, a solemnity in Korea (see `data/KoreaProperCalendar.kt`). */
+    /** 9/20 — 보편 전례력에서는 기념일, 한국에서는 대축일(`data/KoreaProperCalendar.kt` 참고). */
     KOREAN_MARTYRS("andrew_kim_tae_gon_priest_paul_chong_ha_sang_and_companions_martyrs"),
     MATTHEW("matthew_apostle"),
     PIO_OF_PIETRELCINA("pius_francesco_forgione_priest"),
@@ -165,6 +164,6 @@ enum class CelebrationId(val key: String) {
     JOHN_APOSTLE("john_apostle"),
     HOLY_INNOCENTS("holy_innocents_martyrs"),
 
-    // Korea proper (no romcal id)
+    // 한국 고유(romcal id 없음)
     PAUL_YUN_JI_CHUNG_AND_COMPANIONS("paul_yun_ji_chung_and_companions_martyrs"),
 }

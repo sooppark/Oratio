@@ -12,7 +12,7 @@ import kotlinx.datetime.Month
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.plus
 
-/** Movable anchors of one civil year, computed once (docs/04 §7-3). Day arithmetic runs on epoch days. */
+/** 한 달력 연도의 이동 기준일. 한 번만 계산한다(docs/04 §7-3). 날짜 계산은 epoch day로 한다. */
 internal class YearAnchors(val year: Int) {
     val easter: LocalDate = LiturgicalCalendar.easter(year)
     val epiphany: LocalDate = LiturgicalCalendar.epiphany(year)
@@ -27,13 +27,13 @@ internal class YearAnchors(val year: Int) {
     private val advent1Day = advent1.toEpochDays()
     private val christmasDay = LocalDate(year, 12, 25).toEpochDays()
 
-    /** Sunday from which Ordinary Time weeks are counted in January–February (docs/04 §7-6 B'). */
+    /** 1~2월에 연중 주간을 세기 시작하는 주일(docs/04 §7-6 B'). */
     private val ordinaryWeekBaseDay: Long = baptismDay - baptism.dayOfWeek.isoDayNumber % 7
     private val lentSunday1Day: Long = easterDay + ASH_WEDNESDAY + 4
 
     fun daysFromEaster(date: LocalDate): Int = (date.toEpochDays() - easterDay).toInt()
 
-    /** docs/04 §7-4, whole days. January dates up to the Baptism close the Christmas season begun the year before. */
+    /** docs/04 §7-4, 하루 전체 기준. 주님 세례까지의 1월 날짜는 전해에 시작한 성탄 시기를 마무리한다. */
     fun season(date: LocalDate): LiturgicalSeason = season(date.toEpochDays())
 
     private fun season(day: Long): LiturgicalSeason {
@@ -50,7 +50,7 @@ internal class YearAnchors(val year: Int) {
         }
     }
 
-    /** The temporal-cycle side of [date]: season, day, base rank and season colour, before any celebration. */
+    /** [date]의 시간 전례 쪽 모습: 전례일을 고려하기 전의 시기, 날, 기본 순위, 시기 색. */
     fun temporal(date: LocalDate): TemporalBase {
         val epochDay = date.toEpochDays()
         val fromEaster = (epochDay - easterDay).toInt()
@@ -102,7 +102,7 @@ internal class YearAnchors(val year: Int) {
         return TemporalBase(season, day, rank, seasonColor(season))
     }
 
-    /** docs/04 §7-6. Part 1 counts from the Baptism Sunday; part 2 counts back from Advent so that it ends at 34. */
+    /** docs/04 §7-6. 1부는 주님 세례 주일부터 세고, 2부는 대림에서 거꾸로 세어 34주간으로 끝나게 한다. */
     private fun ordinaryWeek(epochDay: Long, fromEaster: Int, dow: DayOfWeek): Int =
         if (fromEaster < 0) {
             ((epochDay - ordinaryWeekBaseDay) / 7 + 1).toInt()
@@ -115,11 +115,11 @@ internal class YearAnchors(val year: Int) {
         LiturgicalSeason.ADVENT, LiturgicalSeason.LENT -> LiturgicalColor.VIOLET
         LiturgicalSeason.CHRISTMAS, LiturgicalSeason.EASTER -> LiturgicalColor.WHITE
         LiturgicalSeason.ORDINARY -> LiturgicalColor.GREEN
-        LiturgicalSeason.TRIDUUM -> null // no season colour of its own: the day's colour (docs/04 §7-5)
+        LiturgicalSeason.TRIDUUM -> null // 고유한 시기 색이 없다: 그날의 색을 쓴다(docs/04 §7-5)
     }
 
     internal companion object {
-        // Offsets from Easter Sunday, in days (docs/04 §7-3).
+        // 부활 주일로부터의 일수 차이(docs/04 §7-3).
         const val ASH_WEDNESDAY = -46
         const val PALM_SUNDAY = -7
         const val HOLY_THURSDAY = -3
@@ -136,8 +136,8 @@ internal class YearAnchors(val year: Int) {
 }
 
 /**
- * The temporal cycle's view of a date. [seasonColor] is null in the Triduum, whose days take their own colour.
- * [rank] is the day's own level (1, 2, 6, 9 or 13) before any celebration is considered.
+ * 시간 전례가 본 한 날짜. 성삼일은 날마다 자기 색을 가지므로 [seasonColor]가 null이다.
+ * [rank]는 전례일을 고려하기 전, 그날 자체의 단계(1, 2, 6, 9, 13)다.
  */
 internal data class TemporalBase(
     val season: LiturgicalSeason,

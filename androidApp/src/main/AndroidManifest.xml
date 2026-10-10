@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Package visibility (Android 11+): lets the 매일미사·가톨릭성경 shortcuts see whether the official apps are installed. -->
+    <!-- 패키지 가시성(Android 11+): 매일미사·가톨릭성경 바로가기가 공식 앱 설치 여부를 볼 수 있게 한다. -->
     <queries>
         <package android:name="pk.catholic.missa" />
         <package android:name="kr.or.catholic.bible" />
     </queries>
 
-    <!-- 묵주기도: a vibration per bead (normal permission, granted at install without a prompt). -->
+    <!-- 묵주기도: 알마다 진동(일반 권한이며 묻지 않고 설치 시 허용된다). -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!-- allowBackup: Auto Backup includes prayer records and settings (privacy decision kept open, docs/04 §6-3). -->
+    <!-- allowBackup: 자동 백업에 기도 기록과 설정이 포함된다(개인정보 결정은 열어 둠, docs/04 §6-3). -->
     <application
         android:name=".OratioApplication"
         android:allowBackup="true"
@@ -19,7 +19,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
-        <!-- adjustResize: the window is not panned; the screens fit themselves above the keyboard (ScrollingScreen), as on iOS. -->
+        <!-- adjustResize: 창을 밀어 올리지 않는다. 화면이 스스로 키보드 위에 맞춘다(ScrollingScreen). iOS와 같다. -->
         <activity
             android:exported="true"
             android:name=".MainActivity"

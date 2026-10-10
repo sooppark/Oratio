@@ -57,8 +57,8 @@ import kotlinx.datetime.LocalDate
 internal fun NovenaFormRoute(graph: AppGraph, mode: NovenaFormMode, onBack: () -> Unit, onCreated: (Long) -> Unit) {
     val viewModel = viewModel { NovenaFormViewModel(graph.today, graph.novenas) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // Not discarded when the tab is left: the effect waits and is handled when the form is shown on
-    // the 기도 tab again (onCreated checks the tab), as the entry's comment says.
+    // 탭을 떠나도 버리지 않는다. 효과는 기다렸다가 폼이 기도 탭에 다시 보일 때 처리된다
+    // (onCreated가 탭을 확인한다). 진입점의 주석에 적힌 대로이다.
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             is NovenaFormEffect.Created -> onCreated(effect.novenaId)
@@ -69,15 +69,14 @@ internal fun NovenaFormRoute(graph: AppGraph, mode: NovenaFormMode, onBack: () -
 }
 
 /**
- * 새 기도 시작 / 진행 중인 기도 가져오기 (design §5-4, review B1): kind, (import) the start date or
- * today's day number, the mystery cycle, an optional memo, then a summary of what will start.
- * Choices survive configuration changes and process death (saveable state).
+ * 새 기도 시작 / 진행 중인 기도 가져오기(design §5-4, 리뷰 B1): 종류, (가져오기는) 시작 날짜나 오늘의 일차,
+ * 신비 주기, 선택 메모, 그리고 시작될 내용의 요약. 선택은 구성 변경과 프로세스 종료에도 살아남는다(saveable 상태).
  */
 @Composable
 internal fun NovenaFormScreen(mode: NovenaFormMode, context: NovenaFormContext?, onIntent: (NovenaFormIntent) -> Unit) {
     val theme = OratioTheme
     var kind by rememberSaveable { mutableStateOf(NovenaKind.FIFTY_FOUR) }
-    // Null until the user picks a cycle: until then the kind's default is shown (NovenaFormInput.cycle).
+    // 사용자가 주기를 고르기 전에는 null이다. 그때까지는 종류의 기본값을 보여 준다(NovenaFormInput.cycle).
     var pickedCycle by rememberSaveable { mutableStateOf<MysteryCycle?>(null) }
     val dayField = rememberTextFieldState()
     val monthField = rememberTextFieldState()
@@ -157,7 +156,7 @@ private fun <T> Choices(options: List<T>, selected: T, label: (T) -> String, onS
     }
 }
 
-/** "시작한 날 [ 7 ]월 [ 3 ]일" and "오늘은 [−] [ 23 ] [+] 일째" — two ways to say the same thing. */
+/** "시작한 날 [ 7 ]월 [ 3 ]일"과 "오늘은 [−] [ 23 ] [+] 일째" — 같은 것을 말하는 두 방식. */
 @Composable
 private fun ImportFields(dayField: TextFieldState, monthField: TextFieldState, dateField: TextFieldState, kind: NovenaKind) {
     val theme = OratioTheme
@@ -191,7 +190,7 @@ private fun ImportFields(dayField: TextFieldState, monthField: TextFieldState, d
     }
 }
 
-/** One day down or up within 2..length; from an empty field, + gives day 2. */
+/** 2..length 안에서 하루 내리거나 올린다. 빈 필드에서 +는 2일차를 준다. */
 private fun step(field: TextFieldState, by: Int, kind: NovenaKind) {
     val current = field.text.toString().toIntOrNull()
     val next = when {
@@ -202,7 +201,7 @@ private fun step(field: TextFieldState, by: Int, kind: NovenaKind) {
     field.setTextAndPlaceCursorAtEnd(next.toString())
 }
 
-/** A 48dp square button showing [symbol]; screen readers hear only [description]. */
+/** [symbol]을 보여 주는 48dp 정사각형 버튼. 스크린 리더는 [description]만 읽는다. */
 @Composable
 private fun StepButton(symbol: String, description: String, onClick: () -> Unit) {
     val theme = OratioTheme
@@ -227,9 +226,8 @@ private fun StepButton(symbol: String, description: String, onClick: () -> Unit)
 }
 
 /**
- * Keeps the start date and the day number in step (review B1): a valid day number fills the start
- * fields, a complete start date in range fills the day number. Writes only when the text differs,
- * so the two never chase each other.
+ * 시작 날짜와 일차를 맞춘다(리뷰 B1). 유효한 일차는 시작 필드를 채우고, 범위 안의 완성된 시작 날짜는
+ * 일차를 채운다. 텍스트가 다를 때만 써서 둘이 서로를 쫓지 않게 한다.
  */
 @Composable
 private fun KeepImportFieldsInStep(

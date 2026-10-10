@@ -19,13 +19,13 @@ internal val TEST_INSTANT: Instant = Instant.fromEpochMilliseconds(1_790_000_000
 
 internal fun day(iso: String): LocalDate = LocalDate.parse(iso)
 
-/** The snapshot TodayProvider would emit at the Seoul local time [iso]. */
+/** 서울 현지 시각 [iso]에 TodayProvider가 내보낼 스냅샷. */
 internal fun snapshotAt(iso: String, boundary: LocalTime = LocalTime(3, 0)): TodaySnapshot {
     val now = LocalDateTime.parse(iso)
     return TodaySnapshot(now.date, PrayerDay.of(now, boundary), TimeZone.of("Asia/Seoul"), boundary)
 }
 
-/** A novena for screen tests; [onDay] days are recorded on their planned date. */
+/** 화면 테스트용 novena. [onDay]의 날들은 예정일에 기록된 것으로 만든다. */
 internal fun novena(
     start: String = "2026-07-03",
     kind: NovenaKind = NovenaKind.FIFTY_FOUR,

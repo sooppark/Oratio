@@ -12,10 +12,10 @@ import io.github.sooppark.oratio.feature.pray.displayName
 import kotlinx.datetime.LocalDate
 
 /**
- * One novena on [prayerDay] (design §5-5): the today card, the 기록이 없는 날 prompt, the 54칸 /
- * 달력 views, history, memo. Pure; the screen adds the selected day's panel with [dayPanel].
+ * [prayerDay]의 기도 하나(design §5-5): 오늘 카드, 기록이 없는 날 안내, 54칸 / 달력 보기, 이력, 메모.
+ * 순수하다. 화면이 [dayPanel]로 선택한 날의 패널을 덧붙인다.
  *
- * An archived novena is read-only: no actions, no prompt.
+ * 보관된 기도는 읽기 전용이다: 동작도 안내도 없다.
  */
 internal data class NovenaDetailUiState(
     val novenaId: Long,
@@ -35,12 +35,12 @@ internal data class NovenaDetailUiState(
 )
 
 /**
- * The today card.
+ * 오늘 카드.
  *
- * @property day today's day number, or null (before the start, after the end, archived).
- * @property done today's day is recorded (the check row is ticked).
- * @property message after ticking, before the start, after the end, or when archived.
- * @property rosary the set to open the rosary with — only with a mystery cycle (design-review D-4).
+ * @property day 오늘의 일차, 없으면 null(시작 전, 끝난 뒤, 보관됨).
+ * @property done 오늘 일차가 기록됨(체크 줄에 체크가 되어 있다).
+ * @property message 체크한 뒤, 시작 전, 끝난 뒤, 또는 보관됐을 때의 안내.
+ * @property rosary 묵주기도를 열 때의 묶음 — 신비 주기가 있을 때만(design-review D-4).
  */
 internal data class TodayCard(
     val heading: String,
@@ -55,7 +55,7 @@ internal data class TodayCard(
     val rosary: RosaryMystery?,
 )
 
-/** A titled group of day cells: 청원 1–27, 감사 28–54, or 1–9. */
+/** 제목이 붙은 날짜 칸 묶음: 청원 1–27, 감사 28–54, 또는 1–9. */
 internal data class DaySection(
     val title: String,
     val spokenTitle: String,
@@ -71,12 +71,12 @@ internal data class DayCell(
     val actions: List<DayAction>,
 )
 
-/** What can be done to a day; the label is the button text and the screen-reader action name. */
+/** 한 날에 할 수 있는 일. 라벨은 버튼 글이자 스크린 리더 동작 이름이다. */
 internal data class DayAction(val kind: Kind, val label: String, val hint: String?) {
     enum class Kind { ON_DAY, MAKEUP, CLEAR }
 }
 
-/** The selected day's panel. [statusLine] is announced when it changes (a polite live region). */
+/** 선택한 날의 패널. [statusLine]은 바뀔 때 안내된다(polite live region). */
 internal data class DayPanel(
     val day: Int,
     val heading: String,
@@ -89,7 +89,7 @@ internal data class DayPanel(
     val rosary: RosaryMystery?,
 )
 
-/** One 이어 가기, as written in 일정 기록. */
+/** 일정 기록에 적힌 이어 가기 한 번. */
 internal data class HistoryLine(val text: String, val spokenText: String)
 
 internal fun novenaDetailUiState(novena: Novena, prayerDay: LocalDate): NovenaDetailUiState = NovenaDetailUiState(
@@ -159,7 +159,7 @@ private fun daySections(novena: Novena, prayerDay: LocalDate): List<DaySection> 
     }
 }
 
-/** The panel of [day] on [prayerDay]. */
+/** [prayerDay]의 [day] 패널. */
 internal fun dayPanel(novena: Novena, day: Int, prayerDay: LocalDate): DayPanel {
     val status = novena.status(day, prayerDay)
     val record = novena.records[day]
@@ -198,7 +198,7 @@ private fun dayActions(novena: Novena, day: Int, status: NovenaDayStatus): List<
     }
 }
 
-/** Each shift with the end date before and after it. */
+/** 각 변경과 그 전후의 마치는 날. */
 private fun historyLines(novena: Novena): List<HistoryLine> {
     val ordered = novena.shifts.sortedBy { it.seq }
     return ordered.mapIndexed { index, shift ->
@@ -211,7 +211,7 @@ private fun historyLines(novena: Novena): List<HistoryLine> {
     }
 }
 
-/** The record kind a [DayAction.Kind] writes, or null for clearing. */
+/** [DayAction.Kind]가 쓰는 기록 종류, 지우기면 null. */
 internal val DayAction.Kind.recordKind: RecordKind?
     get() = when (this) {
         DayAction.Kind.ON_DAY -> RecordKind.ON_DAY

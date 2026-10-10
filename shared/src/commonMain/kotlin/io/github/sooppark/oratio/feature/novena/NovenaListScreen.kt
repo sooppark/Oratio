@@ -57,8 +57,8 @@ internal fun NovenaListRoute(
 }
 
 /**
- * 54일·9일기도 (design §5-3): the active novenas with where each stands today, the two ways to
- * start, the cap, and the past novenas. Debug builds add the app-date buttons at the end.
+ * 54일·9일기도(design §5-3): 진행 중인 기도와 각각의 오늘 위치, 시작하는 두 방법, 한도, 지난 기도.
+ * 디버그 빌드는 끝에 앱 날짜 버튼을 더한다.
  */
 @Composable
 internal fun NovenaListScreen(state: NovenaListUiState?, onIntent: (NovenaListIntent) -> Unit, debug: DebugControls?) {
@@ -106,7 +106,7 @@ private fun ActiveCard(item: NovenaListItem, onOpen: () -> Unit, onKeep: () -> U
             color = theme.colors.inkMuted,
         )
         OratioText(item.progressLine, theme.typography.bodyMedium, color = theme.colors.inkMuted)
-        // UI text, not prayer text: two lines here, the whole memo on the detail screen.
+        // 기도문이 아닌 UI 문구: 여기서는 두 줄, 메모 전체는 상세 화면에서.
         item.intentionPreview?.let {
             OratioText(it, theme.typography.bodyMedium, color = theme.colors.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
@@ -130,7 +130,7 @@ private fun StartButtons(enabled: Boolean, onIntent: (NovenaListIntent) -> Unit)
     }
 }
 
-/** One past novena: a single button read as its spoken line. */
+/** 지난 기도 하나: 읽어 주는 한 줄로 된 버튼 하나. */
 @Composable
 private fun PastRow(item: NovenaPastItem, onOpen: () -> Unit) {
     val theme = OratioTheme

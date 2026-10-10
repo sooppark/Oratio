@@ -7,7 +7,7 @@ import androidx.compose.ui.platform.LocalView
 @Composable
 internal actual fun rememberProgressAnnouncer(): ((String) -> Unit)? {
     val view = LocalView.current
-    // Deprecated in API 36 in favour of live regions, which are what TalkBack rate-limits here.
+    // API 36에서 라이브 리전으로 대체되며 deprecated되었다. TalkBack이 여기서 속도를 제한하는 쪽이 라이브 리전이다.
     @Suppress("DEPRECATION")
     return remember(view) { { text -> view.announceForAccessibility(text) } }
 }

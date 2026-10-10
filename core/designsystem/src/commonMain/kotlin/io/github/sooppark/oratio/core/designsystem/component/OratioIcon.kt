@@ -27,11 +27,11 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Icons bundled with the design system: Material Symbols Outlined 24 (Apache-2.0), converted to
- * Compose XML vectors. Sources, licence and conversion are in `core/designsystem/ICONS.md`.
+ * 디자인 시스템에 번들된 아이콘: Material Symbols Outlined 24(Apache-2.0)를
+ * Compose XML 벡터로 바꾼 것이다. 출처, 라이선스, 변환 방법은 `core/designsystem/ICONS.md`에 있다.
  */
 enum class OratioIcon {
-    /** Tab 오늘 (Material Symbols `today`). */
+    /** 오늘 탭(Material Symbols `today`). */
     Today,
 
     /** Tab 기도 (`folded_hands`). */
@@ -43,13 +43,13 @@ enum class OratioIcon {
     /** Tab 나 (`person`). */
     Me,
 
-    /** Check mark of checklist items and selected chips (`check`). */
+    /** 체크리스트 항목과 선택된 칩의 체크 표시(`check`). */
     Check,
 
-    /** Opens an external app or web page (`open_in_new`, mirrored in RTL). */
+    /** 외부 앱이나 웹 페이지를 연다(`open_in_new`, RTL에서는 좌우 반전). */
     OpenExternal,
 
-    /** Back navigation (`arrow_back`, mirrored in RTL). */
+    /** 뒤로 가기(`arrow_back`, RTL에서는 좌우 반전). */
     Back,
 }
 
@@ -65,18 +65,18 @@ internal val OratioIcon.drawable: DrawableResource
     }
 
 /**
- * Reads the Apache License 2.0 text of the bundled Material Symbols icons (shipped with the app,
- * see `ICONS.md`), for an open-source licences screen.
+ * 번들된 Material Symbols 아이콘의 Apache License 2.0 텍스트를 읽는다(앱과 함께 배포되며
+ * `ICONS.md` 참고). 오픈소스 라이선스 화면용이다.
  */
 suspend fun readIconLicense(): String = Res.readBytes(ICON_LICENSE_PATH).decodeToString()
 
 private const val ICON_LICENSE_PATH = "files/licenses/MaterialSymbols-Apache-2.0.txt"
 
 /**
- * Draws [icon] as a [size] square tinted with [tint] (ink when unspecified).
+ * [icon]을 한 변이 [size]인 정사각형으로 [tint] 색(지정하지 않으면 ink)으로 칠해 그린다.
  *
- * @param contentDescription what a screen reader says; pass `null` when the icon is decorative or
- *   sits next to a text label that already says the same — then it gets no semantics node at all.
+ * @param contentDescription 스크린 리더가 읽는 말. 아이콘이 장식이거나 같은 말을 하는 글 라벨 옆에
+ *   있으면 `null`을 넘긴다. 그러면 시맨틱스 노드가 전혀 생기지 않는다.
  */
 @Composable
 fun OratioIconImage(

@@ -16,13 +16,13 @@ internal actual fun SystemBarsEffect(themeMode: ThemeMode, darkTheme: Boolean) {
             ThemeMode.LIGHT -> UIUserInterfaceStyle.UIUserInterfaceStyleLight
             ThemeMode.DARK -> UIUserInterfaceStyle.UIUserInterfaceStyleDark
         }
-        // The Compose view joins its window after the first frame.
+        // Compose 뷰는 첫 프레임 뒤에 창에 합류한다.
         var window = viewController.view.window
         while (window == null) {
             withFrameNanos { }
             window = viewController.view.window
         }
-        // The window, not the view controller: the status bar style comes from the root (SwiftUI) controller.
+        // 뷰 컨트롤러가 아니라 창: 상태 막대 스타일은 루트(SwiftUI) 컨트롤러에서 온다.
         window.overrideUserInterfaceStyle = style
     }
 }

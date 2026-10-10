@@ -13,14 +13,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * What the memo editor shows. [initialText] is read once (null while loading), so the field is not
- * overwritten while the user types.
+ * 메모 편집기가 보여 주는 것. [initialText]는 한 번만 읽으므로(불러오는 동안 null),
+ * 사용자가 입력하는 중에 입력란을 덮어쓰지 않는다.
  */
 internal data class NovenaIntentionUiState(val initialText: String? = null)
 
 /**
- * Editing one novena's 지향 메모. The text is read once; [NovenaIntentionEffect.Saved] is sent
- * once the memo is stored.
+ * 9일기도 하나의 지향 메모 편집. 텍스트는 한 번만 읽고, 메모를 저장하면 [NovenaIntentionEffect.Saved]를
+ * 한 번 보낸다.
  */
 internal class NovenaIntentionViewModel(
     private val novenas: NovenaRepository,
@@ -45,7 +45,7 @@ internal class NovenaIntentionViewModel(
         }
     }
 
-    /** Stores [text] (trimmed, at most 500 characters; blank clears the memo). */
+    /** [text]를 저장한다(앞뒤 공백 제거, 최대 500자, 비어 있으면 메모를 지운다). */
     private fun save(text: String?) {
         viewModelScope.launch {
             novenas.setIntention(novenaId, text)

@@ -25,11 +25,10 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /**
- * "Today" as the app shows it.
+ * 앱이 보여 주는 "오늘".
  *
- * @property calendarDate local date: drives the liturgical header, the theme and the 매일미사 link.
- * @property prayerDay the day prayers are recorded to ([PrayerDay]); the day before [calendarDate]
- *   between midnight and [boundary].
+ * @property calendarDate 현지 날짜: 전례 헤더, 테마, 매일미사 링크를 움직인다.
+ * @property prayerDay 기도를 기록하는 날([PrayerDay]). 자정부터 [boundary]까지는 [calendarDate]의 전날이다.
  */
 data class TodaySnapshot(
     val calendarDate: LocalDate,
@@ -39,15 +38,14 @@ data class TodaySnapshot(
 )
 
 /**
- * Publishes [TodaySnapshot] and keeps it current while collected, without an app restart.
+ * [TodaySnapshot]을 내보내고, 수집되는 동안 앱을 다시 시작하지 않고도 최신으로 유지한다.
  *
- * - Wakes exactly when the local date or the prayer day changes (midnight, the boundary, or a
- *   daylight-saving jump across either), and at least every [recheck] so a manual clock or time
- *   zone change shows within that time. [zone] is read again on every wake.
- * - [refresh] re-reads at once (call it when the app returns to the foreground: timers do not run
- *   while an Android device sleeps).
- * - A new [boundary] value restarts the schedule. Equal snapshots are not repeated.
- * - Cold: each collector runs its own timer, only while it collects.
+ * - 현지 날짜나 기도일이 바뀌는 정확한 순간(자정, 경계, 또는 그 둘을 가로지르는 서머타임 점프)에 깨어나며,
+ *   수동 시계·시간대 변경이 그 시간 안에 반영되도록 최소 [recheck]마다 깨어난다. [zone]은 깰 때마다 다시 읽는다.
+ * - [refresh]는 즉시 다시 읽는다(앱이 포그라운드로 돌아올 때 부른다. Android 기기가 잠든 동안에는 타이머가
+ *   돌지 않는다).
+ * - 새 [boundary] 값은 일정을 다시 시작한다. 같은 스냅샷은 반복하지 않는다.
+ * - 콜드: 수집자마다 자기 타이머를 돌리며, 수집하는 동안에만 돈다.
  */
 class TodayProvider(
     private val clock: Clock,
@@ -67,10 +65,10 @@ class TodayProvider(
         .flatMapLatest { ticks(it) }
         .distinctUntilChanged()
 
-    /** The snapshot for this instant, e.g. as the initial value before [today] emits. */
+    /** 이 순간의 스냅샷. 예: [today]가 값을 내기 전의 초기값. */
     fun snapshotNow(boundary: LocalTime): TodaySnapshot = snapshot(clock.now(), zone(), boundary)
 
-    /** Re-reads the clock and time zone now in every active collector. */
+    /** 활성인 모든 수집자에서 지금 시계와 시간대를 다시 읽는다. */
     fun refresh() {
         refreshRequests.update { it + 1 }
     }
@@ -94,13 +92,12 @@ class TodayProvider(
     }
 
     /**
-     * The first instant after [now] at which the snapshot may change: the next local midnight or
-     * [boundary], or — if the zone's UTC offset changes before either — that offset change, after
-     * which the schedule is computed again. Always later than [now].
+     * [now] 뒤에 스냅샷이 바뀔 수 있는 첫 순간: 다음 현지 자정이나 [boundary], 또는 그 전에 이 시간대의 UTC
+     * 오프셋이 바뀌면 그 오프셋 변경 시점(그 뒤에 일정을 다시 계산한다). 항상 [now]보다 늦다.
      *
-     * Within one offset, local time moves linearly with the instant, so both candidates are exact.
-     * This also handles a boundary inside a daylight-saving gap (e.g. 02:30 in New York on the
-     * spring-forward day): the prayer day turns when the clock jumps to 03:00, at the offset change.
+     * 한 오프셋 안에서 현지 시각은 순간에 따라 선형으로 움직이므로 두 후보 모두 정확하다. 서머타임 공백
+     * 안의 경계(예: 뉴욕의 봄 앞당김 날 02:30)도 처리한다: 기도일은 시계가 03:00으로 건너뛰는
+     * 오프셋 변경 시점에 바뀐다.
      */
     internal fun nextTransition(now: Instant, zone: TimeZone, boundary: LocalTime): Instant {
         val offset = zone.offsetAt(now)
@@ -112,10 +109,10 @@ class TodayProvider(
         return if (zone.offsetAt(candidate) == offset) candidate else firstOffsetChange(now, candidate, zone, offset)
     }
 
-    /** Bisects (to the second; offsets change on whole seconds) for the first instant after [from] whose offset is not [offset]. */
+    /** [from] 뒤에 오프셋이 [offset]이 아닌 첫 순간을 초 단위로 이분 탐색한다(오프셋은 정수 초 단위로 바뀐다). */
     private fun firstOffsetChange(from: Instant, to: Instant, zone: TimeZone, offset: UtcOffset): Instant {
-        var same = from.epochSeconds // offset here is [offset]
-        var changed = to.epochSeconds + 1 // offset here differs (sub-second part of [to] rounded up)
+        var same = from.epochSeconds // 여기의 오프셋은 [offset]이다
+        var changed = to.epochSeconds + 1 // 여기의 오프셋은 다르다([to]의 초 미만 부분은 올림)
         while (changed - same > 1) {
             val mid = same + (changed - same) / 2
             if (zone.offsetAt(Instant.fromEpochSeconds(mid)) == offset) same = mid else changed = mid

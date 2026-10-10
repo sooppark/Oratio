@@ -16,9 +16,9 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
- * Empty state (docs/03 §6-14): a centred [title] (heading), an inviting [message] and an optional
- * [action] (usually an [OratioButton]). Write the message as an invitation ("~해 볼까요?"),
- * never as guilt.
+ * 빈 상태(docs/03 §6-14): 가운데 정렬한 [title](제목), 초대하는 [message], 선택적인
+ * [action](보통 [OratioButton]). 메시지는 초대하는 말투로 쓰고("~해 볼까요?"),
+ * 죄책감을 주는 말투는 쓰지 않는다.
  */
 @Composable
 fun EmptyState(

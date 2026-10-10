@@ -24,16 +24,15 @@ import io.github.sooppark.oratio.core.designsystem.oratioColors
 import io.github.sooppark.oratio.core.liturgy.LiturgicalCalendar
 
 /**
- * Shared UI root hosted by MainActivity (Android) and MainViewController (iOS).
+ * MainActivity(Android)와 MainViewController(iOS)가 호스팅하는 공용 UI 루트.
  *
- * Reads the saved settings, keeps "today" current through [AppGraph]'s TodayProvider (midnight,
- * the prayer-day boundary, time zone changes, returning to the app), resolves the theme from both
- * and applies it to the system bars. Until the settings are read (a few milliseconds) only the
- * paper colour of the system theme is drawn, so content never renders in the wrong theme. When the
- * saved theme differs from the system's, that first paper frame (and the platform window background
- * before it) still shows the system theme's colour briefly — an accepted start-up flash (docs/04).
+ * 저장된 설정을 읽고, [AppGraph]의 TodayProvider로 "오늘"을 최신으로 유지하며(자정, 기도일 경계,
+ * 시간대 변경, 앱으로 돌아올 때), 둘로 테마를 정해 시스템 바에 적용한다. 설정을 읽기 전(몇 밀리초)에는
+ * 시스템 테마의 종이 색만 그리므로 내용이 잘못된 테마로 그려지는 일이 없다. 저장된 테마가 시스템과 다르면
+ * 그 첫 종이 프레임(과 그 앞의 플랫폼 창 배경)이 잠깐 시스템 테마의 색으로 보이는데, 받아들이기로 한
+ * 시작 시 깜빡임이다(docs/04).
  *
- * Content: the 4-tab shell ([AppShell]).
+ * 내용: 4탭 셸([AppShell]).
  */
 @Composable
 fun App(graph: AppGraph) {
@@ -51,7 +50,7 @@ fun App(graph: AppGraph) {
 private fun ThemedApp(graph: AppGraph, settings: AppSettings, systemDark: Boolean) {
     val initialToday = remember(graph) { graph.today.snapshotNow(settings.prayerDayBoundary) }
     val today by remember(graph) { graph.today.today }.collectAsStateWithLifecycle(initialValue = initialToday)
-    // Timers do not run while an Android device sleeps; re-read the clock whenever the app comes back.
+    // Android 기기가 잠든 동안에는 타이머가 돌지 않는다. 앱이 돌아올 때마다 시계를 다시 읽는다.
     LifecycleResumeEffect(graph) {
         graph.today.refresh()
         onPauseOrDispose { }

@@ -25,8 +25,8 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScre
 import io.github.sooppark.oratio.core.designsystem.component.OratioSection
 import io.github.sooppark.oratio.core.designsystem.component.OratioTextArea
 
-// Screen-level parts in the catalog (docs/03 §6-17): the screen frame.
-// Placeholder text only (no prayer text).
+// 카탈로그의 화면 단위 부품(docs/03 §6-17): 화면 틀.
+// 자리표시자 글만 쓴다(기도문 없음).
 
 @Composable
 internal fun ScreenPartsShowcase() {

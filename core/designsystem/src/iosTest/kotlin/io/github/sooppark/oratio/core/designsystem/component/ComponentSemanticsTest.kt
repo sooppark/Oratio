@@ -36,24 +36,28 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Semantics of the product components (docs/03 §6, design §6): roles, states, merged labels,
- * decorative symbols kept out of screen-reader text and 48dp touch targets.
+ * 제품 컴포넌트의 접근성(semantics)을 확인한다(docs/03 §6, design §6): 역할, 상태, 병합된 라벨,
+ * 화면 낭독기에서 빠지는 장식 기호, 48dp 터치 영역.
  *
- * Runs without an OratioTheme on purpose: components must work with the default theme values
- * (system fonts). Sample strings are self-written; day names are sample data.
+ * 일부러 OratioTheme 없이 실행한다. 컴포넌트는 기본 테마 값(시스템 글꼴)으로도 동작해야 한다.
+ * 예시 문자열은 직접 쓴 것이고, 날짜 이름은 예시 데이터다.
  */
 @OptIn(ExperimentalTestApi::class)
 class ComponentSemanticsTest {
 
     // ---- TodayChecklistItem ----
 
+    /** 체크리스트 항목은 상태를 소리로 알리는 체크박스 하나다. */
     @Test
     fun checklistItemIsOneCheckboxWithSpokenState() = runComposeUiTest {
+        // given
         setContent {
             var checked by remember { mutableStateOf(false) }
             TodayChecklistItem("삼종기도", checked, { checked = it }, timeLabel = "정오")
         }
         val item = onNode(withRole(Role.Checkbox))
+
+        // when & then
         item.assertIsOff()
             .assert(withState("완료 안 됨"))
             .assertTextEquals("삼종기도", "정오")
@@ -61,14 +65,16 @@ class ComponentSemanticsTest {
         item.performClick()
         item.assertIsOn()
             .assert(withState("완료됨"))
-            // The check mark and the visible 완료됨 text are not read on top of the state.
+            // 체크 표시와 화면에 보이는 완료됨 글자는 상태 위에 덧붙여 읽히지 않는다.
             .assertTextEquals("삼종기도", "정오")
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
         onAllNodes(withRole(Role.Image), useUnmergedTree = true).assertCountEquals(0)
     }
 
+    /** 체크리스트 항목은 상태 문구를 바꿔 쓸 수 있고 비활성화할 수 있다. */
     @Test
     fun checklistItemUsesCustomStateLabelsAndCanBeDisabled() = runComposeUiTest {
+        // given
         setContent {
             TodayChecklistItem(
                 label = "묵주기도",
@@ -80,6 +86,8 @@ class ComponentSemanticsTest {
                 uncheckedLabel = "아직",
             )
         }
+
+        // when & then
         onNode(withRole(Role.Checkbox))
             .assertIsOn()
             .assertIsNotEnabled()
@@ -89,8 +97,10 @@ class ComponentSemanticsTest {
 
     // ---- LiturgicalDayHeader ----
 
+    /** 헤더는 한 문구로 읽히는 헤딩 하나다. */
     @Test
     fun headerIsOneHeadingReadAsOnePhrase() = runComposeUiTest {
+        // given
         setContent {
             LiturgicalDayHeader(
                 seasonLabel = "연중 시기",
@@ -100,20 +110,24 @@ class ComponentSemanticsTest {
                 devotionNote = "10월은 묵주 기도 성월입니다.",
             )
         }
+
+        // when & then
         onAllNodes(isHeading()).assertCountEquals(1)
         onNode(isHeading())
             .assertContentDescriptionEquals("연중 시기, 녹색, 연중 제26주간 월요일")
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
-        // The visible parts (and the decorative swatch) are not exposed on their own. The merged tree is what
-        // screen readers get; the unmerged test tree still lists the children of a clearAndSetSemantics node.
+        // 화면에 보이는 부분(과 장식용 색 견본)은 따로 노출되지 않는다. 화면 낭독기는 병합된 트리를 받는다.
+        // 병합하지 않은 테스트 트리에는 clearAndSetSemantics 노드의 자식이 여전히 나타난다.
         onAllNodesWithText("녹색", substring = true).assertCountEquals(0)
         onAllNodesWithText("연중 제26주간 월요일").assertCountEquals(0)
-        // The devotional note stays a separate, ordinary text node.
+        // 신심 안내 문구는 별개의 일반 글자 노드로 남는다.
         onNodeWithText("10월은 묵주 기도 성월입니다.").assert(!isHeading())
     }
 
+    /** 축일이 있는 헤더는 축일 이름과 등급을 함께 읽는다. */
     @Test
     fun headerWithCelebrationReadsCelebrationAndRank() = runComposeUiTest {
+        // given
         setContent {
             LiturgicalDayHeader(
                 seasonLabel = "연중 시기",
@@ -125,14 +139,18 @@ class ComponentSemanticsTest {
                 emphasis = LiturgicalDayEmphasis.Solemnity,
             )
         }
+
+        // when & then
         onNode(isHeading()).assertContentDescriptionEquals("연중 시기, 홍색, 연중 제25주일, 한국 순교자들, 대축일")
         onAllNodesWithText("대축일", substring = true).assertCountEquals(0)
     }
 
     // ---- OratioBottomBar ----
 
+    /** 하단 바의 탭은 탭 역할, 선택 상태, 위치 정보를 갖는다. */
     @Test
     fun bottomBarTabsHaveTabRoleSelectionAndPosition() = runComposeUiTest {
+        // given
         var selections = 0
         setContent {
             var selected by remember { mutableStateOf(0) }
@@ -147,10 +165,12 @@ class ComponentSemanticsTest {
             )
         }
         val tabs = onAllNodes(withRole(Role.Tab))
+
+        // when & then
         tabs.assertCountEquals(4)
         Tabs.forEachIndexed { index, item ->
             tabs[index]
-                .assertTextEquals(item.label) // the icon is not read
+                .assertTextEquals(item.label) // 아이콘은 읽히지 않는다
                 .assert(withColumnIndex(index))
                 .assertHeightIsAtLeast(48.dp)
                 .assertWidthIsAtLeast(48.dp)
@@ -161,7 +181,7 @@ class ComponentSemanticsTest {
         tabs[2].performClick()
         tabs[2].assertIsSelected()
         tabs[0].assertIsNotSelected()
-        // Re-selecting the current tab still reports it (pop to root is the host's call).
+        // 현재 탭을 다시 선택해도 알려 준다(루트로 돌아갈지는 호스트가 정한다).
         tabs[2].performClick()
         assertEquals(2, selections)
 
@@ -172,12 +192,16 @@ class ComponentSemanticsTest {
 
     // ---- OratioTopBar ----
 
+    /** 상단 바의 제목은 헤딩이고 뒤로 가기는 이름 있는 버튼이다. */
     @Test
     fun topBarTitleIsHeadingAndBackIsALabelledButton() = runComposeUiTest {
+        // given
         var backs = 0
         setContent {
             OratioTopBar(title = "기도 기록", onBack = { backs++ }, windowInsets = WindowInsets(0.dp))
         }
+
+        // when & then
         onNode(isHeading()).assertTextEquals("기도 기록")
         onNodeWithContentDescription("뒤로")
             .assert(withRole(Role.Button))
@@ -188,17 +212,23 @@ class ComponentSemanticsTest {
         assertEquals(1, backs)
     }
 
+    /** 뒤로 가기가 없는 상단 바에는 버튼이 없다. */
     @Test
     fun topBarWithoutBackHasNoButton() = runComposeUiTest {
+        // given
         setContent { OratioTopBar(title = "나", windowInsets = WindowInsets(0.dp)) }
+
+        // when & then
         onAllNodes(withRole(Role.Button)).assertCountEquals(0)
         onNode(isHeading()).assertTextEquals("나")
     }
 
     // ---- OratioButton ----
 
+    /** 버튼은 글자만 읽히는 버튼이고 48dp 이상이다. */
     @Test
     fun buttonsAreButtonsWithTextOnlyAndAtLeast48dp() = runComposeUiTest {
+        // given
         var clicks = 0
         setContent {
             Column {
@@ -215,6 +245,8 @@ class ComponentSemanticsTest {
             }
         }
         val buttons = onAllNodes(withRole(Role.Button))
+
+        // when & then
         buttons.assertCountEquals(4)
         listOf("기도 시작하기", "매일미사", "나중에", "비활성").forEachIndexed { index, text ->
             buttons[index]
@@ -231,16 +263,20 @@ class ComponentSemanticsTest {
 
     // ---- OratioToggle ----
 
+    /** 토글은 켜짐·꺼짐 상태를 분명히 밝히는 스위치다. */
     @Test
     fun toggleIsASwitchWithExplicitOnOffState() = runComposeUiTest {
+        // given
         setContent {
             var checked by remember { mutableStateOf(false) }
             OratioToggle("기도 알림", checked, { checked = it }, description = "정한 시간에 알려 드립니다.")
         }
         val toggle = onNode(withRole(Role.Switch))
+
+        // when & then
         toggle.assertIsOff()
             .assert(withState("꺼짐"))
-            // The visible 꺼짐 text is not read a second time.
+            // 화면에 보이는 꺼짐 글자는 한 번 더 읽히지 않는다.
             .assertTextEquals("기도 알림", "정한 시간에 알려 드립니다.")
             .assertHeightIsAtLeast(48.dp)
         toggle.performClick()
@@ -252,8 +288,10 @@ class ComponentSemanticsTest {
 
     // ---- OratioChip ----
 
+    /** 라디오 칩은 체크 표시를 읽지 않고 선택 상태를 보여 준다. */
     @Test
     fun radioChipsShowSelectionWithoutReadingTheCheckMark() = runComposeUiTest {
+        // given
         setContent {
             var mode by remember { mutableStateOf("라이트") }
             Column {
@@ -263,6 +301,8 @@ class ComponentSemanticsTest {
             }
         }
         val chips = onAllNodes(withRole(Role.RadioButton))
+
+        // when & then
         chips.assertCountEquals(3)
         chips[1].assertIsSelected()
             .assertTextEquals("라이트")
@@ -276,13 +316,17 @@ class ComponentSemanticsTest {
         onAllNodes(announcing("✓"), useUnmergedTree = true).assertCountEquals(0)
     }
 
+    /** 체크박스 칩은 누를 때마다 켜지고 꺼진다. */
     @Test
     fun checkboxChipsToggle() = runComposeUiTest {
+        // given
         setContent {
             var picked by remember { mutableStateOf(false) }
             OratioChip("묵주기도", selected = picked, onClick = { picked = !picked }, role = Role.Checkbox)
         }
         val chip = onNode(withRole(Role.Checkbox))
+
+        // when & then
         chip.assertIsOff().assertTextEquals("묵주기도").assertHeightIsAtLeast(48.dp)
         chip.performClick()
         chip.assertIsOn().assertTextEquals("묵주기도")
@@ -290,8 +334,10 @@ class ComponentSemanticsTest {
 
     // ---- OratioSectionHeader · EmptyState · OratioCard ----
 
+    /** 구역 제목과 빈 상태의 제목은 헤딩이다. */
     @Test
     fun sectionHeaderAndEmptyStateTitlesAreHeadings() = runComposeUiTest {
+        // given
         setContent {
             Column {
                 OratioSectionHeader("오늘의 기도", supporting = "새벽 3시까지는 어제 기도로 기록돼요")
@@ -303,6 +349,8 @@ class ComponentSemanticsTest {
                 )
             }
         }
+
+        // when & then
         onAllNodes(isHeading()).assertCountEquals(2)
         onNodeWithText("오늘의 기도").assert(isHeading())
         onNodeWithText("새벽 3시까지는 어제 기도로 기록돼요").assert(!isHeading())
@@ -313,14 +361,18 @@ class ComponentSemanticsTest {
 
     // ---- OratioIconImage ----
 
+    /** 아이콘은 설명이 있을 때만 이미지로 노출된다. */
     @Test
     fun iconsAreImagesOnlyWhenDescribed() = runComposeUiTest {
+        // given
         setContent {
             Column {
                 OratioIcon.entries.forEach { OratioIconImage(it, contentDescription = null) }
                 OratioIconImage(OratioIcon.OpenExternal, contentDescription = "외부에서 열림")
             }
         }
+
+        // when & then
         onAllNodes(withRole(Role.Image), useUnmergedTree = true).assertCountEquals(1)
         onNodeWithContentDescription("외부에서 열림").assert(withRole(Role.Image))
     }
@@ -353,14 +405,14 @@ internal fun withColumnIndex(index: Int) = SemanticsMatcher("collection item at 
     info != null && info.rowIndex == 0 && info.columnIndex == index
 }
 
-/** A node whose text or content description contains [fragment]. */
+/** 글자나 contentDescription에 [fragment]를 포함한 노드. */
 internal fun announcing(fragment: String) = SemanticsMatcher("announces '$fragment'") { node ->
     val texts = node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
     val descriptions = node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
     (texts + descriptions).any { fragment in it }
 }
 
-/** A node whose text or content description has an entry that is exactly [symbol]. */
+/** 글자나 contentDescription 항목 중 정확히 [symbol]인 것이 있는 노드. */
 internal fun announcingExactly(symbol: String) = SemanticsMatcher("announces '$symbol' as a word") { node ->
     val texts = node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
     val descriptions = node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()

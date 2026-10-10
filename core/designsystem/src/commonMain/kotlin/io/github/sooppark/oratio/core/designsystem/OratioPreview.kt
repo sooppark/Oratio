@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 /**
- * The frame of every `@Preview` (CLAUDE.md "Compose UI 규칙", docs/03 §9): the app theme on paper,
- * so a preview looks like the app. Previews pass fake state only — no ViewModel, storage or network.
+ * 모든 `@Preview`의 틀(CLAUDE.md "Compose UI 규칙", docs/03 §9): 종이 위에 앱 테마를 씌워
+ * 미리보기가 앱처럼 보이게 한다. 미리보기에는 가짜 상태만 넘긴다. ViewModel, 저장소, 네트워크는 쓰지 않는다.
  *
  * ```
  * @Preview
@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
  * private fun FooPreview() = OratioPreview { Foo(state = sample) }
  * ```
  *
- * Android Studio renders previews on the Android target (Compose Multiplatform does not render iOS previews).
+ * Android Studio는 Android 대상에서 미리보기를 그린다(Compose Multiplatform은 iOS 미리보기를 그리지 않는다).
  */
 @Composable
 fun OratioPreview(

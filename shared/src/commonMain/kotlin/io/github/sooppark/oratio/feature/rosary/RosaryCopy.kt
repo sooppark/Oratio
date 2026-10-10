@@ -1,8 +1,8 @@
 package io.github.sooppark.oratio.feature.rosary
 
 /**
- * The fixed Korean copy of the rosary screens (해요체, warm, no guilt words — RosaryLabelsTest checks
- * [ALL]). Copy that depends on the state is built in RosaryLabels and the UI-state builders.
+ * 묵주기도 화면의 고정 한국어 문구(해요체, 따뜻하게, 죄책감을 주는 말은 쓰지 않는다 — RosaryLabelsTest가
+ * [ALL]을 검사한다). 상태에 따라 달라지는 문구는 RosaryLabels와 UI 상태 빌더에서 만든다.
  */
 internal object RosaryCopy {
     const val TITLE = "묵주기도"

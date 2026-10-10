@@ -1,9 +1,9 @@
 package io.github.sooppark.oratio.feature.rosary
 
-/** What one tap moves past (docs/02 §8-3): a bead of the physical rosary, or the closing step that has none. */
+/** 탭 한 번이 지나가는 것(docs/02 §8-3). 실제 묵주의 알 하나, 또는 알이 없는 마무리 단계. */
 internal enum class BeadKind { CROSS, LARGE, SMALL, END }
 
-/** The parts of a rosary, in order. Stored positions use these numbers (core:data `RosaryProgress.section`). */
+/** 묵주기도의 부분들을 순서대로. 저장되는 위치는 이 번호를 쓴다(core:data `RosaryProgress.section`). */
 internal object RosarySection {
     const val OPENING = 0
     const val CLOSING = 6
@@ -12,13 +12,13 @@ internal object RosarySection {
 }
 
 /**
- * One tap of the rosary: the bead the user is on and what is said on it, in saying order.
- * Prayers without a bead of their own (영광송, 구원을 비는 기도) are said on the bead before them,
- * so every step is exactly one tap.
+  * 묵주기도의 탭 한 번: 사용자가 있는 알과 그 알에서 바치는 기도를 바치는 순서대로.
+  * 자기 알이 없는 기도(영광송, 구원을 비는 기도)는 그 앞의 알에서 바치므로
+  * 모든 단계가 정확히 탭 한 번이다.
  *
- * @property index position in [RosaryOrder.steps], from 0.
- * @property bead position within [section], from 0.
- * @property smallNumber 1-based among the section's small beads (opening 1..3, decade 1..10), else null.
+  * @property index [RosaryOrder.steps]에서의 위치(0부터).
+  * @property bead [section] 안에서의 위치(0부터).
+  * @property smallNumber 부분의 작은 알 중 몇 번째인지(1부터. 도입 1..3, 단 1..10). 아니면 null이다.
  */
 internal data class RosaryStep(
     val index: Int,
@@ -30,10 +30,10 @@ internal data class RosaryStep(
     val prayerTitles: List<String>,
 )
 
-/** One line item of the order guide: a prayer and how many times it is said in a row. */
+/** 순서 안내의 한 항목: 기도 하나와 연속으로 바치는 횟수. */
 internal data class OrderItem(val title: String, val repeat: Int)
 
-/** The order at prayer level, for the "묵주기도 순서" guide: the opening, one decade (said five times), the closing. */
+/** 기도 단위의 순서. "묵주기도 순서" 안내용: 도입, 한 단(다섯 번 바침), 마침. */
 internal data class RosaryOrderSummary(
     val opening: List<OrderItem>,
     val decade: List<OrderItem>,
@@ -41,8 +41,8 @@ internal data class RosaryOrderSummary(
 )
 
 /**
- * The whole rosary as taps ([steps], in order) plus its [summary]. Built from the content JSON
- * ([parseRosaryOrder]); every section 0..6 has at least one step.
+  * 탭으로 본 묵주기도 전체([steps], 순서대로)와 [summary]. 내용 JSON([parseRosaryOrder])에서
+  * 만들며, 0..6의 모든 부분에 단계가 하나 이상 있다.
  */
 internal class RosaryOrder(val steps: List<RosaryStep>, val summary: RosaryOrderSummary) {
     private val sectionStarts = IntArray(RosarySection.COUNT)
@@ -66,15 +66,15 @@ internal class RosaryOrder(val steps: List<RosaryStep>, val summary: RosaryOrder
     fun sectionSize(section: Int): Int = sectionSizes[section]
 
     /**
-     * The step at ([section], [bead]). Clamps instead of failing: a position saved under an older
-     * order stays in the same part of the rosary (section into 0..6, bead into the section).
+      * ([section], [bead])의 단계. 실패하지 않고 범위에 맞춘다. 이전 순서로 저장된 위치도
+      * 묵주기도의 같은 부분에 머문다(부분은 0..6, 알은 그 부분 안으로).
      */
     fun indexOf(section: Int, bead: Int): Int {
         val inRange = section.coerceIn(RosarySection.OPENING, RosarySection.CLOSING)
         return sectionStart(inRange) + bead.coerceIn(0, sectionSize(inRange) - 1)
     }
 
-    /** True on the last bead of a decade: tapping it finishes the decade. */
+    /** 단의 마지막 알이면 true. 그 알을 탭하면 단이 끝난다. */
     fun isDecadeEnd(index: Int): Boolean {
         val step = steps[index]
         return step.section in RosarySection.DECADES && step.bead == sectionSize(step.section) - 1

@@ -6,19 +6,19 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlin.test.assertEquals
 
-/** ISO-8601 date literal, e.g. `date("2026-04-05")`. */
+/** ISO-8601 날짜 리터럴. 예: `date("2026-04-05")`. */
 internal fun date(iso: String): LocalDate = LocalDate.parse(iso)
 
 internal fun LocalDate.plusDays(days: Int): LocalDate = plus(days, DateTimeUnit.DAY)
 
 internal fun LocalDate.minusDays(days: Int): LocalDate = minus(days, DateTimeUnit.DAY)
 
-/** Every date of [year], January 1 to December 31. */
+/** [year]의 모든 날짜, 1월 1일부터 12월 31일까지. */
 internal fun daysOf(year: Int): Iterable<LocalDate> = LocalDate(year, 1, 1)..LocalDate(year, 12, 31)
 
 /**
- * Checks the season and the day's colour (header colour) of [date]. Only these two properties: the day carries
- * more (rank, celebration, cycles, …), which the dedicated tests check.
+ * [date]의 시기와 그날의 색(머리글 색)을 확인한다. 이 두 가지만 본다. 날은 순위·전례일·주기 등도 갖지만
+ * 그것은 전용 테스트가 확인한다.
  */
 internal fun assertDay(date: LocalDate, season: LiturgicalSeason, color: LiturgicalColor) {
     val day = LiturgicalCalendar.dayOf(date)
@@ -30,7 +30,7 @@ internal fun assertDay(iso: String, season: LiturgicalSeason, color: LiturgicalC
     assertDay(date(iso), season, color)
 }
 
-/** Checks the season and the season colour of [date], whatever celebration the day carries. */
+/** 그날에 어떤 전례일이 있든 [date]의 시기와 시기 색을 확인한다. */
 internal fun assertSeason(date: LocalDate, season: LiturgicalSeason, seasonColor: LiturgicalColor) {
     val day = LiturgicalCalendar.dayOf(date)
     assertEquals(season to seasonColor, day.season to day.seasonColor, "dayOf($date): (season, seasonColor)")
@@ -38,17 +38,17 @@ internal fun assertSeason(date: LocalDate, season: LiturgicalSeason, seasonColor
 
 internal fun day(iso: String): LiturgicalDay = LiturgicalCalendar.dayOf(date(iso))
 
-/** Checks the celebration kept on [iso] (null: none, the temporal day is kept) and, when moved, where it came from. */
+/** [iso]에 지켜지는 전례일(null이면 없음, 시간 전례일을 지킨다)과, 옮겼다면 원래 날짜를 확인한다. */
 internal fun assertCelebration(iso: String, expected: CelebrationId?, transferredFrom: String? = null) {
     val celebration = day(iso).celebration
     assertEquals(expected, celebration?.id, "celebration on $iso")
     assertEquals(transferredFrom?.let(::date), celebration?.transferredFrom, "transferredFrom of $expected on $iso")
 }
 
-/** The theme rule shared uses (design §0, docs/03 §3-3): feasts and above own the theme, others keep the season colour. */
+/** shared가 쓰는 테마 규칙(design §0, docs/03 §3-3): 축일 이상이 테마를 정하고, 나머지는 시기 색을 유지한다. */
 internal fun LiturgicalDay.themeColor(): LiturgicalColor = if (rank.isFeastOrHigher) color else seasonColor
 
-/** Assertion for hot sweep loops: the message is only built on failure (eager messages dominate native test time). */
+/** 반복이 많은 전수 검사용 단언이다. 메시지는 실패할 때만 만든다(미리 만들면 네이티브 테스트 시간을 잡아먹는다). */
 internal inline fun check(condition: Boolean, message: () -> String) {
     if (!condition) kotlin.test.fail(message())
 }

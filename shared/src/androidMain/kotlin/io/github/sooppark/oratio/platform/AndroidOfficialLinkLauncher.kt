@@ -7,8 +7,8 @@ import android.net.Uri
 import kotlinx.datetime.LocalDate
 
 /**
- * Starts activities from the application context (hence NEW_TASK). Seeing whether the official
- * apps are installed needs their packages in the manifest's `<queries>` (Android 11+).
+ * 애플리케이션 컨텍스트에서 액티비티를 시작한다(그래서 NEW_TASK). 공식 앱이 설치되어 있는지 보려면
+ * 매니페스트의 `<queries>`에 그 패키지가 있어야 한다(Android 11+).
  */
 internal class AndroidOfficialLinkLauncher(private val context: Context) : OfficialLinkLauncher {
     override suspend fun open(link: OfficialLink, date: LocalDate, target: LinkTarget): OpenResult {
@@ -22,7 +22,7 @@ internal class AndroidOfficialLinkLauncher(private val context: Context) : Offic
                 context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 return OpenResult.Opened(step)
             } catch (_: ActivityNotFoundException) {
-                // No handler (e.g. no browser or no Play Store): try the next step.
+                // 처리할 앱이 없다(예: 브라우저나 Play 스토어가 없음): 다음 단계를 시도한다.
             }
         }
         return OpenResult.Failed

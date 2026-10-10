@@ -23,9 +23,9 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Upgrading an installed app: a version-1 `oratio.db` (built by hand with the v1 SQL, as the
- * previous release left it) opens with Room v2, keeps every 오늘 check and gains the 54일·9일기도
- * tables — through the automatic migration, never by wiping the file. Real files, jvm + iOS simulator.
+ * 설치된 앱을 올리는 경우를 검증한다. 이전 릴리스가 남긴 것처럼 v1 SQL로 직접 만든 버전 1 `oratio.db`가
+ * Room v2에서 열리고, 오늘 체크를 모두 유지하며, 54일·9일기도 테이블이 생긴다.
+ * 파일을 지우지 않고 자동 마이그레이션으로만 이뤄져야 한다. 실제 파일, jvm + iOS 시뮬레이터.
  */
 class OratioDatabaseMigrationTest {
     private val fileSystem = FileSystem.SYSTEM
@@ -61,7 +61,7 @@ class OratioDatabaseMigrationTest {
         }
     }
 
-    /** A file exactly as app version 1 wrote it, with three checks (one with an id this version ignores). */
+    /** 앱 버전 1이 쓴 그대로의 파일이다. 체크 세 개가 있고, 그중 하나는 이 버전이 무시하는 ID다. */
     private fun writeVersion1(path: String) = raw(path) { connection ->
         connection.execSQL(SchemaV1.CREATE_PRAYER_CHECK)
         connection.execSQL(SchemaV1.CREATE_MASTER_TABLE)
@@ -72,13 +72,18 @@ class OratioDatabaseMigrationTest {
         connection.execSQL("PRAGMA user_version = 1")
     }
 
+    /** 버전 1 파일이 열려도 체크가 그대로 남는다. */
     @Test
     fun version1FileOpensWithChecksIntact() = runTest {
+        // given
         val path = path("oratio.db")
         writeVersion1(path)
 
+        // when
         val database = fileOratioDatabase(path)
         val records = RoomPrayerRecordRepository(database.prayerCheckDao())
+
+        // then
         assertEquals(setOf(ChecklistItem.ANGELUS), records.completedOn(LocalDate(2026, 10, 2)).first())
         assertEquals(setOf(ChecklistItem.ROSARY), records.completedOn(LocalDate(2026, 10, 3)).first())
         assertEquals(setOf("rosary", "novena:legacy"), database.prayerCheckDao().itemsOn("2026-10-03").first().toSet())
@@ -91,14 +96,19 @@ class OratioDatabaseMigrationTest {
         }
     }
 
+    /** 마이그레이션한 스키마는 새로 설치한 것과 같다. */
     @Test
     fun migratedSchemaMatchesAFreshInstall() = runTest {
+        // given
         val migrated = path("migrated.db")
         writeVersion1(migrated)
+
+        // when
         fileOratioDatabase(migrated).apply { prayerCheckDao().itemsOn("2026-10-03").first() }.close()
         val fresh = path("fresh.db")
         fileOratioDatabase(fresh).apply { prayerCheckDao().itemsOn("2026-10-03").first() }.close()
 
+        // then
         val schema = "SELECT type, name, tbl_name, sql FROM sqlite_master " +
             "WHERE name NOT IN ('room_master_table', 'sqlite_sequence') ORDER BY name"
         val migratedSchema = raw(migrated) { it.rows(schema) }
@@ -109,24 +119,32 @@ class OratioDatabaseMigrationTest {
         )
     }
 
+    /** 마이그레이션한 데이터베이스에 기도를 저장할 수 있다. */
     @Test
     fun migratedDatabaseStoresNovenas() = runTest {
+        // given
         val path = path("oratio.db")
         writeVersion1(path)
         val database = fileOratioDatabase(path)
         val novenas = RoomNovenaRepository(database.novenaDao())
 
+        // when
         val id = assertIs<CreateResult.Created>(
             novenas.create(NovenaDraft(NovenaKind.FIFTY_FOUR, MysteryCycle.THREE_DAY), LocalDate(2026, 7, 3)),
         ).id
         assertTrue(novenas.markPrayed(id, 1, LocalDate(2026, 7, 3), RecordKind.ON_DAY))
         assertTrue(novenas.continueMissed(id, LocalDate(2026, 7, 6)))
+
+        // then
         assertEquals(LocalDate(2026, 8, 27), novenas.novena(id).first()?.endDate)
 
+        // when
         novenas.delete(id)
         database.close()
+
+        // then
         raw(path) { connection ->
-            // Foreign keys cascade on the migrated file too; 오늘 checks are untouched.
+            // 마이그레이션한 파일에서도 외래 키가 연쇄 삭제되고, 오늘 체크는 건드리지 않는다.
             assertEquals(listOf(0L, 0L, 0L), listOf("novena", "novena_day", "novena_shift").map { connection.longs("SELECT COUNT(*) FROM $it").single() })
             assertEquals(listOf(3L), connection.longs("SELECT COUNT(*) FROM prayer_check"))
         }

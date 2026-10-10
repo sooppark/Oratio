@@ -26,18 +26,18 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
- * One row of today's prayer checklist (docs/03 §6-4).
+ * 오늘 기도 체크리스트의 한 행(docs/03 §6-4).
  *
- * The whole row (≥ 48dp) toggles. Done is shown by a check mark in a filled box plus the visible
- * [checkedLabel] text — never by colour alone.
+ * 행 전체(≥ 48dp)가 토글된다. 완료는 채워진 상자의 체크 표시와 눈에 보이는
+ * [checkedLabel] 글로 나타내며, 색에만 기대지 않는다.
  *
- * Accessibility: one node with the Checkbox role, text = [label] (+ [timeLabel] · [detail]) and
- * state description [checkedLabel] / [uncheckedLabel]. The check mark and the visible state text
- * are not read separately.
+ * 접근성: Checkbox 역할의 노드 하나이며 글은 [label](+ [timeLabel] · [detail])이고
+ * 상태 설명은 [checkedLabel] / [uncheckedLabel]이다. 체크 표시와 눈에 보이는 상태 글은
+ * 따로 읽지 않는다.
  *
- * @param label e.g. 삼종기도 (부활 시기엔 부활 삼종기도).
- * @param detail e.g. 54일기도 12일째.
- * @param timeLabel e.g. 정오.
+ * @param label 예: 삼종기도 (부활 시기엔 부활 삼종기도).
+ * @param detail 예: 54일기도 12일째.
+ * @param timeLabel 예: 정오.
  */
 @Composable
 fun TodayChecklistItem(
@@ -68,7 +68,7 @@ fun TodayChecklistItem(
     ) {
         CheckBox(checked, enabled)
         Column(Modifier.weight(1f)) {
-            // Disabled text uses inkSubtle (WCAG 1.4.3 exemption for inactive components, §2-4).
+            // 비활성 글자는 inkSubtle을 쓴다(WCAG 1.4.3의 비활성 컴포넌트 예외, §2-4).
             OratioText(label, typography.bodyLarge, color = if (enabled) colors.ink else colors.inkSubtle)
             if (secondLine.isNotEmpty()) {
                 OratioText(secondLine, typography.bodyMedium, color = if (enabled) colors.inkMuted else colors.inkSubtle)
@@ -79,14 +79,14 @@ fun TodayChecklistItem(
                 text = checkedLabel,
                 style = typography.label,
                 color = if (enabled) colors.inkMuted else colors.inkSubtle,
-                // Announced once through stateDescription.
+                // stateDescription으로 한 번만 안내한다.
                 modifier = Modifier.clearAndSetSemantics {},
             )
         }
     }
 }
 
-/** 24dp box: an inkSubtle outline when not done, accent fill + check mark when done. Decorative. */
+/** 24dp 상자: 완료 전에는 inkSubtle 윤곽, 완료되면 강조색 채움 + 체크 표시. 장식용이다. */
 @Composable
 private fun CheckBox(checked: Boolean, enabled: Boolean) {
     val theme = OratioTheme

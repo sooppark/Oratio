@@ -15,7 +15,7 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
- * Section title (titleMedium, heading) with an optional [supporting] line (bodyMedium, inkMuted).
+ * 섹션 제목(titleMedium, 제목)과 선택적인 [supporting] 줄(bodyMedium, inkMuted).
  */
 @Composable
 fun OratioSectionHeader(title: String, modifier: Modifier = Modifier, supporting: String? = null) {

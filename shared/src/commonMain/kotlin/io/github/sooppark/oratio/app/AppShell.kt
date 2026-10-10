@@ -48,17 +48,17 @@ import io.github.sooppark.oratio.feature.rosary.rosaryEntries
 import io.github.sooppark.oratio.feature.today.TodayRoute
 
 /**
- * The 4-tab shell (docs/02 §7): the current screen above the [OratioBottomBar].
+ * 4개 탭 셸(docs/02 §7): [OratioBottomBar] 위에 현재 화면.
  *
- * Each tab keeps its own back stack, screen state and ViewModels ([TabNavigator]). Tapping the
- * selected tab again returns it to its root; back pops, from another tab's root goes to 오늘,
- * and at 오늘's root leaves the app (Android). Screens cross-fade in 200 ms, or switch at once
- * with [reduceMotion].
+ * 탭마다 자기 백 스택, 화면 상태, ViewModel을 유지한다([TabNavigator]). 선택된 탭을 다시 누르면 그 탭의
+ * 루트로 돌아가고, 뒤로 가기는 한 단계 빠지며, 다른 탭의 루트에서는 오늘로 가고,
+ * 오늘의 루트에서는 앱을 나간다(Android). 화면은 200 ms 동안 교차 페이드하고,
+ * [reduceMotion]이면 즉시 바뀐다.
  *
- * Insets: the bar pads the navigation bar (home indicator on iOS), so the screens above get it
- * consumed; each screen pads the status bar itself (OratioTopBar does).
+ * 인셋: 바가 내비게이션 바(iOS는 홈 인디케이터)를 패딩하므로 그 위의 화면에서는 이미 소비된 상태이고,
+ * 각 화면은 상태 표시줄을 스스로 패딩한다(OratioTopBar가 그렇게 한다).
  *
- * The rosary praying screen has no tab bar ([showsTabBar]); that screen pads the navigation bar itself.
+ * 묵주기도 진행 화면에는 탭 바가 없다([showsTabBar]). 그 화면이 내비게이션 바를 스스로 패딩한다.
  */
 @Composable
 internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier = Modifier) {
@@ -79,7 +79,7 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
             transitionSpec = transition,
             popTransitionSpec = transition,
             predictivePopTransitionSpec = { transition() },
-            // Called only while something is behind the current screen; at 오늘's root the system handles back.
+            // 현재 화면 뒤에 무언가 있을 때만 호출된다. 오늘의 루트에서는 시스템이 뒤로 가기를 처리한다.
             onBack = { navigator.back() },
         )
         if (showTabBar) {
@@ -93,20 +93,20 @@ internal fun AppShell(graph: AppGraph, reduceMotion: Boolean, modifier: Modifier
 }
 
 /**
- * Whether the current screen has the tab bar: every screen but the rosary praying screen, whose tap
- * area reaches the bottom edge — a no-look tap there must not switch tabs or tick the 오늘 checklist
+ * 현재 화면에 탭 바가 있는지: 묵주기도 진행 화면을 뺀 모든 화면이 있다. 그 화면은 탭 영역이
+ * 아래쪽 가장자리까지 닿아, 보지 않고 누른 탭이 탭을 바꾸거나 오늘 체크리스트를 체크하면 안 된다
  * (docs/02 §8-3 임시 규칙 P15).
  */
 internal val TabNavigator.showsTabBar: Boolean
     get() = visibleKeys.lastOrNull() !is RosaryPrayingKey
 
 /**
- * Screen for every [io.github.sooppark.oratio.app.navigation.AppKey].
+ * 모든 [io.github.sooppark.oratio.app.navigation.AppKey]에 대한 화면.
  *
- * Screens with state take a ViewModel made by an explicit initializer, scoped to their entry:
- * `viewModel { SomeViewModel(graph.…) }` (iOS has no reflective factory). Navigation reaches
- * screens as callbacks into [navigator]. A feature with several destinations registers them in
- * its own package (`rosaryEntries`, `novenaEntries`).
+ * 상태가 있는 화면은 명시적 초기화 식으로 만든 ViewModel을 받고, 그 엔트리에 범위가 묶인다:
+ * `viewModel { SomeViewModel(graph.…) }`(iOS에는 리플렉션 팩토리가 없다). 내비게이션은
+ * [navigator]로 들어가는 콜백으로 화면에 전달된다. 목적지가 여럿인 기능은 자기 패키지에서
+ * 등록한다(`rosaryEntries`, `novenaEntries`).
  */
 internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey) -> NavEntry<NavKey> = entryProvider {
     entry<TodayKey> { TodayRoute(graph, onOpenMe = { navigator.select(TopLevelTab.ME) }) }
@@ -129,7 +129,7 @@ internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey
     novenaEntries(graph, navigator)
 }
 
-/** Cross-fade of [OratioMotion.DURATION_MIN_MILLIS] for every navigation, or none with reduce motion. */
+/** 모든 내비게이션에 [OratioMotion.DURATION_MIN_MILLIS] 교차 페이드, 동작 줄이기에서는 없음. */
 private fun screenTransition(reduceMotion: Boolean): AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform =
     if (reduceMotion) {
         { EnterTransition.None togetherWith ExitTransition.None }

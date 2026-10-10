@@ -4,23 +4,22 @@ import io.github.sooppark.oratio.core.data.novena.NovenaDraft
 import kotlinx.datetime.LocalDate
 
 /**
- * What the user does on the new/import form. The fields themselves (kind, cycle, text) are
- * transient input and stay in the screen (saveable Compose state, docs/04 §2-7); only the finished
- * draft is an intent.
+ * 새 기도/가져오기 폼에서 사용자가 하는 일. 필드(종류, 주기, 텍스트) 자체는 일시적인 입력이라
+ * 화면 안에 둔다(saveable Compose 상태, docs/04 §2-7). 완성된 draft만 인텐트이다.
  */
 internal sealed interface NovenaFormIntent {
     /**
-     * Starts [draft] on [prayerDay] (the prayer day shown in the form). A second tap while saving,
-     * or after the novena was created, is ignored.
+     * [prayerDay](폼이 보여 주는 기도일)에 [draft]를 시작한다. 저장 중이거나 기도가 만들어진 뒤의
+     * 두 번째 탭은 무시한다.
      */
     data class Submitted(val draft: NovenaDraft, val prayerDay: LocalDate) : NovenaFormIntent
 
     data object BackClicked : NovenaFormIntent
 }
 
-/** One-off things the form asks its Route to do. */
+/** 폼이 Route에 요청하는 일회성 일. */
 internal sealed interface NovenaFormEffect {
-    /** The novena [novenaId] is stored: leave the form and open it. */
+    /** 기도 [novenaId]가 저장되었다. 폼을 떠나 그것을 연다. */
     data class Created(val novenaId: Long) : NovenaFormEffect
 
     data object NavigateBack : NovenaFormEffect

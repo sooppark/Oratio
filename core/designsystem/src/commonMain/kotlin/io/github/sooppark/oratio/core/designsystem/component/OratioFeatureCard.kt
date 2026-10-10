@@ -14,9 +14,9 @@ import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
 /**
- * A feature entry card (docs/03 §6-17): the feature's name (a heading, so screen readers can jump
- * between cards), one line about it, optional [status] such as progress, and one full-width
- * action button. Fills the width.
+ * 기능 진입 카드(docs/03 §6-17): 기능 이름(제목이므로 스크린 리더가 카드 사이를 건너뛸 수 있다),
+ * 그에 대한 한 줄, 진행 같은 선택적인 [status], 너비를 꽉 채우는 동작 버튼 하나.
+ * 너비를 채운다.
  */
 @Composable
 fun OratioFeatureCard(

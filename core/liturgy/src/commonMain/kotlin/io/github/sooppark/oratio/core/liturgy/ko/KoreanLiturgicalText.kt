@@ -14,18 +14,17 @@ import io.github.sooppark.oratio.core.liturgy.WeekdayCycle
 import kotlinx.datetime.DayOfWeek
 
 /**
- * Title of a day for the header (docs/02 §8-2, docs/03 §6).
+ * 머리글에 보여 주는 하루의 제목(docs/02 §8-2, docs/03 §6).
  *
- * @property primary the celebration's name, else the temporal day ("연중 제26주간 월요일").
- * @property secondary the temporal day when [primary] is a saint's or a Marian celebration, else null.
- * @property notes extra lines: commemorations ("… 기념") and votive or devotional Masses ("설 기원 미사").
+ * @property primary 전례일의 이름, 없으면 시간 전례의 날("연중 제26주간 월요일").
+ * @property secondary [primary]가 성인이나 성모 전례일이면 시간 전례의 날, 아니면 null이다.
+ * @property notes 덧붙이는 줄: 기념("… 기념")과 기원 미사·신심 미사("설 기원 미사").
  */
 data class DayTitle(val primary: String, val secondary: String?, val notes: List<String>)
 
 /**
- * Korean text for the liturgical calendar (design §6). Every string is a draft with a review status (docs/07); the
- * release gate fails while any shipped string is not compared with the 매일미사 by a person. The engine never imports
- * this package.
+ * 전례력의 한국어 글(design §6). 모든 문자열은 감수 상태가 붙은 초안이다(docs/07). 싣는 문자열 중 사람이
+ * 매일미사와 대조하지 않은 것이 있으면 출시 관문이 실패한다. 엔진은 이 패키지를 import하지 않는다.
  */
 object KoreanLiturgicalText {
 
@@ -38,7 +37,7 @@ object KoreanLiturgicalText {
     /** "대축일", "축일", "기념일", "선택 기념일". */
     fun grade(grade: CelebrationGrade): String = Label.grade(grade).text
 
-    /** The temporal day: "연중 제26주간 월요일", "부활 팔일 축제 수요일", "성탄 팔일 축제 제5일". */
+    /** 시간 전례의 날: "연중 제26주간 월요일", "부활 팔일 축제 수요일", "성탄 팔일 축제 제5일". */
     fun temporalTitle(temporal: TemporalDay): String = when (temporal) {
         is TemporalDay.Advent ->
             if (temporal.isSunday) TitleTemplate.ADVENT_SUNDAY.format(week = temporal.week)
@@ -65,8 +64,8 @@ object KoreanLiturgicalText {
     }
 
     /**
-     * The celebration's name: "… 대축일", "… 기념일", or the day's own name ("주님 수난 성지 주일"). With
-     * [withGrade] false the grade word is left out (for a header that shows the grade separately).
+     * 전례일의 이름: "… 대축일", "… 기념일", 또는 그날 고유의 이름("주님 수난 성지 주일"). [withGrade]가
+     * false이면 등급 말을 뺀다(등급을 따로 보여 주는 머리글용).
      */
     fun celebrationName(celebration: Celebration, withGrade: Boolean = true): String {
         val name = koName(celebration.id)
@@ -77,13 +76,13 @@ object KoreanLiturgicalText {
         }
     }
 
-    /** Line for a votive or devotional Mass: "설 기원 미사", "… 신심 미사". */
+    /** 기원 미사나 신심 미사의 줄: "설 기원 미사", "… 신심 미사". */
     fun votiveName(votive: VotiveMass): String = koVotiveName(votive.id).let { it.full ?: it.base }
 
-    /** Devotion month text for the header card ("순교자 성월"), or null. Never a colour (docs/03 §3-4). */
+    /** 머리글 카드에 보여 주는 성월 글("순교자 성월"). 없으면 null이다. 색은 아니다(docs/03 §3-4). */
     fun devotionNote(day: LiturgicalDay): String? = day.devotionMonth?.let { Label.devotion(it).text }
 
-    /** The header title of [day] (see [DayTitle]). */
+    /** [day]의 머리글 제목([DayTitle] 참고). */
     fun title(day: LiturgicalDay): DayTitle {
         val temporal = day.temporal?.let(::temporalTitle) ?: ""
         val celebration = day.celebration
@@ -96,11 +95,10 @@ object KoreanLiturgicalText {
     }
 
     /**
-     * The lectionary cycle that applies to [day], or "" when none does (provisional rule, docs/07 F-16):
-     * Sundays and days celebrated as solemnities → the Sunday cycle ("가해"); Ordinary Time weekdays →
-     * the weekday cycle ("2해"); everything else → "" — weekdays of the other seasons (Easter octave
-     * and Holy Week included) and feasts or memorials outside Ordinary Time keep the same readings
-     * every year.
+     * [day]에 적용되는 독서 주기. 해당이 없으면 ""이다(임시 규칙, docs/07 F-16):
+     * 주일과 대축일로 지내는 날 → 주일 주기("가해"), 연중 평일 → 평일 주기("2해"),
+     * 그 밖에는 "" — 다른 시기의 평일(부활 팔일 축제와 성주간 포함)과 연중이 아닌 때의 축일·기념일은
+     * 해마다 같은 독서를 쓴다.
      */
     fun cycles(day: LiturgicalDay): String {
         val isSunday = day.temporal?.isSunday ?: (day.date.dayOfWeek == DayOfWeek.SUNDAY)
@@ -113,7 +111,7 @@ object KoreanLiturgicalText {
         return label.orEmpty()
     }
 
-    /** What a screen reader reads for the header, as one phrase: "연중 시기, 녹색, 연중 제26주간 월요일" (docs/02 §8-2). */
+    /** 화면 낭독기가 머리글에서 읽는 한 구절: "연중 시기, 녹색, 연중 제26주간 월요일" (docs/02 §8-2). */
     fun accessibilitySummary(day: LiturgicalDay): String {
         val title = title(day)
         return listOfNotNull(season(day.season), color(day.color), title.primary, title.secondary).joinToString(", ")
@@ -122,7 +120,7 @@ object KoreanLiturgicalText {
     private val TemporalDay.isSunday: Boolean get() = dayOfWeek == DayOfWeek.SUNDAY
 }
 
-/** Title templates (design §1 table). `{w}` week, `{n}` number, `{요일}` weekday. All drafts (docs/07 §B). */
+/** 제목 형식(design §1 표). `{w}` 주간, `{n}` 번호, `{요일}` 요일. 모두 초안이다(docs/07 §B). */
 internal enum class TitleTemplate(val pattern: String, val review: Review = Review.Draft) {
     ADVENT_SUNDAY("대림 제{w}주일"),
     ADVENT_WEEKDAY("대림 제{w}주간 {요일}"),
@@ -152,7 +150,7 @@ internal enum class TitleTemplate(val pattern: String, val review: Review = Revi
     }
 }
 
-/** Vocabulary of the formatter, each with its review status (docs/07 §B). */
+/** 포매터의 어휘. 각각 감수 상태가 붙는다(docs/07 §B). */
 internal enum class Label(val text: String, val review: Review = Review.Draft) {
     SEASON_ADVENT("대림 시기"),
     SEASON_CHRISTMAS("성탄 시기"),

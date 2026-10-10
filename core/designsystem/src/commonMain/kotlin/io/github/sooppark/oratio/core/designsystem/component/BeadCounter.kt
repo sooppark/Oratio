@@ -41,42 +41,42 @@ import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 
-/** The shape of a bead in the [BeadCounter] strip, as on a physical rosary. */
+/** [BeadCounter] 띠에 있는 알의 모양이며, 실제 묵주처럼 보인다. */
 enum class BeadShape { Cross, Large, Small, Medal }
 
-/** Prayed, under the finger now, or still ahead. Told apart by size and fill, not by colour alone. */
+/** 이미 바쳤거나, 지금 손가락 아래에 있거나, 아직 남아 있다. 색만이 아니라 크기와 채움으로도 구별한다. */
 enum class BeadMark { Done, Current, Upcoming }
 
 @Immutable
 data class BeadStripItem(val shape: BeadShape, val mark: BeadMark)
 
 /**
- * Full-area bead counter (docs/03 §6-5, F2 묵주기도): the whole composable is ONE button that
- * advances one bead, so it can be used without looking. The caller sizes it (the praying screen
- * gives it the rest of the window, the catalog a fixed height).
+ * 화면 전체를 차지하는 알 세기(docs/03 §6-5, F2 묵주기도): 컴포저블 전체가 알 하나씩 넘기는 버튼 하나라서
+ * 보지 않고도 쓸 수 있다. 크기는 호출하는 쪽이 정한다(기도 화면은 창의 나머지를,
+ * 카탈로그는 고정 높이를 준다).
  *
- * Shows, top to bottom: [eyebrow] (the set of mysteries), [title] (시작 / 2단 / 마침, prayer
- * display size), [position] (4번째 알), a strip of the current section's [beads], [prayersLabel]
- * with the [prayers] said on this bead (names only, one per line), and [hint].
+ * 위에서 아래로 [eyebrow](신비의 묶음), [title](시작 / 2단 / 마침, 기도문 표시 크기),
+ * [position](4번째 알), 현재 구간의 [beads] 띠, 이 알에서 바치는 [prayers]와 함께 [prayersLabel]
+ * (이름만, 한 줄에 하나), [hint]를 보여 준다.
  *
- * - No press indication and no animation: a flash on every tap is not calm at night, and the
- *   changing strip and position are the visual feedback (nothing to reduce for reduce-motion).
- * - The content scrolls only when it does not fit (very large fonts). Otherwise scrolling is off,
- *   so a tap that slides a little still counts instead of being taken as a scroll.
+ * - 눌림 표시도 애니메이션도 없다. 탭할 때마다 번쩍이면 밤에 차분하지 않고,
+ *   바뀌는 띠와 위치가 곧 시각적 피드백이다(동작 줄이기에서 줄일 것이 없다).
+ * - 내용은 화면에 맞지 않을 때(아주 큰 글자)만 스크롤된다. 그 밖에는 스크롤을 꺼서,
+ *   조금 미끄러진 탭도 스크롤로 취급되지 않고 그대로 세어진다.
  *
- * Accessibility: one node with the Button role, label [advanceLabel] ("다음 알") and
- * [stateDescription] (the position and prayers, or an announcement). Every change of
- * [stateDescription] is announced: by default the node is a polite live region (iOS: "다음 알,
- * {state}"); with [announce], that function speaks it instead. Its action is read as
- * [advanceActionLabel]. The visible texts and the strip are not read separately.
+ * 접근성: Button 역할의 노드 하나이며 라벨은 [advanceLabel]("다음 알"), 상태 설명은
+ * [stateDescription](위치와 기도, 또는 안내)이다. [stateDescription]이 바뀔 때마다 안내된다.
+ * 기본은 이 노드가 polite 라이브 리전이고(iOS: "다음 알, {상태}"), [announce]가 있으면
+ * 그 함수가 대신 읽는다. 동작은 [advanceActionLabel]로 읽힌다.
+ * 보이는 글과 띠는 따로 읽지 않는다.
  *
- * @param announce speaks each new [stateDescription] (not the first one, which is read when the
- *   counter is focused). For a screen reader that does not read every change of a live region:
- *   TalkBack reads repeated changes of the same node at most every so often, so on Android a live
- *   region was read only every other bead (docs/09 §5-1). When set, the node is not a live region,
- *   so the change is not read twice.
- * @param contentPadding padding inside the scrolling content (the praying screen passes the
- *   navigation-bar inset so the tap area reaches the screen edge but the text stays above it).
+ * @param announce 새 [stateDescription]마다 읽어 준다(첫 번째는 제외하며, 그것은 알 세기에
+ *   초점이 갈 때 읽힌다). 라이브 리전의 변경을 모두 읽지 않는 스크린 리더용이다.
+ *   TalkBack은 같은 노드의 반복된 변경을 일정 간격으로만 읽으므로 Android에서는 라이브
+ *   리전이 알 두 개에 한 번만 읽혔다(docs/09 §5-1). 이것을 지정하면 노드는 라이브 리전이 아니므로
+ *   같은 변경이 두 번 읽히지 않는다.
+ * @param contentPadding 스크롤되는 내용 안쪽 여백(기도 화면은 내비게이션 바 인셋을 넘겨,
+ *   탭 영역은 화면 가장자리까지 닿고 글은 그 위에 머문다).
  */
 @Composable
 fun BeadCounter(
@@ -109,7 +109,7 @@ fun BeadCounter(
     Column(
         modifier = modifier
             .background(colors.paper)
-            // Inner modifiers' semantics (the clickable's) are cleared; this node is the button.
+            // 안쪽 modifier의 시맨틱스(clickable의 것)는 지우고, 이 노드가 버튼이다.
             .clearAndSetSemantics {
                 role = Role.Button
                 contentDescription = advanceLabel
@@ -139,10 +139,10 @@ fun BeadCounter(
     }
 }
 
-/** The last [BeadCounter] state that was announced (or shown first). */
+/** 마지막으로 안내했던(또는 처음 보여 준) [BeadCounter] 상태. */
 private class AnnouncedState(var value: String)
 
-/** The current section's beads in a row. Decorative: the counter's state description says the same. */
+/** 현재 구간의 알을 한 줄로 늘어놓는다. 장식용이다. 알 세기의 상태 설명이 같은 내용을 말한다. */
 @Composable
 private fun BeadStrip(beads: List<BeadStripItem>, modifier: Modifier = Modifier) {
     Row(
@@ -166,8 +166,8 @@ private fun Bead(item: BeadStripItem) {
     val current = item.mark == BeadMark.Current
     val size = if (current) base * CURRENT_SCALE else base
     val filled = item.mark != BeadMark.Upcoming
-    // Current = accent fill, larger, with an accentContainer ring; done = accent fill; upcoming = an
-    // inkSubtle outline (≥ 3:1 against paper, so the strip stays visible).
+    // 현재 알 = 강조색 채움, 더 큼, accentContainer 고리. 지난 알 = 강조색 채움. 남은 알 =
+    // inkSubtle 윤곽(종이 위에서 ≥ 3:1이라 띠가 계속 보인다).
     val ring = if (current) Modifier.border(3.dp, colors.accentContainer, CircleShape).padding(3.dp) else Modifier
     Box(ring, contentAlignment = Alignment.Center) {
         when (item.shape) {
@@ -184,7 +184,7 @@ private fun Dot(size: Dp, filled: Boolean, shape: Shape, fill: Color, outline: C
     Box(if (filled) modifier.background(fill, shape) else modifier.border(1.5.dp, outline, shape))
 }
 
-/** A Latin cross, [height] tall and 60% as wide. */
+/** 높이가 [height]이고 너비는 그의 60%인 라틴 십자가. */
 @Composable
 private fun CrossMark(height: Dp, filled: Boolean, fill: Color, outline: Color) {
     Canvas(Modifier.size(width = height * 0.6f, height = height)) {
@@ -198,7 +198,7 @@ private fun CrossMark(height: Dp, filled: Boolean, fill: Color, outline: Color) 
 
 private const val CURRENT_SCALE = 1.4f
 
-// Tall enough for the current bead (20dp × 1.4 + the 3dp ring on both sides).
+// 현재 알(20dp × 1.4 + 양쪽 3dp 고리)이 들어갈 만큼 높다.
 private val StripHeight = 36.dp
 
 private fun previewBeads(current: Int, count: Int = 11) = List(count) { index ->

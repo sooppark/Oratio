@@ -6,29 +6,29 @@ import io.github.sooppark.oratio.core.liturgy.VotiveMassId
 import kotlinx.datetime.LocalDate
 
 /**
- * Review status of a Korean string (design §6, docs/07). Nothing here is copied from CBCK pages: names are drafts from
- * general knowledge until a person compares them with the printed 매일미사 or the CBCK pages by reading them.
+ * 한국어 문자열의 감수 상태(design §6, docs/07). 여기 있는 것은 CBCK 페이지에서 베끼지 않았다. 이름은 일반
+ * 지식으로 쓴 초안이며, 사람이 인쇄된 매일미사나 CBCK 페이지와 읽어 가며 대조할 때까지 초안이다.
  */
 internal sealed interface Review {
-    /** Written from general knowledge; not checked against any source. */
+    /** 일반 지식으로 썼다. 어떤 자료와도 대조하지 않았다. */
     data object Draft : Review
 
-    /** Taken from the research notes of docs/04 §7-9 (which cite CBCK); a person still has to compare it. */
+    /** docs/04 §7-9의 조사 메모(CBCK를 인용)에서 가져왔다. 사람이 아직 대조해야 한다. */
     data object ResearchCited : Review
 
-    /** A person compared it with the 매일미사 on [on]. */
+    /** 사람이 [on]에 매일미사와 대조했다. */
     data class Compared(val on: LocalDate, val by: String) : Review
 }
 
 /**
- * Korean name of a celebration. [base] is the name without the grade word ("성 요셉"); the displayed name is [full]
- * when set, else "[base] [grade]" (e.g. "… 대축일"), else [base] for days without a grade (재의 수요일).
+ * 전례일의 한국어 이름. [base]는 등급 말을 뺀 이름("성 요셉")이다. 보여 주는 이름은 [full]이 있으면 그것,
+ * 없으면 "[base] [grade]"(예: "… 대축일"), 등급이 없는 날(재의 수요일)은 [base]다.
  */
 internal data class KoName(val base: String, val full: String? = null, val review: Review = Review.Draft)
 
-/** Exhaustive: a new [CelebrationId] without a Korean name does not compile. */
+/** 빠짐없이 다룬다: 한국어 이름이 없는 새 [CelebrationId]는 컴파일되지 않는다. */
 internal fun koName(id: CelebrationId): KoName = when (id) {
-    // Proper of Time
+    // 시간 전례
     CHRISTMAS -> KoName("주님 성탄")
     MARY_MOTHER_OF_GOD -> KoName("천주의 성모 마리아")
     EPIPHANY -> KoName("주님 공현")
@@ -49,7 +49,7 @@ internal fun koName(id: CelebrationId): KoName = when (id) {
     IMMACULATE_HEART -> KoName("티 없으신 성모 성심")
     CHRIST_THE_KING -> KoName("온 누리의 임금이신 우리 주 예수 그리스도왕")
 
-    // General Roman Calendar
+    // 보편 전례력
     BASIL_AND_GREGORY -> KoName("성 대 바실리오와 나지안조의 성 그레고리오 주교 학자")
     ANTHONY_ABBOT -> KoName("성 안토니오 아빠스")
     AGNES -> KoName("성녀 아녜스 동정 순교자")
@@ -115,7 +115,7 @@ internal fun koName(id: CelebrationId): KoName = when (id) {
     EXALTATION_OF_THE_HOLY_CROSS -> KoName("성 십자가 현양")
     OUR_LADY_OF_SORROWS -> KoName("고통의 성모 마리아")
     CORNELIUS_AND_CYPRIAN -> KoName("성 코르넬리오 교황과 성 치프리아노 주교 순교자")
-    // docs/04 §7-9 (research ③ citing the CBCK 매일미사)
+    // docs/04 §7-9(CBCK 매일미사를 인용한 research ③)
     KOREAN_MARTYRS -> KoName("성 김대건 안드레아 사제와 성 정하상 바오로와 동료 순교자들", review = Review.ResearchCited)
     MATTHEW -> KoName("성 마태오 사도 복음사가")
     PIO_OF_PIETRELCINA -> KoName("피에트렐치나의 성 비오 사제")
@@ -144,7 +144,7 @@ internal fun koName(id: CelebrationId): KoName = when (id) {
     ANDREW -> KoName("성 안드레아 사도")
     FRANCIS_XAVIER -> KoName("성 프란치스코 하비에르 사제")
     AMBROSE -> KoName("성 암브로시오 주교 학자")
-    // docs/04 §7-9: patroness of the Church in Korea
+    // docs/04 §7-9: 한국 교회의 수호자
     IMMACULATE_CONCEPTION -> KoName("한국 교회의 수호자, 원죄 없이 잉태되신 복되신 동정 마리아", review = Review.ResearchCited)
     LUCY -> KoName("성녀 루치아 동정 순교자")
     JOHN_OF_THE_CROSS -> KoName("십자가의 성 요한 사제 학자")
@@ -152,11 +152,11 @@ internal fun koName(id: CelebrationId): KoName = when (id) {
     JOHN_APOSTLE -> KoName("성 요한 사도 복음사가")
     HOLY_INNOCENTS -> KoName("죄 없는 아기 순교자들")
 
-    // Korea proper — docs/04 §7-9
+    // 한국 고유 — docs/04 §7-9
     PAUL_YUN_JI_CHUNG_AND_COMPANIONS -> KoName("복자 윤지충 바오로와 동료 순교자들", review = Review.ResearchCited)
 }
 
-/** Korean name of a votive or devotional Mass; [KoName.full] is the line shown under the day's title. */
+/** 기원 미사나 신심 미사의 한국어 이름. [KoName.full]은 그날 제목 아래에 보여 주는 줄이다. */
 internal fun koVotiveName(id: VotiveMassId): KoName = when (id) {
     // docs/04 §7-9: "[백] 설 — 기원 미사 선택", "[백] 한가위 — 수확 감사 미사 선택", 7/5 "신심 미사"
     VotiveMassId.SEOLLAL -> KoName("설", full = "설 기원 미사", review = Review.ResearchCited)

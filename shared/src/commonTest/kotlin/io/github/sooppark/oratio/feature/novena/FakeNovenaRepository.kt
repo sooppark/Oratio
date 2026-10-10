@@ -16,8 +16,8 @@ import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /**
- * In-memory [NovenaRepository] that decides every write with [NovenaRules], like the Room one.
- * [calls] records what the screens asked for (with the prayer day they passed).
+ * Room 구현처럼 모든 쓰기를 [NovenaRules]로 결정하는 메모리 [NovenaRepository].
+ * [calls]에는 화면이 요청한 내용을 (넘긴 기도일과 함께) 기록한다.
  */
 internal class FakeNovenaRepository(private val now: Instant = Instant.fromEpochMilliseconds(1_790_000_000_000L)) : NovenaRepository {
     sealed interface Call {
@@ -40,7 +40,7 @@ internal class FakeNovenaRepository(private val now: Instant = Instant.fromEpoch
 
     override fun novena(id: Long): Flow<Novena?> = stored.map { all -> all.firstOrNull { it.id == id } }.distinctUntilChanged()
 
-    /** Adds [novena] as stored data (test setup), giving it the next id. */
+    /** [novena]를 저장된 데이터로 더하고(테스트 준비) 다음 id를 붙인다. */
     fun add(novena: Novena): Novena = novena.copy(id = nextId++).also { added -> stored.update { it + added } }
 
     override suspend fun create(draft: NovenaDraft, prayerDay: LocalDate): CreateResult {
@@ -90,7 +90,7 @@ internal class FakeNovenaRepository(private val now: Instant = Instant.fromEpoch
         stored.update { all -> all.filterNot { it.id == id } }
     }
 
-    /** Replaces novena [id] by [transform]'s result; false (nothing changed) when it is missing or the result is null. */
+    /** novena [id]를 [transform]의 결과로 바꾼다. 없거나 결과가 null이면 false를 돌려주고 아무것도 바꾸지 않는다. */
     private fun change(id: Long, transform: (Novena) -> Novena?): Boolean {
         val current = stored.value.firstOrNull { it.id == id } ?: return false
         val changed = transform(current) ?: return false

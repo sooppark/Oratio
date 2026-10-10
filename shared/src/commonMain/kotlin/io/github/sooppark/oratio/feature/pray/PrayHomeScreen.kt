@@ -14,11 +14,11 @@ import io.github.sooppark.oratio.feature.rosary.RosaryHomeRoute
 import io.github.sooppark.oratio.feature.rosary.previewHomeState
 
 /**
- * Root of the 기도 tab (docs/02 §7): one card per prayer feature, each opening that feature.
+ * 기도 탭의 루트(docs/02 §7): 기도 기능마다 카드 하나, 각 카드가 그 기능을 연다.
  *
- * The cards belong to their features ([RosaryHomeCard] for F2 묵주기도, [NovenaHomeCard] for F3
- * 54일·9일기도), so a feature grows its card (오늘의 신비, 이어하기, 진행 중인 기도) in its own
- * package without editing this screen.
+ * 카드는 각 기능에 속한다(F2 묵주기도는 [RosaryHomeCard], F3 54일·9일기도는 [NovenaHomeCard]).
+ * 그래서 기능이 이 화면을 고치지 않고 자기 패키지에서 카드(오늘의 신비, 이어하기, 진행 중인 기도)를
+ * 키울 수 있다.
  */
 @Composable
 internal fun PrayHomeRoute(graph: AppGraph, navigator: TabNavigator) {
@@ -30,7 +30,7 @@ internal fun PrayHomeRoute(graph: AppGraph, navigator: TabNavigator) {
     )
 }
 
-/** The 기도 tab's frame: the feature cards in order, each given by its feature. */
+/** 기도 탭의 틀: 기능 카드를 순서대로, 각 카드는 그 기능이 제공한다. */
 @Composable
 internal fun PrayHomeScreen(rosaryCard: @Composable () -> Unit, novenaCard: @Composable () -> Unit) {
     OratioScrollingScreen(title = "기도") {

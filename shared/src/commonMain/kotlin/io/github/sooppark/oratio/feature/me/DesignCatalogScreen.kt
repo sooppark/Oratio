@@ -16,15 +16,15 @@ import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioTopBar
 
 /**
- * The design-system catalog (a verification harness, docs/03 §8) under a back bar — iOS has no
- * system back button. Starts in the app's current accent; its own toggles (dark, high contrast,
- * prayer scale) stay inside the catalog and do not change the app or the system bars.
+ * 뒤로 가기 바 아래의 디자인 시스템 카탈로그(검증 하네스, docs/03 §8). iOS에는 시스템 뒤로 가기 버튼이 없다.
+ * 앱의 현재 액센트로 시작하며, 자체 토글(다크, 고대비, 기도문 크기)은 카탈로그 안에 머물고 앱이나 시스템 바를
+ * 바꾸지 않는다.
  */
 @Composable
 internal fun DesignCatalogScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(OratioTheme.colors.paper)) {
         OratioTopBar(title = "디자인 카탈로그", onBack = onBack)
-        // The bar above pads the status bar; the catalog pads the remaining safe drawing area itself.
+        // 위의 바가 상태 표시줄을 패딩하고, 카탈로그는 나머지 안전한 그리기 영역을 스스로 패딩한다.
         DesignCatalog(
             initialAccent = LocalThemeAccent.current,
             modifier = Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars),

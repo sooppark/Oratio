@@ -3,17 +3,17 @@ package io.github.sooppark.oratio.platform
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
 
-/** Official CBCK services the app links to instead of carrying their text (docs/04 §5-7). */
+/** 앱이 본문을 싣는 대신 연결하는 천주교주교회의(CBCK) 공식 서비스(docs/04 §5-7). */
 internal enum class OfficialLink { DAILY_MISSAL, BIBLE }
 
-/** What to try: [AUTO] = official app → web → store; [WEB] / [STORE] = only that (the failure card's buttons). */
+/** 시도할 방식. [AUTO]는 공식 앱 → 웹 → 스토어이고, [WEB]·[STORE]는 그것만 시도한다(실패 카드의 버튼). */
 internal enum class LinkTarget { AUTO, WEB, STORE }
 
 internal enum class LinkPlatform { ANDROID, IOS }
 
-/** One attempt in a [launchPlan]. */
+/** [launchPlan]의 시도 하나. */
 internal sealed interface LaunchStep {
-    /** Launch the installed Android app (needs a `<queries>` entry in the app manifest). */
+    /** 설치된 Android 앱을 실행한다(앱 매니페스트에 `<queries>` 항목이 필요하다). */
     data class AndroidApp(val packageName: String) : LaunchStep
 
     data class Web(val url: String) : LaunchStep
@@ -24,17 +24,17 @@ internal sealed interface LaunchStep {
 internal sealed interface OpenResult {
     data class Opened(val step: LaunchStep) : OpenResult
 
-    /** Nothing could be opened (no browser, no store). The UI offers 웹에서 열기 / 스토어에서 받기. */
+    /** 아무것도 열 수 없었다(브라우저도 스토어도 없다). UI는 웹에서 열기 / 스토어에서 받기를 제안한다. */
     data object Failed : OpenResult
 }
 
-/** Opens an [OfficialLink] by trying its [launchPlan] in order. Platform implementations in androidMain/iosMain. */
+/** [OfficialLink]를 [launchPlan] 순서대로 시도해 연다. 플랫폼별 구현은 androidMain/iosMain에 있다. */
 internal interface OfficialLinkLauncher {
-    /** @param date the day to open in 매일미사 (the calendar date shown in the header); ignored for the Bible. */
+    /** @param date 매일미사에서 열 날(머리글에 보이는 달력 날짜). 가톨릭성경에서는 무시한다. */
     suspend fun open(link: OfficialLink, date: LocalDate, target: LinkTarget = LinkTarget.AUTO): OpenResult
 }
 
-/** Addresses confirmed to resolve on 2026-10-03 (one HEAD request each; no content fetched). */
+/** 2026-10-03에 열리는 것을 확인한 주소(각각 HEAD 요청 한 번, 내용은 받지 않았다). */
 internal object OfficialLinks {
     const val DAILY_MISSAL_ROOT = "https://missa.cbck.or.kr/"
     const val BIBLE_WEB = "https://bible.cbck.or.kr/"
@@ -42,11 +42,11 @@ internal object OfficialLinks {
     const val DAILY_MISSAL_ANDROID_PACKAGE = "pk.catholic.missa"
     const val BIBLE_ANDROID_PACKAGE = "kr.or.catholic.bible"
 
-    /** App Store ids: 매일미사 and 가톨릭성경. iOS URL schemes are unknown, so iOS never launches the app directly. */
+    /** App Store id: 매일미사와 가톨릭성경. iOS URL 스킴을 알 수 없어서 iOS는 앱을 직접 실행하지 않는다. */
     const val DAILY_MISSAL_APP_STORE_ID = "id346753847"
     const val BIBLE_APP_STORE_ID = "id351056793"
 
-    /** The 매일미사 page of [date]: `https://missa.cbck.or.kr/DailyMissa/yyyyMMdd`. */
+    /** [date]의 매일미사 페이지: `https://missa.cbck.or.kr/DailyMissa/yyyyMMdd`. */
     fun dailyMissalUrl(date: LocalDate): String =
         "${DAILY_MISSAL_ROOT}DailyMissa/${date.year.pad(4)}${date.month.number.pad(2)}${date.day.pad(2)}"
 
@@ -69,10 +69,10 @@ internal object OfficialLinks {
 }
 
 /**
- * The ordered attempts for opening [link] on [platform]. Pure, so the order is unit-tested.
+ * [platform]에서 [link]를 여는 시도 순서. 순수 함수여서 순서를 단위 테스트한다.
  *
- * - Android: installed app → web → Play Store app (`market://`) → Play Store web.
- * - iOS: web (a universal link opens the official app if it claims the address) → App Store.
+ * - Android: 설치된 앱 → 웹 → Play 스토어 앱(`market://`) → Play 스토어 웹.
+ * - iOS: 웹(유니버설 링크가 그 주소를 맡고 있으면 공식 앱이 열린다) → App Store.
  */
 internal fun launchPlan(
     link: OfficialLink,

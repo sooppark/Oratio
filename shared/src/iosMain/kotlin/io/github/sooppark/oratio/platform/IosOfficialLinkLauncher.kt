@@ -8,7 +8,7 @@ import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 import kotlin.coroutines.resume
 
-/** `UIApplication.openURL` on the main thread; its completion says whether anything opened. */
+/** 메인 스레드에서 `UIApplication.openURL`을 호출한다. completion이 무언가 열렸는지 알려 준다. */
 internal class IosOfficialLinkLauncher : OfficialLinkLauncher {
     override suspend fun open(link: OfficialLink, date: LocalDate, target: LinkTarget): OpenResult =
         withContext(Dispatchers.Main) {

@@ -14,9 +14,8 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
 /**
- * Database, settings and the rosary in progress in Library/Application Support (created on first
- * use): private to the app, not shown in the Files app, included in iCloud/device backups
- * (docs/04 §6-3). Call once per process.
+ * 데이터베이스, 설정, 진행 중인 묵주기도를 Library/Application Support에 둔다(처음 쓸 때 만든다). 앱 전용이며
+ * 파일 앱에는 보이지 않고 iCloud·기기 백업에 포함된다(docs/04 §6-3). 프로세스당 한 번만 부른다.
  */
 fun createDataComponents(): DataComponents {
     val directory = applicationSupportDirectory()

@@ -8,12 +8,14 @@ import io.github.sooppark.oratio.core.liturgy.LiturgicalRank.WEEKDAY
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Table of liturgical days (UNLY 59; CBCK '전례력의 이해' 13 levels, docs/04 §7-8). */
+/** 전례일 표(UNLY 59, CBCK '전례력의 이해'의 13단계, docs/04 §7-8). */
 class LiturgicalRankTest {
 
+    /** 순서와 단계를 고정한다. */
     @Test
     fun orderAndLevelsArePinned() {
-        // The ordinal is the precedence: level = ordinal + 1. Reordering changes every resolution.
+        // when & then
+        // ordinal이 곧 순위다: level = ordinal + 1. 순서를 바꾸면 모든 판정이 달라진다.
         assertEquals(
             listOf(
                 "TRIDUUM", "PRINCIPAL", "SOLEMNITY", "PROPER_SOLEMNITY", "FEAST_OF_THE_LORD", "SUNDAY", "FEAST",
@@ -25,8 +27,10 @@ class LiturgicalRankTest {
         assertEquals(LiturgicalRank.entries.take(8), LiturgicalRank.entries.filter { it.isFeastOrHigher })
     }
 
+    /** 2026년에 전례일이 없는 날의 시간 전례 순위를 확인한다. */
     @Test
     fun temporalRanksOfDaysWithoutCelebrations2026() {
+        // when & then
         assertRank("2026-04-02", TRIDUUM) // 성목요일
         assertRank("2026-04-04", TRIDUUM) // 성토요일
         assertRank("2026-04-05", TRIDUUM) // 부활 대축일
@@ -47,6 +51,10 @@ class LiturgicalRankTest {
     }
 
     private fun assertRank(iso: String, expected: LiturgicalRank) {
-        assertEquals(expected, LiturgicalCalendar.dayOf(date(iso)).rank, "rank($iso)")
+        // when
+        val rank = LiturgicalCalendar.dayOf(date(iso)).rank
+
+        // then
+        assertEquals(expected, rank, "rank($iso)")
     }
 }

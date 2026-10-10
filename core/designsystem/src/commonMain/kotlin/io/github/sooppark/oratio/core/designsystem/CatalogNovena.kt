@@ -17,7 +17,7 @@ import io.github.sooppark.oratio.core.designsystem.component.NovenaLegend
 import io.github.sooppark.oratio.core.designsystem.component.NovenaMark
 import io.github.sooppark.oratio.core.designsystem.component.NovenaProgress
 
-// NovenaProgress and MonthCalendar in the catalog: a 54-day sample with every mark. Sample data only.
+// 카탈로그의 NovenaProgress와 MonthCalendar: 모든 표시가 들어 있는 54일 샘플이다. 샘플 데이터일 뿐이다.
 
 private val MarkWords = linkedMapOf(
     NovenaMark.Done to "완료",
@@ -28,7 +28,7 @@ private val MarkWords = linkedMapOf(
     NovenaMark.Upcoming to "예정",
 )
 
-/** Day 1–3 imported, 4–10 done, 11 made up, 12–13 missed, 14 today, the rest upcoming. */
+/** 1–3일은 가져옴, 4–10일은 완료, 11일은 보충, 12–13일은 미완료, 14일은 오늘, 나머지는 예정이다. */
 private fun sampleMark(day: Int): NovenaMark = when {
     day <= 3 -> NovenaMark.Imported
     day <= 10 -> NovenaMark.Done
@@ -49,7 +49,7 @@ private val SampleSections = listOf(
     NovenaCellSection("감사 · 28–54일째", (28..54).map(::sampleCell), spokenTitle = "감사, 28일째부터 54일째까지"),
 )
 
-/** July 2026 starts on a Wednesday; the sample novena starts on the 3rd (day 1). */
+/** 2026년 7월은 수요일에 시작하고, 샘플 novena는 3일(1일째)에 시작한다. */
 private val SampleMonth: CalendarMonthModel = run {
     val dates: List<CalendarDay?> = List(3) { null } + (1..31).map { date ->
         val day = date - 2
