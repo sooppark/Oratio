@@ -114,7 +114,7 @@ class NovenaDetailUiStateTest {
     @Test
     fun missedPromptWithAndWithoutContinue() {
         // given: 15일째이고 12~14일째는 기록이 없다.
-        val q = day("2026-07-17")
+        val q = day("2026-07-17") // 15일째, 12~14일째는 기록이 없다
 
         // when
         val prompt = assertNotNull(novenaDetailUiState(novena(onDay = 1..11), q).prompt)

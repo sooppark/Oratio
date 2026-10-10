@@ -202,7 +202,7 @@ class NovenaViewModelsTest {
         val detail = NovenaDetailViewModel(today("2026-07-17T20:00:00"), repository, id, scope = backgroundScope)
         collect(detail.state)
         val effects = effectsOf(detail.effects)
-        val p = day("2026-07-17")
+        val p = day("2026-07-17") // 15일째, 12~14일째는 기록이 없다
 
         val makeup = DayAction(DayAction.Kind.MAKEUP, "보충하기", hint = null)
         val clear = DayAction(DayAction.Kind.CLEAR, "기록 지우기", hint = null)

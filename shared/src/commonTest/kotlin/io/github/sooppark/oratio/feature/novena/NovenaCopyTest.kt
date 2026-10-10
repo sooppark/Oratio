@@ -120,7 +120,7 @@ class NovenaCopyTest {
     @Test
     fun missedPromptSaysWhatEachChoiceDoes() {
         // given: 15일째이고 12~14일째는 기록이 없다.
-        val p = day("2026-07-17")
+        val p = day("2026-07-17") // 15일째, 12~14일째는 기록이 없다
         val three = novena(onDay = 1..11)
 
         // when & then
