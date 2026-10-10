@@ -185,6 +185,8 @@
 - 적용 대상: prayerDisplay, prayerBody, prayerResponse, rubric(기도문 안의 지시문). 그 외 스타일은 제외.
 - 배율은 `OratioTheme(prayerScale)`로 주입하고 모든 기도문 화면에 예외 없이 적용한다(기존 앱의 "일부 화면만 적용" 불만 대응).
 - 최대 배율에서도 잘림·겹침이 없어야 한다: 고정 높이 금지, 텍스트 컨테이너는 내용에 맞춰 늘어난다.
+- 기도문 배율이 1.5 이상이면 행간을 글자 크기의 1.5배까지 줄인다(`PrayerScale.TIGHT_LINE_FROM`·`TIGHT_LINE_RATIO`, 본문·응답 20/34 → 1.5배에서 30/45). 큰 글자에서는 넓은 행간이 오히려 읽기를 늦춘다(고령 독자 임계 크기 연구, KRDS 행간 150% 이상은 지킨다). 원래 1.5배보다 좁은 제목·지시문 행간은 그대로다(2026-10-10).
+- 기도 상세 화면에서 "글자 작게·크게" 버튼(글자 라벨, 48dp)으로 이 배율(`prayerScalePercent`, 10%씩)을 바로 바꾼다. 앱 전체 설정이라 화면을 옮겨도 유지된다(경쟁 앱의 "넘기면 크기가 돌아감" 불만 대응).
 
 ### 4-4. 한국어 줄바꿈 (핵심 리스크)
 **문제**: CMP iOS는 한글을 **음절 단위로 줄바꿈**한다 — CMP-10864(2026-09-27 등록, 2026-09 기준 미해결). SkParagraph가 locale을 받지 않고, Android 외 플랫폼에는 WordBreak 옵션이 없다. UIKit에는 hangulWordPriority(iOS 14+)가 있다.
@@ -266,7 +268,7 @@
 | 상태 | 본문 있음 / 본문 미승인(이름·순서만, 안내 문구 표시) |
 | 복사 | **기본은 없음**(복사 버튼 숨김, 텍스트 선택 끔). 콘텐츠가 `licenseStatus = approved`이고 `copyAllowed = true`(CBCK 승인 범위에 복사 포함, [04-architecture.md](04-architecture.md) §6-1)일 때만 "전체 복사" 버튼을 보인다. 허락 여부는 05 §9-4에서 문의 중이다. 허락되면 원문(U+2060 제거)을 복사한다 |
 | 접근성 | 표시 문자열에만 U+2060 적용, semantics(그리고 허락된 복사)에는 원문. 응답 블록은 "응답" 의미를 semantics에 포함. 텍스트 locale ko-KR 지정(CMP 1.12부터 VoiceOver LocaleList 지원) |
-| 구현 | `PrayerText(blocks: List<PrayerTextBlock>, modifier = Modifier, responseLabel: String = "응답")` + `enum class PrayerTextBlockType { Title, Rubric, Versicle, Response, Together, Sign, Body }`, `data class PrayerTextBlock(type, text)`. **기도서 모양(2026-10-10 개선):** 선창(○)·응답(●)·함께(◎)·성호(╋)는 왼쪽 라벨 칸과 오른쪽 글 칸으로 나눠 줄이 바뀌어도 글 첫머리에 맞춘다. 응답·함께는 `accentContainer` 바탕 + 옅은 강조색 테두리 + prayerResponse(굵게), 선창·성호·본문은 prayerBody. 지시문은 짧은 강조색 선 + 강조색 SemiBold rubric. 간격: 선창·응답이 이어지면 xs, 지시문 뒤 xs·앞 xl, 그 밖 lg. 보이는 라벨은 스크린 리더에서 숨기고 글 노드에 `stateDescription = 라벨`(응답은 `responseLabel`). 색만이 아니라 라벨 글자·굵기로도 구별한다. 배율은 `prayerScale`을 따른다(고정 높이 없음). `Column`이다(CMP-10735). 복사·선택·공유 없음. `fontChoice`는 F6에서. 본문 미승인 상태는 화면(`PrayerDetailScreen`)이 그린다 |
+| 구현 | `PrayerText(blocks: List<PrayerTextBlock>, modifier = Modifier, responseLabel: String = "응답")` + `enum class PrayerTextBlockType { Title, Rubric, Versicle, Response, Together, Leader, Body }`, `data class PrayerTextBlock(type, text)`. **기도서 기호 + 글자 라벨(2026-10-10 개편, 고령 사용자 가독성 리서치 반영):** 선창·응답·함께·주송은 기도서 기호(○ ● ◎ ✠, Canvas로 직접 그림 — 서체마다 ◎·✠ 모양이 달라서)와 라벨 글자("○ 선창" "● 응답" "◎ 함께" "✠ 주송", label SemiBold accent)를 함께 보인다. 기도서에서 십자 표시(╋·┼·✠)는 사제·주송자 부분이라 `Leader`로 통일했다(옛 `Sign`). 보통은 왼쪽 라벨 칸(최소 64dp) + 오른쪽 글 칸이라 줄이 바뀌어도 글 첫머리에 맞춘다. 실효 배율(시스템 글꼴 배율 × 기도문 배율)이 `STACKED_LABEL_SCALE`(1.5) 이상이면 라벨을 글 위 한 줄로 올린다(2.0배에서는 한 줄이 8자 남짓이라 라벨 칸이 글자를 빼앗는다). 응답·함께는 `accentContainer` 바탕 + 옅은 강조색 테두리 + prayerResponse(굵게), 선창·주송·본문은 prayerBody. 줄바꿈 없는 6자 이하 블록("아멘.")은 바탕을 글 길이만큼만 그린다. 화면 폭 때문에 꺾인 줄만 1em 들여 써 기도서의 줄 나눔과 구별한다(`OratioText(restLineIndent)` → 줄마다 `ParagraphStyle`; `TextIndent`만 주면 iOS Skia가 `\n` 뒤 새 줄까지 들여 쓴다, iOS 테스트 `restLineIndentSkipsHardLineBreaks`). 지시문은 짧은 강조색 선 + 강조색 SemiBold rubric. 간격: 선창·응답이 이어지면 xs, 지시문 뒤 xs·앞 xl, 그 밖 lg — 모두 기도문 배율(1 미만은 1)을 곱한다. 보이는 기호·라벨은 스크린 리더에서 숨기고 글 노드에 `stateDescription = 라벨`(응답은 `responseLabel`). 색만이 아니라 기호·라벨 글자·굵기로도 구별한다. 배율은 `prayerScale`을 따른다(고정 높이 없음). `Column`이다(CMP-10735). 복사·선택·공유 없음. `fontChoice`는 F6에서. 본문 미승인 상태와 글자 작게·크게 버튼, 화면 켜짐 유지는 화면(`PrayerDetailScreen`)이 맡는다 |
 
 ### 6-3. PrayerListItem
 | 항목 | 내용 |

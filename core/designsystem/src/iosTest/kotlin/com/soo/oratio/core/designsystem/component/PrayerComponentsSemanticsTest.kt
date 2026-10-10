@@ -1,9 +1,12 @@
 package com.soo.oratio.core.designsystem.component
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
@@ -15,11 +18,17 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.soo.oratio.core.designsystem.OratioAccent
 import com.soo.oratio.core.designsystem.OratioTheme
+import com.soo.oratio.core.designsystem.hangingParagraphs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -90,6 +99,62 @@ class PrayerComponentsSemanticsTest {
         onAllNodes(withState("응답"))[0].assertTextEquals("자리표시 응답")
         onAllNodes(isHeading()).assertCountEquals(1)
         onNodeWithText("자리표시 본문").assertTextEquals("자리표시 본문")
+    }
+
+    /** 선창·함께·주송도 라벨을 상태로 한 번씩 알리고, 보이는 기호·라벨 글자는 따로 읽히지 않는다. 큰 배율(라벨이 글 위로 올라감)에서도 같다. */
+    @Test
+    fun roleLabelsAreAnnouncedOnceAtEveryScale() = runComposeUiTest {
+        // given
+        var scale by mutableStateOf(1.0f)
+        setContent {
+            OratioTheme(accent = OratioAccent.Green, darkTheme = false, prayerScale = scale) {
+                PrayerText(
+                    blocks + listOf(
+                        PrayerTextBlock(PrayerTextBlockType.Together, "아멘."),
+                        PrayerTextBlock(PrayerTextBlockType.Leader, "자리표시 주송"),
+                    ),
+                )
+            }
+        }
+
+        for (value in listOf(1.0f, 2.0f)) {
+            // when
+            scale = value
+            waitForIdle()
+
+            // then
+            listOf("선창", "응답", "함께", "주송").forEach { label ->
+                onAllNodes(withState(label)).assertCountEquals(1)
+                onAllNodes(announcingExactly(label)).assertCountEquals(0)
+            }
+            onAllNodes(withState("주송"))[0].assertTextEquals("자리표시 주송")
+        }
+    }
+
+    /**
+     * [hangingParagraphs](기도문의 꺾인 줄 들여쓰기)는 화면 폭 때문에 꺾인 줄만 들여 쓰고, 기도서의 새 줄(`\n`)은
+     * 들여 쓰지 않는다. iOS(Skia)는 `TextIndent`만 주면 새 줄까지 들여 써서 줄마다 문단을 나눈다.
+     */
+    @Test
+    fun restLineIndentSkipsHardLineBreaks() = runComposeUiTest {
+        // given
+        val text = "자리표시\n자리표시 문장을 이렇게 직접 써서 화면 폭을 넘도록 길게 이어 둡니다"
+        var layout: TextLayoutResult? = null
+
+        // when
+        setContent {
+            Column(Modifier.width(200.dp)) {
+                BasicText(hangingParagraphs(text, 1.em), style = TextStyle(fontSize = 20.sp), onTextLayout = { layout = it })
+            }
+        }
+        waitForIdle()
+
+        // then
+        val result = assertNotNull(layout)
+        assertTrue(result.lineCount >= 3, "둘째 줄이 꺾여야 한다: ${result.lineCount}줄")
+        assertEquals(0f, result.getLineLeft(0), 0.5f)
+        assertEquals(0f, result.getLineLeft(1), 0.5f, "새 줄은 들여 쓰지 않는다")
+        assertTrue(result.getLineLeft(2) > 10f, "꺾인 줄은 들여 쓴다: ${result.getLineLeft(2)}")
     }
 
     /** 응답 낭독 글은 바꿀 수 있다. */

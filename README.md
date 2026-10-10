@@ -97,7 +97,7 @@ xcrun simctl launch booted com.soo.oratio
 
 1. `cp content/prayers.local.example.txt content/prayers.local.txt`
 2. `content/prayers.local.txt`의 각 `## 기도-id` 아래에 기도서에서 복사한 본문을 붙여 넣습니다.
-   - 응답 줄은 `>`로, 선창 줄은 `+`로, 지시문 줄은 `*`로 시작합니다. 나머지 줄은 본문입니다.
+   - 응답 줄은 `>`(또는 `●`), 선창 줄은 `+`(또는 `○`), 다 함께는 `◎`, 사제·주송자 부분은 `╋`·`┼`·`✠`, 지시문 줄은 `*`로 시작합니다. 나머지 줄은 본문입니다.
    - 빈 줄은 문단을 나눕니다.
 3. `python3 tools/prayers/txt2json.py`를 실행합니다. 아래 로컬 JSON이 만들어집니다.
 4. 앱을 다시 빌드합니다.
@@ -108,22 +108,24 @@ xcrun simctl launch booted com.soo.oratio
    ```bash
    cp content/prayers.local.template.json shared/src/commonMain/composeResources/files/prayers.local.json
    ```
-2. 복사본에서 채울 기도의 `blocks`에 본문을 붙여 넣습니다. 칸은 종류별로 하나씩이고, 쓰지 않는 칸은 `"text": ""`로 두거나 지워도 됩니다. 같은 종류를 여러 번 써도 되고 쓴 순서대로 나옵니다.
+2. 복사본에서 채울 기도의 `blocks`에 본문을 붙여 넣습니다. 본문은 한 줄씩 `lines` 배열에 넣습니다(지시문은 `text` 한 줄). 쓰지 않는 칸은 비워 두거나 지워도 됩니다. 같은 종류를 여러 번 써도 되고 쓴 순서대로 나옵니다.
 
    | `type` | 쓰임 | 화면 모양 |
    |---|---|---|
    | `rubric` | 지시문("다 함께" 등) | 작은 고딕, 흐린 글자 |
-   | `versicle` | 선창 | 명조 본문 |
-   | `response` | 응답 | 명조 굵게, 스크린 리더는 "응답"이라고 알림 |
+   | `versicle` | 선창(기도서 ○) | "○ 선창" + 명조 본문 |
+   | `response` | 응답(●) | "● 응답" + 옅은 바탕, 명조 굵게, 스크린 리더는 "응답"이라고 알림 |
+   | `together` | 다 함께(◎) | "◎ 함께" + 옅은 바탕, 명조 굵게 |
+   | `leader` | 사제·주송자(╋·┼·✠). 옛 값 `sign`도 받음 | "✠ 주송" + 명조 본문 |
    | `body` | 본문 | 명조 본문 |
 
    ```json
    { "id": "hail-mary", "title": "성모송", "blocks": [
-     { "type": "body", "text": "여기에 본문을 붙여 넣으세요." }
+     { "type": "body", "lines": ["여기에 본문 첫 줄을", "둘째 줄을 붙여 넣으세요."] }
    ] }
    ```
    - `id`가 번들 목록과 같은 항목만 합쳐집니다(제목·분류·순서는 번들 목록이 정합니다). 모르는 `id`, 본문이 빈 칸, 모르는 `type`은 건너뜁니다.
-   - 줄바꿈은 `\n`으로 씁니다. 파일이 깨졌거나 없으면 앱은 번들 목록만으로 동작하고 크래시하지 않습니다.
+   - 옛 형식처럼 `"text"`에 줄바꿈 `\n`을 넣어 써도 읽습니다. 파일이 깨졌거나 없으면 앱은 번들 목록만으로 동작하고 크래시하지 않습니다.
 3. 다시 빌드합니다(`./gradlew :androidApp:installDebug` 또는 Xcode 실행). 파일은 Android APK와 iOS 앱 번들 양쪽에 들어갑니다. 본문이 합쳐진 기도는 목록에서 "준비 중" 표시가 사라지고 상세에 본문이 나옵니다.
 
 - 이 파일이 들어간 빌드(APK·IPA)를 다른 사람에게 배포하지 마세요. 본문 사용 허락이 정해지기 전에는 로컬에서만 씁니다([docs/05](docs/05-cbck-license-request.md)).
@@ -174,13 +176,13 @@ scripts/test-counts.sh                     # 모듈·타깃별 표. 누락·0개
 | 모듈 | 타깃 | 테스트 |
 |---|---|---|
 | core/liturgy | jvmTest · iosSimulatorArm64Test | 117 · 111 (jvm에만 검수 문서 동기화·출시 게이트 테스트가 더 있음) |
-| core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 70 · 104 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
+| core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 71 · 107 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
 | core/data | jvmTest · iosSimulatorArm64Test | 113 · 108 (jvm에만 java.time 오라클·스키마 파일 테스트가 더 있음) |
-| shared | testAndroidHostTest · iosSimulatorArm64Test | 217 · 212 (Android host에만 진동 계획 테스트와 템플릿·.gitignore 파일 테스트가 더 있음) |
-| 합계 | | 1052 |
+| shared | testAndroidHostTest · iosSimulatorArm64Test | 221 · 216 (Android host에만 진동 계획 테스트와 템플릿·.gitignore 파일 테스트가 더 있음) |
+| 합계 | | 1064 |
 
 - `BUILD SUCCESSFUL`만 보지 말고 결과 XML의 테스트 수를 확인합니다. 테스트 소스가 없으면 `NO-SOURCE`로도 통과하고, Gradle의 `failOnNoDiscoveredTests`는 iOS 네이티브 테스트를 다루지 않습니다.
-  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=217`처럼 넘깁니다.
+  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=221`처럼 넘깁니다.
 - core:data는 Android host 테스트 대신 `jvm()` 타깃으로 테스트합니다(번들 SQLite 네이티브 라이브러리가 Android host 테스트에서는 로드되지 않음).
 - iOS 시뮬레이터 테스트(`iosSimulatorArm64Test`)는 시뮬레이터를 자동으로 부팅하므로 시간이 더 걸립니다.
 

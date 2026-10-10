@@ -179,6 +179,8 @@ private fun PrayerSample() {
                 PrayerTextBlock(PrayerTextBlockType.Rubric, "자리표시 지시문입니다."),
                 PrayerTextBlock(PrayerTextBlockType.Versicle, "자리표시 선창 문장입니다."),
                 PrayerTextBlock(PrayerTextBlockType.Response, "자리표시 응답 문장입니다."),
+                PrayerTextBlock(PrayerTextBlockType.Leader, "자리표시 주송 문장입니다."),
+                PrayerTextBlock(PrayerTextBlockType.Together, "아멘."),
                 PrayerTextBlock(PrayerTextBlockType.Body, "이 문장은 레이아웃을 확인하려고 직접 쓴 자리표시 본문입니다."),
             ),
         )

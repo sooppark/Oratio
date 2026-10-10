@@ -26,11 +26,14 @@ private fun JsonElement?.asEntries(): List<JsonObject> =
 
 /**
  * `blocks` 배열을 읽는다. 종류를 모르는 블록과 본문이 빈 블록은 건너뛴다.
+ * 본문은 줄 배열 `lines`(빈 줄은 버림)나 문자열 `text`로 받는다. 둘 다 있으면 `lines`를 쓴다.
  * 본문 앞뒤 공백은 지우고, 줄바꿈은 그대로 둔다.
  */
 private fun JsonObject.blocks(): List<PrayerBlock> = this["blocks"].asEntries().mapNotNull { block ->
     val type = PrayerBlockType.fromJson(block.string("type")) ?: return@mapNotNull null
-    val text = block.string("text")?.trim().orEmpty()
+    val lines = (block["lines"] as? JsonArray)
+        ?.mapNotNull { (it as? JsonPrimitive)?.takeIf { line -> line.isString }?.content?.trim()?.takeIf(String::isNotEmpty) }
+    val text = lines?.joinToString("\n") ?: block.string("text")?.trim().orEmpty()
     if (text.isEmpty()) null else PrayerBlock(type, text)
 }
 

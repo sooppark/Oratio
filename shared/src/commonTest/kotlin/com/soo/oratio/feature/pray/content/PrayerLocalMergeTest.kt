@@ -179,6 +179,38 @@ class PrayerLocalMergeTest {
         assertFailsWith<kotlinx.coroutines.CancellationException> { repository.load() }
     }
 
+    /** 본문은 줄 배열 `lines`로 받아 줄바꿈으로 잇는다. 빈 줄은 버리고, `text`와 함께 있으면 `lines`를 쓴다. */
+    @Test
+    fun linesArrayIsJoinedAndWinsOverText() {
+        // given
+        val json = """{ "prayers": [ { "id": "angelus", "blocks": [
+            { "type": "versicle", "lines": [" 자리표시 첫 줄 ", "", "자리표시 둘째 줄"], "text": "쓰이지 않는 글" },
+            { "type": "response", "lines": [] }
+        ] } ] }"""
+
+        // when
+        val blocks = parseLocalPrayerBlocks(json).getValue("angelus")
+
+        // then
+        assertEquals(listOf(PrayerBlock(PrayerBlockType.VERSICLE, "자리표시 첫 줄\n자리표시 둘째 줄")), blocks)
+    }
+
+    /** 사제·주송자 부분은 `leader`이고, 옛 형식의 `sign`도 같은 종류로 읽는다. */
+    @Test
+    fun leaderAndLegacySignAreTheSameType() {
+        // given
+        val json = """{ "prayers": [ { "id": "angelus", "blocks": [
+            { "type": "leader", "lines": ["자리표시 주송"] },
+            { "type": "sign", "text": "자리표시 옛 형식" }
+        ] } ] }"""
+
+        // when
+        val blocks = parseLocalPrayerBlocks(json).getValue("angelus")
+
+        // then
+        assertEquals(listOf(PrayerBlockType.LEADER, PrayerBlockType.LEADER), blocks.map { it.type })
+    }
+
     private fun assertNotNullPrayer(catalog: PrayerCatalog, id: String): Prayer =
         catalog.find(id) ?: error("기도 $id 가 없어요")
 }

@@ -7,11 +7,12 @@
     > 또는 ● 로 시작하는 줄         ← response(응답)
     + 또는 ○ 로 시작하는 줄         ← versicle(선창)
     ◎ 로 시작하는 줄               ← together(다 함께)
-    ╋ 또는 ✠ 로 시작하는 줄         ← sign(성호를 그으며)
+    ╋·┼·✠ 로 시작하는 줄           ← leader(사제·주송자)
     * 로 시작하는 줄               ← rubric(지시문)
     들여쓰거나 따옴표로 감싼 짧은 줄(8자 이하, 문장부호로 끝나지 않음) ← rubric(예: "  성모송", "‘성모송’")
     기호 없는 줄이 선창·응답 등의 바로 뒤에(빈 줄 없이) 오거나 들여써 있으면 ← 앞 블록에 이어 붙인다
-빈 줄은 문단을 나눈다. 같은 종류의 연속된 줄은 한 블록으로 합친다(줄바꿈 유지).
+빈 줄은 문단을 나눈다. 같은 종류의 연속된 줄은 한 블록으로 합친다.
+지시문은 "text" 문자열, 나머지는 줄 배열 "lines"로 쓴다.
 '#'으로 시작하고 '##'이 아닌 줄은 메모로 보고 무시한다.
 
 출력: shared/src/commonMain/composeResources/files/prayers.local.json (git에 올라가지 않음)
@@ -24,7 +25,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / "content" / "prayers.local.txt"
 TEMPLATE = ROOT / "content" / "prayers.local.template.json"
 OUT = ROOT / "shared/src/commonMain/composeResources/files/prayers.local.json"
-KINDS = {">": "response", "●": "response", "+": "versicle", "○": "versicle", "◎": "together", "╋": "sign", "✠": "sign", "*": "rubric"}
+KINDS = {">": "response", "●": "response", "+": "versicle", "○": "versicle", "◎": "together", "╋": "leader", "┼": "leader", "✠": "leader", "*": "rubric"}
 
 
 def parse(text: str) -> dict[str, list[dict]]:
@@ -63,6 +64,8 @@ def parse(text: str) -> dict[str, list[dict]]:
     for blocks in prayers.values():
         for b in blocks:
             b.pop("open", None)
+            if b["type"] != "rubric":
+                b["lines"] = b.pop("text").split("\n")
     return prayers
 
 

@@ -43,13 +43,15 @@ internal enum class PrayerBlockType(val json: String) {
     /** 다 함께 바치는 부분(기도서의 ◎). */
     TOGETHER("together"),
 
-    /** 성호를 그으며 바치는 부분(기도서의 ╋). */
-    SIGN("sign"),
+    /** 사제·주송자가 바치는 부분(기도서의 ╋·┼·✠). */
+    LEADER("leader"),
     BODY("body"),
     ;
 
     companion object {
-        fun fromJson(value: String?): PrayerBlockType? = entries.firstOrNull { it.json == value }
+        // 옛 형식의 "sign"은 십자 표시가 붙은 사제·주송자 부분이었다.
+        fun fromJson(value: String?): PrayerBlockType? =
+            if (value == "sign") LEADER else entries.firstOrNull { it.json == value }
     }
 }
 

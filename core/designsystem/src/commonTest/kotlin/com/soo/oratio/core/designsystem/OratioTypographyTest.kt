@@ -42,7 +42,8 @@ class OratioTypographyTest {
             assertEquals(spec.family, style.fontFamily, "$name family")
             assertEquals(spec.weight, style.fontWeight, "$name weight")
             assertEquals(spec.size * factor, style.fontSize.value, 1e-4f, "$name size @ $prayerScale")
-            assertEquals(spec.lineHeight * factor, style.lineHeight.value, 1e-4f, "$name lineHeight @ $prayerScale")
+            val lineHeight = if (name in prayerStyles) prayerLineHeight(spec.size, spec.lineHeight, PrayerScale.coerce(prayerScale)) else spec.lineHeight
+            assertEquals(lineHeight * factor, style.lineHeight.value, 1e-4f, "$name lineHeight @ $prayerScale")
             assertEquals(true, style.fontSize.isSp && style.lineHeight.isSp, "$name uses sp (system font scale)")
         }
     }
@@ -61,6 +62,22 @@ class OratioTypographyTest {
         assertStyles(prayerScale = 1.5f, expectedPrayerFactor = 1.5f)
         assertStyles(prayerScale = 2.0f, expectedPrayerFactor = 2.0f)
         assertStyles(prayerScale = 0.9f, expectedPrayerFactor = 0.9f)
+    }
+
+    /** 배율 1.5부터 본문·응답 행간은 글자 크기의 1.5배로 줄고, 원래 더 좁은 제목·지시문 행간은 그대로다. */
+    @Test
+    fun largeScaleTightensPrayerLineHeight() {
+        // when
+        val below = typography(1.4f)
+        val large = typography(1.5f)
+        val max = typography(2.0f)
+
+        // then
+        assertEquals(34f * 1.4f, below.prayerBody.lineHeight.value, 1e-4f)
+        assertEquals(20f * 1.5f * 1.5f, large.prayerBody.lineHeight.value, 1e-4f)
+        assertEquals(20f * 2.0f * 1.5f, max.prayerResponse.lineHeight.value, 1e-4f)
+        assertEquals(40f * 2.0f, max.prayerDisplay.lineHeight.value, 1e-4f)
+        assertEquals(20f * 2.0f, max.rubric.lineHeight.value, 1e-4f)
     }
 
     /** 기도문 배율은 0.9 이상 2.0 이하로 맞춘다. NaN은 1.0이다. */
