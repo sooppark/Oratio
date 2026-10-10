@@ -22,6 +22,7 @@ import io.github.sooppark.oratio.core.designsystem.generated.resources.icon_fold
 import io.github.sooppark.oratio.core.designsystem.generated.resources.icon_groups
 import io.github.sooppark.oratio.core.designsystem.generated.resources.icon_open_in_new
 import io.github.sooppark.oratio.core.designsystem.generated.resources.icon_person
+import io.github.sooppark.oratio.core.designsystem.generated.resources.icon_settings
 import io.github.sooppark.oratio.core.designsystem.generated.resources.icon_today
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -51,6 +52,9 @@ enum class OratioIcon {
 
     /** 뒤로 가기(`arrow_back`, RTL에서는 좌우 반전). */
     Back,
+
+    /** 설정 화면 열기(`settings`). */
+    Settings,
 }
 
 internal val OratioIcon.drawable: DrawableResource
@@ -62,6 +66,7 @@ internal val OratioIcon.drawable: DrawableResource
         OratioIcon.Check -> Res.drawable.icon_check
         OratioIcon.OpenExternal -> Res.drawable.icon_open_in_new
         OratioIcon.Back -> Res.drawable.icon_arrow_back
+        OratioIcon.Settings -> Res.drawable.icon_settings
     }
 
 /**

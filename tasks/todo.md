@@ -25,7 +25,13 @@
     - 화면 동작은 에뮬레이터·시뮬레이터에서 보지 않았다(ViewModel·시맨틱스 테스트와 컴파일만) — 사용자 확인 대기에 올렸다.
   - **사용자 할 일: 기도문 본문은 사용자가 직접 붙여 넣는다.** `content/prayers.local.template.json`을 `shared/src/commonMain/composeResources/files/prayers.local.json`으로 복사해 채우고 다시 빌드한다(README "기도문 본문 채우기"). 저장소에는 본문을 넣지 않고, 이 파일이 든 빌드는 배포하지 않는다.
 
+- **나 탭 설정 분리**(`feat/settings-screen`): 나 탭에는 오늘의 기도 체크리스트만 두고, 오른쪽 위 설정 버튼(`OratioTopBarAction` + `OratioIcon.Settings`)으로 여는 설정 화면(`SettingsKey`)에 화면 모드·테마 색·앱 정보·개발자를 옮겼다.
+  - [x] 증거: 결과 삭제 후 `allTests --no-build-cache` 1042개 실패 0(1040 → 1042: shared 212→213·207→208, 설정 버튼 effect 테스트), `scripts/test-counts.sh` OK. `:androidApp:assembleDebug`·`assembleRelease`·`:shared:linkDebugFrameworkIosSimulatorArm64`·iOS 앱 빌드 성공.
+  - [x] Android 에뮬레이터(Pixel 3a API 33): 나 → 설정 → 다크 전환 즉시 반영 → 오픈소스 라이선스 → 뒤로 → 뒤로 나 탭. 스크린샷 `docs/assets/settings/`.
+  - iOS 시뮬레이터는 설치·실행까지만 했다(탭 조작 도구 없음) — 사용자 확인 대기.
+
 ## 사용자 확인 대기 (단계별 항목을 모아 둠)
+- [ ] iOS 시뮬레이터에서 나 탭 오른쪽 위 설정 버튼 → 설정 화면·뒤로, VoiceOver가 "설정" 버튼으로 읽는지
 - [ ] MVI 리팩터링 기기 확인: 오늘 '기도 고르기'·나 라이선스·카탈로그 이동, 묵주기도 시작·이어서 바치기(기도 탭 카드 포함)·기도 중 뒤로, 54일기도 만들기·지향 메모 저장·삭제 뒤 나가기
 - [ ] 기도 탭 기기 확인: 기도 목록 분류·줄 누르기·상세(본문 없음 안내, 로컬 파일로 본문 채운 뒤 응답 굵기·기도문 배율·큰 글자), 묵주기도·54일기도 카드가 그대로 열리는지, VoiceOver·TalkBack에서 목록 줄(제목+부제)과 응답 낭독
 - [ ] 스크린샷 확인: docs/08(F1), docs/09(F2), docs/10(F3)

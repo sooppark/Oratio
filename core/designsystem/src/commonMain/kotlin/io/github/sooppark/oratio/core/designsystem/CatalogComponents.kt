@@ -37,6 +37,7 @@ import io.github.sooppark.oratio.core.designsystem.component.PrayerText
 import io.github.sooppark.oratio.core.designsystem.component.PrayerTextBlock
 import io.github.sooppark.oratio.core.designsystem.component.PrayerTextBlockType
 import io.github.sooppark.oratio.core.designsystem.component.OratioTopBar
+import io.github.sooppark.oratio.core.designsystem.component.OratioTopBarAction
 import io.github.sooppark.oratio.core.designsystem.component.TodayChecklistItem
 import io.github.sooppark.oratio.core.designsystem.component.liturgicalDayHeaderSpokenLabel
 
@@ -137,8 +138,10 @@ internal fun Specimen(name: String, framed: Boolean = false, content: @Composabl
 @Composable
 private fun TopBarSample() {
     var backCount by rememberSaveable { mutableStateOf(0) }
-    Specimen("OratioTopBar — 뒤로 누른 횟수 $backCount", framed = true) {
-        OratioTopBar(title = "기도 기록", onBack = { backCount++ }, showDivider = true, windowInsets = NoInsets)
+    Specimen("OratioTopBar · OratioTopBarAction — 누른 횟수 $backCount", framed = true) {
+        OratioTopBar(title = "기도 기록", onBack = { backCount++ }, showDivider = true, windowInsets = NoInsets) {
+            OratioTopBarAction(OratioIcon.Settings, "설정", onClick = { backCount++ })
+        }
     }
 }
 

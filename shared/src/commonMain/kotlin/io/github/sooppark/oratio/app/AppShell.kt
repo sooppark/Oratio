@@ -36,6 +36,7 @@ import io.github.sooppark.oratio.app.navigation.LicensesKey
 import io.github.sooppark.oratio.app.navigation.MeKey
 import io.github.sooppark.oratio.app.navigation.PrayKey
 import io.github.sooppark.oratio.app.navigation.RosaryPrayingKey
+import io.github.sooppark.oratio.app.navigation.SettingsKey
 import io.github.sooppark.oratio.app.navigation.TabNavigator
 import io.github.sooppark.oratio.app.navigation.TodayKey
 import io.github.sooppark.oratio.app.navigation.TogetherKey
@@ -48,6 +49,7 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioBottomBarItem
 import io.github.sooppark.oratio.feature.me.DesignCatalogScreen
 import io.github.sooppark.oratio.feature.me.LicensesRoute
 import io.github.sooppark.oratio.feature.me.MeRoute
+import io.github.sooppark.oratio.feature.me.SettingsRoute
 import io.github.sooppark.oratio.feature.novena.novenaEntries
 import io.github.sooppark.oratio.feature.pray.prayerEntries
 import io.github.sooppark.oratio.feature.placeholder.TogetherPlaceholder
@@ -133,9 +135,11 @@ internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey
     entry<TodayKey> { TodayRoute(graph, onOpenMe = { navigator.select(TopLevelTab.ME) }) }
     entry<PrayKey> { PrayHomeRoute(graph, navigator) }
     entry<TogetherKey> { TogetherPlaceholder(onOpenMe = { navigator.select(TopLevelTab.ME) }) }
-    entry<MeKey> {
-        MeRoute(
+    entry<MeKey> { MeRoute(graph, onOpenSettings = { navigator.push(SettingsKey) }) }
+    entry<SettingsKey> {
+        SettingsRoute(
             graph = graph,
+            onBack = { navigator.back() },
             onOpenLicenses = { navigator.push(LicensesKey) },
             onOpenDesignCatalog = { navigator.push(DesignCatalogKey) },
         )

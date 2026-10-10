@@ -1,6 +1,6 @@
 # 번들 아이콘 — 출처·라이선스·변환
 
-> `core:designsystem`이 번들하는 아이콘 7종의 출처와 변환 기록. 기준: docs/03 §6. 작성일 2026-10-03.
+> `core:designsystem`이 번들하는 아이콘 8종의 출처와 변환 기록. 기준: docs/03 §6. 작성일 2026-10-03.
 
 ## 1. 출처와 라이선스
 - **Material Symbols** (Outlined, weight 400, grade 0, optical size 24, fill 0) — Google
@@ -20,6 +20,7 @@
 | `Check` | `check` | `icon_check.xml` | 체크리스트·선택 칩의 체크 표시 |
 | `OpenExternal` | `open_in_new` | `icon_open_in_new.xml` | 외부 앱·웹으로 여는 버튼 |
 | `Back` | `arrow_back` | `icon_arrow_back.xml` | 상단 바 뒤로 가기 |
+| `Settings` | `settings` | `icon_settings.xml` | 나 탭 상단 바 설정 버튼(2026-10-10 추가) |
 
 ## 3. 변환 (원본 XML → Compose 리소스)
 Compose Resources의 XML 벡터 파서는 Android 테마 속성을 풀지 못하므로 두 가지만 바꿨다. 경로(`pathData`)·크기·뷰포트는 그대로다.
