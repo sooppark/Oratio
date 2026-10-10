@@ -13,12 +13,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
-import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.core.data.rosary.RosaryMystery
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioButton
@@ -27,6 +28,7 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioCard
 import io.github.sooppark.oratio.core.designsystem.component.OratioChip
 import io.github.sooppark.oratio.core.designsystem.component.OratioIcon
 import io.github.sooppark.oratio.core.designsystem.component.OratioIconImage
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
 import io.github.sooppark.oratio.core.designsystem.component.OratioToggle
 
@@ -157,4 +159,34 @@ private fun OrderGuide(lines: List<Phrase>) {
             OratioText(line.text, theme.typography.bodyLarge, Modifier.clearAndSetSemantics { contentDescription = line.spoken })
         }
     }
+}
+
+@Preview
+@Composable
+private fun RosaryStartDaySetPreview() = OratioPreview {
+    RosaryStartScreen(previewStartState(), PreviewStartActions)
+}
+
+@Preview
+@Composable
+private fun RosaryStartResumePreview() = OratioPreview {
+    RosaryStartScreen(previewStartState(progress = PreviewOldProgress), PreviewStartActions)
+}
+
+@Preview
+@Composable
+private fun RosaryStartConfirmPreview() = OratioPreview {
+    RosaryStartScreen(previewStartState(progress = PreviewProgress, confirming = true), PreviewStartActions)
+}
+
+@Preview
+@Composable
+private fun RosaryStartPrayedDarkPreview() = OratioPreview(darkTheme = true) {
+    RosaryStartScreen(previewStartState(prayedToday = true), PreviewStartActions)
+}
+
+@Preview
+@Composable
+private fun RosaryStartLoadingPreview() = OratioPreview {
+    RosaryStartScreen(null, PreviewStartActions)
 }

@@ -9,35 +9,47 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
 import io.github.sooppark.oratio.app.navigation.RosaryKey
 import io.github.sooppark.oratio.app.navigation.TabNavigator
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
+import io.github.sooppark.oratio.core.designsystem.component.OratioFeatureCard
 import io.github.sooppark.oratio.core.designsystem.component.OratioIcon
 import io.github.sooppark.oratio.core.designsystem.component.OratioIconImage
-import io.github.sooppark.oratio.core.designsystem.component.OratioFeatureCard
 
 /**
- * F2's card on the 기도 home: the day's set, the rosary in progress (이어서 바치기 goes straight to
- * the praying screen, with the start screen behind it), or the rosary already prayed today.
+ * F2's card on the 기도 home, connected to its ViewModel: the day's set, the rosary in progress
+ * (이어서 바치기 goes straight to the praying screen, with the start screen behind it), or the
+ * rosary already prayed today.
  */
 @Composable
-internal fun RosaryHomeCard(graph: AppGraph, navigator: TabNavigator) {
+internal fun RosaryHomeRoute(graph: AppGraph, navigator: TabNavigator) {
     val viewModel = viewModel { RosaryHomeViewModel(graph.today, graph.rosary, graph.prayerRecords) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val current = state
-    OratioFeatureCard(
-        title = RosaryCopy.TITLE,
-        description = RosaryCopy.HOME_DESCRIPTION,
-        actionLabel = current?.actionLabel ?: RosaryCopy.HOME_START,
+    RosaryHomeCard(
+        state = current,
         onAction = {
             if (current?.resumes == true) viewModel.resume { navigator.openRosaryAndPray() } else navigator.push(RosaryKey())
         },
-        status = { current?.let { RosaryHomeStatus(it) } },
+    )
+}
+
+/** The card for [state] (null while loading: the start label and no status); [onAction] is its one button. */
+@Composable
+internal fun RosaryHomeCard(state: RosaryHomeUiState?, onAction: () -> Unit) {
+    OratioFeatureCard(
+        title = RosaryCopy.TITLE,
+        description = RosaryCopy.HOME_DESCRIPTION,
+        actionLabel = state?.actionLabel ?: RosaryCopy.HOME_START,
+        onAction = onAction,
+        status = { state?.let { RosaryHomeStatus(it) } },
     )
 }
 
@@ -59,4 +71,22 @@ private fun RosaryHomeStatus(state: RosaryHomeUiState) {
             )
         }
     }
+}
+
+@Preview
+@Composable
+private fun RosaryHomeCardStartPreview() = OratioPreview {
+    RosaryHomeCard(previewHomeState(), onAction = {})
+}
+
+@Preview
+@Composable
+private fun RosaryHomeCardResumePreview() = OratioPreview {
+    RosaryHomeCard(previewHomeState(progress = PreviewOldProgress), onAction = {})
+}
+
+@Preview
+@Composable
+private fun RosaryHomeCardPrayedDarkPreview() = OratioPreview(darkTheme = true) {
+    RosaryHomeCard(previewHomeState(prayedToday = true), onAction = {})
 }

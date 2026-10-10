@@ -31,11 +31,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.BeadCounter
@@ -164,3 +166,33 @@ private fun CompletedView(state: RosaryPrayingUiState.Completed, onDone: () -> U
 }
 
 private const val BAND_FRACTION = 0.4f
+
+@Preview
+@Composable
+private fun RosaryPrayingStartPreview() = OratioPreview {
+    RosaryPrayingScreen(previewPrayingState(stepIndex = 0), onAdvance = {}, onUndo = {}, onBack = {})
+}
+
+@Preview
+@Composable
+private fun RosaryPrayingMiddlePreview() = OratioPreview {
+    RosaryPrayingScreen(previewPrayingState(stepIndex = 20), onAdvance = {}, onUndo = {}, onBack = {})
+}
+
+@Preview
+@Composable
+private fun RosaryPrayingMiddleDarkPreview() = OratioPreview(darkTheme = true) {
+    RosaryPrayingScreen(previewPrayingState(stepIndex = 20), onAdvance = {}, onUndo = {}, onBack = {})
+}
+
+@Preview
+@Composable
+private fun RosaryPrayingCompletedPreview() = OratioPreview {
+    RosaryPrayingScreen(previewCompletedState(), onAdvance = {}, onUndo = {}, onBack = {})
+}
+
+@Preview
+@Composable
+private fun RosaryPrayingNoSessionPreview() = OratioPreview {
+    RosaryPrayingScreen(RosaryPrayingUiState.NoSession, onAdvance = {}, onUndo = {}, onBack = {})
+}
