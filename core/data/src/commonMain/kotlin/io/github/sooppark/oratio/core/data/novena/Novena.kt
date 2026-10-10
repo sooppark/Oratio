@@ -9,8 +9,8 @@ import kotlin.jvm.JvmInline
 import kotlin.time.Instant
 
 /**
- * The intention memo of a novena (지향 메모). Stored on the device only and never sent anywhere
- * (docs/02 §8-4, docs/04 §6-3): [toString] hides the text so it cannot leak into logs.
+ * 9일·54일기도의 지향 메모. 기기에만 저장하고 어디로도 보내지 않는다(docs/02 §8-4, docs/04 §6-3).
+ * [toString]은 본문을 숨겨 로그로 새지 않게 한다.
  */
 @JvmInline
 value class Intention(val text: String) {
@@ -18,36 +18,34 @@ value class Intention(val text: String) {
 }
 
 /**
- * One prayed day.
+ * 기도한 하루.
  *
- * @property prayedOn the prayer day it was prayed: the planned date for [RecordKind.ON_DAY], the
- *   later prayer day of a [RecordKind.MAKEUP].
+ * @property prayedOn 기도한 기도일: [RecordKind.ON_DAY]는 계획된 날짜,
+ *   [RecordKind.MAKEUP]은 나중의 기도일이다.
  */
 data class NovenaDayRecord(val day: Int, val kind: RecordKind, val prayedOn: LocalDate, val checkedAt: Instant)
 
 /**
- * The trailing days planned before the prayer day that have no record and were not set aside by
- * 보충하기 — what the "기록이 없는 날" prompt offers to 보충하기 or 이어 가기 (docs/02 §8-4).
+ * 기도일 이전에 계획됐지만 기록이 없고 보충하기로 제쳐 두지도 않은 끝부분의 날들.
+ * "기록이 없는 날" 안내가 보충하기 또는 이어 가기를 권하는 대상이다(docs/02 §8-4).
  *
- * @property canContinue whether 이어 가기 is possible: no day after today's has a record (true
- *   unless the data was changed behind the rules' back). A record on today's own day does not
- *   block it: 이어 가기 moves that record to the run's first day (review S1).
- * @property endDateIfContinued the last day's date after 이어 가기.
+ * @property canContinue 이어 가기가 가능한지: 오늘 이후의 날에 기록이 없다(규칙 몰래 데이터를 바꾸지 않았다면
+ *   항상 참). 오늘 날짜 자체의 기록은 막지 않는다. 이어 가기가 그 기록을 이어 가는 첫날로 옮긴다(review S1).
+ * @property endDateIfContinued 이어 가기 뒤 마지막 날의 날짜.
  */
 data class MissedRun(val days: IntRange, val canContinue: Boolean, val endDateIfContinued: LocalDate)
 
 /**
- * A 54-day or 9-day novena with its whole history. Immutable; everything else is derived.
+ * 54일 또는 9일기도와 그 전체 기록. 불변이며 나머지는 모두 여기서 계산한다.
  *
- * Every function that takes a `prayerDay` wants the prayer day **shown on screen** (03:00 rule,
- * docs/02 §8-4), never "now".
+ * `prayerDay`를 받는 함수는 모두 **화면에 보이는** 기도일(03:00 규칙, docs/02 §8-4)을 받으며, "지금"이 아니다.
  *
- * @property startDate day 1 before any shift.
- * @property importedThrough days 1..importedThrough were prayed elsewhere (가져옴); 0 = none.
- * @property reminderTime F5 hook (no UI in F3); null = no reminder.
- * @property missedAcknowledgedThrough 보충하기 was chosen for days up to this one: they are not asked about again.
- * @property shifts 이어 가기 events, in [NovenaShift.seq] order.
- * @property records by day number.
+ * @property startDate 이동 전의 1일째 날짜.
+ * @property importedThrough 1..importedThrough일은 다른 곳에서 이미 기도했다(가져옴). 0은 없음.
+ * @property reminderTime F5 훅(F3에는 UI 없음). null이면 알림 없음.
+ * @property missedAcknowledgedThrough 이 날까지는 보충하기를 골랐다. 다시 묻지 않는다.
+ * @property shifts 이어 가기 이벤트. [NovenaShift.seq] 순서다.
+ * @property records 일차별 기록.
  */
 data class Novena(
     val id: Long,
@@ -65,15 +63,15 @@ data class Novena(
 ) {
     val length: Int get() = kind.length
 
-    /** Planned date of every day (index 0 = day 1); strictly increasing. */
+    /** 모든 날의 계획 날짜(인덱스 0 = 1일째). 엄격하게 증가한다. */
     val plannedDates: List<LocalDate> = NovenaSchedule.plannedDates(startDate, shifts, kind.length)
 
-    /** The planned date of the last day. */
+    /** 마지막 날의 계획 날짜. */
     val endDate: LocalDate get() = plannedDates.last()
 
     fun plannedDate(day: Int): LocalDate = plannedDates[day - 1]
 
-    /** The day planned on [prayerDay], or null (before the start, after the end, or a date a shift left behind). */
+    /** [prayerDay]에 계획된 날. 시작 전이거나 끝난 뒤이거나 이동으로 비게 된 날짜이면 null. */
     fun dayOn(prayerDay: LocalDate): Int? = NovenaSchedule.dayOn(plannedDates, prayerDay)
 
     fun phase(day: Int): NovenaPhase? = NovenaSchedule.phaseOf(kind, day)
@@ -93,9 +91,9 @@ data class Novena(
     }
 
     /**
-     * The days to ask about on [prayerDay], or null. Only the **trailing** run counts: walking back
-     * from the last day planned before [prayerDay] while days are unrecorded (and not imported),
-     * minus the days 보충하기 already set aside. Earlier gaps stay 미완료 and can be filled any time.
+     * [prayerDay]에 물어볼 날들, 없으면 null. **끝부분** 구간만 센다. [prayerDay] 이전에 계획된 마지막 날부터
+     * 거슬러 가며 기록이 없고(가져온 날도 아닌) 날들에서 이미 보충하기로 제쳐 둔 날을 뺀다.
+     * 그 앞의 빈 날은 미완료로 남으며 언제든 채울 수 있다.
      */
     fun missedRun(prayerDay: LocalDate): MissedRun? {
         val last = (length downTo 1).firstOrNull { plannedDate(it) < prayerDay } ?: return null
@@ -115,14 +113,14 @@ data class Novena(
     }
 
     /**
-     * Shown under 진행 중 and occupies one of the [NovenaLimits.MAX_ACTIVE] slots: not archived and
-     * either not over yet or ended with a trailing run still unanswered (the user may still 이어 가기).
+     * 진행 중에 보이며 [NovenaLimits.MAX_ACTIVE] 칸 중 하나를 차지한다. 보관하지 않았고, 아직 끝나지 않았거나
+     * 끝났어도 끝부분 구간에 답이 없는 경우다(사용자가 아직 이어 가기를 할 수 있다).
      */
     fun isActive(prayerDay: LocalDate): Boolean = !archived && (endDate >= prayerDay || missedRun(prayerDay) != null)
 
-    /** Number of days per status on [prayerDay] (statuses with no day are absent). */
+    /** [prayerDay] 기준으로 상태별 날 수(날이 없는 상태는 빠진다). */
     fun counts(prayerDay: LocalDate): Map<NovenaDayStatus, Int> = (1..length).groupingBy { status(it, prayerDay) }.eachCount()
 
-    /** Days prayed so far: 완료 + 보충 + 가져옴. */
+    /** 지금까지 기도한 날: 완료 + 보충 + 가져옴. */
     fun prayedDays(): Int = importedThrough + records.keys.count { it > importedThrough }
 }

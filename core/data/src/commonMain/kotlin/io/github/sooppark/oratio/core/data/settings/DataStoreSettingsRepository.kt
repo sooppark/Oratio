@@ -24,14 +24,14 @@ import okio.IOException
 import okio.Path
 
 /**
- * [SettingsRepository] on DataStore Preferences. Values are stored as strings and ints — never
- * enum ordinals — so reordering or adding enum entries cannot corrupt saved settings. A value
- * this version does not understand falls back to its default (or is ignored, for checklist ids).
+ * DataStore Preferences 위의 [SettingsRepository]. 값은 문자열과 정수로 저장하며 enum 순서값은 쓰지 않으므로
+ * enum 항목의 순서를 바꾸거나 추가해도 저장된 설정이 망가지지 않는다. 이 버전이 이해하지 못하는 값은
+ * 기본값으로 되돌린다(체크리스트 id는 무시한다).
  */
 internal class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>) : SettingsRepository {
 
     override val settings: Flow<AppSettings> = dataStore.data
-        // An unreadable file must not crash the app: show defaults (the next write replaces it).
+        // 읽을 수 없는 파일이 앱을 죽이면 안 된다. 기본값을 보여 준다(다음 쓰기가 파일을 대체한다).
         .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
         .map { it.toAppSettings() }
         .distinctUntilChanged()
@@ -50,7 +50,7 @@ internal class DataStoreSettingsRepository(private val dataStore: DataStore<Pref
         val PRAYER_DAY_BOUNDARY_MINUTES = intPreferencesKey("prayer_day_boundary_minutes")
         val ENABLED_CHECKLIST = stringSetPreferencesKey("enabled_checklist")
 
-        /** File name; DataStore Preferences requires the `.preferences_pb` extension. */
+        /** 파일 이름. DataStore Preferences는 확장자 `.preferences_pb`를 요구한다. */
         const val FILE_NAME = "oratio_settings.preferences_pb"
     }
 }
@@ -68,7 +68,7 @@ internal fun Preferences.toAppSettings(): AppSettings {
         prayerDayBoundary = this[DataStoreSettingsRepository.PRAYER_DAY_BOUNDARY_MINUTES]
             ?.let { minutes -> minutes.coerceIn(0, MAX_BOUNDARY_MINUTES).let { LocalTime(it / 60, it % 60) } }
             ?: defaults.prayerDayBoundary,
-        // Absent = never edited → defaults. Present but empty = the user turned every item off.
+        // 없음 = 편집한 적 없음 → 기본값. 있으나 비어 있음 = 사용자가 모든 항목을 껐다.
         enabledChecklist = this[DataStoreSettingsRepository.ENABLED_CHECKLIST]
             ?.mapNotNullTo(mutableSetOf()) { ChecklistItem.fromStorageId(it) }
             ?: defaults.enabledChecklist,
@@ -90,13 +90,12 @@ private fun MutablePreferences.write(settings: AppSettings) {
     this[DataStoreSettingsRepository.ENABLED_CHECKLIST] = settings.enabledChecklist.mapTo(mutableSetOf()) { it.storageId }
 }
 
-// Any stored minute count is first clamped into one day, then normalized into the boundary window.
+// 저장된 분 값은 먼저 하루 안으로 맞춘 뒤 경계 구간으로 정규화한다.
 private const val MAX_BOUNDARY_MINUTES = 24 * 60 - 1
 
 /**
- * Settings DataStore at [path] (a `.preferences_pb` file) on [fileSystem] — `FileSystem.SYSTEM` in
- * the app, a fake one in tests. A corrupt file is replaced by defaults. Exactly one instance per
- * file per process.
+ * [fileSystem]의 [path](`.preferences_pb` 파일)에 있는 설정 DataStore. 앱에서는 `FileSystem.SYSTEM`,
+ * 테스트에서는 가짜를 쓴다. 손상된 파일은 기본값으로 대체한다. 파일당 프로세스당 인스턴스는 정확히 하나다.
  */
 internal fun createSettingsDataStore(fileSystem: FileSystem, path: Path, scope: CoroutineScope): DataStore<Preferences> =
     PreferenceDataStoreFactory.create(

@@ -11,10 +11,9 @@ import okio.FileSystem
 import okio.Path.Companion.toPath
 
 /**
- * Database in the app's standard database directory, settings and the rosary in progress in
- * `files/datastore/` (where the Jetpack `preferencesDataStoreFile` helper puts them; the rosary file
- * reuses the settings factory). All are covered by Android Auto Backup while the manifest allows
- * backup (docs/04 §6-3). Call once per process.
+ * 데이터베이스는 앱 표준 데이터베이스 디렉터리에, 설정과 진행 중인 묵주기도는 `files/datastore/`에 둔다
+ * (Jetpack `preferencesDataStoreFile` 도우미가 쓰는 위치이며, 묵주기도 파일은 설정 팩토리를 재사용한다).
+ * 매니페스트가 백업을 허용하는 동안 모두 Android Auto Backup 대상이다(docs/04 §6-3). 프로세스당 한 번만 부른다.
  */
 fun createDataComponents(context: Context): DataComponents {
     val app = context.applicationContext

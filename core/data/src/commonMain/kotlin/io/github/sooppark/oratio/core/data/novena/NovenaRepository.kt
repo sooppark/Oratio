@@ -12,53 +12,52 @@ import kotlinx.datetime.parseOrNull
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** Result of [NovenaRepository.create]. */
+/** [NovenaRepository.create]의 결과. */
 sealed interface CreateResult {
     data class Created(val id: Long) : CreateResult
 
-    /** [NovenaLimits.MAX_ACTIVE] novenas are already active on that prayer day. */
+    /** 그 기도일에 이미 [NovenaLimits.MAX_ACTIVE]개가 활성이다. */
     data object LimitReached : CreateResult
 
     data class Invalid(val problem: DraftProblem) : CreateResult
 }
 
 /**
- * 54일·9일기도 on the device (docs/02 §8-4, docs/04 §6-2). Every write is decided by [NovenaRules].
+ * 기기 안의 54일·9일기도(docs/02 §8-4, docs/04 §6-2). 모든 쓰기는 [NovenaRules]가 결정한다.
  *
- * Every `prayerDay` argument is the prayer day **shown on screen** (03:00 rule), not "now": a tap
- * just after the boundary still belongs to the day the user was looking at. Writes that the rules
- * refuse (a future day, nothing to continue, …) return false and change nothing. A write that
- * has started finishes even when its caller is cancelled (the screen closed right after the tap).
+ * `prayerDay` 인자는 모두 화면에 **보이는** 기도일(03:00 규칙)이며 "지금"이 아니다. 경계 직후의 탭도
+ * 사용자가 보던 날에 속한다. 규칙이 거절하는 쓰기(미래의 날, 이어 갈 것이 없음 등)는 false를 돌려주고
+ * 아무것도 바꾸지 않는다. 시작된 쓰기는 호출자가 취소돼도(탭 직후 화면이 닫혀도) 끝까지 마친다.
  */
 interface NovenaRepository {
-    /** Every novena (archived too), oldest start first, then every change. Rows this version cannot read are left out. */
+    /** 모든 기도(보관한 것 포함)를 시작이 오래된 순으로, 이후 모든 변경과 함께. 이 버전이 읽을 수 없는 행은 뺀다. */
     val novenas: Flow<List<Novena>>
 
-    /** One novena and its changes; null when it does not exist (or cannot be read). */
+    /** 기도 하나와 그 변경. 없거나 읽을 수 없으면 null. */
     fun novena(id: Long): Flow<Novena?>
 
-    /** Starts [draft] so that [prayerDay] is its day [NovenaDraft.todayDay], unless the cap is reached. */
+    /** [prayerDay]가 [draft]의 [NovenaDraft.todayDay]일째가 되도록 [draft]를 시작한다. 상한에 이르렀으면 하지 않는다. */
     suspend fun create(draft: NovenaDraft, prayerDay: LocalDate): CreateResult
 
-    /** Records [day] as prayed: on its date ([RecordKind.ON_DAY]) or as a make-up on [prayerDay]. Replaces an earlier record. */
+    /** [day]를 기도한 것으로 기록한다: 그 날짜에([RecordKind.ON_DAY]) 또는 [prayerDay]의 보충으로. 이전 기록을 대체한다. */
     suspend fun markPrayed(id: Long, day: Int, prayerDay: LocalDate, kind: RecordKind): Boolean
 
-    /** Removes the record of [day] (if any). */
+    /** [day]의 기록이 있으면 지운다. */
     suspend fun clearPrayed(id: Long, day: Int)
 
-    /** 이어 가기: the unrecorded trailing days start again on [prayerDay]; the end date moves back. */
+    /** 이어 가기: 기록이 없는 끝부분의 날들이 [prayerDay]에서 다시 시작하고 끝 날짜가 뒤로 밀린다. */
     suspend fun continueMissed(id: Long, prayerDay: LocalDate): Boolean
 
-    /** 보충하기: keep the dates; the prompt stops asking about the current run (the days stay 미완료). */
+    /** 보충하기: 날짜는 그대로 두고, 안내가 현재 구간을 더 묻지 않는다(날들은 미완료로 남는다). */
     suspend fun keepMissed(id: Long, prayerDay: LocalDate): Boolean
 
-    /** Sets the intention memo (trimmed, at most [NovenaRules.INTENTION_MAX_CHARS]); blank clears it. */
+    /** 지향 메모를 설정한다(앞뒤 공백 제거, 최대 [NovenaRules.INTENTION_MAX_CHARS]자). 비어 있으면 지운다. */
     suspend fun setIntention(id: Long, text: String?)
 
-    /** Moves the novena to 지난 기도, keeping its records. One-way in P0 (review N2). */
+    /** 기도를 지난 기도로 옮기고 기록은 둔다. P0에서는 되돌릴 수 없다(review N2). */
     suspend fun archive(id: Long): Boolean
 
-    /** Deletes the novena with its shifts and records. */
+    /** 기도를 이동과 기록까지 함께 지운다. */
     suspend fun delete(id: Long)
 }
 
@@ -75,7 +74,7 @@ internal class RoomNovenaRepository(
 
     override suspend fun create(draft: NovenaDraft, prayerDay: LocalDate): CreateResult = write {
         NovenaRules.validate(draft)?.let { return@write CreateResult.Invalid(it) }
-        // Single user: a race could at worst let a fifth one in, which is harmless.
+        // 사용자는 한 명이다. 경합이 생겨도 기껏해야 다섯 번째가 하나 들어갈 뿐이라 해롭지 않다.
         if (novenas.first().count { it.isActive(prayerDay) } >= NovenaLimits.MAX_ACTIVE) return@write CreateResult.LimitReached
         val novena = checkNotNull(NovenaRules.newNovena(draft, prayerDay, id = 0, now = clock.now()))
         CreateResult.Created(dao.insert(novena.toEntity()))
@@ -116,8 +115,8 @@ internal class RoomNovenaRepository(
     private suspend fun current(id: Long): Novena? = dao.get(id)?.toDomain()
 
     /**
-     * Runs a write to the end even when the caller is cancelled — between the read the rules decide
-     * on and the write itself, a ViewModel cleared right after the tap would otherwise drop it.
+     * 호출자가 취소돼도 쓰기를 끝까지 실행한다. 규칙이 판단한 읽기와 쓰기 사이에 ViewModel이 탭 직후 정리되면
+     * 그 쓰기가 사라지기 때문이다.
      */
     private suspend fun <T> write(block: suspend () -> T): T = withContext(NonCancellable) { block() }
 }
@@ -138,10 +137,9 @@ private fun NovenaDayRecord.toEntity(novenaId: Long) =
     NovenaDayEntity(novenaId, day, kind.storageId, prayedOn.toString(), checkedAt.toEpochMilliseconds())
 
 /**
- * The domain novena, or null when the row cannot be read by this version (unknown kind or cycle,
- * a cycle not allowed for the kind, an unparsable start date). Such rows are left out, never
- * deleted, so a later version can still read them. Unreadable or out-of-range shifts and records
- * are dropped from the model; counters are clamped into range.
+ * 도메인 기도. 이 버전이 행을 읽을 수 없으면 null(알 수 없는 종류나 주기, 종류에 허용되지 않는 주기,
+ * 해석할 수 없는 시작 날짜). 그런 행은 지우지 않고 빼 두어 나중 버전이 읽을 수 있게 한다. 읽을 수 없거나
+ * 범위를 벗어난 이동과 기록은 모델에서 버리고, 카운터는 범위로 맞춘다.
  */
 internal fun NovenaWithDetails.toDomain(): Novena? {
     val kind = NovenaKind.fromStorageId(novena.kind) ?: return null
@@ -149,7 +147,7 @@ internal fun NovenaWithDetails.toDomain(): Novena? {
     val start = LocalDate.parseOrNull(novena.startDate) ?: return null
     val importedThrough = novena.importedThrough.coerceIn(0, kind.length - 1)
 
-    // Shifts must move forward (later than the day's current date), as 이어 가기 makes them.
+    // 이동은 앞으로 가야 한다(그날의 현재 날짜보다 늦어야 한다). 이어 가기가 그렇게 만든다.
     val validShifts = mutableListOf<NovenaShift>()
     shifts.sortedBy { it.seq }.forEach { row ->
         val newDate = LocalDate.parseOrNull(row.newDate) ?: return@forEach
