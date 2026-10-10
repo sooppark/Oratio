@@ -13,11 +13,11 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,15 +30,16 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
-import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.app.navigation.NovenaFormMode
 import io.github.sooppark.oratio.core.data.novena.MysteryCycle
 import io.github.sooppark.oratio.core.data.novena.NovenaDraft
 import io.github.sooppark.oratio.core.data.novena.NovenaKind
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioButton
@@ -46,6 +47,7 @@ import io.github.sooppark.oratio.core.designsystem.component.OratioCard
 import io.github.sooppark.oratio.core.designsystem.component.OratioChip
 import io.github.sooppark.oratio.core.designsystem.component.OratioChipGroup
 import io.github.sooppark.oratio.core.designsystem.component.OratioNumberField
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.core.designsystem.component.OratioSection
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
@@ -254,4 +256,22 @@ private fun KeepImportFieldsInStep(
                 }
             }
     }
+}
+
+@Preview
+@Composable
+private fun NovenaFormNewPreview() = OratioPreview {
+    NovenaFormScreen(NovenaFormMode.NEW, NovenaFormContext(PreviewSnapshot, atCap = false), limitReached = false, onBack = {}, onSubmit = { _, _ -> })
+}
+
+@Preview
+@Composable
+private fun NovenaFormImportPreview() = OratioPreview {
+    NovenaFormScreen(NovenaFormMode.IMPORT, NovenaFormContext(PreviewSnapshot, atCap = false), limitReached = false, onBack = {}, onSubmit = { _, _ -> })
+}
+
+@Preview
+@Composable
+private fun NovenaFormAtCapDarkPreview() = OratioPreview(darkTheme = true) {
+    NovenaFormScreen(NovenaFormMode.NEW, NovenaFormContext(PreviewSnapshot, atCap = true), limitReached = false, onBack = {}, onSubmit = { _, _ -> })
 }

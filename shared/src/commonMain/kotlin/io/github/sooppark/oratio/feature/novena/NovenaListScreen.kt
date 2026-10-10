@@ -19,18 +19,20 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
 import io.github.sooppark.oratio.app.DebugControls
-import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.app.navigation.NovenaFormMode
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.EmptyState
 import io.github.sooppark.oratio.core.designsystem.component.OratioButton
 import io.github.sooppark.oratio.core.designsystem.component.OratioButtonVariant
 import io.github.sooppark.oratio.core.designsystem.component.OratioCard
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 import io.github.sooppark.oratio.core.designsystem.component.OratioSectionHeader
 import kotlinx.datetime.LocalDate
 
@@ -161,3 +163,20 @@ private fun PastRow(item: NovenaPastItem, onOpen: () -> Unit) {
         OratioText(NovenaCopy.VIEW, theme.typography.label, color = theme.colors.accent)
     }
 }
+
+@Composable
+private fun ListPreviewBody(state: NovenaListUiState?) {
+    NovenaListScreen(state, onBack = {}, onOpen = {}, onStart = {}, onKeep = { _, _ -> }, onContinue = { _, _ -> }, debug = null)
+}
+
+@Preview
+@Composable
+private fun NovenaListEmptyPreview() = OratioPreview { ListPreviewBody(PreviewNovenaListEmpty) }
+
+@Preview
+@Composable
+private fun NovenaListContentPreview() = OratioPreview { ListPreviewBody(PreviewNovenaList) }
+
+@Preview
+@Composable
+private fun NovenaListAtCapDarkPreview() = OratioPreview(darkTheme = true) { ListPreviewBody(PreviewNovenaListAtCap) }

@@ -1,6 +1,7 @@
 package io.github.sooppark.oratio.feature.novena
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import io.github.sooppark.oratio.app.AppGraph
@@ -11,6 +12,7 @@ import io.github.sooppark.oratio.app.navigation.NovenaKey
 import io.github.sooppark.oratio.app.navigation.RosaryKey
 import io.github.sooppark.oratio.app.navigation.TabNavigator
 import io.github.sooppark.oratio.app.navigation.TopLevelTab
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.component.OratioFeatureCard
 
 /** F3 54일·9일기도's destinations, registered by the app shell. All live on the 기도 tab. */
@@ -67,3 +69,11 @@ internal fun NovenaHomeCard(onOpen: () -> Unit) {
         onAction = onOpen,
     )
 }
+
+@Preview
+@Composable
+private fun NovenaHomeCardPreview() = OratioPreview { NovenaHomeCard(onOpen = {}) }
+
+@Preview
+@Composable
+private fun NovenaHomeCardDarkPreview() = OratioPreview(darkTheme = true) { NovenaHomeCard(onOpen = {}) }

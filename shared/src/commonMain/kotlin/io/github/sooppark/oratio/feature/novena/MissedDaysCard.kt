@@ -9,8 +9,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import io.github.sooppark.oratio.core.data.novena.Novena
 import io.github.sooppark.oratio.core.data.novena.RecordKind
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioButton
@@ -74,4 +76,16 @@ private fun Choice(label: String, hint: String, onClick: () -> Unit) {
         OratioButton(label, onClick = onClick, modifier = Modifier.fillMaxWidth(), variant = OratioButtonVariant.Secondary)
         OratioText(hint, theme.typography.bodyMedium, color = theme.colors.inkMuted)
     }
+}
+
+@Preview
+@Composable
+private fun MissedDaysCardPreview() = OratioPreview {
+    missedPrompt(PreviewMissed, PreviewPrayerDay)?.let { MissedDaysCard(it, onKeep = {}, onContinue = {}) }
+}
+
+@Preview
+@Composable
+private fun MissedDaysCardHeadingDarkPreview() = OratioPreview(darkTheme = true) {
+    missedPrompt(PreviewMissed, PreviewPrayerDay, heading = "54일기도 · 7월 3일 시작")?.let { MissedDaysCard(it, onKeep = {}, onContinue = {}) }
 }

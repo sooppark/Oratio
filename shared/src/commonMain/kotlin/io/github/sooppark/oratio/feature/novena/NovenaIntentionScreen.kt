@@ -9,14 +9,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sooppark.oratio.app.AppGraph
-import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
+import io.github.sooppark.oratio.core.designsystem.OratioPreview
 import io.github.sooppark.oratio.core.designsystem.OratioText
 import io.github.sooppark.oratio.core.designsystem.OratioTheme
 import io.github.sooppark.oratio.core.designsystem.component.OratioButton
 import io.github.sooppark.oratio.core.designsystem.component.OratioButtonVariant
+import io.github.sooppark.oratio.core.designsystem.component.OratioScrollingScreen
 
 @Composable
 internal fun NovenaIntentionRoute(graph: AppGraph, novenaId: Long, onBack: () -> Unit, onDone: () -> Unit) {
@@ -44,4 +46,16 @@ internal fun NovenaIntentionScreen(initialText: String?, onBack: () -> Unit, onS
             }
         }
     }
+}
+
+@Preview
+@Composable
+private fun NovenaIntentionFilledPreview() = OratioPreview {
+    NovenaIntentionScreen(initialText = "직접 쓴 자리표시 지향 메모예요.", onBack = {}, onSave = {})
+}
+
+@Preview
+@Composable
+private fun NovenaIntentionEmptyDarkPreview() = OratioPreview(darkTheme = true) {
+    NovenaIntentionScreen(initialText = "", onBack = {}, onSave = {})
 }
