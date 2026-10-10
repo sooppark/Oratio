@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fitInside
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -34,9 +33,11 @@ import io.github.sooppark.oratio.core.designsystem.OratioTheme
  * 지연 목록이 아니라 평범한 스크롤 Column이다. 화면이 짧고, 지연 목록은 iOS
  * VoiceOver가 너무 많이 읽게 한다(CMP-10735).
  *
- * 키보드(F3의 폼): 스크롤되는 부분은 키보드가 시작되는 곳에서 끝나므로
- * ([WindowInsetsRulers.Ime]를 써서 화면 아래의 탭 바를 두 번 세지 않는다) 폼의 끝, 곧 버튼을
- * 언제나 스크롤해 볼 수 있고, 키보드가 가릴 초점 입력란은 위로 스크롤되어 보인다.
+ * 키보드(F3의 폼): 스크롤되는 부분은 `imePadding`으로 키보드가 시작되는 곳에서 끝나므로 폼의 끝,
+ * 곧 버튼을 언제나 스크롤해 볼 수 있고, 키보드가 가릴 초점 입력란은 위로 스크롤되어 보인다.
+ * 화면 아래의 탭 바 높이는 앱 쉘이 이미 소비한 인셋으로 넘겨서 두 번 빼지 않는다.
+ * (전에는 `fitInside(WindowInsetsRulers.Ime)`였는데, 위쪽 카드 높이가 나중에 바뀌면 아래 내용이
+ * 다시 배치되지 않아 겹쳤다 — 기도 탭 첫 진입, 2026-10-10 실기기 확인.)
  * 화면에서 아무것도 받지 않는 탭(제목, 빈 틈)은 초점을 지워 키보드를 닫는다. iOS 숫자 패드에는
  * 그럴 키가 없다. 두 플랫폼 모두 키보드를 이 화면에 맡긴다. Android는 `adjustResize`, iOS는 `OnFocusBehavior.DoNothing`이다.
  */
@@ -59,7 +60,7 @@ fun OratioScrollingScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .fitInside(WindowInsetsRulers.Ime.current)
+                .imePadding()
                 .clearFocusOnTap(focusManager)
                 .verticalScroll(scroll)
                 .padding(horizontal = theme.spacing.screenHorizontal)
