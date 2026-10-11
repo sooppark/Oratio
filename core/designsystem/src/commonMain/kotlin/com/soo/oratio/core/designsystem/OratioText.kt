@@ -17,6 +17,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -64,12 +65,19 @@ fun OratioText(
 /**
  * [text]의 줄(`\n`)마다 따로 문단을 만들고, 화면 폭 때문에 꺾인 줄만 [restLine]만큼 들여 쓴다.
  * `TextIndent`만 주면 iOS(Skia)는 `\n` 뒤의 새 줄까지 들여 쓰므로 줄마다 `ParagraphStyle`을 건다.
+ * 행간: 기본 `LineHeightStyle`은 문단의 첫 줄 위·마지막 줄 아래 여백을 잘라 내므로(Trim.Both), 한 줄짜리 문단이
+ * 이어지면 행간이 모두 사라진다. 그래서 문단마다 잘라 내지 않고(Trim.None) 가운데 정렬한다.
  */
-internal fun hangingParagraphs(text: String, restLine: TextUnit): AnnotatedString = buildAnnotatedString {
-    text.split('\n').forEach { line ->
-        withStyle(ParagraphStyle(textIndent = TextIndent(restLine = restLine))) { append(line) }
+internal fun hangingParagraphs(text: String, restLine: TextUnit): AnnotatedString =
+    buildAnnotatedString {
+        text.split('\n').forEach { line ->
+            withStyle(
+                ParagraphStyle(textIndent = TextIndent(restLine = restLine), lineHeightStyle = KeepLeading),
+            ) { append(line) }
+        }
     }
-}
+
+private val KeepLeading = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
 /** [OratioText]가 그리는 문자열. */
 internal fun oratioTextDisplay(text: String, keepKoreanWords: Boolean): String =

@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -34,7 +35,7 @@ enum class LiturgicalDayEmphasis {
     /** 축일이나 기념일: 기념 이름이 제목이고 날짜 라벨이 그 아래에 온다. */
     Celebration,
 
-    /** 대축일: 기념 이름을 prayerDisplay 크기(세리프 28/40)로 보여 준다. */
+    /** 대축일: 기념 이름이 제목이다(등급 배지로 드러난다). */
     Solemnity,
 }
 
@@ -74,19 +75,18 @@ fun LiturgicalDayHeader(
     val spoken = remember(seasonLabel, colorLabel, dayLabel, celebration, rankLabel) {
         liturgicalDayHeaderSpokenLabel(seasonLabel, colorLabel, dayLabel, celebration, rankLabel)
     }
-    val swatch = oratioColors(colorAccent, colors.isDark, colors.isHighContrast).accent
+    // 전례색은 테마 강조색이 아니라 이 배지에만 쓴다(2026-10-11). 배지 글자 대비는 그 색 묶음의
+    // onAccentContainer/accentContainer 쌍이 보장한다(4.5:1, docs/03 §2-5).
+    val liturgical = oratioColors(colorAccent, colors.isDark, colors.isHighContrast)
     val celebrationName = celebration?.takeIf { it.isNotBlank() }
     val day = dayLabel?.takeIf { it.isNotBlank() }
     val celebrationIsTitle = emphasis != LiturgicalDayEmphasis.Ordinary && celebrationName != null
     // 시기는 이미 첫 줄에 있으므로 제목으로 되풀이하지 않는다.
     val title = if (celebrationIsTitle) celebrationName else day ?: celebrationName
     val secondLine = if (celebrationIsTitle || day == null) day else celebrationName
-    val titleStyle = if (celebrationIsTitle && emphasis == LiturgicalDayEmphasis.Solemnity) {
-        // prayerDisplay를 1.0×로 쓴다. 머리글은 UI 글이므로 앱 안 기도문 배율을 적용하지 않는다(§4-3).
-        typography.prayerDisplay.copy(fontSize = 28.sp, lineHeight = 40.sp)
-    } else {
-        typography.titleLarge
-    }
+    // 제목은 시안의 큰 머리글(28/36)이다. prayerDisplay를 1.0×로 쓴다 — 머리글은 UI 글이므로 기도문 배율을
+    // 적용하지 않는다(§4-3). 대축일은 기념 이름이 제목이 되고 등급 배지("대축일")로 드러난다.
+    val titleStyle = typography.prayerDisplay.copy(fontSize = 28.sp, lineHeight = 36.sp)
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.xs)) {
         Column(
@@ -103,21 +103,26 @@ fun LiturgicalDayHeader(
                 verticalArrangement = Arrangement.spacedBy(theme.spacing.xxs),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
+                Row(
                     Modifier
-                        .size(14.dp)
-                        .background(swatch, theme.shapes.pill)
-                        .border(1.dp, colors.inkSubtle, theme.shapes.pill),
-                )
-                OratioText("$seasonLabel · $colorLabel", typography.label, color = colors.inkMuted)
+                        .background(liturgical.accentContainer, theme.shapes.pill)
+                        .then(if (colors.isDark) Modifier.border(1.dp, colors.line, theme.shapes.pill) else Modifier)
+                        .padding(horizontal = theme.spacing.sm, vertical = theme.spacing.xxs),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(Modifier.size(8.dp).background(liturgical.accent, theme.shapes.pill))
+                    OratioText("$seasonLabel · $colorLabel", typography.label, color = liturgical.onAccentContainer)
+                }
                 rankLabel?.takeIf { it.isNotBlank() }?.let { rank ->
                     OratioText(
                         text = rank,
-                        style = typography.caption,
+                        style = typography.label,
                         color = colors.inkMuted,
                         modifier = Modifier
-                            .border(1.dp, colors.inkSubtle, theme.shapes.pill)
-                            .padding(horizontal = theme.spacing.xs, vertical = 1.dp),
+                            .background(colors.paperRaised, theme.shapes.pill)
+                            .then(if (colors.isDark) Modifier.border(1.dp, colors.line, theme.shapes.pill) else Modifier)
+                            .padding(horizontal = theme.spacing.sm, vertical = theme.spacing.xxs),
                     )
                 }
             }

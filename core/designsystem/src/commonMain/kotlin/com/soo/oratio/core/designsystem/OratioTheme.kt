@@ -20,7 +20,7 @@ private val DefaultShapes = OratioShapes()
 // 테마가 바뀌면 색이 애니메이션되므로 읽는 쪽이 추적하도록 compositionLocalOf를 쓴다.
 private val LocalOratioColors = compositionLocalOf { DefaultColors }
 private val LocalOratioTypography = compositionLocalOf {
-    oratioTypography(FontFamily.Serif, FontFamily.SansSerif, DefaultColors.ink, DefaultColors.inkMuted, PrayerScale.DEFAULT)
+    oratioTypography(FontFamily.SansSerif, DefaultColors.ink, DefaultColors.inkMuted, PrayerScale.DEFAULT)
 }
 private val LocalOratioSpacing = staticCompositionLocalOf { DefaultSpacing }
 private val LocalOratioShapes = staticCompositionLocalOf { DefaultShapes }
@@ -29,7 +29,7 @@ private val LocalOratioPrayerScale = staticCompositionLocalOf { PrayerScale.DEFA
 /**
  * Oratio 테마 루트(docs/03 §2–§5, §8). Compose foundation만으로 만들며 Material은 쓰지 않는다.
  *
- * @param accent 시각적 강조색 묶음. `shared`가 전례색을 여기에 대응시킨다(docs/03 §3-1).
+ * @param accent 시각적 강조색 묶음. 앱은 항상 [OratioAccent.Blue]다(2026-10-11). 다른 값은 카탈로그·미리보기용이다.
  * @param darkTheme 밤 기도용 팔레트.
  * @param highContrast 중립색 역할을 한 단계 더 어둡게 바꾼다(docs/03 §2-6). 호출하는 쪽은
  *   시스템의 "대비 높이기" 설정이 켜져 있으면 기본으로 켜야 한다.
@@ -39,7 +39,7 @@ private val LocalOratioPrayerScale = staticCompositionLocalOf { PrayerScale.DEFA
  */
 @Composable
 fun OratioTheme(
-    accent: OratioAccent,
+    accent: OratioAccent = OratioAccent.Blue,
     darkTheme: Boolean = isSystemInDarkTheme(),
     highContrast: Boolean = false,
     prayerScale: Float = PrayerScale.DEFAULT,
@@ -49,10 +49,9 @@ fun OratioTheme(
     val target = oratioColors(accent, darkTheme, highContrast)
     val colors = if (reduceMotion) target else animateColors(target)
     val scale = PrayerScale.coerce(prayerScale)
-    val serif = oratioSerifFontFamily()
     val sans = oratioSansFontFamily()
-    val typography = remember(serif, sans, colors.ink, colors.inkMuted, scale) {
-        oratioTypography(serif, sans, colors.ink, colors.inkMuted, scale)
+    val typography = remember(sans, colors.ink, colors.inkMuted, scale) {
+        oratioTypography(sans, colors.ink, colors.inkMuted, scale)
     }
     CompositionLocalProvider(
         LocalOratioColors provides colors,

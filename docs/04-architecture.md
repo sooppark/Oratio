@@ -80,12 +80,12 @@ core:designsystem  core:liturgy     core:data
 ```
 | 모듈 | 아는 것 | 모르는 것 |
 |---|---|---|
-| core:designsystem | 시각 개념 `OratioAccent`(Green/Violet/Rose/Gold/Red), 토큰, 테마 | 전례 개념 전부 |
+| core:designsystem | 시각 개념 `OratioAccent`(Blue = 앱 강조색, Green/Violet/Rose/Gold/Red = 전례색 배지), 토큰, 테마 | 전례 개념 전부 |
 | core:liturgy | `LiturgicalColor`, 시기, 전례일 | Compose·UI 전부 |
-| core:data | 설정 모델(`AppSettings`·자체 enum `PinnedAccent`), 기도 기록, 기도일·오늘(`PrayerDay`·`TodayProvider`) | Compose, designsystem, liturgy |
+| core:data | 설정 모델(`AppSettings`·`ThemeMode` 등 자체 enum), 기도 기록, 기도일·오늘(`PrayerDay`·`TodayProvider`) | Compose, designsystem, liturgy |
 | shared | 셋 다 | — |
 
-- `LiturgicalColor` → `OratioAccent` 매핑은 **shared의 함수 하나**가 맡는다(백색 → Gold 포함, [03-design-system.md](03-design-system.md) §3-1). 고정 색 `PinnedAccent` → `OratioAccent`도 shared(`app/ResolveTheme.kt`)가 맡는다.
+- `LiturgicalColor` → `OratioAccent` 매핑은 **shared의 함수 하나**가 맡는다(`ThemeAccent.kt`의 `toOratioAccent()`, 백색 → Gold 포함, [03-design-system.md](03-design-system.md) §3-1). 이 색은 전례일 머리의 배지에만 쓴다. 앱 테마 강조색은 항상 Blue다(2026-10-11 Serene Tech 개편으로 `PinnedAccent`·`themeAccent`·`LocalThemeAccent`를 없앴다).
 - core:data의 Room·DataStore 타입은 `internal`이고 공개 API는 `SettingsRepository`·`PrayerRecordRepository` 인터페이스와 `DataComponents`다.
 - 진입점: `androidApp`(`OratioApplication`이 AppGraph를 보유, MainActivity)와 `iosApp`의 SwiftUI는 `App(graph)`를 호스팅만 한다. iOS는 `MainViewController()` 안에서 그래프를 꺼내므로 Swift 코드는 바뀌지 않는다.
 
@@ -130,12 +130,12 @@ internal fun appEntryProvider(graph, navigator): (NavKey) -> NavEntry<NavKey> //
 - **데코레이터**: 탭마다 `rememberSaveableStateHolderNavEntryDecorator()` + `rememberViewModelStoreNavEntryDecorator()`를 `rememberDecoratedNavEntries`로 매 구성마다 적용한다 → 보이지 않는 탭도 상태·ViewModel을 유지하고, 팝된 항목의 ViewModel은 정리된다.
 - **화면 추가 방법**: `AppKey`에 `@Serializable data object`(인자가 있으면 `data class`)를 더하고 `appEntryProvider`에 `entry<Key> { … }` 한 줄을 넣는다. 상태가 있는 화면은 항목 범위의 ViewModel을 **명시적 initializer**로 만든다: `viewModel { SomeViewModel(graph.settings, …) }`(iOS에는 리플렉션 기본 팩토리가 없다). 내비게이션은 `navigator.push(key)`·`navigator.select(tab)`·`navigator.back()`을 콜백으로 넘기고, Route가 ViewModel의 effect를 받아 그 콜백을 부른다(§2-7). 예: F1 오늘 화면은 `entry<TodayKey> { TodayRoute(graph, onOpenMe = { navigator.select(TopLevelTab.ME) }) }`이다.
 - **인셋**: 하단 바가 내비게이션 바(iOS 홈 인디케이터)를 패딩하므로 NavDisplay에서는 아래쪽 `navigationBars`를 소비한다. 상태 표시줄은 각 화면이 패딩한다(OratioTopBar, 오늘은 직접).
-- **전환**: 모든 이동(뒤로·예측 뒤로 포함) 200ms 크로스페이드(`OratioMotion.DURATION_MIN_MILLIS`). 시스템 '동작 줄이기'(Android: 애니메이션 삭제 = animator 배율 0, iOS: Reduce Motion)면 전환 없음. 같은 값을 `OratioTheme(reduceMotion)`에도 넘겨 테마 색 전환도 즉시 바뀐다. 앱 복귀 때 다시 읽는다(`rememberReduceMotion()`, expect/actual).
-- **화면**: 기도 = `feature/pray/PrayHomeRoute` — 위쪽 "안내하며 바치는 기도" 구역에 기능마다 카드 하나(designsystem의 `OratioFeatureCard`: 이름 heading·설명·상태·버튼), 그 아래에 분류별 기도 목록(`PrayerListItem`, MVI: `PrayHomeUiState`·`PrayHomeIntent.PrayerClicked`·`PrayHomeEffect.OpenPrayer`). 줄을 누르면 `PrayerDetailKey(prayerId)`(`app/navigation/PrayerKeys.kt`)로 기도 상세 `PrayerDetailRoute`를 연다(`prayerEntries`). 상세는 `PrayerDetailUiState`(Loading·Text·Unavailable·NotFound)를 그리며 본문이 있으면 `PrayerText`, 없으면 이름·분류와 안내만 보인다. 두 화면 모두 `graph.prayers`(`PrayerRepository`, §6-1)에서 목록을 읽는다. 카드와 화면 등록은 각 기능 패키지가 맡는다(`RosaryHomeCard`·`rosaryEntries`, `NovenaHomeCard`·`novenaEntries`). 기능 안쪽 화면의 `AppKey`는 같은 패키지의 별도 파일에 둔다(`NovenaKeys.kt` 등). 함께 = `EmptyState`(초대 문구 + 나로 가는 버튼). 묵주기도 신비 종류 `RosaryMystery`(core:data `rosary/`, 저장 id·요일 규칙 RVM 38)와 한국어 이름(`feature/pray/MysteryNames.kt`)은 F2·F3가 함께 쓴다. `RosaryKey(mystery)`로 특정 신비를 지정해 묵주기도를 열 수 있다(F3 → F2). 오늘 = F1 `feature/today/TodayScreen`(전례일 헤더·성월·체크리스트·바로가기, [08-f1-verification.md](08-f1-verification.md)). 나 = §2-6. 디자인 카탈로그 = `OratioTopBar("디자인 카탈로그", 뒤로)` + `DesignCatalog`(앱의 현재 accent로 시작, `LocalThemeAccent`).
+- **전환**: 모든 이동(뒤로·예측 뒤로 포함) 200ms 크로스페이드(`OratioMotion.DURATION_MIN_MILLIS`). 시스템 '동작 줄이기'(Android: 애니메이션 삭제 = animator 배율 0, iOS: Reduce Motion)면 전환 없음. 같은 값을 `OratioTheme(reduceMotion)`에도 넘겨 라이트·다크·고대비 색 전환도 즉시 바뀐다. 앱 복귀 때 다시 읽는다(`rememberReduceMotion()`, expect/actual).
+- **화면**: 기도 = `feature/pray/PrayHomeRoute` — 위쪽 "안내하며 바치는 기도" 구역에 기능마다 카드 하나(designsystem의 `OratioFeatureCard`: 이름 heading·설명·상태·버튼), 그 아래에 분류별 기도 목록(분류마다 흰 카드 하나에 `PrayerListItem`을 담고, 기본 기도는 `PrayerListGroup.numbered`로 순번을 붙인다, MVI: `PrayHomeUiState`·`PrayHomeIntent.PrayerClicked`·`PrayHomeEffect.OpenPrayer`). 줄을 누르면 `PrayerDetailKey(prayerId)`(`app/navigation/PrayerKeys.kt`)로 기도 상세 `PrayerDetailRoute`를 연다(`prayerEntries`). 상세는 `PrayerDetailUiState`(Loading·Text·Unavailable·NotFound)를 그리며 본문이 있으면 `PrayerText`, 없으면 이름·분류와 안내만 보인다. 분류는 Neutral `OratioBadge`, 글자 작게·크게는 화면 아래에 떠 있는 `OratioDock`(`OratioScrollingScreen(bottomBar)`)에 있다(2026-10-11). 두 화면 모두 `graph.prayers`(`PrayerRepository`, §6-1)에서 목록을 읽는다. 카드와 화면 등록은 각 기능 패키지가 맡는다(`RosaryHomeCard`·`rosaryEntries`, `NovenaHomeCard`·`novenaEntries`). 기능 안쪽 화면의 `AppKey`는 같은 패키지의 별도 파일에 둔다(`NovenaKeys.kt` 등). 함께 = `EmptyState`(초대 문구 + 나로 가는 버튼). 묵주기도 신비 종류 `RosaryMystery`(core:data `rosary/`, 저장 id·요일 규칙 RVM 38)와 한국어 이름(`feature/pray/MysteryNames.kt`)은 F2·F3가 함께 쓴다. `RosaryKey(mystery)`로 특정 신비를 지정해 묵주기도를 열 수 있다(F3 → F2). 오늘 = F1 `feature/today/TodayScreen`([08-f1-verification.md](08-f1-verification.md)). 순서(2026-10-11): 날짜 → 전례일 헤더 → 성월 카드 → 오늘의 기도(제목 + "n/m 완료" 배지) → 54일·9일기도 → 오늘의 한 말씀 → 바로가기(목록 줄 카드: 매일미사 "오늘의 전례와 미사 독서", 성경 "주교회의 성경"). 나 = §2-6. 디자인 카탈로그 = `OratioTopBar("디자인 카탈로그", 뒤로)` + `DesignCatalog`(앱 강조색 Blue로 시작).
 
 ### 2-6. 나 v0 (shared `feature/me/`)
-- `MeViewModel(settings)` — 나 탭은 오늘 체크리스트만(`meUiState(AppSettings)`), 오른쪽 위 설정 버튼은 `MeEffect.OpenSettings` → `SettingsKey`. `SettingsViewModel(settings, debug)` — 화면 모드·테마 색·앱 정보·개발자(2026-10-10 나 탭에서 옮김), 상태는 `settingsUiState(AppSettings, developer)` 순수 매핑(단위 테스트; 디버그 빌드의 개발자 구역도 같은 `SettingsUiState.developer`). 두 화면 모두 변경은 `SettingsRepository.update { … }`(원자적, 정규화, 공용 `updateSettings`) → 저장된 값이 다시 흘러와 화면·테마·오늘 체크리스트가 재시작 없이 바뀐다.
-- 구성: 오늘의 기도(체크리스트 5항목 토글 — `enabledChecklist`, 삼종기도에는 부활 시기 안내), 화면 모드 칩(시스템 설정·라이트·다크), 테마 색 칩(자동 + 녹색·자색·장미색·금색·홍색, 견본 + 텍스트), "다른 설정은 곧 추가됩니다" 안내, 앱 정보(오픈소스 라이선스: 번들 폰트 OFL·아이콘 Apache-2.0 원문), 디버그 빌드에만 개발자(디자인 카탈로그, 시계 프리셋과 1초마다 갱신되는 "앱 시각 · 기도일" 상태 줄, 실제 시각으로).
+- `MeViewModel(settings)` — 나 탭은 오늘 체크리스트만(`meUiState(AppSettings)`, 토글을 흰 카드 하나에 묶음), 오른쪽 위 설정 버튼은 `MeEffect.OpenSettings` → `SettingsKey`. `SettingsViewModel(settings, debug)` — 화면 모드·앱 정보·개발자(2026-10-10 나 탭에서 옮김, 테마 색은 2026-10-11 삭제), 상태는 `settingsUiState(AppSettings, developer)` 순수 매핑(단위 테스트; 디버그 빌드의 개발자 구역도 같은 `SettingsUiState.developer`). 두 화면 모두 변경은 `SettingsRepository.update { … }`(원자적, 정규화, 공용 `updateSettings`) → 저장된 값이 다시 흘러와 화면·테마·오늘 체크리스트가 재시작 없이 바뀐다.
+- 구성: 오늘의 기도(체크리스트 5항목 토글 — `enabledChecklist`, 삼종기도에는 부활 시기 안내), 화면 모드 칩(시스템 설정·라이트·다크), "다른 설정은 곧 추가됩니다" 안내, 앱 정보(오픈소스 라이선스: 번들 폰트 OFL·아이콘 Apache-2.0 원문), 디버그 빌드에만 개발자(디자인 카탈로그, 시계 프리셋과 1초마다 갱신되는 "앱 시각 · 기도일" 상태 줄, 실제 시각으로).
 
 ### 2-7. 화면 상태 구조 (MVI, 2026-10-10)
 화면은 라이브러리 없이 **state · intent · effect** 세 가지로 짓는다. 기반은 `shared/app/mvi/`에 있다(테스트: `MviViewModelTest`).
@@ -294,7 +294,6 @@ App Group JSON (제안, 값은 2026-09-28 예시)
       "celebration": null,
       "colorLabel": "녹색",
       "colorAccent": "Green",
-      "themeAccent": "Green",
       "lectionary": { "sunday": "가해", "weekday": "2해" },
       "devotionMonth": "순교자 성월"
     }
@@ -302,7 +301,7 @@ App Group JSON (제안, 값은 2026-09-28 예시)
 }
 ```
 - 담는 값: 전례일명·색·주기·성인·성월(리서치 ③ 권장 항목). 기도 기록·지향은 넣지 않는다.
-- `colorLabel`·`colorAccent`는 그날의 전례색(이름·견본), `themeAccent`는 테마 accent다. 기념일에는 둘이 다를 수 있다(예: 2026-05-29 → `colorLabel` "홍색" · `colorAccent` Red · `themeAccent` Green, §7-5). 위젯의 색 견본은 `colorAccent`, 위젯 테마는 `themeAccent`를 쓴다(헤더 `colorAccent`와 같은 규칙, [03-design-system.md](03-design-system.md) §6-1).
+- `colorLabel`·`colorAccent`는 그날의 전례색(이름·배지 색, 기념일이면 기념일 색). 위젯의 전례색 배지는 `colorAccent`, 위젯 테마는 앱과 같이 Blue를 쓴다(헤더와 같은 규칙, [03-design-system.md](03-design-system.md) §6-1). 2026-10-11 전 설계에 있던 `themeAccent` 필드는 없앴다.
 
 ### 5-4. 햅틱·화면 꺼짐 방지·스크린 리더 안내
 F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화면 유지 없음).
@@ -325,10 +324,10 @@ F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화�
 **스크린 리더 안내** — `rememberProgressAnnouncer()`(shared `platform/`, expect/actual): Android는 `View.announceForAccessibility`, iOS는 `null`. 기도 화면은 이것을 `BeadCounter(announce = …)`와 완료 문구에 넘긴다. Android에서는 둘 다 라이브 영역이 아니고 바뀔 때마다 알림 이벤트로 읽힌다 — TalkBack이 같은 노드의 잦은 내용 변경을 걸러 라이브 영역은 두 알에 한 번만 읽혔고, 완료 문구는 포커스 낭독에 끊겼다(docs/09 §5-1·§8-5). 알림 이벤트는 API 36에서 deprecated지만 대신 권하는 라이브 영역이 바로 이 제한을 받는다. iOS는 CMP가 라이브 영역 변경마다 VoiceOver 알림을 내므로 그대로 둔다.
 
 ### 5-5. 테마
-- 전례 시기별 색 세트 + `animateColorAsState`.
-- Material You 동적 색은 전례색과 충돌하므로 쓰지 않는다.
+- (2026-10-11 Serene Tech 개편) 앱 강조색은 항상 Blue다. 전례색은 전례일 머리의 배지에만 쓴다([03-design-system.md](03-design-system.md) §3). 라이트·다크·고대비 전환은 `animateColorAsState`.
+- Material You 동적 색은 쓰지 않는다.
 - 위젯은 GlanceTheme / SwiftUI에서 같은 토큰 값을 따로 쓴다.
-- **테마 결정(구현)**: `resolveTheme(settings, calendarDay, systemDark)` 순수 함수(shared `app/`). accent = `themeAccent(day, pinned)`(고정 색이 이긴다), 다크 = 테마 모드(SYSTEM이면 시스템 설정), 고대비·기도문 배율은 설정값. 테마와 헤더는 **달력 날짜**를 따른다(기도일 아님).
+- **테마 결정(구현)**: `resolveTheme(settings, systemDark)` 순수 함수(shared `app/`) → `ResolvedTheme(darkTheme, highContrast, prayerScale)`. 다크 = 테마 모드(SYSTEM이면 시스템 설정), 고대비·기도문 배율은 설정값. accent는 넘기지 않는다(`OratioTheme` 기본값 Blue). 2026-10-10까지는 `resolveTheme(settings, calendarDay, systemDark)`가 `themeAccent(day, pinned)`로 accent를 정했다. 전례일 헤더는 여전히 **달력 날짜**를 따른다(기도일 아님).
 - `App(graph)`는 설정을 읽기 전(수 ms)에는 시스템 테마의 종이색만 그린다. 시스템과 다른 모드(예: 라이트 기기에서 DARK)를 저장한 사용자는 첫 몇 프레임에 시스템 테마 종이가 보일 수 있다(남은 위험, values-night 창 배경 등은 쉘 단계에서 판단).
 - **시스템 바**: `@Composable expect fun SystemBarsEffect(themeMode, darkTheme)`
   - Android: `LocalActivity` → `enableEdgeToEdge(SystemBarStyle.dark/light(TRANSPARENT…))`를 darkTheme가 바뀔 때마다 다시 호출. MainActivity의 첫 호출(시스템 설정 기준)이 그 전 프레임을 맡는다.
@@ -427,7 +426,7 @@ F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화�
 | 마이그레이션 | v1 → v2 `AutoMigration(from = 1, to = 2)` — 표 세 개를 더하기만 하고 `prayer_check`는 그대로(`OratioDatabaseMigrationTest`: 손으로 만든 v1 파일을 v2로 열기, 새 설치와 스키마 동일, 외래 키 연쇄 삭제. jvm·iOS). 스키마 `core/data/schemas/…/2.json` 커밋. 파괴적 대체(`fallbackToDestructiveMigration*`)는 쓰지 않는다 — 마이그레이션이 없으면 테스트가 실패해야 하고 기록을 지우면 안 된다 |
 | 54일·9일기도 API | `NovenaRepository`: `novenas: Flow<List<Novena>>`(보관 포함, 시작일·id 순) · `novena(id)` · `create(draft, prayerDay)`(상한 `NovenaLimits.MAX_ACTIVE` = 4) · `markPrayed(id, day, prayerDay, kind)` · `clearPrayed` · `continueMissed(id, prayerDay)`(이어 가기, DAO 트랜잭션에서 다시 확인 — 두 번 눌러도 한 번) · `keepMissed`(보충하기) · `setIntention` · `archive`(단방향) · `delete`. 쓰기는 모두 순수 함수 `NovenaRules`가 정하고, 시작한 쓰기는 호출한 화면이 닫혀도 끝까지 간다(`NonCancellable`). `prayerDay`는 화면에 보이던 기도일. 알림 시각(`reminder_minutes`)은 F5가 쓰고 F3는 읽기만 |
 | 기록 API | `PrayerRecordRepository.completedOn(prayerDay): Flow<Set<ChecklistItem>>`(모르는 id는 제외), `setCompleted(prayerDay, item, done)`. 화면에 보이던 기도일을 넘긴다(03:00 직후 체크도 그 목록의 날에 기록) |
-| 설정 키 | `theme_mode`(system/light/dark), `pinned_accent`(green/violet/rose/gold/red, 없으면 자동), `high_contrast`, `prayer_scale_percent`(90–200, 10 단위), `prayer_day_boundary_minutes`(0–300, 기본 180), `enabled_checklist`(저장 id 집합, 기본 angelus·rosary; 키가 없으면 기본값, 빈 집합이면 모두 끔). 서수는 저장하지 않는다. 모르는 값은 기본값, 범위 밖 값은 읽기·쓰기 때 보정. `update(transform)`은 원자적. 파일 손상은 기본값으로 교체 |
+| 설정 키 | `theme_mode`(system/light/dark), `high_contrast`, `prayer_scale_percent`(90–200, 10 단위), `prayer_day_boundary_minutes`(0–300, 기본 180), `enabled_checklist`(저장 id 집합, 기본 angelus·rosary; 키가 없으면 기본값, 빈 집합이면 모두 끔). 서수는 저장하지 않는다. 모르는 값은 기본값, 범위 밖 값은 읽기·쓰기 때 보정. `update(transform)`은 원자적. 파일 손상은 기본값으로 교체. 옛 키 `pinned_accent`(테마 색 고정, 2026-10-11 삭제)는 읽지 않고 다음 저장 때 지운다 |
 | 파일 위치 | Android: DB `getDatabasePath("oratio.db")`, 설정 `files/datastore/oratio_settings.preferences_pb`. iOS: 둘 다 `Library/Application Support/`(create=true). 드라이버는 모든 플랫폼 `BundledSQLiteDriver` |
 | 기도일 | `PrayerDay.of(LocalDateTime, boundary)` — 현지 벽시계 비교 |
 | 오늘 | `TodayProvider(clock, zone, boundary: Flow<LocalTime>, recheck = 1분)`. `today: Flow<TodaySnapshot(calendarDate, prayerDay, zone, boundary)>`는 지금 값을 내고, 다음 자정·경계 시각(그 사이 UTC 오프셋이 바뀌면 그 순간)까지 자다가 정확히 갱신한다. 최대 1분마다 다시 확인(시간대·수동 시계 변경), `refresh()`는 즉시(앱 복귀 시 — Android는 기기가 잠들면 타이머가 멈춘다), 경계 설정이 바뀌면 다시 시작, 같은 스냅샷은 반복하지 않는다. 수집 중일 때만 돈다(`collectAsStateWithLifecycle`) |
@@ -542,22 +541,21 @@ season(d):
 
 - GIRM 346: 백·홍·녹·자 기본. 장미색은 대림 제3주일·사순 제4주일 선택(2026 매일미사는 사순 제4주일 [자]). 흑색은 위령 미사 가능, 금색은 장엄한 날 대체. 한국 장례 미사 색 특칙 미확인.
 - 불변식: `color == celebration?.color ?: seasonColor` (전 범위 sweep으로 검사, §8-6).
-- **그날의 전례색(헤더)과 테마 accent를 나눈다**([03-design-system.md](03-design-system.md) §3-3).
+- **그날의 전례색은 전례일 머리 배지에만 쓴다**([03-design-system.md](03-design-system.md) §3-3). 테마 accent는 항상 Blue다(2026-10-11). 그 전에는 shared가 등급을 보고 테마 accent를 따로 정했다(`pinned ?: (if (day.rank.isFeastOrHigher) day.color else day.seasonColor)`, 기념일·평일은 시기 색 유지) — 개편으로 없앴다.
 
   | 값 | 정하는 곳 | 규칙 |
   |---|---|---|
   | `LiturgicalDay.color` — 그날의 전례색 | core:liturgy | 그날 거행하는 전례의 색. 기념일이면 기념일 색. 헤더에 색 이름(텍스트)과 견본으로 표시 |
   | `LiturgicalDay.seasonColor` — 시기 색 | core:liturgy | 위 표 '시기 기본' |
-  | 테마 accent | shared | `pinned ?: (if (day.rank.isFeastOrHigher) day.color else day.seasonColor)` — UNLY 59의 1–8단계(대축일·축일·주일과 그보다 높은 날)만 테마를 바꾼다. **기념일(10–12)·특전 평일(9)·평일(13)은 시기 색을 유지한다** |
 
-  | 날짜 | `color` (헤더) | 테마 accent |
-  |---|---|---|
-  | 2026-09-20 한국 순교자 대축일 (주일) | 홍 | Red |
-  | 2026-05-29 복자 윤지충 바오로와 동료 순교자 기념일 (연중) | 홍 | **Green** |
-  | 2026-05-25 교회의 어머니 기념일 | 백 | Green |
-  | 2025-05-29 같은 기념일 (부활 시기) | 홍 | Gold (부활 시기 백색) |
-  | 2026-03-29 주님 수난 성지 주일 | 홍 | Red |
-  | 2026-05-31·06-07·06-12·11-22·11-01·12-08·12-27 | 백 | Gold |
+  | 날짜 | `color` (헤더 배지) |
+  |---|---|
+  | 2026-09-20 한국 순교자 대축일 (주일) | 홍 |
+  | 2026-05-29 복자 윤지충 바오로와 동료 순교자 기념일 (연중) | 홍 |
+  | 2026-05-25 교회의 어머니 기념일 | 백 |
+  | 2025-05-29 같은 기념일 (부활 시기) | 홍 |
+  | 2026-03-29 주님 수난 성지 주일 | 홍 |
+  | 2026-05-31·06-07·06-12·11-22·11-01·12-08·12-27 | 백 |
   | 2027-02-22 성 베드로 사도좌 축일 (사순 평일) | 백 | Gold |
   | 2026-11-02 위령의 날 | 자 | Violet (순위 3 — [07](07-liturgical-calendar-review.md) F-6) |
   | 2026-02-17 설 (기원 미사는 테마를 바꾸지 않음) | 녹 | Green |
@@ -762,9 +760,8 @@ object KoreanLiturgicalText {
     fun accessibilitySummary(day: LiturgicalDay): String  // "연중 시기, 녹색, 연중 제26주간 월요일"
 }
 
-// shared — 테마 accent(03 §3-3). 구현은 shared/ThemeAccent.kt (매핑 WHITE → Gold)
-fun themeAccent(day: LiturgicalDay, pinned: OratioAccent? = null): OratioAccent
-// = pinned ?: (if (day.rank.isFeastOrHigher) day.color else day.seasonColor).toOratioAccent()
+// shared — 전례색 → 배지 색(03 §3-1). 구현은 shared/ThemeAccent.kt (매핑 WHITE → Gold). 테마 accent는 항상 Blue(2026-10-11)
+fun LiturgicalColor.toOratioAccent(): OratioAccent
 ```
 - 시각·시간대는 받지 않는다(날짜만). 기도일 변환은 호출하는 쪽(§6-2)의 책임이다.
 - 모든 연도 함수와 `dayOf(date)`·`daysIn`·`liturgicalYear`·`observedDate`는 `supportedYears` 밖에서 `IllegalArgumentException`을 던진다. 범위를 넓히는 것은 API 변경이므로 테스트도 함께 고친다.

@@ -1,9 +1,18 @@
 package com.soo.oratio.feature.pray
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.soo.oratio.app.AppGraph
@@ -12,9 +21,12 @@ import com.soo.oratio.app.navigation.NovenaKey
 import com.soo.oratio.app.navigation.PrayerDetailKey
 import com.soo.oratio.app.navigation.TabNavigator
 import com.soo.oratio.core.designsystem.OratioPreview
+import com.soo.oratio.core.designsystem.OratioText
+import com.soo.oratio.core.designsystem.OratioTheme
 import com.soo.oratio.core.designsystem.component.OratioScrollingScreen
 import com.soo.oratio.core.designsystem.component.OratioSection
 import com.soo.oratio.core.designsystem.component.PrayerListItem
+import com.soo.oratio.core.designsystem.component.oratioCardSurface
 import com.soo.oratio.feature.novena.NovenaHomeCard
 import com.soo.oratio.feature.rosary.PreviewOldProgress
 import com.soo.oratio.feature.rosary.RosaryHomeCard
@@ -62,18 +74,32 @@ internal fun PrayHomeScreen(
         }
         state.groups.forEach { group ->
             OratioSection(title = group.title) {
-                // 줄은 서로 붙여 두고 줄마다 구분선을 긋는다. 본문은 Column이다(VoiceOver, CMP-10735).
-                Column {
-                    group.rows.forEach { row ->
+                // 한 카드 안에 줄을 붙여 두고 줄 사이에만 구분선을 긋는다. 본문은 Column이다(VoiceOver, CMP-10735).
+                Column(Modifier.fillMaxWidth().oratioCardSurface().padding(horizontal = OratioTheme.spacing.lg)) {
+                    group.rows.forEachIndexed { index, row ->
                         PrayerListItem(
                             title = row.title,
                             subtitle = row.subtitle,
                             onClick = { onIntent(PrayHomeIntent.PrayerClicked(row.id)) },
+                            leading = if (group.numbered) ({ OrderNumber(index + 1) }) else null,
+                            showDivider = index < group.rows.lastIndex,
                         )
                     }
                 }
             }
         }
+    }
+}
+
+/** 기본 기도 줄 앞의 순서 번호. 목록 순서가 이미 말해 주므로 스크린 리더에는 읽히지 않는다. */
+@Composable
+private fun OrderNumber(number: Int) {
+    val theme = OratioTheme
+    Box(
+        Modifier.size(28.dp).background(theme.colors.paperSunken, theme.shapes.pill).clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
+    ) {
+        OratioText(number.toString(), theme.typography.label, color = theme.colors.inkMuted)
     }
 }
 
@@ -85,6 +111,7 @@ private val PreviewState = PrayHomeUiState(
                 PrayerListRow("sample-a", "자리표시 기도 하나", subtitle = null),
                 PrayerListRow("sample-b", "자리표시 기도 둘", subtitle = PrayCopy.TEXT_PENDING_SUBTITLE),
             ),
+            numbered = true,
         ),
         PrayerListGroup("때에 맞는 기도", listOf(PrayerListRow("sample-c", "자리표시 기도 셋", subtitle = PrayCopy.TEXT_PENDING_SUBTITLE))),
     ),

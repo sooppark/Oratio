@@ -1,17 +1,19 @@
 # 번들 폰트 — 출처·라이선스·용량
 
-> `core:designsystem`이 번들하는 폰트 5종의 출처, 버전, 라이선스, 서브셋 여부와 용량 측정 기록.
+> `core:designsystem`이 번들하는 폰트의 출처, 버전, 라이선스, 서브셋 여부와 용량 측정 기록.
 > 기준: docs/03 §4-1·§4-5. 측정일 2026-10-02.
+> **2026-10-11**: Serene Tech 개편으로 Noto Serif KR 2종과 `NotoSerifKR-OFL.txt`를 지웠다. 지금 번들은 Pretendard 3종뿐이다. 아래의 Noto Serif KR 항목(§1 해시, §2–§4, §5 측정, §6 열)은 출처 기록으로만 남긴다.
 
 ## 1. 요약
 | 리소스 (`composeResources/font/`) | 서체 · 굵기 | 원본 파일 | 원본 크기 | 번들 크기 | APK 안 압축 크기 | 변경 |
 |---|---|---|---|---|---|---|
-| `noto_serif_kr_regular.otf` | Noto Serif KR · Regular (400) | `SubsetOTF/KR/NotoSerifKR-Regular.otf` | 7,669,020 B | 4,070,212 B | 2,907,110 B | 서브셋 |
-| `noto_serif_kr_semibold.otf` | Noto Serif KR · SemiBold (600) | `SubsetOTF/KR/NotoSerifKR-SemiBold.otf` | 7,610,748 B | 3,961,896 B | 2,873,315 B | 서브셋 |
+| ~~`noto_serif_kr_regular.otf`~~ (2026-10-11 삭제) | Noto Serif KR · Regular (400) | `SubsetOTF/KR/NotoSerifKR-Regular.otf` | 7,669,020 B | 4,070,212 B | 2,907,110 B | 서브셋 |
+| ~~`noto_serif_kr_semibold.otf`~~ (2026-10-11 삭제) | Noto Serif KR · SemiBold (600) | `SubsetOTF/KR/NotoSerifKR-SemiBold.otf` | 7,610,748 B | 3,961,896 B | 2,873,315 B | 서브셋 |
 | `pretendard_regular.otf` | Pretendard · Regular (400) | `public/static/Pretendard-Regular.otf` | 1,574,352 B | 1,574,352 B | 1,073,990 B | 원본 그대로 |
 | `pretendard_medium.otf` | Pretendard · Medium (500) | `public/static/Pretendard-Medium.otf` | 1,584,068 B | 1,584,068 B | 1,086,777 B | 원본 그대로 |
 | `pretendard_semibold.otf` | Pretendard · SemiBold (600) | `public/static/Pretendard-SemiBold.otf` | 1,583,704 B | 1,583,704 B | 1,092,583 B | 원본 그대로 |
-| 합계 | | | 20,021,892 B | 12,774,232 B | 9,033,775 B | |
+| 합계 (2026-10-02, Noto 포함) | | | 20,021,892 B | 12,774,232 B | 9,033,775 B | |
+| 합계 (2026-10-11, Pretendard만) | | | 4,742,124 B | 4,742,124 B | 3,253,350 B | 파일 크기 합. APK·.app 크기는 다시 재지 않았다 |
 
 - 형식은 모두 OTF(CFF). Compose Resources는 TTF/OTF를 전 플랫폼에서 지원한다(WOFF/WOFF2는 web·macOS만).
   Pretendard는 OTF(1.57 MB)가 같은 릴리스의 TTF(`alternative/`, 2.70 MB)보다 작아 OTF를 골랐다.
@@ -25,8 +27,8 @@
 | `13_NotoSerifKR.zip` (릴리스 자산) | `ac3398873346bc97e00a9652afe791cad6a2df3e5f157c4e7d40ce60b2b88605` |
 | 원본 `NotoSerifKR-Regular.otf` | `5ea012e15cb7eacc1f680aee1703f3b164791b1443ea3e52b65080cca5d179cf` |
 | 원본 `NotoSerifKR-SemiBold.otf` | `a63051d299d7219132a98ff3c2b76a62022344e50e9f3b50fdb9b0ee4560f583` |
-| `noto_serif_kr_regular.otf` (서브셋) | `f7cc2722573207884b459788a1dca55b281538632a75dc2844d11279c6cb18f3` |
-| `noto_serif_kr_semibold.otf` (서브셋) | `a81ac42c901b7dad1cb0d96e98c261c02d5f73ada7a2b9c414b65520df2fff9b` |
+| `noto_serif_kr_regular.otf` (서브셋, 삭제) | `f7cc2722573207884b459788a1dca55b281538632a75dc2844d11279c6cb18f3` |
+| `noto_serif_kr_semibold.otf` (서브셋, 삭제) | `a81ac42c901b7dad1cb0d96e98c261c02d5f73ada7a2b9c414b65520df2fff9b` |
 | `pretendard_regular.otf` | `3ffbacde6ab8411f1d2db54bb9b1f0b3ee2a738932033722cf0388c06aed1c93` |
 | `pretendard_medium.otf` | `d39e50e4bb52b4993b6a4eeb821a171254745bd824446af01e1f616b89fface0` |
 | `pretendard_semibold.otf` | `c89bc43027dc7cde5726e96223376f8eec09302b2fc1f8147fd5b57cfc376118` |
@@ -35,18 +37,18 @@
 | 서체 | 공식 출처 | 릴리스 | 폰트 버전 (name ID 5) |
 |---|---|---|---|
 | Pretendard | https://github.com/orioncactus/pretendard/releases/tag/v1.3.9 → `Pretendard-1.3.9.zip` | v1.3.9 (2023-11-05, 2026-10 기준 최신) | Version 1.309 |
-| Noto Serif KR | https://github.com/notofonts/noto-cjk/releases/tag/Serif2.003 → `13_NotoSerifKR.zip` (`SubsetOTF/KR`) | Serif2.003 (2024-07-30, 2026-10 기준 최신) | Version 2.003 |
+| Noto Serif KR (2026-10-11 삭제) | https://github.com/notofonts/noto-cjk/releases/tag/Serif2.003 → `13_NotoSerifKR.zip` (`SubsetOTF/KR`) | Serif2.003 (2024-07-30, 2026-10 기준 최신) | Version 2.003 |
 
 - Noto Serif KR은 google/fonts에 가변 폰트(`NotoSerifKR[wght].ttf`)만 있어, 굵기별 정적 OTF를 내는 notofonts/noto-cjk 릴리스를 썼다. `SubsetOTF/KR`은 한국어용 지역 서브셋(한글 11,172자 + 한자 8,138자 등)이다.
 
-## 3. 라이선스 — 둘 다 SIL Open Font License 1.1
+## 3. 라이선스 — SIL Open Font License 1.1
 라이선스 전문은 앱과 함께 배포된다: `src/commonMain/composeResources/files/licenses/`
 (Android APK `assets/composeResources/…/files/licenses/`, iOS는 `:shared:syncComposeResourcesForIos`가 앱 번들에 포함).
 
 | 서체 | 저작권 표시 | Reserved Font Name | 상표 표시 (name ID 7) | 배포 파일 |
 |---|---|---|---|---|
 | Pretendard | `Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard), with Reserved Font Name Pretendard.` (LICENSE.txt) | **"Pretendard"** | Pretendard is a trademark of Kil Hyung-jin; Inter UI and Inter is a trademark of rsms; Source is a trademark of Adobe … | `Pretendard-OFL.txt` = 릴리스의 `LICENSE.txt` 원문 그대로 |
-| Noto Serif KR | `© 2017-2024 Adobe (http://www.adobe.com/).` (폰트 name ID 0) | **없음** (릴리스 `LICENSE`와 name 테이블 어디에도 RFN 선언 없음) | Noto is a trademark of Google Inc. | `NotoSerifKR-OFL.txt` = 저작권·상표·출처·변경 내역 머리말 + 릴리스 `LICENSE` 원문 그대로 |
+| Noto Serif KR (2026-10-11 삭제, 배포 파일도 지움) | `© 2017-2024 Adobe (http://www.adobe.com/).` (폰트 name ID 0) | **없음** (릴리스 `LICENSE`와 name 테이블 어디에도 RFN 선언 없음) | Noto is a trademark of Google Inc. | `NotoSerifKR-OFL.txt` = 저작권·상표·출처·변경 내역 머리말 + 릴리스 `LICENSE` 원문 그대로 |
 
 OFL 1.1 조건 중 이 앱에 걸리는 것
 - §1 폰트만 따로 팔 수 없다 → 앱에 번들만 한다.
@@ -56,7 +58,7 @@ OFL 1.1 조건 중 이 앱에 걸리는 것
 - §5 수정본도 OFL로만 배포한다 → 서브셋 Noto Serif KR도 OFL 1.1.
 - OFL은 폰트로 만든 문서·앱 자체에는 적용되지 않는다.
 
-## 4. 서브셋 — Noto Serif KR만
+## 4. 서브셋 — Noto Serif KR만 (2026-10-11 삭제, 기록용)
 **이유**: 원본이 굵기당 7.6 MB(4 MB 기준 초과), APK 안에서도 굵기당 약 5.9 MB(deflate). 기도문 본문은 한글이고 한자는 쓰지 않는다.
 **허용 근거**: RFN이 없으므로 OFL §3에 걸리지 않는다. name 테이블(Regular 18개 / SemiBold 22개 레코드: 저작권·상표·라이선스 포함)은 원본과 똑같이 둔다.
 **Pretendard는 서브셋하지 않는다**: RFN "Pretendard"가 있고, 굵기당 1.57 MB로 작다.
@@ -127,5 +129,5 @@ done
 
 ## 7. 갱신 절차
 1. 위 출처에서 새 릴리스를 받아 LICENSE의 저작권·RFN 문구를 다시 읽는다(RFN이 생기면 서브셋 중단 또는 이름 변경).
-2. Noto Serif KR은 §4 명령으로 서브셋, Pretendard는 원본 그대로 복사.
+2. Pretendard는 원본 그대로 복사한다(서브셋하지 않음, §3).
 3. 이 문서의 크기·해시·APK 측정을 갱신하고 `files/licenses/`를 새 원문으로 바꾼다.

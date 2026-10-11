@@ -13,15 +13,15 @@ Kotlin Multiplatform + Compose Multiplatform 공유 UI로 Android와 iOS를 함�
 |---|---|---|
 | `androidApp/` | `com.android.application` | `OratioApplication`(앱 그래프를 프로세스당 하나 보유), `MainActivity` — 투명 시스템 바로 edge-to-edge를 켜고 `App(graph)`만 호스팅. `<queries>`에 매일미사·가톨릭성경 패키지 |
 | `iosApp/` | Xcode 프로젝트 (Gradle 모듈 아님) | SwiftUI 진입점 → `MainViewControllerKt.MainViewController()`(안에서 `App(iosAppGraph)`). 공유 스킴 `iosApp` |
-| `shared/` | KMP 라이브러리 + Compose | `App(graph)`(설정 → 오늘 → `resolveTheme` → `OratioTheme`·`SystemBarsEffect` → `AppShell`), `app/`(직접 작성한 `AppGraph`, 디버그 전용 `DebugControls` 시계 프리셋, `resolveTheme`, `SystemBarsEffect`, 4탭 쉘 `AppShell`과 `navigation/`의 `AppKey`·`TabNavigator` — Navigation 3, 탭별 백스택), `feature/me/`(나 v0: 체크리스트 항목·화면 모드·테마 색, 라이선스, 개발자 메뉴), `feature/today/`(F1 오늘), `feature/pray/`(기도 탭 홈 — 기능별 카드와 분류별 기도 목록, 기도문 상세, `content/`의 기도 목록 콘텐츠·로컬 본문 병합), `feature/rosary/`·`feature/novena/`(F2·F3 진입점), `feature/placeholder/`(함께 안내), `platform/`(매일미사·성경 공식 앱/웹 바로가기 `launchPlan`), `ThemeAccent.kt`, iOS 프레임워크 `Shared`(static) |
-| `core/designsystem/` | KMP 라이브러리 + Compose (Material 미사용) | 색 토큰(라이트·다크·고대비, accent 5종)·대비 계산, `OratioTheme`, 타이포·간격·모양·모션, `OratioText`·`KoreanLineBreak`(한국어 어절 줄바꿈, U+2060), 공통 컴포넌트(화면 틀 `OratioScrollingScreen`·`OratioFeatureCard`, 기도문 `PrayerText`·`PrayerListItem` 등)와 `OratioPreview`, 번들 폰트(Noto Serif KR 2종·Pretendard 3종)와 OFL 원문, `DesignCatalog`. 폰트 상세는 [`core/designsystem/FONTS.md`](core/designsystem/FONTS.md) |
+| `shared/` | KMP 라이브러리 + Compose | `App(graph)`(설정 → `resolveTheme` → `OratioTheme`·`SystemBarsEffect` → `AppShell`), `app/`(직접 작성한 `AppGraph`, 디버그 전용 `DebugControls` 시계 프리셋, `resolveTheme`, `SystemBarsEffect`, 4탭 쉘 `AppShell`과 `navigation/`의 `AppKey`·`TabNavigator` — Navigation 3, 탭별 백스택), `feature/me/`(나 v0: 체크리스트 항목·화면 모드, 라이선스, 개발자 메뉴), `feature/today/`(F1 오늘), `feature/pray/`(기도 탭 홈 — 기능별 카드와 분류별 기도 목록, 기도문 상세, `content/`의 기도 목록 콘텐츠·로컬 본문 병합), `feature/rosary/`·`feature/novena/`(F2·F3 진입점), `feature/placeholder/`(함께 안내), `platform/`(매일미사·성경 공식 앱/웹 바로가기 `launchPlan`), `ThemeAccent.kt`(전례색 → 배지 색), iOS 프레임워크 `Shared`(static) |
+| `core/designsystem/` | KMP 라이브러리 + Compose (Material 미사용) | 색 토큰(라이트·다크·고대비, Blue 강조색 + 전례색 5종(배지))·대비 계산, `OratioTheme`, 타이포·간격·모양·모션, `OratioText`·`KoreanLineBreak`(한국어 어절 줄바꿈, U+2060), 공통 컴포넌트(화면 틀 `OratioScrollingScreen`·`OratioFeatureCard`, 기도문 `PrayerText`·`PrayerListItem` 등)와 `OratioPreview`, 번들 폰트(Pretendard 3종)와 OFL 원문, `DesignCatalog`. 폰트 상세는 [`core/designsystem/FONTS.md`](core/designsystem/FONTS.md) |
 | `core/liturgy/` | KMP 라이브러리 (순수 Kotlin, UI 의존 없음) | `LiturgicalCalendar` — 부활절·이동 축일·시기·주간·독서 주기, 13단계 등급과 이동 규칙, 시간 전례·보편 전례력(대축일·축일·의무 기념일)·한국 고유 전례일, 설·한가위(2020–2050). `ko` 패키지는 한국어 표기(검수 전 초안, [docs/07](docs/07-liturgical-calendar-review.md)). 시계를 읽지 않는다. JVM 타깃으로 빠른 테스트 |
 | `core/data/` | KMP 라이브러리 (Compose 없음, JVM 타깃 포함) | 설정 `SettingsRepository`(DataStore Preferences), 기도 기록 `PrayerRecordRepository`(Room 3 + 번들 SQLite, 스키마 `core/data/schemas/`), 기도일 `PrayerDay`, 오늘 `TodayProvider`(자정·03:00 경계에 갱신), 플랫폼별 `createDataComponents()`. Room·DataStore 타입은 internal |
 | `content/` | 콘텐츠 템플릿 | `prayers.local.template.json` — 로컬 기도문 본문 파일의 빈 템플릿(아래 "기도문 본문 채우기") |
 | `scripts/test-counts.sh` | 스크립트 | 모듈·타깃별 테스트 수 집계, 누락·0개·실패면 종료 코드 1 |
 
 의존 방향: `androidApp → shared`, `shared → core:designsystem`, `shared → core:liturgy`, `shared → core:data`.
-세 core 모듈은 서로 모릅니다. 전례색 → accent 매핑(`toOratioAccent`, 백색은 Gold)과 고정 색 → accent 매핑은 `shared`가 맡습니다.
+세 core 모듈은 서로 모릅니다. 전례색 → accent 매핑(`toOratioAccent`, 백색은 Gold)은 `shared`가 맡습니다. 전례색은 전례일 배지에만 쓰고, 앱 강조색은 항상 Blue입니다.
 자세한 구조와 이유는 [`docs/04-architecture.md`](docs/04-architecture.md) §2–§6.
 
 ## 툴체인
@@ -112,12 +112,12 @@ xcrun simctl launch booted com.soo.oratio
 
    | `type` | 쓰임 | 화면 모양 |
    |---|---|---|
-   | `rubric` | 지시문("다 함께" 등) | 작은 고딕, 흐린 글자 |
-   | `versicle` | 선창(기도서 ○) | "○ 선창" + 명조 본문 |
-   | `response` | 응답(●) | "● 응답" + 옅은 바탕, 명조 굵게, 스크린 리더는 "응답"이라고 알림 |
-   | `together` | 다 함께(◎) | "◎ 함께" + 옅은 바탕, 명조 굵게 |
-   | `leader` | 사제·주송자(╋·┼·✠). 옛 값 `sign`도 받음 | "✠ 주송" + 명조 본문 |
-   | `body` | 본문 | 명조 본문 |
+   | `rubric` | 지시문("다 함께" 등) | 짧은 블루 선 + 작은 블루 글자 |
+   | `versicle` | 선창(기도서 ○) | "○ 선창" + 본문 |
+   | `response` | 응답(●) | "● 응답" 블루 알약 라벨 + 옅은 블루 상자, 굵게, 스크린 리더는 "응답"이라고 알림 |
+   | `together` | 다 함께(◎) | "◎ 함께" 블루 알약 라벨 + 옅은 블루 상자, 굵게 |
+   | `leader` | 사제·주송자(╋·┼·✠). 옛 값 `sign`도 받음 | "✠ 주송" + 본문 |
+   | `body` | 본문 | 본문 |
 
    ```json
    { "id": "hail-mary", "title": "성모송", "blocks": [
@@ -152,7 +152,7 @@ Android Studio에서 화면이나 컴포넌트 파일(예: `feature/today/TodayS
   상세(오늘 카드, 54칸·달력 보기, 날짜별 그날 바쳤어요·보충, 기록이 없는 날의 보충하기·이어 가기, 일정 기록, 지향 메모 — 기기에만 저장, 보관·삭제).
   오늘 탭에는 '진행 중인 기도'로 오늘 일차 체크와 기록이 없는 날 안내가 보입니다. 디버그 빌드에서는 54일·9일기도 목록 아래 앱 날짜 버튼(하루·사흘 넘기기, 2026-07-03, 실제 시각)이 있습니다.
 - **함께**: 준비 중 안내와 나로 가는 버튼.
-- **나**: 오늘 체크리스트에 보일 기도(삼종기도·아침기도·저녁기도·묵주기도·성찰), 화면 모드(시스템 설정·라이트·다크), 테마 색(자동 + 5색, 글자 라벨 포함),
+- **나**: 오늘 체크리스트에 보일 기도(삼종기도·아침기도·저녁기도·묵주기도·성찰), 화면 모드(시스템 설정·라이트·다크),
   오픈소스 라이선스. 바꾸면 바로 저장되고 앱을 다시 켜도 유지됩니다. 상태 표시줄·내비게이션 바 아이콘도 화면 모드를 따릅니다.
 - **나 › 개발자**(디버그 빌드만): 디자인 카탈로그(검증용 하네스, 제품 화면 아님 — 자체 다크·고대비·배율 토글은 카탈로그 안에만 적용)와
   시계 프리셋(`오늘 02:59:30`, `2026-04-05 02:59:30`, `2026-05-24 23:59:30`, 실제 시각으로). iOS 시뮬레이터는 시계를 바꿀 수 없어 앱의 '지금'만 옮깁니다. 앱을 다시 켜면 실제 시각으로 돌아옵니다.
@@ -171,18 +171,18 @@ scripts/test-counts.sh                     # 모듈·타깃별 표. 누락·0개
 ./gradlew :shared:testAndroidHostTest              # 테마 결정·내비게이션 규칙·NavKey 저장·나 설정·바로가기·오늘 화면 상태 — JVM(Android host)
 ```
 
-예상 테스트 수(2026-10-10, `scripts/test-counts.sh`로 확인):
+예상 테스트 수(2026-10-11, `scripts/test-counts.sh`로 확인):
 
 | 모듈 | 타깃 | 테스트 |
 |---|---|---|
 | core/liturgy | jvmTest · iosSimulatorArm64Test | 117 · 111 (jvm에만 검수 문서 동기화·출시 게이트 테스트가 더 있음) |
-| core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 71 · 107 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
+| core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 72 · 109 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
 | core/data | jvmTest · iosSimulatorArm64Test | 113 · 108 (jvm에만 java.time 오라클·스키마 파일 테스트가 더 있음) |
-| shared | testAndroidHostTest · iosSimulatorArm64Test | 221 · 216 (Android host에만 진동 계획 테스트와 템플릿·.gitignore 파일 테스트가 더 있음) |
-| 합계 | | 1064 |
+| shared | testAndroidHostTest · iosSimulatorArm64Test | 212 · 207 (Android host에만 진동 계획 테스트와 템플릿·.gitignore 파일 테스트가 더 있음) |
+| 합계 | | 1049 |
 
 - `BUILD SUCCESSFUL`만 보지 말고 결과 XML의 테스트 수를 확인합니다. 테스트 소스가 없으면 `NO-SOURCE`로도 통과하고, Gradle의 `failOnNoDiscoveredTests`는 iOS 네이티브 테스트를 다루지 않습니다.
-  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=221`처럼 넘깁니다.
+  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=212`처럼 넘깁니다.
 - core:data는 Android host 테스트 대신 `jvm()` 타깃으로 테스트합니다(번들 SQLite 네이티브 라이브러리가 Android host 테스트에서는 로드되지 않음).
 - iOS 시뮬레이터 테스트(`iosSimulatorArm64Test`)는 시뮬레이터를 자동으로 부팅하므로 시간이 더 걸립니다.
 

@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.soo.oratio.core.designsystem.OratioElevation
@@ -32,6 +33,7 @@ import com.soo.oratio.core.designsystem.OratioTheme
  * @param leading 제목 앞의 아이콘 같은 장식(선택).
  * @param trailing 줄 끝의 표시. 기본은 `›`이고, 진행 중인 기도는 일차 같은 글을 넘긴다. null이면 비운다.
  * @param showDivider 줄 아래에 얇은 구분선을 그린다.
+ * @param onClickLabel 글만으로는 누르면 무엇이 되는지 모를 때 동작의 뜻(예: 다른 앱을 연다). 스크린 리더가 읽는다.
  */
 @Composable
 fun PrayerListItem(
@@ -43,6 +45,7 @@ fun PrayerListItem(
     trailing: (@Composable () -> Unit)? = { PrayerListItemChevron() },
     enabled: Boolean = true,
     showDivider: Boolean = true,
+    onClickLabel: String? = null,
 ) {
     val theme = OratioTheme
     val colors = theme.colors
@@ -56,15 +59,19 @@ fun PrayerListItem(
                     drawLine(lineColor, Offset(0f, size.height - stroke / 2), Offset(size.width, size.height - stroke / 2), stroke)
                 }
             }
-            .defaultMinSize(minHeight = theme.spacing.minTouchTarget)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(vertical = theme.spacing.xs),
+            .defaultMinSize(minHeight = 56.dp)
+            .clickable(enabled = enabled, onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
+            .padding(vertical = theme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(theme.spacing.sm),
     ) {
         leading?.invoke()
         Column(Modifier.weight(1f)) {
-            OratioText(title, theme.typography.bodyLarge, color = if (enabled) colors.ink else colors.inkSubtle)
+            OratioText(
+                title,
+                theme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                color = if (enabled) colors.ink else colors.inkSubtle,
+            )
             if (!subtitle.isNullOrBlank()) {
                 OratioText(subtitle, theme.typography.bodyMedium, color = if (enabled) colors.inkMuted else colors.inkSubtle)
             }
@@ -79,7 +86,7 @@ private fun PrayerListItemChevron() {
     OratioText(
         text = "›",
         style = OratioTheme.typography.titleMedium,
-        color = OratioTheme.colors.inkMuted,
+        color = OratioTheme.colors.inkSubtle,
         modifier = Modifier.clearAndSetSemantics {},
     )
 }

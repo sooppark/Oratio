@@ -412,5 +412,19 @@ class TodayUiStateTest {
         val shown = section.rows.flatMap { listOf(it.label, it.detail) } + section.prompts.flatMap { listOfNotNull(it.heading, it.message, it.continueHint) }
         assertTrue(shown.none { "메모" in it })
     }
-}
 
+    /** 체크리스트 배지는 완료한 수와 전체 수를 글로 보인다(색에 기대지 않는다). */
+    @Test
+    fun checklistBadgeCountsDoneRows() {
+        // given
+        val rows = listOf(
+            TodayChecklistRow(ChecklistItem.ANGELUS, "삼종기도", done = true),
+            TodayChecklistRow(ChecklistItem.ROSARY, "묵주기도", done = false),
+            TodayChecklistRow(ChecklistItem.EVENING, "저녁 기도", done = false),
+        )
+
+        // when & then
+        assertEquals("1/3 완료", checklistProgressLabel(rows))
+        assertEquals("0/0 완료", checklistProgressLabel(emptyList()))
+    }
+}

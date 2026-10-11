@@ -2,7 +2,6 @@ package com.soo.oratio.feature.me
 
 import com.soo.oratio.app.ClockPreset
 import com.soo.oratio.core.data.settings.AppSettings
-import com.soo.oratio.core.data.settings.PinnedAccent
 import com.soo.oratio.core.data.settings.ThemeMode
 import com.soo.oratio.core.data.time.PrayerDay
 import kotlinx.datetime.LocalDateTime
@@ -12,8 +11,6 @@ import kotlin.time.Duration
 /** 설정 화면이 보여 주는 것: 편집하는 설정, 이미 라벨이 붙어 있다. */
 internal data class SettingsUiState(
     val themeMode: ThemeMode,
-    /** null = 자동(그날의 전례 색). */
-    val pinnedAccent: PinnedAccent?,
     /** 개발자 섹션. 릴리스 빌드에서는 null이다. */
     val developer: DeveloperUiState? = null,
 )
@@ -26,7 +23,6 @@ internal data class DeveloperUiState(
 
 internal fun settingsUiState(settings: AppSettings, developer: DeveloperUiState? = null): SettingsUiState = SettingsUiState(
     themeMode = settings.themeMode,
-    pinnedAccent = settings.pinnedAccent,
     developer = developer,
 )
 
@@ -37,19 +33,6 @@ internal val ThemeMode.label: String
         ThemeMode.LIGHT -> "라이트"
         ThemeMode.DARK -> "다크"
     }
-
-/** 고정한 강조색의 칩 라벨: 색을 견본만이 아니라 말로 이름 붙인다. */
-internal val PinnedAccent.label: String
-    get() = when (this) {
-        PinnedAccent.GREEN -> "녹색"
-        PinnedAccent.VIOLET -> "자색"
-        PinnedAccent.ROSE -> "장미색"
-        PinnedAccent.GOLD -> "금색"
-        PinnedAccent.RED -> "홍색"
-    }
-
-/** "고정한 강조색 없음"의 칩 라벨. */
-internal const val AUTO_ACCENT_LABEL: String = "자동"
 
 /** 개발자 섹션의 디버그 시계 상태. */
 internal data class DebugClockStatus(

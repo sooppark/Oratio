@@ -9,18 +9,6 @@ enum class ThemeMode(internal val storageId: String) {
     DARK("dark"),
 }
 
-/**
- * 사용자가 그날의 전례색 대신 고정한 강조색. 이 모듈 고유의 enum이다. `shared`가 이것을 디자인 시스템의
- * 강조색으로 옮기므로 `core:data`에는 Compose가 들어오지 않는다.
- */
-enum class PinnedAccent(internal val storageId: String) {
-    GREEN("green"),
-    VIOLET("violet"),
-    ROSE("rose"),
-    GOLD("gold"),
-    RED("red"),
-}
-
 /** 매일 체크리스트 항목(F1). [storageId]가 기록과 설정에 저장되는 값이며 순서값(ordinal)은 저장하지 않는다. */
 enum class ChecklistItem(val storageId: String) {
     ANGELUS("angelus"),
@@ -46,7 +34,6 @@ enum class ChecklistItem(val storageId: String) {
  */
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val pinnedAccent: PinnedAccent? = null,
     val highContrast: Boolean = false,
     val prayerScalePercent: Int = DEFAULT_PRAYER_SCALE_PERCENT,
     val prayerDayBoundary: LocalTime = DEFAULT_PRAYER_DAY_BOUNDARY,

@@ -15,8 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,7 +29,6 @@ import com.soo.oratio.app.mvi.CollectEffects
 import com.soo.oratio.core.data.settings.AppSettings
 import com.soo.oratio.core.data.settings.ChecklistItem
 import com.soo.oratio.core.data.time.TodaySnapshot
-import com.soo.oratio.core.designsystem.OratioAccent
 import com.soo.oratio.core.designsystem.OratioPreview
 import com.soo.oratio.core.designsystem.OratioText
 import com.soo.oratio.core.designsystem.OratioTheme
@@ -35,10 +36,14 @@ import com.soo.oratio.core.designsystem.component.EmptyState
 import com.soo.oratio.core.designsystem.component.LiturgicalDayHeader
 import com.soo.oratio.core.designsystem.component.OratioButton
 import com.soo.oratio.core.designsystem.component.OratioButtonVariant
+import com.soo.oratio.core.designsystem.component.OratioBadge
 import com.soo.oratio.core.designsystem.component.OratioCard
 import com.soo.oratio.core.designsystem.component.OratioIcon
+import com.soo.oratio.core.designsystem.component.OratioIconImage
 import com.soo.oratio.core.designsystem.component.OratioQuoteCard
 import com.soo.oratio.core.designsystem.component.OratioSectionHeader
+import com.soo.oratio.core.designsystem.component.PrayerListItem
+import com.soo.oratio.core.designsystem.component.oratioCardSurface
 import com.soo.oratio.core.designsystem.component.TodayChecklistItem
 import com.soo.oratio.platform.LinkTarget
 import com.soo.oratio.platform.OfficialLink
@@ -59,8 +64,8 @@ internal fun TodayRoute(graph: AppGraph, onOpenMe: () -> Unit) {
 }
 
 /**
- * F1 오늘(docs/02 §8-2): 날짜 줄 → 전례일 머리 → 오늘의 한 말씀 → 신심 성월 → 기도일의 체크리스트
- * → 진행 중인 54일·9일기도(F3) → 매일미사·성경 바로가기.
+ * F1 오늘(docs/02 §8-2, 2026-10-11 Serene Tech 배치): 날짜 줄 → 전례일 머리 → 신심 성월 카드 → 기도일의 체크리스트
+ * (완료 수 배지) → 진행 중인 54일·9일기도(F3) → 오늘의 한 말씀 → 매일미사·성경 바로가기 카드.
  *
  * 지연 목록이 아닌 일반 스크롤 Column이다. 화면이 짧고, 지연 목록은 iOS VoiceOver가 너무 많이
  * 읽게 한다(CMP-10735). 상단 바는 없다. 날짜 줄이 화면을 열므로 화면이
@@ -83,17 +88,15 @@ internal fun TodayScreen(state: TodayUiState?, onIntent: (TodayIntent) -> Unit, 
     ) {
         if (state == null) return@Column
         DayHeader(state)
+        state.devotion?.let { DevotionCard(it) }
+        ChecklistSection(state.checklist, onIntent)
+        state.novenas?.let { TodayNovenaSectionView(it, onIntent) }
         OratioQuoteCard(
             state.dailyWord.text,
             state.dailyWord.source,
             Modifier.fillMaxWidth(),
             label = "오늘의 한 말씀",
-            // 날마다 번짐 모양이 바뀐다. 색은 테마 강조색(그날의 전례색)이다.
-            backgroundSeed = state.calendarDate.toEpochDays().toInt(),
         )
-        state.devotion?.let { DevotionCard(it) }
-        ChecklistSection(state.checklist, onIntent)
-        state.novenas?.let { TodayNovenaSectionView(it, onIntent) }
         ShortcutsSection(state.linkFailure, onIntent)
     }
 }
@@ -130,8 +133,8 @@ private fun DayHeader(state: TodayUiState) {
 private fun DevotionCard(text: String) {
     val theme = OratioTheme
     OratioCard(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-        OratioText("이달의 성월", theme.typography.caption, color = theme.colors.inkMuted)
-        OratioText(text, theme.typography.bodyLarge)
+        OratioText("이달의 성월", theme.typography.label, color = theme.colors.accent)
+        OratioText(text, theme.typography.titleMedium)
     }
 }
 
@@ -139,7 +142,15 @@ private fun DevotionCard(text: String) {
 private fun ChecklistSection(checklist: TodayChecklist, onIntent: (TodayIntent) -> Unit) {
     val theme = OratioTheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.sm)) {
-        OratioSectionHeader(checklist.title, supporting = checklist.note)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(theme.spacing.xxs),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            OratioText(checklist.title, theme.typography.titleMedium, Modifier.semantics { heading() })
+            if (checklist.rows.isNotEmpty()) OratioBadge(checklistProgressLabel(checklist.rows))
+        }
+        checklist.note?.let { OratioText(it, theme.typography.bodyMedium, color = theme.colors.inkMuted) }
         if (checklist.rows.isEmpty()) {
             EmptyState(
                 title = "매일 바칠 기도를 골라 볼까요?",
@@ -166,18 +177,17 @@ private fun ChecklistSection(checklist: TodayChecklist, onIntent: (TodayIntent) 
 private fun ShortcutsSection(failure: OfficialLink?, onIntent: (TodayIntent) -> Unit) {
     val theme = OratioTheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.spacing.sm)) {
-        OratioSectionHeader("바로가기", supporting = "공식 앱이 있으면 앱으로, 없으면 웹으로 열립니다")
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(theme.spacing.sm)) {
-            OfficialLink.entries.forEach { link ->
-                OratioButton(
-                    text = link.label,
-                    onClick = { onIntent(TodayIntent.OpenOfficial(link, LinkTarget.AUTO)) },
-                    modifier = Modifier.weight(1f),
-                    variant = OratioButtonVariant.Secondary,
-                    trailingIcon = OratioIcon.OpenExternal,
-                    onClickLabel = "공식 앱이나 웹에서 열기",
-                )
-            }
+        OratioSectionHeader("바로가기", supporting = "공식 앱이 있으면 앱으로, 없으면 웹으로 열려요")
+        OfficialLink.entries.forEach { link ->
+            PrayerListItem(
+                title = link.label,
+                subtitle = link.description,
+                onClick = { onIntent(TodayIntent.OpenOfficial(link, LinkTarget.AUTO)) },
+                modifier = Modifier.oratioCardSurface().padding(horizontal = theme.spacing.lg),
+                trailing = { OratioIconImage(OratioIcon.OpenExternal, contentDescription = null, tint = theme.colors.inkMuted) },
+                showDivider = false,
+                onClickLabel = "공식 앱이나 웹에서 열기",
+            )
         }
         failure?.let { LinkFailureCard(it, onIntent) }
     }
@@ -206,6 +216,16 @@ private fun LinkFailureCard(link: OfficialLink, onIntent: (TodayIntent) -> Unit)
     }
 }
 
+/** 체크리스트 배지: 완료한 수 / 전체 수. 색이 아니라 글로 진행을 말한다. */
+internal fun checklistProgressLabel(rows: List<TodayChecklistRow>): String = "${rows.count { it.done }}/${rows.size} 완료"
+
+/** 바로가기 줄의 부제. */
+internal val OfficialLink.description: String
+    get() = when (this) {
+        OfficialLink.DAILY_MISSAL -> "오늘의 전례와 미사 독서"
+        OfficialLink.BIBLE -> "주교회의 성경"
+    }
+
 /** 공식 링크의 버튼 이름. */
 internal val OfficialLink.label: String
     get() = when (this) {
@@ -232,7 +252,7 @@ private fun TodayScreenPreview() = OratioPreview {
 
 @Preview
 @Composable
-private fun TodayScreenSolemnityDarkPreview() = OratioPreview(accent = OratioAccent.Gold, darkTheme = true) {
+private fun TodayScreenSolemnityDarkPreview() = OratioPreview(darkTheme = true) {
     TodayScreen(previewState(LocalDate(2026, 12, 25)), onIntent = {})
 }
 

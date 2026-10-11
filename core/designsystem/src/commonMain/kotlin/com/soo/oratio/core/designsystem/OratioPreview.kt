@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
  */
 @Composable
 fun OratioPreview(
-    accent: OratioAccent = OratioAccent.Green,
+    accent: OratioAccent = OratioAccent.Blue,
     darkTheme: Boolean = false,
     highContrast: Boolean = false,
     prayerScale: Float = PrayerScale.DEFAULT,
