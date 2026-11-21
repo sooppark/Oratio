@@ -8,6 +8,9 @@ import com.soo.oratio.core.data.settings.AppSettings
 import com.soo.oratio.core.data.settings.ChecklistItem
 import com.soo.oratio.core.data.settings.SettingsRepository
 import com.soo.oratio.feature.novena.FakeNovenaRepository
+import com.soo.oratio.feature.reminder.FakeReminderNotifier
+import com.soo.oratio.feature.reminder.InMemorySettings
+import com.soo.oratio.feature.rosary.FakeRecords
 import com.soo.oratio.platform.HapticAvailability
 import com.soo.oratio.platform.HapticPattern
 import com.soo.oratio.platform.Haptics
@@ -19,6 +22,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -28,6 +32,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -68,6 +73,25 @@ class AppGraphTest {
 
     private fun graph(debug: Boolean) =
         assembleAppGraph(settings, records, rosary, haptics, links, novenas, AppConfig(isDebugBuild = debug), fixedClock) { seoul }
+
+    /** 알림 동기화는 개발자 시계를 옮겨도 실제 시계로 계획한다. OS 알람은 실제 시각에 울리기 때문이다(docs/02 §8-6 P10). */
+    @Test
+    fun remindersKeepTheRealClockWhenTheAppClockIsShifted() = runTest {
+        // given
+        val reminderSettings = InMemorySettings(AppSettings(rosaryReminder = LocalTime(20, 0)))
+        val notifier = FakeReminderNotifier()
+        val graph = assembleAppGraph(
+            reminderSettings, FakeRecords(), rosary, haptics, links, novenas, AppConfig(isDebugBuild = true), fixedClock, notifier,
+        ) { seoul }
+
+        // when: 앱의 시계를 부활 대축일 직전으로 옮긴다.
+        assertNotNull(graph.debug).apply(ClockPreset.EASTER_2026_BEFORE_BOUNDARY)
+        graph.reminders.sync()
+
+        // then: 알림 계획은 실제 시각(2026-10-03 14:20)부터이고, 같은 실행기를 그래프가 가진다.
+        assertEquals("rosary-2026-10-03", notifier.scheduled.single().first().id)
+        assertSame(notifier, graph.notifier)
+    }
 
     @Test
     fun releaseBuildHasNoDebugControls() {

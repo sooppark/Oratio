@@ -7,6 +7,7 @@ import com.soo.oratio.core.data.settings.SettingsRepository
 import com.soo.oratio.core.data.time.PrayerDay
 import com.soo.oratio.core.data.time.TodayProvider
 import com.soo.oratio.platform.ReminderNotifier
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -30,6 +31,7 @@ import kotlin.time.Clock
  *
  * @param today 실제 시계를 쓰는 "오늘". 앱의 오늘([com.soo.oratio.app.AppGraph.today])과 달리 오프셋이 없다.
  */
+@OptIn(ExperimentalCoroutinesApi::class) // flatMapLatest
 internal class ReminderSync(
     private val settings: SettingsRepository,
     private val prayerRecords: PrayerRecordRepository,
