@@ -36,6 +36,7 @@ import com.soo.oratio.core.designsystem.component.OratioIcon
 import com.soo.oratio.core.designsystem.component.OratioIconImage
 import com.soo.oratio.core.designsystem.component.OratioQuoteCard
 import com.soo.oratio.core.designsystem.component.OratioSectionHeader
+import com.soo.oratio.core.designsystem.component.OratioTimeStepper
 import com.soo.oratio.core.designsystem.component.OratioToggle
 import com.soo.oratio.core.designsystem.component.OratioTopBar
 import com.soo.oratio.core.designsystem.component.OratioTopBarAction
@@ -112,6 +113,7 @@ internal fun ComponentShowcase() {
     ChecklistSample()
     ButtonSample()
     ToggleSample()
+    TimeStepperSample()
     ChipSample()
     CardSample()
     QuoteCardSample()
@@ -236,6 +238,15 @@ private fun ToggleSample() {
     Specimen("OratioToggle — 켜짐·꺼짐을 글자로도 표시") {
         OratioToggle("기도 알림", reminders, { reminders = it }, description = "정한 시간에 조용히 알려 드립니다.")
         OratioToggle("비활성 예시", checked = false, onCheckedChange = {}, enabled = false)
+    }
+}
+
+@Composable
+private fun TimeStepperSample() {
+    var minutes by rememberSaveable { mutableStateOf(20 * 60 + 30) }
+    Specimen("OratioTimeStepper — 시 ±1·분 ±5, 자판 없음") {
+        OratioTimeStepper("묵주기도 알림 시각", minutes, { minutes = it })
+        OratioTimeStepper("비활성 예시", 6 * 60, {}, enabled = false)
     }
 }
 
