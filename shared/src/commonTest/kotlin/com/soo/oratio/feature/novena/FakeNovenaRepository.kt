@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlin.time.Instant
 
 /**
@@ -27,6 +28,7 @@ internal class FakeNovenaRepository(private val now: Instant = Instant.fromEpoch
         data class Continue(val id: Long, val prayerDay: LocalDate) : Call
         data class Keep(val id: Long, val prayerDay: LocalDate) : Call
         data class SetIntention(val id: Long, val text: String?) : Call
+        data class SetReminder(val id: Long, val time: LocalTime?) : Call
         data class Archive(val id: Long) : Call
         data class Delete(val id: Long) : Call
     }
@@ -78,6 +80,11 @@ internal class FakeNovenaRepository(private val now: Instant = Instant.fromEpoch
     override suspend fun setIntention(id: Long, text: String?) {
         calls += Call.SetIntention(id, text)
         change(id) { it.copy(intention = NovenaRules.normalizeIntention(text)) }
+    }
+
+    override suspend fun setReminderTime(id: Long, time: LocalTime?) {
+        calls += Call.SetReminder(id, time)
+        change(id) { it.copy(reminderTime = time?.let { value -> LocalTime(value.hour, value.minute) }) }
     }
 
     override suspend fun archive(id: Long): Boolean {

@@ -280,4 +280,103 @@ class SettingsRepositoryTest {
         ChecklistItem.entries.forEach { assertEquals(it, ChecklistItem.fromStorageId(it.storageId)) }
         assertNull(ChecklistItem.fromStorageId("ANGELUS"))
     }
+
+    /** 알림은 모두 꺼진 채로 시작한다. 그래야 첫 실행에 알림 권한을 묻지 않는다. */
+    @Test
+    fun remindersAreOffByDefault() = runTest {
+        // given
+        val store = openStore()
+
+        // when
+        val settings = store.repository.settings.first()
+
+        // then
+        assertEquals(emptySet(), settings.angelusReminders)
+        assertNull(settings.rosaryReminder)
+        store.job.cancelAndJoin()
+    }
+
+    /** 알림 설정은 파일을 다시 열어도 유지된다. */
+    @Test
+    fun reminderSettingsSurviveReopeningTheFile() = runTest {
+        // given
+        val changed = AppSettings(
+            angelusReminders = setOf(AngelusSlot.MORNING, AngelusSlot.EVENING),
+            rosaryReminder = LocalTime(20, 30),
+        )
+        val first = openStore()
+        first.repository.update { changed }
+        first.job.cancelAndJoin()
+
+        // when
+        val second = openStore()
+
+        // then
+        assertEquals(changed, second.repository.settings.first())
+        second.job.cancelAndJoin()
+    }
+
+    /** 슬롯은 바뀌지 않는 문자열로, 시각은 하루 안의 분 정수로 저장하고 끄면 키를 지운다. */
+    @Test
+    fun reminderSettingsAreStoredAsStableValues() = runTest {
+        // given
+        val store = openStore()
+
+        // when
+        store.repository.update { it.copy(angelusReminders = setOf(AngelusSlot.MORNING, AngelusSlot.EVENING), rosaryReminder = LocalTime(20, 30, 45)) }
+        val raw = store.dataStore.data.first()
+
+        // then
+        assertEquals(setOf("06", "18"), raw[stringSetPreferencesKey("angelus_reminders")])
+        assertEquals(20 * 60 + 30, raw[intPreferencesKey("rosary_reminder_minutes")])
+
+        // when
+        store.repository.update { it.copy(rosaryReminder = null) }
+
+        // then
+        assertNull(store.dataStore.data.first()[intPreferencesKey("rosary_reminder_minutes")])
+        store.job.cancelAndJoin()
+    }
+
+    /** 이 버전이 모르는 삼종기도 슬롯은 무시한다. */
+    @Test
+    fun unknownAngelusSlotsAreIgnored() = runTest {
+        // given
+        val store = openStore()
+        store.writeRaw { it[stringSetPreferencesKey("angelus_reminders")] = setOf("06", "07", "noon", "") }
+
+        // when
+        val settings = store.repository.settings.first()
+
+        // then
+        assertEquals(setOf(AngelusSlot.MORNING), settings.angelusReminders)
+        store.job.cancelAndJoin()
+    }
+
+    /** 범위 밖의 묵주기도 알림 분은 알림을 끈 것으로 읽는다. */
+    @Test
+    fun outOfRangeRosaryReminderMinutesTurnTheReminderOff() = runTest {
+        // given
+        val store = openStore()
+        listOf(-1, 1_440, 99_999).forEach { minutes ->
+            store.writeRaw { it[intPreferencesKey("rosary_reminder_minutes")] = minutes }
+
+            // when
+            val settings = store.repository.settings.first()
+
+            // then
+            assertNull(settings.rosaryReminder, "minutes $minutes")
+        }
+        store.job.cancelAndJoin()
+    }
+
+    /** 삼종기도 슬롯의 저장 ID와 시각은 바뀌지 않는다. */
+    @Test
+    fun angelusSlotStorageIdsAndHoursAreStable() {
+        // when & then
+        assertEquals(listOf("06", "12", "18"), AngelusSlot.entries.map { it.storageId })
+        assertEquals(listOf(6, 12, 18), AngelusSlot.entries.map { it.hour })
+        AngelusSlot.entries.forEach { assertEquals(it, AngelusSlot.fromStorageId(it.storageId)) }
+        assertNull(AngelusSlot.fromStorageId("MORNING"))
+    }
 }

@@ -143,6 +143,10 @@ internal abstract class NovenaDao {
     @Query("UPDATE novena SET intention = :text WHERE id = :id")
     abstract suspend fun setIntention(id: Long, text: String?)
 
+    /** 알림 시각(하루 안의 분)을 바꾼다. null이면 알림을 끈 것이다. 열은 F3에서 이미 있어 스키마는 그대로다. */
+    @Query("UPDATE novena SET reminder_minutes = :minutes WHERE id = :id")
+    abstract suspend fun setReminderMinutes(id: Long, minutes: Int?)
+
     /** [id]가 아직 보관되지 않았으면 보관하고, 바뀐 행 수를 돌려준다. */
     @Query("UPDATE novena SET archived_at_ms = :ms WHERE id = :id AND archived_at_ms IS NULL")
     abstract suspend fun archive(id: Long, ms: Long): Int

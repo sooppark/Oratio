@@ -94,6 +94,18 @@
     - iOS 시뮬레이터: 오늘을 확인했다.
     - 스크린샷은 `docs/assets/redesign/`에 있다. 기도 상세는 자리표시 문장으로 임시 빌드해서 찍었고, 그 뒤 원래 로컬 파일로 되돌렸다.
 
+- **F5 알림**(`feat/f5-reminders`, 2026-11-21 계획 승인): 삼종기도 6·12·18시, 묵주기도·54일·9일기도 리마인더, iOS 대기 알림 64개 이하.
+  - 결정 11개와 보충 4개는 docs/02 §8-6 임시 규칙 P1–P15. 라이브러리 없음(Alarmee 미채택).
+  - 구조: 계획(`feature/reminder/ReminderPlanner.kt`, 순수 함수)과 실행(`ReminderNotifier` — Android는 알람 하나를 가장 이른 다음 알림에 걸고, iOS는 요청으로 묶어 등록)을 나눈다.
+  - [x] M0 기반(직접): 설정 필드 `angelusReminders`·`rosaryReminder`, `NovenaRepository.setReminderTime`, `NovenaLimits` 새 상수, 알림 타입·함수 시그니처·`ReminderNotifier` 포트·`ReminderSync`·그래프 연결(본문은 M1)
+    - 증거: `:core:data:jvmTest` 113 → 121개(새 테스트 8개) 실패 0, `:shared:testAndroidHostTest` 212개 실패 0(결과 XML 합계), `:shared:compileAndroidMain`·`compileKotlinIosSimulatorArm64` 성공. iOS 타깃 테스트는 M3에서 돌린다.
+  - [ ] M1-A 계획 본문 `planReminders`·`dueOnAlarm`·`packForIos`, 문구 `ReminderCopy`, 테스트(직접)
+  - [ ] M1-B Android 실행기: 알람 하나·`ReminderReceiver`·채널·매니페스트·아이콘·`AppGraphOwner`·권한 요청(워크트리)
+  - [ ] M1-C iOS 실행기: `UNUserNotificationCenter`·요청 변환·권한 요청·디버그 로그(워크트리)
+  - [ ] M1-D 시각 입력: `OratioStepButton`(F3·카탈로그 공용화)·`OratioTimeStepper`(직접)
+  - [ ] M2 화면: `ReminderSettings…`·설정 진입·`App.kt` 동기화 연결
+  - [ ] M3 검증: 결과 삭제 후 `allTests`, Android 에뮬레이터, iOS 시뮬레이터, `docs/11-f5-verification.md`, 문서·README 표 갱신, PR
+
 ## 사용자 확인 대기 (단계별 항목을 모아 둠)
 - [ ] 디자인 개편(Serene Tech) 확인
   - 시안과 다르게 정한 점: 블루 #1B64DA, 회색 글자 #7E8894, 민트 미사용, 굵은 제목 대신 SemiBold(Pretendard Bold 미포함).
