@@ -44,6 +44,9 @@ class AppKeyTest {
         NovenaDetailKey(1),
         NovenaIntentionKey(1),
         PrayerDetailKey("hail-mary"),
+
+        // F5 알림
+        ReminderSettingsKey,
     )
 
     @OptIn(ExperimentalSerializationApi::class)

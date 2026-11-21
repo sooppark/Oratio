@@ -94,7 +94,36 @@
     - iOS 시뮬레이터: 오늘을 확인했다.
     - 스크린샷은 `docs/assets/redesign/`에 있다. 기도 상세는 자리표시 문장으로 임시 빌드해서 찍었고, 그 뒤 원래 로컬 파일로 되돌렸다.
 
+- **F5 알림**(`feat/f5-reminders`, 2026-11-21 계획 승인): 삼종기도 6·12·18시, 묵주기도·54일·9일기도 리마인더, iOS 대기 알림 64개 이하.
+  - 결정 11개와 보충 4개는 docs/02 §8-6 임시 규칙 P1–P15. 라이브러리 없음(Alarmee 미채택).
+  - 구조: 계획(`feature/reminder/ReminderPlanner.kt`, 순수 함수)과 실행(`ReminderNotifier` — Android는 알람 하나를 가장 이른 다음 알림에 걸고, iOS는 요청으로 묶어 등록)을 나눈다.
+  - [x] M0 기반(직접): 설정 필드 `angelusReminders`·`rosaryReminder`, `NovenaRepository.setReminderTime`, `NovenaLimits` 새 상수, 알림 타입·함수 시그니처·`ReminderNotifier` 포트·`ReminderSync`·그래프 연결(본문은 M1)
+    - 증거: `:core:data:jvmTest` 113 → 121개(새 테스트 8개) 실패 0, `:shared:testAndroidHostTest` 212개 실패 0(결과 XML 합계), `:shared:compileAndroidMain`·`compileKotlinIosSimulatorArm64` 성공. iOS 타깃 테스트는 M3에서 돌린다.
+  - [x] M1-A 계획 본문 `planReminders`·`dueOnAlarm`·`packForIos`, 문구 `ReminderCopy`, 테스트(직접)
+    - 증거: 새 테스트 36개 — `ReminderPlanTest` 18·`IosReminderPackingTest` 11·`AndroidAlarmChainTest` 5·`ReminderCopyToneTest` 2, 전부 통과. "부활"이 부활 시기에만 나오는 것은 2026–2040 전 기간으로 확인한다.
+    - 테스트를 쓰다가 허점을 하나 찾아 고쳤다: 오늘 묵주기도를 이미 마친 경우에도 앞 7일이 "연속된 날"이라는 이유로 반복 트리거로 묶여 오늘 저녁에 울릴 뻔했다. 첫 알림이 지금 이후 그 시각의 가장 가까운 순간인지도 확인하도록 고쳤다.
+  - [x] M1-B Android 실행기: 알람 하나·`ReminderReceiver`·채널·매니페스트·아이콘·`AppGraphOwner`·권한 요청(워크트리 에이전트, 직접 검토)
+    - 증거: androidHostTest 11개(`AlarmModeTest`·`ReminderChannelTest`·`ReminderEpochTest`·`ReminderReceiverTest`), 병합 매니페스트에 권한 3개·리시버·시스템 방송 5개, debug APK 조립. 에뮬레이터는 M3.
+  - [x] M1-C iOS 실행기: `UNUserNotificationCenter`·요청 변환·권한 요청·디버그 로그(워크트리 에이전트, 직접 검토)
+    - 증거: `IosReminderRequestsTest` 3개(변환 코드에 변이 4개를 넣어 모두 실패하는 것까지 확인), `xcodebuild` `** BUILD SUCCEEDED **`(UserNotifications 자동 링크, Xcode 프로젝트 변경 없음).
+    - 병합 뒤 직접 고친 것: 새 id까지 더하면 대기 한도(64)를 넘을 때 먼저 지운다(넘으면 iOS가 늦은 요청을 조용히 버린다), 알림 허용 안내는 iOS 15.4+의 알림 전용 설정 주소로 연다.
+  - [x] M1-D 시각 입력: `OratioStepButton`(F3 양식과 공용화, 카탈로그의 디버그 전용 `Stepper`는 모양이 달라 그대로)·`OratioTimeStepper`(직접)
+    - 증거: `OratioTimeStepperTest` 5개(host·iOS), `TimeStepperSemanticsTest` 5개(iOS). 카탈로그 시맨틱스 테스트가 기호 글자("−", "+")가 병합 전 트리에서도 낭독 대상이면 실패하는 것을 알고 `OratioStepButton`의 기호에 `clearAndSetSemantics {}`를 달았다.
+  - [x] M2 화면: `ReminderSettings…`·설정 진입·`App.kt` 동기화 연결
+    - 증거: `ReminderSyncTest` 10·`ReminderSettingsUiStateTest` 7·`ReminderSettingsViewModelTest` 11·`ReminderSettingsCopyToneTest` 3, `SettingsViewModelTest`·`AppGraphTest` 각 1개 추가, `AppKeyTest` 목록에 새 키.
+  - [x] M3 검증(기록 `docs/11-f5-verification.md`, 스크린샷 `docs/assets/f5/`)
+    - [x] 마지막 코드 변경 뒤 결과 삭제 후 `allTests --no-build-cache` 1232개 실패 0, `scripts/test-counts.sh` OK(1049 → 1232: liturgy 117·111, designsystem 77·119, data 121·116, shared 292·279).
+    - [x] 빌드: debug·release APK(release 21,674,686 B, 경고 0), `compileKotlinIosArm64`, `xcodebuild`(iOS 앱).
+    - [x] Android 에뮬레이터 API 36: 첫 실행 무권한·켜면 권한 창·거부 안내 카드·기기 설정 열기·알람 하나·콜드 스타트에서 울림·알림 내용·눌러서 앱 열림·그날 완료 시 내일로·정확한 알람 허용 시 `EXACT`·재부팅 뒤 복구·깊은 Doze에서 울림·`TIME_SET` 처리. API 29: 권한 창 없이 `EXACT`.
+    - [x] iOS 시뮬레이터(임시 XCUITest, 커밋 안 함): 거부 → 안내 카드 → 설정 앱, 허용 → `pending=3 ids=[angelus-06, angelus-18, rosary]`(두 번 동기화해도 3개).
+    - 기기 검증 뒤 두 가지를 고쳤다(문구의 지연 크기 — 비정확 알람은 상한 1시간, 권한 창이 떠 있는 동안 막힘 카드 숨김). 단위 테스트와 전체 재실행으로만 확인했다.
+  - [ ] PR(`main` 대상)을 올리고 사용자가 squash로 병합. 병합한 뒤 맨 위 "현재 상태"의 "다음 기능: F5" 줄을 갱신한다(PR #30과 겹치지 않게 이번 PR에서는 그 줄을 건드리지 않았다).
+
 ## 사용자 확인 대기 (단계별 항목을 모아 둠)
+- [ ] F5 알림 기기 확인(docs/11 §6): iPhone 실기기(권한 창·알림 수신·반복 알림 시각·앱을 오래 열지 않았을 때·부활 시기 경계 앞뒤 이름·대기 알림이 64개를 넘을 때 어느 요청이 버려지는지), Galaxy S25(알림·알람 도착 시각, 삼성 절전, "알람 및 리마인더" 문구, 알림 아이콘), TalkBack·VoiceOver(알림 설정 화면과 시각 입력), 54일·9일기도 알림을 켜는 화면, 시간대 변경·앱 업데이트 뒤 알람 재등록
+- [ ] F5 임시 규칙 P1–P15 확인(docs/02 §8-6). 특히 P3(iOS 한계: 부활 시기 경계 7일 전보다 일찍 마지막으로 앱을 열고 계속 열지 않으면 경계 뒤에 이전 이름이 나갈 수 있고, 경계 7일 안에 마지막으로 열었으면 12일치 뒤 알림이 멈출 수 있음), P5(정확한 알람이 없으면 정한 시각에서 몇 분, 길게는 한 시간쯤 지나서 울릴 수 있음), P6(묵주기도 문구는 날마다 같은 정적 문구), P7(알림을 누르면 앱만 연다), P10(기본 시각 20:00). 알림 문구 검수, 지도 신부: 부활 삼종기도 시기 경계(P15)
+- [ ] 결정: 정확한 알람 권한을 거두면 알림이 멈추는 문제(docs/11 §5-2)를 정확한 알람 + 안전망 비정확 알람 둘로 보강할지
+- [ ] 출시 전: Google Play 정확한 알람(`SCHEDULE_EXACT_ALARM`) 선언 정책 확인
 - [ ] 디자인 개편(Serene Tech) 확인
   - 시안과 다르게 정한 점: 블루 #1B64DA, 회색 글자 #7E8894, 민트 미사용, 굵은 제목 대신 SemiBold(Pretendard Bold 미포함).
   - 시안에서 뺀 기능: 낭독·알림 벨·북마크·부제·아이콘.

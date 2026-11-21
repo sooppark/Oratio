@@ -101,8 +101,10 @@ class AppGraph internal constructor(            // shared/app — 멤버는 inte
     internal val novenas: NovenaRepository,       // F3 — Room v2(§6-2)
     internal val config: AppConfig,               // isDebugBuild
     internal val debug: DebugControls?,           // 릴리스 빌드에서는 null
+    internal val notifier: ReminderNotifier,      // F5 — 알림을 플랫폼에 올리는 실행기(§5-1)
+    internal val reminders: ReminderSync,         // F5 — 알림 계획을 읽어 notifier에 올림(실제 시계)
 )
-fun createAppGraph(context: Context): AppGraph    // androidMain — OratioApplication.graph(lazy). 디버그 = FLAG_DEBUGGABLE
+fun createAppGraph(context: Context, notificationIcon: Int): AppGraph  // androidMain — OratioApplication.graph(lazy, AppGraphOwner). 디버그 = FLAG_DEBUGGABLE
 internal val iosAppGraph: AppGraph by lazy { … }  // iosMain — 디버그 = Platform.isDebugBinary
 ```
 - **Koin 대신 직접 작성**: 의존성이 6개 남짓이라 라이브러리가 줄이는 코드보다 늘리는 의존이 크다. 연결 오류가 컴파일 오류로 잡히고, 리플렉션·시작 비용이 없으며, §3 최소 의존 원칙에 맞는다. F4 즈음이나 의존성이 15개를 넘으면 Koin 4.2.2를 다시 검토한다.
@@ -226,7 +228,7 @@ internal sealed interface NoEffect                   // effect가 없는 화면�
 | Room 3 + sqlite-bundled | **3.0.3 채택** (androidx.room3, + sqlite-bundled 2.7.1, KSP 2.3.12) | 기도 기록 | 2026-09 stable KMP 계열. 패키지 `androidx.room3`, KSP 전용, DAO는 suspend/Flow만. API 모양은 Room 2.7 KMP와 같다(`Room.databaseBuilder(name, factory)`, `setDriver`, `setQueryCoroutineContext`, `@ConstructedBy`). **스파이크 통과(2026-10-03)**: 4개 타깃 KSP·컴파일, iOS 시뮬레이터 프레임워크 링크, configuration cache 재사용, jvm·iOS 시뮬레이터 DAO 테스트. 그래서 대체안 Room 2.8.5(androidx.room)는 쓰지 않았다. 대안 SQLDelight 2.4.0 |
 | DataStore Preferences | **1.2.1 채택** | 설정 | KMP에서는 Preferences만. protobuf 1.7.3과 (iOS에서) json 1.7.3을 끌고 오므로 protobuf를 1.11.0으로 고정하고 serialization BOM으로 정렬했다. 테스트는 임시 디렉터리의 실제 파일로 한다 — okio-fakefilesystem 3.9.1은 kotlinx-datetime 0.7+에서 사라진 `kotlinx.datetime.Clock`에 묶여 있어 `NoSuchMethodError`라 쓰지 않고, 버전 카탈로그에서도 뺐다. 대안 multiplatform-settings 1.3.0(App Group 공유 쉬움, 약 22개월 무릴리스) |
 | kotlinx-serialization | **1.11.0 채택** | 콘텐츠 JSON, NavKey | core와 플러그인은 NavKey에 채택(§3). json은 F2 묵주기도 순서 콘텐츠 JSON에 채택(shared commonMain, 엄격 모드 — 모르는 키는 오류) |
-| Alarmee | 2.7.1 | 반복 로컬 알림 | Apache-2.0, 반복 알림 지원. KMPNotifier 2.0.0은 단발 예약만 |
+| Alarmee | 2.7.1 | 반복 로컬 알림 | **미채택(F5, 2026-11-21)** — 소스를 읽은 결과 10분 창이 없고 울릴 때 문구를 바꿀 수 없으며 재부팅 처리·취소가 불완전하고 `INTERNET` 권한을 더한다. 근거는 02 §8-6 P1. 직접 구현(§5-1) |
 | Glance | 1.2.0 | Android 위젯 | Android 전용 |
 | supabase-kt | — | 영적 예물 | 버전은 F4 구현 때 확정 |
 
@@ -243,29 +245,37 @@ P1 이후 후보
 ## 5. 플랫폼 연동 설계 (P0·P1 구현 때 적용)
 
 ### 5-1. 알림 (F5)
+2026-11-21 결정. 임시 규칙과 근거는 [02-product.md](02-product.md) §8-6 P1–P15, 기기 검증은 [11-f5-verification.md](11-f5-verification.md).
+
 **공통**
-- 알림 ID는 결정적으로 만든다: `종류 + 대상 + 날짜/슬롯` (예: angelus-06, novena-{id}-d12). 재예약할 때는 같은 종류의 기존 예약을 먼저 지운다 → 중복 알림 방지.
-- 종류별로 예약을 분리한다(삼종기도·묵주기도·54일기도). 한 종류가 다른 종류의 슬롯을 쓰지 않는다.
-- 예약 계획(무엇을 언제 몇 개)은 commonMain의 순수 함수로 계산하고 단위 테스트한다. 플랫폼 코드는 계획을 실행만 한다.
+- 계획과 실행을 나눈다. 무엇을·언제·몇 개 알릴지는 commonMain의 순수 함수(`feature/reminder/ReminderPlanner.kt`)가 정하고, 플랫폼 코드(`ReminderNotifier`)는 받은 계획을 반영만 한다. 계획·iOS 묶기·Android 알람 사슬이 모두 단위 테스트 대상이다.
+- 계획은 흐름(삼종기도 슬롯 하나, 묵주기도, 기도 하나)마다 앞에서 12개(`NovenaLimits.ROLLING_DAYS`)씩의 알림 목록이다. id는 결정적이다: `angelus-06-2026-04-05`, `rosary-2026-11-22`, `novena-7-d12`. 접두사가 종류마다 달라 서로 섞이지 않고, 같은 알림은 같은 id라 다시 등록하면 교체되므로 두 번 울리지 않는다. 계획에 없는 예약만 지우면 되고, 재예약 전에 모두 지울 필요는 없다.
+- 알림은 기도일에 속한다. 시각이 기도일 경계(기본 03:00)보다 이르면 전날 기도일의 알림이고 달력으로는 다음 날 울린다. 삼종기도는 체크리스트로 취소하지 않는다(하루 한 줄이라 6·12·18 슬롯을 구별할 수 없다). 묵주기도와 54일·9일기도는 그날 기록이 있으면 뺀다.
+- 라이브러리 없이 플랫폼 API로 직접 구현한다. Alarmee는 쓰지 않는다(근거: 02 §8-6 P1).
+- `ReminderSync`가 **실제 시계**로 계획해 `ReminderNotifier.schedule`에 올린다. 앱이 화면에 보이는 동안에는 입력(설정, 54일·9일기도, 오늘의 체크, 자정·경계)이 바뀔 때마다, 그리고 앱이 돌아올 때마다 부른다(`ReminderSyncEffect`). Android는 알람과 시스템 방송이 올 때도 부른다. 알림이 막혀 있으면 빈 계획을 올려 모두 거둔다. 개발자 컨트롤의 시계 프리셋은 알림에 영향을 주지 않는다.
+- 알림을 켤 때 권한을 요청한다(첫 실행에는 묻지 않는다). 거부하면 스위치는 켜진 채 안내 카드가 시스템 설정으로 안내한다. 알림을 누르면 앱만 연다(화면 직행은 후속).
 
 **iOS**
 | 제약 | 설계 |
 |---|---|
-| 앱당 대기 알림 최대 64개(반복 트리거는 1개로 계산) | 삼종기도 = `UNCalendarNotificationTrigger(repeats: true)` 3개. 54일·9일기도처럼 날짜별 알림은 64개 이내로 롤링 예약하고, 앱 실행 시 다시 채운다. 예산 계산은 단위 테스트로 64 이하 보장 |
-| 반복 트리거의 내용은 고정 (일반 지식 — 리서치 미수록, 구현 때 확인) | "부활 삼종기도" 문구 전환은 시기 경계에서 반복 트리거를 다시 등록해야 한다. 방안 A: 앱 실행·백그라운드 갱신 때 경계를 넘었으면 교체(알림은 끊기지 않지만, 앱을 열지 않으면 문구 전환이 늦을 수 있음). 방안 B: 경계 전후 구간을 날짜 지정 알림으로 예약(예산 소모, 앱을 오래 열지 않으면 알림이 끊길 수 있음). **F5 구현 때 스파이크로 결정** — 기본 제안은 A(알림이 끊기지 않는 것이 우선) |
-| 커스텀 알림음 | 30초 미만 aiff/wav/caf, 앱 번들 또는 Library/Sounds |
+| 앱당 대기 알림 최대 64개(반복 트리거는 1개로 계산, 넘으면 가장 늦게 울릴 것부터 버려짐) | `packForIos`: 같은 흐름의 앞 7일이 반복 트리거와 똑같으면(첫 알림이 지금 이후 그 시각의 가장 가까운 순간이고, 이어서 같은 시각·같은 문구가 하루씩) 반복 요청 하나, 아니면 날짜 지정 요청. 반복 요청은 모두 남기고 날짜 지정 요청은 가장 이른 것부터 64개까지 둔다. 평소 52개(3 + 1 + 4×12), 최악 96개를 64로 자른다. 단위 테스트가 켤 수 있는 모든 조합에서 ≤ 64를 확인한다 |
+| 반복 트리거의 내용은 고정 | 부활 시기 경계 7일 안에서는 삼종기도가 날짜 지정이 되어 경계 앞뒤 이름이 정확하다. 묵주기도 문구는 요일별 신비 이름을 넣지 않는 정적 문구다(반복 트리거로 묶기 위해). **한계**: 경계 7일 전보다 일찍 마지막으로 앱을 열고 계속 열지 않으면 경계 뒤에 이전 이름이 나갈 수 있고(방안 A의 한계), 경계 7일 안에 마지막으로 열었으면 12일치 뒤에 멈출 수 있다 |
+| 같은 id는 교체 | 먼저 더하고 나중에 지워 알림이 비는 순간을 없앤다. 새 id까지 더하면 한도를 넘을 때는 먼저 지운다 |
+| 권한 | alert·sound만 요청한다(배지 없음). 알림 센터 delegate를 두지 않아 앱이 열려 있는 동안은 배너가 없다. 시스템 설정은 iOS 15.4+의 알림 전용 주소로 바로 연다 |
+| 링크 | 정적 `Shared` 프레임워크의 객체 파일에 `-framework UserNotifications` 자동 링크 항목이 있어 Xcode 변경이 필요 없다(`otool -l`과 `xcodebuild`로 확인) |
 | 알람급 알림 | AlarmKit(iOS 26+, NSAlarmKitUsageDescription, Swift 전용) — P0에서는 쓰지 않음 |
 
 **Android**
 | 제약 | 설계 |
 |---|---|
-| Android 14부터 SCHEDULE_EXACT_ALARM 신규 설치 기본 거부 | `canScheduleExactAlarms()` 확인 → 없으면 `setWindow()`(최소 10분 창) 또는 `setAndAllowWhileIdle()`로 대체. 설정 화면에서 권한 안내 |
-| USE_EXACT_ALARM은 캘린더·알람시계 앱만(심사 판단 미확인) | 선언하지 않는다 |
-| 채널 소리는 생성 후 변경 불가 | 소리 옵션별로 채널을 나눈다(종류 × 소리) |
-| 시기별 문구 | 알림이 울릴 때 다음 회차를 그 시점의 전례 시기 문구로 예약 → 부활 삼종기도 전환 문제 없음 |
-| 재부팅 후 재등록 | 필요 여부를 원문으로 재확인 못 함(미확인) → BOOT_COMPLETED 수신 시 재예약을 기본으로 넣고 실기기로 확인 |
+| 재부팅하면 알람이 지워진다(앱 업데이트도) | BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_SET, TIMEZONE_CHANGED, SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED를 받아 다시 계획한다(`ReminderReceiver`, exported=false) |
+| Android 14부터 SCHEDULE_EXACT_ALARM 신규 설치 기본 거부 | `canScheduleExactAlarms()`이면 `setExactAndAllowWhileIdle`, 아니면 `setAndAllowWhileIdle`(Doze 중에도 울린다. 시스템이 미룰 수 있는 상한은 남은 시간의 0.75배, 최대 한 시간이다). `setWindow`는 Doze에서 다음 유지보수 창까지 미뤄져 아침 6시 알림이 크게 밀릴 수 있어 쓰지 않는다. 설정 화면이 "알람 및 리마인더" 허용으로 안내한다 |
+| USE_EXACT_ALARM은 캘린더·알람시계 앱만 | 선언하지 않는다. `SCHEDULE_EXACT_ALARM`은 선언하며, Google Play의 정확한 알람 선언 정책 확인은 출시 전에 정한다 |
+| 알람 | 계획에서 가장 이른 다음 알림에 알람 하나(고정 PendingIntent, 다시 걸면 교체). 울리면 데이터를 다시 읽어 계획하고, 정해 둔 시각이 지금보다 60분 안인 알림만 올린 뒤(`dueOnAlarm`) 다음 알람을 건다. 알림은 `notify(tag = 흐름, 0)`이라 지우지 않은 같은 흐름의 알림은 새 알림이 교체한다 |
+| 채널 | 종류마다 하나(삼종기도·묵주기도·54일·9일기도), `IMPORTANCE_DEFAULT`, 배지 끔. 소리 옵션이 생기면 종류 × 소리로 나눈다(생성 뒤 소리는 못 바꾼다) |
+| 그래프 | 리시버는 앱 화면 없이 프로세스만 깨울 수 있어서 `AppGraphOwner`인 Application의 그래프를 쓴다(DataStore는 프로세스당 인스턴스 하나) |
+| 한계 | 알람이 울린 뒤 데이터를 읽다 예외가 나면 다음 알람이 걸리지 않을 수 있다(리시버가 한 번 더 시도하고, 다음 앱 실행·재부팅·시각 변경에 복구된다). 강제 종료나 제조사 절전(삼성 "깊은 절전 앱" 등)이면 알람이 지워지거나 막힌다 |
 
-- Alarmee 2.7.1을 쓸 경우 위 정확 알람·채널 요구를 만족하는지 구현 전에 확인한다(미확인).
 - 기도 피크 시간대 참고: Hallow CEO 기준 오전 6:30~7:30. 로컬 알림이라 서버 부하는 없다.
 
 ### 5-2. 오디오 (P1)
@@ -317,7 +327,7 @@ F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화�
 
 - Android(`AndroidHaptics`): API 31+ `VibratorManager.defaultVibrator`, 그 전 `VIBRATOR_SERVICE`. 용도는 **MEDIA** — API 33+ `vibrate(effect, VibrationAttributes.createForUsage(USAGE_MEDIA))`, 26–32 `vibrate(effect, AudioAttributes(USAGE_MEDIA))`. API 33+에서는 '미디어 진동' 세기를 따르고 '터치 진동' 스위치와 무관하다(키보드 소리를 끄려고 터치 진동을 끈 사람도 묵주 진동은 받는다). 33 미만에서는 시스템이 짧은 진동을 터치 피드백으로 분류해 끌 수 있다(31–32 측정 대기). 절전 모드는 그래도 막는다(`IGNORED_FOR_POWER`) — 시작 화면의 진동 스위치에 안내가 붙는다. 매니페스트에 `VIBRATE`(일반 권한, 설치 때 부여). 계획은 순수 함수 `androidVibrationPlan(pattern, sdkInt, hasAmplitudeControl)`로 Android host 테스트(`AndroidVibrationPlanTest`).
 - iOS(`IosHaptics`): 생성기 셋을 iosAppGraph에서 메인 스레드로 한 번 만들고, 울린 뒤 `prepare()`. 앱은 iOS 16+ iPhone 전용이라 모두 Taptic Engine이 있고 '시스템 햅틱' 스위치는 읽을 수 없어 `availability()`는 늘 AVAILABLE — 화면 표시와 낭독이 늘 켜져 있어 그 경우를 덮는다.
-- 쓰지 않는 것: `View.performHapticFeedback`·Compose `LocalHapticFeedback`(터치 진동 스위치를 따르고, API 30 미만에 CONFIRM이 없고, 연속 패턴을 못 냄), Core Haptics(`Shared`가 static 프레임워크라 Xcode 앱이 `-framework CoreHaptics`를 링크해야 함 — 필요 없는 위험).
+- 쓰지 않는 것: `View.performHapticFeedback`·Compose `LocalHapticFeedback`(터치 진동 스위치를 따르고, API 30 미만에 CONFIRM이 없고, 연속 패턴을 못 냄), Core Haptics(필요 없다. 이전에는 "`Shared`가 static 프레임워크라 Xcode 앱이 `-framework`를 링크해야 한다"는 것도 이유로 적었으나 틀렸다 — Kotlin/Native가 만든 정적 프레임워크의 객체 파일에 `-framework X` 자동 링크 항목이 들어 있어 쓰는 시스템 프레임워크는 Xcode 변경 없이 링크된다. §5-1).
 
 **화면 꺼짐 방지** — `KeepScreenOnEffect()`(shared commonMain, `LifecycleResumeEffect`): 재개되면 켜고 일시정지·이탈 때 해제한다. 기도 화면이 기도 중일 때만 부른다(완료 화면·시작 화면은 아님). 플랫폼 깃발은 하나라 보유 수를 commonMain에서 센다(`KeepAwakeHolders` — 빠르게 나갔다 다시 들어오면 이전 화면의 해제가 새 화면의 보유보다 늦게 올 수 있다). 화면마다 `hold(apply)`로 보유하고 그것이 돌려준 해제만 부른다. Android는 Compose 뷰의 `keepScreenOn`(보이는 동안 창의 `FLAG_KEEP_SCREEN_ON`), iOS는 `UIApplication.idleTimerDisabled`(디버그 빌드는 `Oratio keepScreenOn=true/false` 로그 — 시뮬레이터 확인용). CMP iOS는 `didBecomeActive`/`willResignActive`를 RESUME/PAUSE로 보내므로 전화·제어 센터 뒤에도 다시 켜진다.
 

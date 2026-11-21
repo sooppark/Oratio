@@ -54,6 +54,9 @@ interface NovenaRepository {
     /** 지향 메모를 설정한다(앞뒤 공백 제거, 최대 [NovenaRules.INTENTION_MAX_CHARS]자). 비어 있으면 지운다. */
     suspend fun setIntention(id: Long, text: String?)
 
+    /** 알림 시각을 정한다(분 단위, 초는 버린다). null이면 알림을 끈다. 읽는 쪽은 F5의 알림 계획이다. */
+    suspend fun setReminderTime(id: Long, time: LocalTime?)
+
     /** 기도를 지난 기도로 옮기고 기록은 둔다. P0에서는 되돌릴 수 없다(review N2). */
     suspend fun archive(id: Long): Boolean
 
@@ -107,6 +110,9 @@ internal class RoomNovenaRepository(
     }
 
     override suspend fun setIntention(id: Long, text: String?) = write { dao.setIntention(id, NovenaRules.normalizeIntention(text)?.text) }
+
+    override suspend fun setReminderTime(id: Long, time: LocalTime?) =
+        write { dao.setReminderMinutes(id, time?.let { it.hour * 60 + it.minute }) }
 
     override suspend fun archive(id: Long): Boolean = write { dao.archive(id, clock.now().toEpochMilliseconds()) > 0 }
 
