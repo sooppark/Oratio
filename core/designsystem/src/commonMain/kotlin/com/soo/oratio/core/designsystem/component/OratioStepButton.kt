@@ -57,10 +57,12 @@ fun OratioStepButton(
             .border(1.dp, theme.colors.inkSubtle, shape),
         contentAlignment = Alignment.Center,
     ) {
+        // 기호는 장식이다. 병합 전 시맨틱스 트리에서도 낭독 대상이 되지 않게 글자 노드 자체에서 지운다(카탈로그 테스트).
         OratioText(
             text = symbol,
             style = theme.typography.titleMedium.copy(textAlign = TextAlign.Center),
             color = if (enabled) theme.colors.accent else theme.colors.inkSubtle,
+            modifier = Modifier.clearAndSetSemantics {},
         )
     }
 }
