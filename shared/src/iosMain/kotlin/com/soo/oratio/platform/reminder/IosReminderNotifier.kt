@@ -1,5 +1,6 @@
 package com.soo.oratio.platform.reminder
 
+import com.soo.oratio.core.data.novena.NovenaLimits
 import com.soo.oratio.feature.reminder.Reminder
 import com.soo.oratio.feature.reminder.packForIos
 import com.soo.oratio.platform.NotificationSettingsTarget
@@ -9,6 +10,7 @@ import kotlinx.datetime.LocalDateTime
 import platform.Foundation.NSError
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationOpenNotificationSettingsURLString
 import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UserNotifications.UNAuthorizationStatusAuthorized
 import platform.UserNotifications.UNAuthorizationStatusEphemeral
@@ -35,7 +37,15 @@ internal class IosReminderNotifier : ReminderNotifier {
     @OptIn(ExperimentalNativeApi::class)
     override suspend fun schedule(reminders: List<Reminder>, now: LocalDateTime) {
         val desired = packForIos(reminders, now)
-        // 먼저 더하고 나중에 지운다. 같은 identifier는 교체되고, 알림이 비는 순간이 없다.
+        val wanted = desired.mapTo(HashSet()) { it.id }
+        val before = pendingIds()
+        val stale = before.filter { it !in wanted }
+        // 보통은 먼저 더하고 나중에 지운다. 같은 identifier는 교체되고 알림이 비는 순간이 없다. 다만 새 id까지 더하면
+        // 대기 한도를 넘는 경우에는 먼저 지운다 — 넘으면 iOS가 가장 늦게 울릴 요청부터 조용히 버려서, 곧 지울 요청은
+        // 남고 새 요청이 버려질 수 있다.
+        val known = before.toHashSet()
+        val overflows = before.size + desired.count { it.id !in known } > NovenaLimits.IOS_PENDING_NOTIFICATION_LIMIT
+        if (overflows) removePending(stale)
         for (request in desired) {
             val error = awaitHandler<NSError?> { center.addNotificationRequest(request.toNotificationRequest(), it) }
             // 한 요청이 실패해도 나머지는 계속 올린다. 빠진 것은 다음 동기화(앱 시작·복귀)가 다시 채운다.
@@ -43,9 +53,7 @@ internal class IosReminderNotifier : ReminderNotifier {
                 println("Oratio reminders add failed id=${request.id} error=${error.localizedDescription}")
             }
         }
-        val wanted = desired.mapTo(HashSet()) { it.id }
-        val stale = pendingIds().filter { it !in wanted }
-        if (stale.isNotEmpty()) center.removePendingNotificationRequestsWithIdentifiers(stale)
+        if (!overflows) removePending(stale)
         // 기기 확인을 위한 시뮬레이터 증거. 적용이 끝난 뒤의 대기 목록을 다시 읽어 남긴다.
         if (Platform.isDebugBinary) {
             val pending = pendingIds().sorted()
@@ -63,12 +71,23 @@ internal class IosReminderNotifier : ReminderNotifier {
 
     override fun canRingOnTime(): Boolean = true
 
-    /** iOS에는 알림만 여는 공개 설정 주소가 없어 두 target 모두 이 앱의 설정 화면을 연다. 정확한 알람은 Android에만 있다. */
+    /**
+     * 알림 허용은 이 앱의 알림 설정(iOS 15.4+의 전용 주소, 앱은 iOS 16 이상)을 바로 연다. 정확한 알람은 Android에만
+     * 있어서 그 target은 이 앱의 일반 설정을 연다.
+     */
     override fun openSettings(target: NotificationSettingsTarget) {
-        val url = NSURL.URLWithString(UIApplicationOpenSettingsURLString) ?: return
+        val address = when (target) {
+            NotificationSettingsTarget.NOTIFICATIONS -> UIApplicationOpenNotificationSettingsURLString
+            NotificationSettingsTarget.EXACT_ALARM -> UIApplicationOpenSettingsURLString
+        }
+        val url = NSURL.URLWithString(address) ?: return
         dispatch_async(dispatch_get_main_queue()) {
             UIApplication.sharedApplication.openURL(url, options = emptyMap<Any?, Any?>(), completionHandler = null)
         }
+    }
+
+    private fun removePending(ids: List<String>) {
+        if (ids.isNotEmpty()) center.removePendingNotificationRequestsWithIdentifiers(ids)
     }
 
     private suspend fun pendingIds(): List<String> =
