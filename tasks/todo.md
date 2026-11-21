@@ -99,12 +99,21 @@
   - 구조: 계획(`feature/reminder/ReminderPlanner.kt`, 순수 함수)과 실행(`ReminderNotifier` — Android는 알람 하나를 가장 이른 다음 알림에 걸고, iOS는 요청으로 묶어 등록)을 나눈다.
   - [x] M0 기반(직접): 설정 필드 `angelusReminders`·`rosaryReminder`, `NovenaRepository.setReminderTime`, `NovenaLimits` 새 상수, 알림 타입·함수 시그니처·`ReminderNotifier` 포트·`ReminderSync`·그래프 연결(본문은 M1)
     - 증거: `:core:data:jvmTest` 113 → 121개(새 테스트 8개) 실패 0, `:shared:testAndroidHostTest` 212개 실패 0(결과 XML 합계), `:shared:compileAndroidMain`·`compileKotlinIosSimulatorArm64` 성공. iOS 타깃 테스트는 M3에서 돌린다.
-  - [ ] M1-A 계획 본문 `planReminders`·`dueOnAlarm`·`packForIos`, 문구 `ReminderCopy`, 테스트(직접)
-  - [ ] M1-B Android 실행기: 알람 하나·`ReminderReceiver`·채널·매니페스트·아이콘·`AppGraphOwner`·권한 요청(워크트리)
-  - [ ] M1-C iOS 실행기: `UNUserNotificationCenter`·요청 변환·권한 요청·디버그 로그(워크트리)
-  - [ ] M1-D 시각 입력: `OratioStepButton`(F3·카탈로그 공용화)·`OratioTimeStepper`(직접)
-  - [ ] M2 화면: `ReminderSettings…`·설정 진입·`App.kt` 동기화 연결
-  - [ ] M3 검증: 결과 삭제 후 `allTests`, Android 에뮬레이터, iOS 시뮬레이터, `docs/11-f5-verification.md`, 문서·README 표 갱신, PR
+  - [x] M1-A 계획 본문 `planReminders`·`dueOnAlarm`·`packForIos`, 문구 `ReminderCopy`, 테스트(직접)
+    - 증거: 새 테스트 36개 — `ReminderPlanTest` 18·`IosReminderPackingTest` 11·`AndroidAlarmChainTest` 5·`ReminderCopyToneTest` 2, 전부 통과. "부활"이 부활 시기에만 나오는 것은 2026–2040 전 기간으로 확인한다.
+    - 테스트를 쓰다가 허점을 하나 찾아 고쳤다: 오늘 묵주기도를 이미 마친 경우에도 앞 7일이 "연속된 날"이라는 이유로 반복 트리거로 묶여 오늘 저녁에 울릴 뻔했다. 첫 알림이 지금 이후 그 시각의 가장 가까운 순간인지도 확인하도록 고쳤다.
+  - [x] M1-B Android 실행기: 알람 하나·`ReminderReceiver`·채널·매니페스트·아이콘·`AppGraphOwner`·권한 요청(워크트리 에이전트, 직접 검토)
+    - 증거: androidHostTest 11개(`AlarmModeTest`·`ReminderChannelTest`·`ReminderEpochTest`·`ReminderReceiverTest`), 병합 매니페스트에 권한 3개·리시버·시스템 방송 5개, debug APK 조립. 에뮬레이터는 M3.
+  - [x] M1-C iOS 실행기: `UNUserNotificationCenter`·요청 변환·권한 요청·디버그 로그(워크트리 에이전트, 직접 검토)
+    - 증거: `IosReminderRequestsTest` 3개(변환 코드에 변이 4개를 넣어 모두 실패하는 것까지 확인), `xcodebuild` `** BUILD SUCCEEDED **`(UserNotifications 자동 링크, Xcode 프로젝트 변경 없음).
+    - 병합 뒤 직접 고친 것: 새 id까지 더하면 대기 한도(64)를 넘을 때 먼저 지운다(넘으면 iOS가 늦은 요청을 조용히 버린다), 알림 허용 안내는 iOS 15.4+의 알림 전용 설정 주소로 연다.
+  - [x] M1-D 시각 입력: `OratioStepButton`(F3 양식과 공용화, 카탈로그의 디버그 전용 `Stepper`는 모양이 달라 그대로)·`OratioTimeStepper`(직접)
+    - 증거: `OratioTimeStepperTest` 5개(host·iOS), `TimeStepperSemanticsTest` 5개(iOS). 카탈로그 시맨틱스 테스트가 기호 글자("−", "+")가 병합 전 트리에서도 낭독 대상이면 실패하는 것을 알고 `OratioStepButton`의 기호에 `clearAndSetSemantics {}`를 달았다.
+  - [x] M2 화면: `ReminderSettings…`·설정 진입·`App.kt` 동기화 연결
+    - 증거: `ReminderSyncTest` 10·`ReminderSettingsUiStateTest` 7·`ReminderSettingsViewModelTest` 11·`ReminderSettingsCopyToneTest` 3, `SettingsViewModelTest`·`AppGraphTest` 각 1개 추가, `AppKeyTest` 목록에 새 키.
+  - [ ] M3 검증
+    - [x] 결과 삭제 후 `allTests --no-build-cache` 1232개 실패 0, `scripts/test-counts.sh` OK(1049 → 1232: liturgy 117·111, designsystem 77·119, data 121·116, shared 292·279).
+    - [ ] Android 에뮬레이터, iOS 시뮬레이터, `docs/11-f5-verification.md`, `assembleRelease`, PR
 
 ## 사용자 확인 대기 (단계별 항목을 모아 둠)
 - [ ] 디자인 개편(Serene Tech) 확인
