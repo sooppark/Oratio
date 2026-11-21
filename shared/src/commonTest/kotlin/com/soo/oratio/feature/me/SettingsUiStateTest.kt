@@ -1,7 +1,6 @@
 package com.soo.oratio.feature.me
 
 import com.soo.oratio.core.data.settings.AppSettings
-import com.soo.oratio.core.data.settings.PinnedAccent
 import com.soo.oratio.core.data.settings.ThemeMode
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -15,25 +14,21 @@ import kotlin.time.Duration.Companion.days
 
 class SettingsUiStateTest {
     @Test
-    fun themeModeAndPinnedAccentAreTakenAsStored() {
+    fun themeModeIsTakenAsStored() {
         // given
-        val settings = AppSettings(themeMode = ThemeMode.DARK, pinnedAccent = PinnedAccent.ROSE)
+        val settings = AppSettings(themeMode = ThemeMode.DARK)
 
         // when
         val state = settingsUiState(settings)
 
         // then
         assertEquals(ThemeMode.DARK, state.themeMode)
-        assertEquals(PinnedAccent.ROSE, state.pinnedAccent)
-        assertNull(settingsUiState(AppSettings()).pinnedAccent)
     }
 
     @Test
     fun chipLabelsNameEveryOptionInWords() {
         // when & then
         assertEquals(listOf("시스템 설정", "라이트", "다크"), ThemeMode.entries.map { it.label })
-        assertEquals(listOf("녹색", "자색", "장미색", "금색", "홍색"), PinnedAccent.entries.map { it.label })
-        assertEquals("자동", AUTO_ACCENT_LABEL)
     }
 
     @Test

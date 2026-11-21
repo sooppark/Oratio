@@ -26,8 +26,9 @@ import com.soo.oratio.core.designsystem.OratioTheme
 /**
  * 선택 칩(docs/03 §6-8): 알약 모양, 높이 48dp 이상.
  *
- * 선택됨 = 강조색 윤곽 + accentContainer + 체크 표시. 선택 안 됨 = paperRaised 위의 inkSubtle 윤곽.
- * 컨테이너만으로는 종이와 거의 구별되지 않으므로(1.11–1.17:1) 체크 표시가 항상 상태를 나타낸다.
+ * 선택됨 = accentContainer 채움 + 강조색 글자 + 체크 표시. 선택 안 됨 = 흰(paperRaised) 채움 + inkMuted 글자
+ * (칩은 대개 회색 캔버스 위에 놓인다).
+ * 채움만으로는 거의 구별되지 않으므로(1.02–1.14:1) 체크 표시가 항상 상태를 나타낸다. 고대비·다크에서는 윤곽을 더한다.
  *
  * 접근성: 읽히는 글은 라벨뿐이고 체크 표시와 [swatch]는 장식이다.
  * [Role.RadioButton](기본값. 칩을 `Modifier.selectableGroup()`에 둔다)이나
@@ -51,8 +52,13 @@ fun OratioChip(
     val shape = theme.shapes.pill
     val content = when {
         !enabled -> colors.inkSubtle
-        selected -> colors.onAccentContainer
-        else -> colors.ink
+        selected -> colors.accent
+        else -> colors.inkMuted
+    }
+    val outline = when {
+        !(colors.isHighContrast || colors.isDark) -> Color.Transparent
+        selected && enabled -> colors.accent
+        else -> colors.inkSubtle
     }
     val selection = if (role == Role.Checkbox || role == Role.Switch) {
         Modifier.toggleable(value = selected, enabled = enabled, role = role, onValueChange = { onClick() })
@@ -64,7 +70,7 @@ fun OratioChip(
             .defaultMinSize(minHeight = theme.spacing.minTouchTarget)
             .clip(shape)
             .background(if (selected) colors.accentContainer else colors.paperRaised, shape)
-            .border(1.dp, if (selected && enabled) colors.accent else colors.inkSubtle, shape)
+            .border(1.dp, outline, shape)
             .then(selection)
             .padding(horizontal = theme.spacing.md, vertical = theme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,

@@ -4,6 +4,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,23 +23,26 @@ import androidx.compose.ui.unit.dp
 import com.soo.oratio.core.designsystem.component.EmptyState
 import com.soo.oratio.core.designsystem.component.LiturgicalDayEmphasis
 import com.soo.oratio.core.designsystem.component.LiturgicalDayHeader
+import com.soo.oratio.core.designsystem.component.OratioBadge
+import com.soo.oratio.core.designsystem.component.OratioBadgeTone
 import com.soo.oratio.core.designsystem.component.OratioBottomBar
 import com.soo.oratio.core.designsystem.component.OratioBottomBarItem
 import com.soo.oratio.core.designsystem.component.OratioButton
 import com.soo.oratio.core.designsystem.component.OratioButtonVariant
 import com.soo.oratio.core.designsystem.component.OratioCard
 import com.soo.oratio.core.designsystem.component.OratioChip
+import com.soo.oratio.core.designsystem.component.OratioDock
 import com.soo.oratio.core.designsystem.component.OratioIcon
 import com.soo.oratio.core.designsystem.component.OratioIconImage
 import com.soo.oratio.core.designsystem.component.OratioQuoteCard
 import com.soo.oratio.core.designsystem.component.OratioSectionHeader
 import com.soo.oratio.core.designsystem.component.OratioToggle
+import com.soo.oratio.core.designsystem.component.OratioTopBar
+import com.soo.oratio.core.designsystem.component.OratioTopBarAction
 import com.soo.oratio.core.designsystem.component.PrayerListItem
 import com.soo.oratio.core.designsystem.component.PrayerText
 import com.soo.oratio.core.designsystem.component.PrayerTextBlock
 import com.soo.oratio.core.designsystem.component.PrayerTextBlockType
-import com.soo.oratio.core.designsystem.component.OratioTopBar
-import com.soo.oratio.core.designsystem.component.OratioTopBarAction
 import com.soo.oratio.core.designsystem.component.TodayChecklistItem
 import com.soo.oratio.core.designsystem.component.liturgicalDayHeaderSpokenLabel
 
@@ -111,6 +115,8 @@ internal fun ComponentShowcase() {
     ChipSample()
     CardSample()
     QuoteCardSample()
+    BadgeSample()
+    DockSample()
     EmptyStateSample()
     BottomBarSample()
     IconSample()
@@ -278,13 +284,33 @@ private fun CardSample() {
 }
 
 @Composable
+private fun BadgeSample() {
+    Specimen("OratioBadge — Accent / Neutral") {
+        Row(horizontalArrangement = Arrangement.spacedBy(OratioTheme.spacing.xs)) {
+            OratioBadge("1/3 완료")
+            OratioBadge("기본 기도", tone = OratioBadgeTone.Neutral)
+        }
+    }
+}
+
+@Composable
+private fun DockSample() {
+    Specimen("OratioDock — 화면 아래에 떠 있는 막대") {
+        OratioDock {
+            OratioButton("글자 작게", onClick = {}, modifier = Modifier.weight(1f), variant = OratioButtonVariant.Secondary)
+            OratioText("글자 100%", OratioTheme.typography.label, color = OratioTheme.colors.inkMuted)
+            OratioButton("글자 크게", onClick = {}, modifier = Modifier.weight(1f), variant = OratioButtonVariant.Secondary)
+        }
+    }
+}
+
+@Composable
 private fun QuoteCardSample() {
     Specimen("OratioQuoteCard") {
         OratioQuoteCard(
             text = "직접 쓴 자리표시 인용문이에요. 오늘 탭에서는 날마다 다른 성인의 말이 들어가요.",
             source = "지은이, 『책 이름』",
             label = "오늘의 한 말씀",
-            backgroundSeed = 20261010,
             modifier = Modifier.fillMaxWidth(),
         )
     }

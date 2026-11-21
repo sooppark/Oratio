@@ -1,15 +1,11 @@
 package com.soo.oratio.feature.me
 
 import com.soo.oratio.app.ClockPreset
-import com.soo.oratio.core.data.settings.PinnedAccent
 import com.soo.oratio.core.data.settings.ThemeMode
 
 /** 사용자가 설정 화면에서 하는 일. 설정은 모두 바로 저장된다. */
 internal sealed interface SettingsIntent {
     data class ThemeModeSelected(val mode: ThemeMode) : SettingsIntent
-
-    /** [accent]를 고정한다. null이면 자동(그날의 전례 색)으로 돌아간다. */
-    data class PinnedAccentSelected(val accent: PinnedAccent?) : SettingsIntent
 
     data object OpenLicenses : SettingsIntent
 

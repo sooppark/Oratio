@@ -44,7 +44,8 @@ internal class DataStoreSettingsRepository(private val dataStore: DataStore<Pref
 
     internal companion object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
-        val PINNED_ACCENT = stringPreferencesKey("pinned_accent")
+        // 2026-10-11에 "테마 색 고정"을 없앴다. 남은 값은 다음 저장 때 지운다.
+        val LEGACY_PINNED_ACCENT = stringPreferencesKey("pinned_accent")
         val HIGH_CONTRAST = booleanPreferencesKey("high_contrast")
         val PRAYER_SCALE_PERCENT = intPreferencesKey("prayer_scale_percent")
         val PRAYER_DAY_BOUNDARY_MINUTES = intPreferencesKey("prayer_day_boundary_minutes")
@@ -61,8 +62,6 @@ internal fun Preferences.toAppSettings(): AppSettings {
         themeMode = this[DataStoreSettingsRepository.THEME_MODE]
             ?.let { id -> ThemeMode.entries.firstOrNull { it.storageId == id } }
             ?: defaults.themeMode,
-        pinnedAccent = this[DataStoreSettingsRepository.PINNED_ACCENT]
-            ?.let { id -> PinnedAccent.entries.firstOrNull { it.storageId == id } },
         highContrast = this[DataStoreSettingsRepository.HIGH_CONTRAST] ?: defaults.highContrast,
         prayerScalePercent = this[DataStoreSettingsRepository.PRAYER_SCALE_PERCENT] ?: defaults.prayerScalePercent,
         prayerDayBoundary = this[DataStoreSettingsRepository.PRAYER_DAY_BOUNDARY_MINUTES]
@@ -77,12 +76,7 @@ internal fun Preferences.toAppSettings(): AppSettings {
 
 private fun MutablePreferences.write(settings: AppSettings) {
     this[DataStoreSettingsRepository.THEME_MODE] = settings.themeMode.storageId
-    val pinned = settings.pinnedAccent
-    if (pinned == null) {
-        remove(DataStoreSettingsRepository.PINNED_ACCENT)
-    } else {
-        this[DataStoreSettingsRepository.PINNED_ACCENT] = pinned.storageId
-    }
+    remove(DataStoreSettingsRepository.LEGACY_PINNED_ACCENT)
     this[DataStoreSettingsRepository.HIGH_CONTRAST] = settings.highContrast
     this[DataStoreSettingsRepository.PRAYER_SCALE_PERCENT] = settings.prayerScalePercent
     this[DataStoreSettingsRepository.PRAYER_DAY_BOUNDARY_MINUTES] =

@@ -324,7 +324,7 @@ internal fun novenaMarkStyle(mark: NovenaMark, colors: OratioColors): NovenaMark
     NovenaMark.Imported -> NovenaMarkStyle(colors.paperSunken, colors.inkMuted, colors.inkMuted, colors.line, 1.dp, dashed = false)
     NovenaMark.Missed -> NovenaMarkStyle(colors.paper, colors.inkMuted, colors.inkMuted, colors.inkSubtle, 1.dp, dashed = true)
     NovenaMark.Today -> NovenaMarkStyle(colors.paperRaised, colors.ink, colors.accent, colors.accent, 3.dp, dashed = false)
-    NovenaMark.Upcoming -> NovenaMarkStyle(colors.paper, colors.inkMuted, colors.inkSubtle, colors.line, 1.dp, dashed = false)
+    NovenaMark.Upcoming -> NovenaMarkStyle(colors.paperRaised, colors.inkMuted, colors.inkSubtle, colors.line, 1.dp, dashed = false)
 }
 
 /** 윤곽이 상태를 나타내는 표시(그래서 3:1로 눈에 띄어야 한다). 나머지는 장식이다. */

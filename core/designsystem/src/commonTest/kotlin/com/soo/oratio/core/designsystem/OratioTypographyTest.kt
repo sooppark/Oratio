@@ -9,28 +9,27 @@ import kotlin.test.assertEquals
 /** [oratioTypography]가 docs/03 §4-2의 글자 크기 표와 기도문 배율 규칙을 따르는지 확인한다. */
 class OratioTypographyTest {
 
-    private val serif = FontFamily.Serif
     private val sans = FontFamily.SansSerif
 
     private fun typography(prayerScale: Float, highContrast: Boolean = false): OratioTypography {
         val colors = oratioColors(OratioAccent.Green, darkTheme = false, highContrast = highContrast)
-        return oratioTypography(serif, sans, colors.ink, colors.inkMuted, prayerScale)
+        return oratioTypography(sans, colors.ink, colors.inkMuted, prayerScale)
     }
 
     private class Spec(val family: FontFamily, val weight: FontWeight, val size: Float, val lineHeight: Float)
 
     /** docs/03 §4-2 표. */
     private fun specs(t: OratioTypography): Map<String, Pair<TextStyle, Spec>> = mapOf(
-        "prayerDisplay" to (t.prayerDisplay to Spec(serif, FontWeight.SemiBold, 28f, 40f)),
-        "prayerBody" to (t.prayerBody to Spec(serif, FontWeight.Normal, 20f, 34f)),
-        "prayerResponse" to (t.prayerResponse to Spec(serif, FontWeight.SemiBold, 20f, 34f)),
+        "prayerDisplay" to (t.prayerDisplay to Spec(sans, FontWeight.SemiBold, 28f, 36f)),
+        "prayerBody" to (t.prayerBody to Spec(sans, FontWeight.Normal, 20f, 34f)),
+        "prayerResponse" to (t.prayerResponse to Spec(sans, FontWeight.SemiBold, 20f, 34f)),
         "rubric" to (t.rubric to Spec(sans, FontWeight.Normal, 14f, 20f)),
-        "titleLarge" to (t.titleLarge to Spec(sans, FontWeight.SemiBold, 22f, 30f)),
+        "titleLarge" to (t.titleLarge to Spec(sans, FontWeight.SemiBold, 24f, 32f)),
         "titleMedium" to (t.titleMedium to Spec(sans, FontWeight.SemiBold, 18f, 26f)),
         "bodyLarge" to (t.bodyLarge to Spec(sans, FontWeight.Normal, 17f, 26f)),
         "bodyMedium" to (t.bodyMedium to Spec(sans, FontWeight.Normal, 15f, 22f)),
-        "label" to (t.label to Spec(sans, FontWeight.Medium, 13f, 18f)),
-        "caption" to (t.caption to Spec(sans, FontWeight.Normal, 12f, 16f)),
+        "label" to (t.label to Spec(sans, FontWeight.SemiBold, 13f, 18f)),
+        "caption" to (t.caption to Spec(sans, FontWeight.Normal, 13f, 18f)),
     )
 
     private val prayerStyles = setOf("prayerDisplay", "prayerBody", "prayerResponse", "rubric")
@@ -76,8 +75,23 @@ class OratioTypographyTest {
         assertEquals(34f * 1.4f, below.prayerBody.lineHeight.value, 1e-4f)
         assertEquals(20f * 1.5f * 1.5f, large.prayerBody.lineHeight.value, 1e-4f)
         assertEquals(20f * 2.0f * 1.5f, max.prayerResponse.lineHeight.value, 1e-4f)
-        assertEquals(40f * 2.0f, max.prayerDisplay.lineHeight.value, 1e-4f)
+        assertEquals(36f * 2.0f, max.prayerDisplay.lineHeight.value, 1e-4f)
         assertEquals(20f * 2.0f, max.rubric.lineHeight.value, 1e-4f)
+    }
+
+    /** 제목 스타일만 자간을 좁히고, 기도문 본문과 UI 본문의 자간은 0이다(KRDS 본문 자간 0). */
+    @Test
+    fun onlyTitlesAreTrackedTighter() {
+        // when
+        val t = typography(1f)
+
+        // then
+        assertEquals(-0.025f, t.prayerDisplay.letterSpacing.value, 1e-6f)
+        assertEquals(-0.02f, t.titleLarge.letterSpacing.value, 1e-6f)
+        assertEquals(-0.01f, t.titleMedium.letterSpacing.value, 1e-6f)
+        listOf(t.prayerBody, t.prayerResponse, t.rubric, t.bodyLarge, t.bodyMedium, t.label, t.caption).forEach {
+            assertEquals(0f, it.letterSpacing.value, 1e-6f)
+        }
     }
 
     /** 기도문 배율은 0.9 이상 2.0 이하로 맞춘다. NaN은 1.0이다. */

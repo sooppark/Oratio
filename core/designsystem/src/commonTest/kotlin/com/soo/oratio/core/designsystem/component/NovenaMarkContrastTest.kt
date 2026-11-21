@@ -44,7 +44,7 @@ class NovenaMarkContrastTest {
         }
 
         // then
-        assertAllPass(combos, 20 * 6)
+        assertAllPass(combos, 24 * 6)
     }
 
     /** 표식의 아이콘과 상태를 나타내는 테두리는 3:1 이상이다. */
@@ -68,7 +68,7 @@ class NovenaMarkContrastTest {
 
         // then
         // 테마마다 아이콘 6개, 상태를 나타내는 테두리 4개 × 면 2개, 선택 링 1개다.
-        assertAllPass(combos, 20 * (6 + 8 + 1))
+        assertAllPass(combos, 24 * (6 + 8 + 1))
     }
 
     /** 표식마다 고유한 아이콘과 모양이 있다. */

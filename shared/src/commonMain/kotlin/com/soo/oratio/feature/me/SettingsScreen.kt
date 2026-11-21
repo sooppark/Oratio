@@ -12,11 +12,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.soo.oratio.app.AppGraph
 import com.soo.oratio.app.ClockPreset
 import com.soo.oratio.app.mvi.CollectEffects
-import com.soo.oratio.app.toOratioAccent
 import com.soo.oratio.core.data.settings.AppSettings
-import com.soo.oratio.core.data.settings.PinnedAccent
 import com.soo.oratio.core.data.settings.ThemeMode
-import com.soo.oratio.core.designsystem.OratioAccent
 import com.soo.oratio.core.designsystem.OratioPreview
 import com.soo.oratio.core.designsystem.OratioText
 import com.soo.oratio.core.designsystem.OratioTheme
@@ -27,7 +24,6 @@ import com.soo.oratio.core.designsystem.component.OratioChip
 import com.soo.oratio.core.designsystem.component.OratioChipGroup
 import com.soo.oratio.core.designsystem.component.OratioScrollingScreen
 import com.soo.oratio.core.designsystem.component.OratioSection
-import com.soo.oratio.core.designsystem.oratioColors
 
 /** 설정(나 탭 오른쪽 위에서 연다). */
 @Composable
@@ -44,7 +40,7 @@ internal fun SettingsRoute(graph: AppGraph, onBack: () -> Unit, onOpenLicenses: 
 }
 
 /**
- * 설정: 화면 모드, 고정 강조색, 라이선스, 그리고 디버그 빌드에서는 개발자 섹션(디자인 카탈로그, 시계 프리셋).
+ * 설정: 화면 모드, 라이선스, 그리고 디버그 빌드에서는 개발자 섹션(디자인 카탈로그, 시계 프리셋).
  * 바꿀 때마다 바로 저장한다.
  */
 @Composable
@@ -56,25 +52,6 @@ internal fun SettingsScreen(state: SettingsUiState?, onIntent: (SettingsIntent) 
                 OratioChipGroup {
                     ThemeMode.entries.forEach { mode ->
                         OratioChip(label = mode.label, selected = mode == state.themeMode, onClick = { onIntent(SettingsIntent.ThemeModeSelected(mode)) })
-                    }
-                }
-            }
-
-            OratioSection("테마 색", supporting = "자동으로 두면 그날의 전례색을 따라가요.") {
-                val colors = theme.colors
-                OratioChipGroup {
-                    OratioChip(
-                        label = AUTO_ACCENT_LABEL,
-                        selected = state.pinnedAccent == null,
-                        onClick = { onIntent(SettingsIntent.PinnedAccentSelected(null)) },
-                    )
-                    PinnedAccent.entries.forEach { accent ->
-                        OratioChip(
-                            label = accent.label,
-                            selected = accent == state.pinnedAccent,
-                            onClick = { onIntent(SettingsIntent.PinnedAccentSelected(accent)) },
-                            swatch = oratioColors(accent.toOratioAccent(), colors.isDark, colors.isHighContrast).accent,
-                        )
                     }
                 }
             }
@@ -140,8 +117,8 @@ private fun SettingsScreenPreview() = OratioPreview {
 
 @Preview
 @Composable
-private fun SettingsScreenPinnedAccentDarkPreview() = OratioPreview(accent = OratioAccent.Gold, darkTheme = true) {
-    SettingsScreen(settingsUiState(AppSettings(themeMode = ThemeMode.DARK, pinnedAccent = PinnedAccent.GOLD)), onIntent = {}, onBack = {})
+private fun SettingsScreenDarkModePreview() = OratioPreview(darkTheme = true) {
+    SettingsScreen(settingsUiState(AppSettings(themeMode = ThemeMode.DARK)), onIntent = {}, onBack = {})
 }
 
 @Preview

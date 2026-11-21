@@ -41,14 +41,17 @@ import com.soo.oratio.core.designsystem.OratioTheme
  * 다시 배치되지 않아 겹쳤다 — 기도 탭 첫 진입, 2026-10-10 실기기 확인.)
  * 화면에서 아무것도 받지 않는 탭(제목, 빈 틈)은 초점을 지워 키보드를 닫는다. iOS 숫자 패드에는
  * 그럴 키가 없다. 두 플랫폼 모두 키보드를 이 화면에 맡긴다. Android는 `adjustResize`, iOS는 `OnFocusBehavior.DoNothing`이다.
+ *
+ * @param bottomBar 스크롤 아래에 고정되는 막대(예: 기도 상세의 글자 크기 막대, [OratioDock]). 없으면 비운다.
  */
 @Composable
 fun OratioScrollingScreen(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    verticalSpacing: Dp = OratioTheme.spacing.md,
+    verticalSpacing: Dp = OratioTheme.spacing.xl,
     actions: @Composable RowScope.() -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val theme = OratioTheme
@@ -70,6 +73,7 @@ fun OratioScrollingScreen(
             verticalArrangement = Arrangement.spacedBy(verticalSpacing),
             content = content,
         )
+        bottomBar()
     }
 }
 

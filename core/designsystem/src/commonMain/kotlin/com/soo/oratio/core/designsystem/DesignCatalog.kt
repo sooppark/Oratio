@@ -124,6 +124,7 @@ private val MAX_PERCENT = (PrayerScale.MAX * 100).roundToInt()
 private val STEP_PERCENT = (PrayerScale.STEP * 100).roundToInt()
 
 private fun accentLabel(accent: OratioAccent): String = when (accent) {
+    OratioAccent.Blue -> "Blue · 앱 강조색"
     OratioAccent.Green -> "Green · 녹색"
     OratioAccent.Violet -> "Violet · 자색"
     OratioAccent.Rose -> "Rose · 장미색"

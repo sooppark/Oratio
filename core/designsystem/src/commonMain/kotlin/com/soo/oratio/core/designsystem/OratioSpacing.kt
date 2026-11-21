@@ -23,20 +23,21 @@ class OratioSpacing internal constructor(
     val minTouchTarget: Dp = 48.dp,
 )
 
-/** docs/03 §5의 모서리 모양. */
+/** docs/03 §5의 모서리 모양(2026-10-11 Serene Tech: 더 둥글게). */
 @Immutable
 class OratioShapes internal constructor(
+    /** 배지·작은 상자. */
     val small: Shape = RoundedCornerShape(8.dp),
-    /** 카드. */
-    val medium: Shape = RoundedCornerShape(12.dp),
-    /** 시트. */
-    val large: Shape = RoundedCornerShape(20.dp),
+    /** 버튼·카드 안의 묶음. */
+    val medium: Shape = RoundedCornerShape(16.dp),
+    /** 카드·시트. */
+    val large: Shape = RoundedCornerShape(24.dp),
     val pill: Shape = RoundedCornerShape(percent = 50),
 )
 
 /**
- * docs/03 §5의 고도: 표면은 기본적으로 평평하고, 카드는 그림자 대신 1dp 선 테두리를 쓴다.
- * 그림자는 시트와 대화상자에만 쓴다(값은 그 컴포넌트와 함께 정한다).
+ * docs/03 §5의 고도: 표면은 평평하다. 카드는 회색 캔버스(paper) 위의 흰 면(paperRaised)으로만 구별하고 테두리가 없다.
+ * 고대비 모드에서만 [CardBorder] 테두리를 둔다. 그림자는 시트와 떠 있는 막대에만 쓴다.
  */
 object OratioElevation {
     val None: Dp = 0.dp

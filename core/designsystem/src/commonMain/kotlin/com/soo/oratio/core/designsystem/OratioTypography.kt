@@ -6,6 +6,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 /**
@@ -29,8 +30,9 @@ object PrayerScale {
 }
 
 /**
- * docs/03 §4-2의 글자 스타일. 세리프 = Noto Serif KR, 산세리프 = Pretendard.
+ * docs/03 §4-2의 글자 스타일. 모두 Pretendard다(2026-10-11 Serene Tech 개편으로 명조를 뺐다).
  *
+ * - 제목 스타일([prayerDisplay], [titleLarge], [titleMedium])만 자간을 조금 좁힌다. 본문 자간은 0이다(KRDS).
  * - 기도문 스타일([prayerDisplay], [prayerBody], [prayerResponse], [rubric])은 글자 크기와 줄 높이에
  *   테마의 기도문 배율(0.9–2.0)을 곱한다. UI 스타일은 시스템 글자 배율만 따른다(평범한 `sp`다).
  * - 스타일은 기본 글자색을 가진다(ink. rubric = inkMuted이며, 고대비 모드에서는 ink다).
@@ -39,25 +41,25 @@ object PrayerScale {
  */
 @Immutable
 class OratioTypography internal constructor(
-    /** 세리프 SemiBold 28/40 — 기도문 제목. */
+    /** SemiBold 28/36, 자간 −0.025em — 기도문 제목. */
     val prayerDisplay: TextStyle,
-    /** 세리프 Regular 20/34 — 기도문 본문. */
+    /** Regular 20/34 — 기도문 본문. */
     val prayerBody: TextStyle,
-    /** 세리프 SemiBold 20/34 — 응답(색만이 아니라 굵기로도 구별한다). */
+    /** SemiBold 20/34 — 응답(색만이 아니라 굵기로도 구별한다). */
     val prayerResponse: TextStyle,
-    /** 산세리프 Regular 14/20, inkMuted — 기도문 안의 지시문. */
+    /** Regular 14/20, inkMuted — 기도문 안의 지시문. */
     val rubric: TextStyle,
-    /** 산세리프 SemiBold 22/30 — 화면 제목. */
+    /** SemiBold 24/32, 자간 −0.02em — 화면 제목. */
     val titleLarge: TextStyle,
-    /** 산세리프 SemiBold 18/26 — 섹션과 카드 제목. */
+    /** SemiBold 18/26, 자간 −0.01em — 섹션과 카드 제목. */
     val titleMedium: TextStyle,
-    /** 산세리프 Regular 17/26 — UI 본문. */
+    /** Regular 17/26 — UI 본문. */
     val bodyLarge: TextStyle,
-    /** 산세리프 Regular 15/22 — UI 본문. */
+    /** Regular 15/22 — UI 본문. */
     val bodyMedium: TextStyle,
-    /** 산세리프 Medium 13/18 — 버튼, 칩. */
+    /** SemiBold 13/18 — 버튼, 칩, 배지. */
     val label: TextStyle,
-    /** 산세리프 Regular 12/16 — 메타데이터. */
+    /** Regular 13/18 — 메타데이터(고령 사용자를 위해 12에서 키웠다). */
     val caption: TextStyle,
 )
 
@@ -71,7 +73,6 @@ internal fun prayerLineHeight(size: Float, lineHeight: Float, scale: Float): Flo
     if (scale >= PrayerScale.TIGHT_LINE_FROM) minOf(lineHeight, size * PrayerScale.TIGHT_LINE_RATIO) else lineHeight
 
 internal fun oratioTypography(
-    serif: FontFamily,
     sans: FontFamily,
     ink: Color,
     inkMuted: Color,
@@ -79,32 +80,33 @@ internal fun oratioTypography(
 ): OratioTypography {
     val scale = PrayerScale.coerce(prayerScale)
 
-    fun style(family: FontFamily, weight: FontWeight, size: Float, lineHeight: Float, color: Color, factor: Float) =
+    fun style(weight: FontWeight, size: Float, lineHeight: Float, color: Color, factor: Float, tracking: Float) =
         TextStyle(
             color = color,
             fontSize = (size * factor).sp,
             fontWeight = weight,
-            fontFamily = family,
+            fontFamily = sans,
             lineHeight = (lineHeight * factor).sp,
+            letterSpacing = tracking.em,
             localeList = KoreanLocale,
         )
 
-    fun prayer(family: FontFamily, weight: FontWeight, size: Float, lineHeight: Float, color: Color = ink) =
-        style(family, weight, size, prayerLineHeight(size, lineHeight, scale), color, scale)
+    fun prayer(weight: FontWeight, size: Float, lineHeight: Float, color: Color = ink, tracking: Float = 0f) =
+        style(weight, size, prayerLineHeight(size, lineHeight, scale), color, scale, tracking)
 
-    fun ui(weight: FontWeight, size: Float, lineHeight: Float) =
-        style(sans, weight, size, lineHeight, ink, factor = 1f)
+    fun ui(weight: FontWeight, size: Float, lineHeight: Float, tracking: Float = 0f) =
+        style(weight, size, lineHeight, ink, factor = 1f, tracking)
 
     return OratioTypography(
-        prayerDisplay = prayer(serif, FontWeight.SemiBold, 28f, 40f),
-        prayerBody = prayer(serif, FontWeight.Normal, 20f, 34f),
-        prayerResponse = prayer(serif, FontWeight.SemiBold, 20f, 34f),
-        rubric = prayer(sans, FontWeight.Normal, 14f, 20f, color = inkMuted),
-        titleLarge = ui(FontWeight.SemiBold, 22f, 30f),
-        titleMedium = ui(FontWeight.SemiBold, 18f, 26f),
+        prayerDisplay = prayer(FontWeight.SemiBold, 28f, 36f, tracking = -0.025f),
+        prayerBody = prayer(FontWeight.Normal, 20f, 34f),
+        prayerResponse = prayer(FontWeight.SemiBold, 20f, 34f),
+        rubric = prayer(FontWeight.Normal, 14f, 20f, color = inkMuted),
+        titleLarge = ui(FontWeight.SemiBold, 24f, 32f, tracking = -0.02f),
+        titleMedium = ui(FontWeight.SemiBold, 18f, 26f, tracking = -0.01f),
         bodyLarge = ui(FontWeight.Normal, 17f, 26f),
         bodyMedium = ui(FontWeight.Normal, 15f, 22f),
-        label = ui(FontWeight.Medium, 13f, 18f),
-        caption = ui(FontWeight.Normal, 12f, 16f),
+        label = ui(FontWeight.SemiBold, 13f, 18f),
+        caption = ui(FontWeight.Normal, 13f, 18f),
     )
 }

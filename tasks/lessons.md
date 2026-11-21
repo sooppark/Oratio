@@ -18,3 +18,9 @@
 - 맞는 파일이 없는 glob(`*/build/test-results`)은 명령 전체를 멈춘다. `find … -exec rm -rf {} +`를 쓴다.
 - 인자를 붙인 명령을 변수에 담으면 공백으로 나뉘지 않는다(`A="adb -s …"; $A …`가 실패한다). 함수 `a() { adb -s … "$@"; }`를 쓴다.
 - `echo =====`처럼 `=`로 시작하는 단어는 명령 경로로 바뀐다. 따옴표로 감싼다.
+
+## Compose 글자
+- **스타일 값 테스트만으로는 렌더링을 보장하지 못한다**(2026-10-11).
+  - 무슨 일: `OratioTypography` 테스트는 prayerBody 행간 34sp를 확인했다. 그런데 꺾인 줄 들여쓰기를 위해 줄마다 `ParagraphStyle`을 걸자, 기본 `LineHeightStyle`(Trim.Both)이 한 줄짜리 문단마다 위아래 여백을 잘라 냈다. 실제 행간은 서체 기본값(약 24dp)이었다.
+  - 명조체는 기본 행간이 넓어서 한 PR 동안 아무도 몰랐다. 고딕으로 바꾸고 나서야 드러났다.
+  - 규칙: 글자 배치를 바꾸면(문단 나누기·AnnotatedString·TextIndent) 렌더링된 높이나 줄 위치를 재는 iOS 테스트를 함께 둔다. 예: `prayerTextKeepsItsLineHeight`, `restLineIndentSkipsHardLineBreaks`.

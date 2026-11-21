@@ -1,13 +1,7 @@
 package com.soo.oratio.feature.pray
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,8 +12,11 @@ import com.soo.oratio.core.designsystem.OratioPreview
 import com.soo.oratio.core.designsystem.OratioText
 import com.soo.oratio.core.designsystem.OratioTheme
 import com.soo.oratio.core.designsystem.component.EmptyState
+import com.soo.oratio.core.designsystem.component.OratioBadge
+import com.soo.oratio.core.designsystem.component.OratioBadgeTone
 import com.soo.oratio.core.designsystem.component.OratioButton
 import com.soo.oratio.core.designsystem.component.OratioButtonVariant
+import com.soo.oratio.core.designsystem.component.OratioDock
 import com.soo.oratio.core.designsystem.component.OratioScrollingScreen
 import com.soo.oratio.core.designsystem.component.PrayerText
 import com.soo.oratio.core.designsystem.component.PrayerTextBlock
@@ -39,28 +36,32 @@ internal fun PrayerDetailRoute(graph: AppGraph, prayerId: String, onBack: () -> 
 }
 
 /**
- * 기도 상세(docs/02 §7): 제목이 있는 위 막대와 뒤로 가기, 그 아래 분류와 글자 작게·크게, 기도문 전체. 본문이
+ * 기도 상세(docs/02 §7): 제목이 있는 위 막대와 뒤로 가기, 그 아래 분류 배지와 기도문 전체, 화면 아래에 떠 있는
+ * 글자 작게·크게 막대(2026-10-11 Serene Tech). 본문이
  * 앱에 없으면 이름·분류와 안내를 보여 준다. 본문을 보는 동안은 화면이 꺼지지 않는다(기도 중 잠금 해제를 막는다).
  * 복사·공유는 없다. 스크린 리더를 위해 `Column`이다(CMP-10735).
  */
 @Composable
 internal fun PrayerDetailScreen(state: PrayerDetailUiState, onIntent: (PrayerDetailIntent) -> Unit) {
-    val theme = OratioTheme
     val title = when (state) {
         is PrayerDetailUiState.Text -> state.title
         is PrayerDetailUiState.Unavailable -> state.title
         PrayerDetailUiState.Loading, PrayerDetailUiState.NotFound -> ""
     }
-    OratioScrollingScreen(title = title, onBack = { onIntent(PrayerDetailIntent.BackClicked) }) {
+    OratioScrollingScreen(
+        title = title,
+        onBack = { onIntent(PrayerDetailIntent.BackClicked) },
+        bottomBar = { if (state is PrayerDetailUiState.Text) TextSizeDock(state, onIntent) },
+    ) {
         when (state) {
             PrayerDetailUiState.Loading -> Unit
             is PrayerDetailUiState.Text -> {
                 KeepScreenOnEffect()
-                TextHeader(state, onIntent)
+                OratioBadge(state.categoryLabel, tone = OratioBadgeTone.Neutral)
                 PrayerText(state.blocks)
             }
             is PrayerDetailUiState.Unavailable -> {
-                OratioText(state.categoryLabel, theme.typography.caption, color = theme.colors.inkMuted)
+                OratioBadge(state.categoryLabel, tone = OratioBadgeTone.Neutral)
                 EmptyState(PrayCopy.DETAIL_UNAVAILABLE_TITLE, PrayCopy.DETAIL_UNAVAILABLE_MESSAGE)
             }
             PrayerDetailUiState.NotFound -> EmptyState(PrayCopy.DETAIL_NOT_FOUND_TITLE, PrayCopy.DETAIL_NOT_FOUND_MESSAGE)
@@ -68,33 +69,26 @@ internal fun PrayerDetailScreen(state: PrayerDetailUiState, onIntent: (PrayerDet
     }
 }
 
-/** 분류와 글자 작게·크게. 큰 글자에서는 버튼이 다음 줄로 내려간다. */
-@OptIn(ExperimentalLayoutApi::class)
+/** 화면 아래에 떠 있는 글자 작게·크게(시안의 아래 막대). 기도하는 동안 엄지가 닿는 자리에 둔다. */
 @Composable
-private fun TextHeader(state: PrayerDetailUiState.Text, onIntent: (PrayerDetailIntent) -> Unit) {
+private fun TextSizeDock(state: PrayerDetailUiState.Text, onIntent: (PrayerDetailIntent) -> Unit) {
     val theme = OratioTheme
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(theme.spacing.xs),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        OratioText(state.categoryLabel, theme.typography.caption, color = theme.colors.inkMuted)
-        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-            OratioButton(
-                PrayCopy.DETAIL_TEXT_SMALLER,
-                onClick = { onIntent(PrayerDetailIntent.TextSmallerClicked) },
-                variant = OratioButtonVariant.Secondary,
-                enabled = state.canShrink,
-            )
-            OratioText(PrayCopy.detailScale(state.scalePercent), theme.typography.label, color = theme.colors.inkMuted)
-            OratioButton(
-                PrayCopy.DETAIL_TEXT_LARGER,
-                onClick = { onIntent(PrayerDetailIntent.TextLargerClicked) },
-                variant = OratioButtonVariant.Secondary,
-                enabled = state.canGrow,
-            )
-        }
+    OratioDock {
+        OratioButton(
+            PrayCopy.DETAIL_TEXT_SMALLER,
+            onClick = { onIntent(PrayerDetailIntent.TextSmallerClicked) },
+            modifier = Modifier.weight(1f),
+            variant = OratioButtonVariant.Secondary,
+            enabled = state.canShrink,
+        )
+        OratioText(PrayCopy.detailScale(state.scalePercent), theme.typography.label, color = theme.colors.inkMuted)
+        OratioButton(
+            PrayCopy.DETAIL_TEXT_LARGER,
+            onClick = { onIntent(PrayerDetailIntent.TextLargerClicked) },
+            modifier = Modifier.weight(1f),
+            variant = OratioButtonVariant.Secondary,
+            enabled = state.canGrow,
+        )
     }
 }
 

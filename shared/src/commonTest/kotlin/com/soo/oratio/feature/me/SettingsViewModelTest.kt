@@ -5,7 +5,6 @@ import com.soo.oratio.app.DebugControls
 import com.soo.oratio.app.OffsetClock
 import com.soo.oratio.core.data.settings.AppSettings
 import com.soo.oratio.core.data.settings.ChecklistItem
-import com.soo.oratio.core.data.settings.PinnedAccent
 import com.soo.oratio.core.data.settings.SettingsRepository
 import com.soo.oratio.core.data.settings.ThemeMode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,7 +52,7 @@ class SettingsViewModelTest {
     @Test
     fun showsTheStoredSettings() = runTest {
         // given
-        val settings = FakeSettings(AppSettings(themeMode = ThemeMode.LIGHT, pinnedAccent = PinnedAccent.GOLD))
+        val settings = FakeSettings(AppSettings(themeMode = ThemeMode.LIGHT, highContrast = true))
 
         // when
         val viewModel = viewModel(settings)
@@ -63,35 +62,25 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun themeModeAndAccentChangesKeepTheOtherSettings() = runTest {
+    fun themeModeChangeKeepsTheOtherSettings() = runTest {
         // given
         val settings = FakeSettings(AppSettings(prayerScalePercent = 150, enabledChecklist = setOf(ChecklistItem.MORNING)))
         val viewModel = viewModel(settings)
 
         // when
         viewModel.onIntent(SettingsIntent.ThemeModeSelected(ThemeMode.DARK))
-        viewModel.onIntent(SettingsIntent.PinnedAccentSelected(PinnedAccent.VIOLET))
         runCurrent()
 
         // then
         assertEquals(
             AppSettings(
                 themeMode = ThemeMode.DARK,
-                pinnedAccent = PinnedAccent.VIOLET,
                 prayerScalePercent = 150,
                 enabledChecklist = setOf(ChecklistItem.MORNING),
             ),
             settings.stored.value,
         )
-        assertEquals(PinnedAccent.VIOLET, viewModel.state.value?.pinnedAccent)
-
-        // when
-        viewModel.onIntent(SettingsIntent.PinnedAccentSelected(null)) // 자동
-        runCurrent()
-
-        // then
-        assertNull(settings.stored.value.pinnedAccent)
-        assertNull(assertNotNull(viewModel.state.value).pinnedAccent)
+        assertEquals(ThemeMode.DARK, viewModel.state.value?.themeMode)
     }
 
     @Test

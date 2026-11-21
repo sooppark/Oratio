@@ -73,7 +73,7 @@ data class PrayerTextBlock(val type: PrayerTextBlockType, val text: String)
  * - 보통은 왼쪽 라벨 칸 + 오른쪽 글 칸이라 줄이 바뀌어도 글 첫머리에 맞춰진다. 실효 배율(시스템 글꼴 배율 ×
  *   기도문 배율)이 [STACKED_LABEL_SCALE] 이상이면 라벨을 글 위 한 줄로 올린다. 큰 글자에서 라벨 칸이
  *   한 줄에 들어갈 글자를 빼앗지 않게 하기 위해서다.
- * - 신자가 바치는 응답·함께는 강조색을 옅게 입힌 바탕과 테두리로 구별한다. 색만이 아니라 기호·라벨 글자와
+ * - 신자가 바치는 응답·함께는 강조색을 옅게 입힌 상자(16dp 모서리)에 넣고, 라벨을 강조색 알약으로 그린다. 색만이 아니라 기호·라벨 글자와
  *   굵기로도 구별한다(색만으로 상태를 나타내지 않는다). "아멘"처럼 짧은 한 줄은 바탕을 글 길이만큼만 그린다.
  * - 지시문은 작은 산세리프 강조색 글자와 앞의 선으로, 기도문과 섞이지 않게 한다.
  * - 한 줄이 화면 폭을 넘어 꺾이면 이어지는 줄을 한 글자 들여 쓴다. 기도서의 줄 나눔(`lines`)과 구별된다.
@@ -145,18 +145,21 @@ private enum class RoleMark { Open, Filled, Double, Cross }
 private fun LabeledLine(mark: RoleMark, label: String, text: String, emphasized: Boolean, stacked: Boolean) {
     val theme = OratioTheme
     val colors = theme.colors
-    val shape = theme.shapes.small
+    val shape = theme.shapes.medium
     val short = '\n' !in text && text.length <= SHORT_LINE_LENGTH
+    // 라이트는 옅은 강조색 면만, 다크·고대비는 면이 종이와 비슷해지므로 윤곽을 더한다.
+    val outlined = colors.isDark || colors.isHighContrast
     val frame = Modifier
         .then(if (short) Modifier else Modifier.fillMaxWidth())
         .then(
             if (emphasized) {
-                Modifier.background(colors.accentContainer, shape).border(1.dp, colors.accent.copy(alpha = 0.25f), shape)
+                Modifier.background(colors.accentContainer, shape)
+                    .then(if (outlined) Modifier.border(1.dp, colors.line, shape) else Modifier)
             } else {
                 Modifier
             },
         )
-        .padding(vertical = if (emphasized) theme.spacing.xs else 0.dp)
+        .padding(vertical = if (emphasized) theme.spacing.sm else 0.dp)
     val body: @Composable (Modifier) -> Unit = { textModifier ->
         OratioText(
             text,
@@ -167,29 +170,40 @@ private fun LabeledLine(mark: RoleMark, label: String, text: String, emphasized:
     }
     if (stacked) {
         Column(frame, verticalArrangement = Arrangement.spacedBy(theme.spacing.xxs)) {
-            RoleLabel(mark, label, Modifier.padding(start = theme.spacing.xs))
+            RoleLabel(mark, label, filled = emphasized, modifier = Modifier.padding(start = theme.spacing.xs))
             body(Modifier.padding(start = theme.spacing.xs))
         }
     } else {
         Row(frame, verticalAlignment = Alignment.Top) {
-            RoleLabel(mark, label, Modifier.widthIn(min = 64.dp).padding(start = theme.spacing.xs, top = theme.spacing.xxs))
+            Box(Modifier.widthIn(min = 72.dp).padding(start = theme.spacing.xs, top = theme.spacing.xxs, end = theme.spacing.xs)) {
+                RoleLabel(mark, label, filled = emphasized)
+            }
             body(if (short) Modifier else Modifier.weight(1f))
         }
     }
 }
 
-/** 기도서 기호와 라벨 글자. 눈에 보이는 장식이라 스크린 리더에는 글의 상태로 한 번만 알린다. */
+/**
+ * 기도서 기호와 라벨 글자. [filled]면(신자가 바치는 응답·함께) 강조색 알약 안에 onAccent로 그린다.
+ * 눈에 보이는 장식이라 스크린 리더에는 글의 상태로 한 번만 알린다.
+ */
 @Composable
-private fun RoleLabel(mark: RoleMark, label: String, modifier: Modifier = Modifier) {
+private fun RoleLabel(mark: RoleMark, label: String, filled: Boolean, modifier: Modifier = Modifier) {
     val theme = OratioTheme
-    val style = theme.typography.label.copy(color = theme.colors.accent, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Start)
+    val colors = theme.colors
+    val content = if (filled) colors.onAccent else colors.accent
+    val style = theme.typography.label.copy(color = content, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Start)
     val markSize = with(LocalDensity.current) { style.fontSize.toDp() } * 0.85f
     Row(
-        modifier.clearAndSetSemantics {},
+        modifier
+            .clearAndSetSemantics {}
+            .then(
+                if (filled) Modifier.background(colors.accent, theme.shapes.pill).padding(horizontal = theme.spacing.xs, vertical = 2.dp) else Modifier,
+            ),
         horizontalArrangement = Arrangement.spacedBy(theme.spacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RoleMarkIcon(mark, theme.colors.accent, Modifier.size(markSize))
+        RoleMarkIcon(mark, content, Modifier.size(markSize))
         OratioText(label, style)
     }
 }

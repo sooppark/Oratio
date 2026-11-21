@@ -67,7 +67,6 @@ class SettingsRepositoryTest {
         // then
         assertEquals(AppSettings(), settings)
         assertEquals(ThemeMode.SYSTEM, settings.themeMode)
-        assertNull(settings.pinnedAccent)
         assertEquals(100, settings.prayerScalePercent)
         assertEquals(LocalTime(3, 0), settings.prayerDayBoundary)
         assertEquals(setOf(ChecklistItem.ANGELUS, ChecklistItem.ROSARY), settings.enabledChecklist)
@@ -80,7 +79,6 @@ class SettingsRepositoryTest {
         // given
         val changed = AppSettings(
             themeMode = ThemeMode.DARK,
-            pinnedAccent = PinnedAccent.ROSE,
             highContrast = true,
             prayerScalePercent = 150,
             prayerDayBoundary = LocalTime(4, 30),
@@ -106,31 +104,29 @@ class SettingsRepositoryTest {
 
         // when
         store.repository.update {
-            it.copy(themeMode = ThemeMode.LIGHT, pinnedAccent = PinnedAccent.GOLD, prayerDayBoundary = LocalTime(1, 15))
+            it.copy(themeMode = ThemeMode.LIGHT, prayerDayBoundary = LocalTime(1, 15))
         }
         val raw = store.dataStore.data.first()
 
         // then
         assertEquals("light", raw[stringPreferencesKey("theme_mode")])
-        assertEquals("gold", raw[stringPreferencesKey("pinned_accent")])
         assertEquals(75, raw[intPreferencesKey("prayer_day_boundary_minutes")])
         assertEquals(setOf("angelus", "rosary"), raw[stringSetPreferencesKey("enabled_checklist")])
         store.job.cancelAndJoin()
     }
 
-    /** 고정을 풀면 키가 지워진다. */
+    /** 없앤 "테마 색 고정"의 옛 값은 다음 저장 때 지워진다(2026-10-11). */
     @Test
-    fun unpinningRemovesTheKey() = runTest {
+    fun legacyPinnedAccentIsRemovedOnNextWrite() = runTest {
         // given
         val store = openStore()
-        store.repository.update { it.copy(pinnedAccent = PinnedAccent.RED) }
+        store.writeRaw { it[stringPreferencesKey("pinned_accent")] = "gold" }
 
         // when
-        store.repository.update { it.copy(pinnedAccent = null) }
+        store.repository.update { it.copy(highContrast = true) }
 
         // then
         assertNull(store.dataStore.data.first()[stringPreferencesKey("pinned_accent")])
-        assertNull(store.repository.settings.first().pinnedAccent)
         store.job.cancelAndJoin()
     }
 
@@ -141,7 +137,6 @@ class SettingsRepositoryTest {
         val store = openStore()
         store.writeRaw {
             it[stringPreferencesKey("theme_mode")] = "sepia"
-            it[stringPreferencesKey("pinned_accent")] = "blue"
             it[stringSetPreferencesKey("enabled_checklist")] = setOf("angelus", "novena:sacred-heart", "")
         }
 
@@ -150,7 +145,6 @@ class SettingsRepositoryTest {
 
         // then
         assertEquals(ThemeMode.SYSTEM, settings.themeMode)
-        assertNull(settings.pinnedAccent)
         assertEquals(setOf(ChecklistItem.ANGELUS), settings.enabledChecklist)
         store.job.cancelAndJoin()
     }

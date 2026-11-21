@@ -157,6 +157,25 @@ class PrayerComponentsSemanticsTest {
         assertTrue(result.getLineLeft(2) > 10f, "꺾인 줄은 들여 쓴다: ${result.getLineLeft(2)}")
     }
 
+    /** 줄마다 문단을 나눠도(꺾인 줄 들여쓰기) 기도문 행간(prayerBody 34sp)이 그대로 적용된다. */
+    @Test
+    fun prayerTextKeepsItsLineHeight() = runComposeUiTest {
+        // given
+        setContent {
+            OratioTheme(darkTheme = false) {
+                Column(Modifier.width(320.dp)) {
+                    PrayerText(listOf(PrayerTextBlock(PrayerTextBlockType.Body, "자리표시 한 줄\n자리표시 둘째 줄")))
+                }
+            }
+        }
+
+        // when
+        val height = onNodeWithText("자리표시 한 줄\n자리표시 둘째 줄").getUnclippedBoundsInRoot().let { it.bottom - it.top }
+
+        // then
+        assertTrue(height >= (34 * 2 - 1).dp, "두 줄 높이는 34sp × 2에 가까워야 한다: $height")
+    }
+
     /** 응답 낭독 글은 바꿀 수 있다. */
     @Test
     fun responseLabelCanBeChanged() = runComposeUiTest {

@@ -37,6 +37,7 @@ class PrayerScreensStateTest {
         assertEquals(listOf(7, 6, 2), state.groups.map { it.rows.size })
         assertEquals("sign-of-the-cross", state.groups[0].rows.first().id)
         assertTrue(state.groups.flatMap { it.rows }.all { it.subtitle == PrayCopy.TEXT_PENDING_SUBTITLE })
+        assertEquals(listOf(true, false, false), state.groups.map { it.numbered })
     }
 
     /** 로컬 본문이 합쳐진 기도는 부제가 없고, 순서는 그대로다. */

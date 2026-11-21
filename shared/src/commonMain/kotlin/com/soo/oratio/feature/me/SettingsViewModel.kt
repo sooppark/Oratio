@@ -54,7 +54,6 @@ internal class SettingsViewModel(
     override fun onIntent(intent: SettingsIntent) {
         when (intent) {
             is SettingsIntent.ThemeModeSelected -> update { it.copy(themeMode = intent.mode) }
-            is SettingsIntent.PinnedAccentSelected -> update { it.copy(pinnedAccent = intent.accent) }
             SettingsIntent.OpenLicenses -> sendEffect(SettingsEffect.OpenLicenses)
             SettingsIntent.OpenDesignCatalog -> sendEffect(SettingsEffect.OpenDesignCatalog)
             is SettingsIntent.ClockPresetSelected -> debug?.apply(intent.preset)
