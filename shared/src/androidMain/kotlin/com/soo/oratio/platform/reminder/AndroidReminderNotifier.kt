@@ -26,7 +26,8 @@ internal enum class AlarmMode {
     EXACT,
 
     /**
-     * 시스템이 몇 분 어긋나게 할 수 있지만 Doze 중에도 울린다(`setAndAllowWhileIdle`). `setWindow`는 Doze에서
+     * 시스템이 정한 시각보다 미룰 수 있지만 Doze 중에도 울린다(`setAndAllowWhileIdle`). 미룰 수 있는 상한은 알람까지
+     * 남은 시간의 0.75배이고 최대 한 시간이다(에뮬레이터 `dumpsys alarm`의 window로 확인). `setWindow`는 Doze에서
      * 다음 유지보수 창까지 미뤄져 아침 알림이 크게 밀릴 수 있어서 쓰지 않는다(docs/02 §8-6 임시 규칙 P5).
      */
     INEXACT_IDLE,

@@ -96,11 +96,15 @@ internal class ReminderSettingsViewModel(
         viewModelScope.launch { access.value = DeviceAccess(notifier.notificationsAllowed(), notifier.canRingOnTime()) }
     }
 
-    /** 알림이 막혀 있으면 권한 창을 요청한다(Route가 플랫폼 권한 요청을 부른다). */
+    /**
+     * 알림이 막혀 있으면 권한 창을 요청한다(Route가 플랫폼 권한 요청을 부른다). 창이 떠 있는 동안에는 허용 여부를
+     * "알 수 없음"(null)으로 둔다 — 아직 묻는 중인데 "알림이 꺼져 있어요" 안내 카드가 창 뒤에 먼저 보이지 않게 한다.
+     * 답이 오면([ReminderSettingsIntent.PermissionAnswered]) 정해진다.
+     */
     private fun askIfBlocked() {
         viewModelScope.launch {
             val allowed = notifier.notificationsAllowed()
-            access.value = DeviceAccess(allowed, notifier.canRingOnTime())
+            access.value = DeviceAccess(allowed = if (allowed) true else null, canRingOnTime = notifier.canRingOnTime())
             if (!allowed) sendEffect(ReminderSettingsEffect.RequestPermission)
         }
     }

@@ -98,7 +98,10 @@ class ReminderSettingsViewModelTest {
         assertEquals(emptySet(), rig.settings.stored.value.angelusReminders)
     }
 
-    /** 기기에서 막혀 있을 때 켜면 설정을 먼저 저장하고 그다음 권한 창을 요청한다. */
+    /**
+     * 기기에서 막혀 있을 때 켜면 설정을 먼저 저장하고 그다음 권한 창을 요청한다. 창이 떠 있는 동안에는 막힘 안내
+     * 카드를 보이지 않는다(아직 묻는 중이라 "꺼져 있어요"라고 알리면 안 된다).
+     */
     @Test
     fun turningOnWhileBlockedSavesFirstThenAsksForPermission() = runTest {
         // given
@@ -111,7 +114,7 @@ class ReminderSettingsViewModelTest {
         // then
         assertEquals(LocalTime(20, 0), rig.settings.stored.value.rosaryReminder)
         assertEquals(listOf(ReminderSettingsEffect.RequestPermission), rig.effects)
-        assertTrue(rig.state.showBlockedCard)
+        assertFalse(rig.state.showBlockedCard)
     }
 
     /** 거부해도 스위치는 켜진 채이고 안내 카드가 남는다. 알림 계획을 다시 만들게 하지 않는다. */
@@ -135,11 +138,10 @@ class ReminderSettingsViewModelTest {
     /** 허용하면 카드가 사라지고 알림 계획을 다시 만들게 한다(설정은 바뀌지 않았으므로 직접 부른다). */
     @Test
     fun grantedAnswerHidesTheCardAndAsksTheScheduleToRefresh() = runTest {
-        // given
+        // given: 알림을 켜 두었는데 기기에서 막혀 있어 카드가 보인다.
         val notifier = FakeReminderNotifier(allowed = false)
-        val rig = rig(notifier = notifier)
-        rig.viewModel.onIntent(ReminderSettingsIntent.RosaryToggled(on = true))
-        runCurrent()
+        val rig = rig(settings = AppSettings(rosaryReminder = LocalTime(20, 0)), notifier = notifier)
+        assertTrue(rig.state.showBlockedCard)
 
         // when
         notifier.allowed = true
