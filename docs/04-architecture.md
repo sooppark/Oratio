@@ -269,7 +269,7 @@ P1 이후 후보
 | 제약 | 설계 |
 |---|---|
 | 재부팅하면 알람이 지워진다(앱 업데이트도) | BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_SET, TIMEZONE_CHANGED, SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED를 받아 다시 계획한다(`ReminderReceiver`, exported=false) |
-| Android 14부터 SCHEDULE_EXACT_ALARM 신규 설치 기본 거부 | `canScheduleExactAlarms()`이면 `setExactAndAllowWhileIdle`, 아니면 `setAndAllowWhileIdle`(Doze 중에도 울리고 몇 분 어긋날 수 있다). `setWindow`는 Doze에서 다음 유지보수 창까지 미뤄져 아침 6시 알림이 크게 밀릴 수 있어 쓰지 않는다. 설정 화면이 "알람 및 리마인더" 허용으로 안내한다 |
+| Android 14부터 SCHEDULE_EXACT_ALARM 신규 설치 기본 거부 | `canScheduleExactAlarms()`이면 `setExactAndAllowWhileIdle`, 아니면 `setAndAllowWhileIdle`(Doze 중에도 울린다. 시스템이 미룰 수 있는 상한은 남은 시간의 0.75배, 최대 한 시간이다). `setWindow`는 Doze에서 다음 유지보수 창까지 미뤄져 아침 6시 알림이 크게 밀릴 수 있어 쓰지 않는다. 설정 화면이 "알람 및 리마인더" 허용으로 안내한다 |
 | USE_EXACT_ALARM은 캘린더·알람시계 앱만 | 선언하지 않는다. `SCHEDULE_EXACT_ALARM`은 선언하며, Google Play의 정확한 알람 선언 정책 확인은 출시 전에 정한다 |
 | 알람 | 계획에서 가장 이른 다음 알림에 알람 하나(고정 PendingIntent, 다시 걸면 교체). 울리면 데이터를 다시 읽어 계획하고, 정해 둔 시각이 지금보다 60분 안인 알림만 올린 뒤(`dueOnAlarm`) 다음 알람을 건다. 알림은 `notify(tag = 흐름, 0)`이라 지우지 않은 같은 흐름의 알림은 새 알림이 교체한다 |
 | 채널 | 종류마다 하나(삼종기도·묵주기도·54일·9일기도), `IMPORTANCE_DEFAULT`, 배지 끔. 소리 옵션이 생기면 종류 × 소리로 나눈다(생성 뒤 소리는 못 바꾼다) |
