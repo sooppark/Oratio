@@ -14,6 +14,11 @@
   - 테스트 수 표는 항상 충돌한다. 두 번째로 병합하는 쪽이 실제로 잰 합계를 적는다.
   - `git rerere`를 켜 두고 두 브랜치를 미리 합쳐 보면, 실제 병합 때 같은 해결이 다시 적용된다.
 
+- **상태를 보고하거나 기기에 빌드하기 전에 `git fetch`로 `origin/main`과 맞춘다**(2026-12-24).
+  - 무슨 일: 로컬 `main`이 PR #31(F5 알림) 병합 전이었는데, fetch 없이 그 `tasks/todo.md`만 읽고 "다음은 F5 알림"이라고 보고했다. 알림이 빠진 빌드를 기기에 설치하기도 했다.
+  - 규칙: 세션을 시작하면 `git fetch` 뒤 `git status -sb`로 로컬이 뒤처졌는지 본다. 뒤처졌으면 당긴 다음에 빌드하고 보고한다.
+  - `tasks/todo.md` 맨 위 "현재 상태"가 `gh pr list --state merged`의 마지막 PR과 맞는지도 본다. 다르면 문서가 낡은 것이니 그 사실을 함께 알린다.
+
 ## 셸(zsh)
 - 맞는 파일이 없는 glob(`*/build/test-results`)은 명령 전체를 멈춘다. `find … -exec rm -rf {} +`를 쓴다.
 - 인자를 붙인 명령을 변수에 담으면 공백으로 나뉘지 않는다(`A="adb -s …"; $A …`가 실패한다). 함수 `a() { adb -s … "$@"; }`를 쓴다.
@@ -23,4 +28,7 @@
 - **스타일 값 테스트만으로는 렌더링을 보장하지 못한다**(2026-10-11).
   - 무슨 일: `OratioTypography` 테스트는 prayerBody 행간 34sp를 확인했다. 그런데 꺾인 줄 들여쓰기를 위해 줄마다 `ParagraphStyle`을 걸자, 기본 `LineHeightStyle`(Trim.Both)이 한 줄짜리 문단마다 위아래 여백을 잘라 냈다. 실제 행간은 서체 기본값(약 24dp)이었다.
   - 명조체는 기본 행간이 넓어서 한 PR 동안 아무도 몰랐다. 고딕으로 바꾸고 나서야 드러났다.
-  - 규칙: 글자 배치를 바꾸면(문단 나누기·AnnotatedString·TextIndent) 렌더링된 높이나 줄 위치를 재는 iOS 테스트를 함께 둔다. 예: `prayerTextKeepsItsLineHeight`, `restLineIndentSkipsHardLineBreaks`.
+  - 규칙: 글자 배치를 바꾸면(문단 나누기·AnnotatedString·TextIndent) 렌더링된 높이나 줄 위치를 재는 iOS 테스트를 함께 둔다. 예: `prayerTextKeepsItsLineHeight`.
+- **화면을 볼 때 "설계대로"와 "보기에 자연스러움"을 따로 판단한다**(2026-12-24).
+  - 무슨 일: 넘친 줄만 1em 들여 쓰는 규칙 때문에 주님의 기도 셋째 줄 앞에 빈칸이 보였다. 스크린샷을 직접 보고도 설계된 동작이라 넘겼고, 사용자가 이상하다고 알려 줬다.
+  - 규칙: 글을 채우면 좁은 화면에서 낱말 하나만 다음 줄로 밀리는 곳이 없는지 본다. 기도문은 콘텐츠에서 뜻 단위로 줄을 나눈다(`bundledLinesAreShortEnoughForNarrowScreens`).

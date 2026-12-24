@@ -27,7 +27,7 @@ class PrayerLocalMergeTest {
 
     private fun merged() = catalog.mergedWith(parseLocalPrayerBlocks(localJson))
 
-    /** 로컬 본문이 있는 기도는 본문이 채워지고 상태가 local이 된다. 제목·분류·순서는 번들 목록 그대로다. */
+    /** 로컬 본문은 직접 옮긴 번들 본문을 덮어쓰고 상태가 local이 된다. 번역 출처는 사라지고 제목·분류·순서는 번들 목록 그대로다. */
     @Test
     fun localBlocksOverrideTheTextAndMarkTheEntryLocal() {
         // when
@@ -35,6 +35,7 @@ class PrayerLocalMergeTest {
 
         // then
         assertEquals(PrayerLicenseStatus.LOCAL, prayer.licenseStatus)
+        assertNull(prayer.source)
         assertEquals(
             listOf(PrayerBlock(PrayerBlockType.RUBRIC, "자리표시 지시문"), PrayerBlock(PrayerBlockType.BODY, "자리표시 본문 첫째 줄입니다.")),
             prayer.blocks,
@@ -56,17 +57,15 @@ class PrayerLocalMergeTest {
         assertEquals(catalog.prayers.map { it.id }, result.prayers.map { it.id })
     }
 
-    /** 블록이 비었거나 본문이 빈 항목은 합치지 않아, 템플릿을 채우지 않은 칸은 번들 상태 그대로다. */
+    /** 블록이 비었거나 본문이 빈 항목은 합치지 않아, 템플릿을 채우지 않은 칸은 번들 본문 그대로다. */
     @Test
-    fun entriesWithoutRealTextStayPlaceholders() {
+    fun entriesWithoutRealTextKeepTheBundledText() {
         // when
         val result = merged()
 
         // then
         listOf("angelus", "evening-prayer").forEach {
-            val prayer = assertNotNullPrayer(result, it)
-            assertEquals(PrayerLicenseStatus.PLACEHOLDER, prayer.licenseStatus)
-            assertTrue(prayer.blocks.isEmpty() && !prayer.showsText)
+            assertEquals(catalog.find(it), assertNotNullPrayer(result, it))
         }
         assertEquals(1, result.prayers.count { it.licenseStatus == PrayerLicenseStatus.LOCAL })
     }
@@ -121,9 +120,9 @@ class PrayerLocalMergeTest {
         assertEquals("승인 자리표시", assertNotNullPrayer(result, "a").blocks.single().text)
     }
 
-    /** 표시 규칙: approved·local이고 블록이 있을 때만 본문을 보인다. pending·placeholder는 블록이 있어도 숨긴다. */
+    /** 표시 규칙: approved·translated·local이고 블록이 있을 때만 본문을 보인다. pending·placeholder는 블록이 있어도 숨긴다. */
     @Test
-    fun displayRuleShowsTextOnlyForApprovedOrLocalWithBlocks() {
+    fun displayRuleShowsTextOnlyForAllowedStatusesWithBlocks() {
         // given
         val block = listOf(PrayerBlock(PrayerBlockType.BODY, "자리표시"))
         fun prayer(status: PrayerLicenseStatus, blocks: List<PrayerBlock>) =
@@ -131,10 +130,12 @@ class PrayerLocalMergeTest {
 
         // when & then
         assertTrue(prayer(PrayerLicenseStatus.APPROVED, block).showsText)
+        assertTrue(prayer(PrayerLicenseStatus.TRANSLATED, block).showsText)
         assertTrue(prayer(PrayerLicenseStatus.LOCAL, block).showsText)
         assertEquals(false, prayer(PrayerLicenseStatus.PENDING, block).showsText)
         assertEquals(false, prayer(PrayerLicenseStatus.PLACEHOLDER, block).showsText)
         assertEquals(false, prayer(PrayerLicenseStatus.APPROVED, emptyList()).showsText)
+        assertEquals(false, prayer(PrayerLicenseStatus.TRANSLATED, emptyList()).showsText)
         assertEquals(false, prayer(PrayerLicenseStatus.LOCAL, emptyList()).showsText)
     }
 
@@ -164,8 +165,7 @@ class PrayerLocalMergeTest {
 
         // then
         listOf(missing, failing).forEach { result ->
-            assertEquals(catalog.prayers.map { it.id }, result.prayers.map { it.id })
-            assertTrue(result.prayers.none { it.showsText })
+            assertEquals(catalog.prayers, result.prayers)
         }
     }
 

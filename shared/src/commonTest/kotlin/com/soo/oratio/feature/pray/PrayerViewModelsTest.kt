@@ -22,8 +22,8 @@ class PrayerViewModelsTest {
 
     private val localJson = """{ "prayers": [ { "id": "angelus", "blocks": [ { "type": "body", "text": "자리표시 본문" } ] } ] }"""
 
-    private fun TestScope.home(readLocal: suspend () -> String? = { null }): Pair<PrayHomeViewModel, MutableList<PrayHomeEffect>> {
-        val viewModel = PrayHomeViewModel(PrayerRepository(readLocal), scope = backgroundScope)
+    private fun TestScope.home(): Pair<PrayHomeViewModel, MutableList<PrayHomeEffect>> {
+        val viewModel = PrayHomeViewModel(PrayerRepository(readLocal = { null }), scope = backgroundScope)
         val effects = mutableListOf<PrayHomeEffect>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.collect { effects += it } }
@@ -61,15 +61,16 @@ class PrayerViewModelsTest {
         assertEquals(listOf("기본 기도", "때에 맞는 기도", "고백·청원"), viewModel.state.value.groups.map { it.title })
     }
 
-    /** 로컬 본문 파일이 있으면 그 기도의 안내 부제가 사라진다. */
+    /** 로컬 파일이 없어도 모든 기도에 본문이 있어 "준비 중" 부제가 하나도 없다. */
     @Test
-    fun homeReflectsTheLocalFile() = runTest {
+    fun homeHasNoPendingPrayersWithoutALocalFile() = runTest {
         // when
-        val (viewModel, _) = home(readLocal = { localJson })
+        val (viewModel, _) = home()
 
         // then
-        val row = viewModel.state.value.groups.flatMap { it.rows }.single { it.id == "angelus" }
-        assertEquals(null, row.subtitle)
+        val rows = viewModel.state.value.groups.flatMap { it.rows }
+        assertEquals(15, rows.size)
+        assertTrue(rows.all { it.subtitle == null })
     }
 
     /** 줄을 누르면 그 기도를 여는 effect가 한 번 나간다. */
@@ -86,14 +87,16 @@ class PrayerViewModelsTest {
         assertEquals(listOf<PrayHomeEffect>(PrayHomeEffect.OpenPrayer("hail-mary")), effects)
     }
 
-    /** 본문이 없는 기도의 상세는 안내 상태다. */
+    /** 로컬 파일이 없으면 직접 옮긴 번들 본문과 출처 안내를 보인다. */
     @Test
-    fun detailWithoutTextShowsTheNotice() = runTest {
+    fun detailWithoutALocalFileShowsTheBundledTranslation() = runTest {
         // when
         val (viewModel, _) = detail("angelus")
 
         // then
-        assertEquals(PrayerDetailUiState.Unavailable("삼종기도", "때에 맞는 기도"), viewModel.state.value)
+        val state = viewModel.state.value as PrayerDetailUiState.Text
+        assertEquals("삼종기도", state.title)
+        assertTrue(state.blocks.isNotEmpty() && state.sourceNote != null)
     }
 
     /** 로컬 본문이 있는 기도의 상세는 본문 상태다. */

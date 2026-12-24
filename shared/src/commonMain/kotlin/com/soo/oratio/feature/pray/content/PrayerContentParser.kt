@@ -56,6 +56,7 @@ internal fun parsePrayerCatalog(json: String?): PrayerCatalog {
             order = (entry["order"] as? JsonPrimitive)?.intOrNull ?: index,
             licenseStatus = PrayerLicenseStatus.fromJson(entry.string("licenseStatus")) ?: PrayerLicenseStatus.PLACEHOLDER,
             blocks = entry.blocks(),
+            source = entry.string("source")?.takeIf { it.isNotBlank() },
         )
     }
     return PrayerCatalog(prayers)
@@ -77,7 +78,7 @@ internal fun parseLocalPrayerBlocks(json: String?): Map<String, List<PrayerBlock
 
 /**
  * 번들 목록에 로컬 본문을 id로 합친다. 번들에 없는 id는 무시하고, 합쳐진 항목의 상태는
- * [PrayerLicenseStatus.LOCAL]이 된다. 이미 `approved` 본문이 있는 항목은 승인본을 지킨다.
+ * [PrayerLicenseStatus.LOCAL]이 되고 직접 옮긴 본문의 출처는 지운다. 이미 `approved` 본문이 있는 항목은 승인본을 지킨다.
  */
 internal fun PrayerCatalog.mergedWith(local: Map<String, List<PrayerBlock>>): PrayerCatalog {
     if (local.isEmpty()) return this
@@ -87,7 +88,7 @@ internal fun PrayerCatalog.mergedWith(local: Map<String, List<PrayerBlock>>): Pr
             if (blocks == null || (prayer.licenseStatus == PrayerLicenseStatus.APPROVED && prayer.blocks.isNotEmpty())) {
                 prayer
             } else {
-                prayer.copy(licenseStatus = PrayerLicenseStatus.LOCAL, blocks = blocks)
+                prayer.copy(licenseStatus = PrayerLicenseStatus.LOCAL, blocks = blocks, source = null)
             }
         },
     )

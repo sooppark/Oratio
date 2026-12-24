@@ -28,11 +28,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import com.soo.oratio.core.designsystem.OratioPreview
 import com.soo.oratio.core.designsystem.OratioText
 import com.soo.oratio.core.designsystem.OratioTheme
@@ -76,7 +76,7 @@ data class PrayerTextBlock(val type: PrayerTextBlockType, val text: String)
  * - 신자가 바치는 응답·함께는 강조색을 옅게 입힌 상자(16dp 모서리)에 넣고, 라벨을 강조색 알약으로 그린다. 색만이 아니라 기호·라벨 글자와
  *   굵기로도 구별한다(색만으로 상태를 나타내지 않는다). "아멘"처럼 짧은 한 줄은 바탕을 글 길이만큼만 그린다.
  * - 지시문은 작은 산세리프 강조색 글자와 앞의 선으로, 기도문과 섞이지 않게 한다.
- * - 한 줄이 화면 폭을 넘어 꺾이면 이어지는 줄을 한 글자 들여 쓴다. 기도서의 줄 나눔(`lines`)과 구별된다.
+ * - 한 줄이 화면 폭을 넘어 꺾여도 들여 쓰지 않는다. 넘친 줄 앞의 빈칸이 잘못된 간격처럼 보여서 뺐다(2026-12-24).
  * - 블록 종류가 바뀌는 곳(본문 ↔ 선창·응답, 지시문 앞뒤)은 간격을 더 두고, 간격도 기도문 배율만큼 늘린다.
  * - 글자 크기와 줄 높이는 테마의 기도문 배율(`prayerScale`)을 따른다(§4-3). 고정 높이가 없어 최대
  *   배율에서도 내용에 맞춰 늘어난다.
@@ -103,14 +103,14 @@ fun PrayerText(
                 PrayerTextBlockType.Response -> LabeledLine(RoleMark.Filled, responseLabel, block.text, emphasized = true, stacked)
                 PrayerTextBlockType.Together -> LabeledLine(RoleMark.Double, "함께", block.text, emphasized = true, stacked)
                 PrayerTextBlockType.Leader -> LabeledLine(RoleMark.Cross, "주송", block.text, emphasized = false, stacked)
-                PrayerTextBlockType.Body -> OratioText(block.text, theme.typography.prayerBody, restLineIndent = HANGING_INDENT)
+                PrayerTextBlockType.Body -> OratioText(block.text, theme.typography.prayerBody.copy(lineHeightStyle = KeepLeading))
             }
         }
     }
 }
 
-/** 넘쳐서 이어지는 줄만 한 글자 들여 써, 기도서의 새 줄과 화면 폭 때문에 꺾인 줄을 구별한다. */
-private val HANGING_INDENT = 1.em
+/** 첫 줄 위·마지막 줄 아래 여백을 잘라 내지 않는다. 기본값(Trim.Both)이면 블록 높이와 라벨 맞춤이 어긋난다. */
+private val KeepLeading = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
 /** 이 실효 배율부터 라벨을 글 위로 올린다. 2.0배 화면에서는 한 줄이 8자 남짓이라 라벨 칸을 둘 수 없다. */
 const val STACKED_LABEL_SCALE: Float = 1.5f
@@ -163,9 +163,8 @@ private fun LabeledLine(mark: RoleMark, label: String, text: String, emphasized:
     val body: @Composable (Modifier) -> Unit = { textModifier ->
         OratioText(
             text,
-            if (emphasized) theme.typography.prayerResponse else theme.typography.prayerBody,
+            (if (emphasized) theme.typography.prayerResponse else theme.typography.prayerBody).copy(lineHeightStyle = KeepLeading),
             textModifier.padding(end = theme.spacing.xs).semantics { stateDescription = label },
-            restLineIndent = HANGING_INDENT,
         )
     }
     if (stacked) {

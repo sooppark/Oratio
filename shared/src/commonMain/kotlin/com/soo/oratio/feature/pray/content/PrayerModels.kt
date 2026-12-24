@@ -4,18 +4,20 @@ package com.soo.oratio.feature.pray.content
  * 기도문 콘텐츠의 사용 허락 상태(docs/04 §6-1). JSON의 `licenseStatus` 값과 1:1이다.
  *
  * - [APPROVED]: CBCK 승인을 받은 본문. 번들 콘텐츠가 이 상태를 가질 수 있는 것은 승인 뒤뿐이다.
+ * - [TRANSLATED]: 오래된 원문을 이 저장소에서 직접 옮긴 본문. 공식 기도문이 아니므로 화면에 출처와 안내를 함께 보인다.
  * - [LOCAL]: 개발자가 자기 기기에서만 쓰려고 로컬 파일(`prayers.local.json`)로 채운 본문. 병합 결과에만 생긴다.
  * - [PENDING]: 승인 요청 중. [PLACEHOLDER]: 이름과 순서만 있는 자리.
  */
 internal enum class PrayerLicenseStatus(val json: String) {
     APPROVED("approved"),
+    TRANSLATED("translated"),
     LOCAL("local"),
     PENDING("pending"),
     PLACEHOLDER("placeholder"),
     ;
 
     /** 본문 블록을 화면에 보여도 되는 상태인가(docs/04 §6-1 표시 규칙). */
-    val allowsText: Boolean get() = this == APPROVED || this == LOCAL
+    val allowsText: Boolean get() = this == APPROVED || this == TRANSLATED || this == LOCAL
 
     companion object {
         fun fromJson(value: String?): PrayerLicenseStatus? = entries.firstOrNull { it.json == value }
@@ -62,6 +64,7 @@ internal data class PrayerBlock(val type: PrayerBlockType, val text: String)
  * 기도 하나.
  *
  * @property order 목록에서의 순서(작을수록 앞). 분류 안에서 정렬 기준이다.
+ * @property source [blocks]의 원문 출처. 직접 옮긴 본문에만 있다.
  */
 internal data class Prayer(
     val id: String,
@@ -70,6 +73,7 @@ internal data class Prayer(
     val order: Int,
     val licenseStatus: PrayerLicenseStatus,
     val blocks: List<PrayerBlock>,
+    val source: String? = null,
 ) {
     /** 본문을 보여 줄 수 있는가: 허락 상태가 본문을 허용하고 블록이 하나 이상 있다. */
     val showsText: Boolean get() = licenseStatus.allowsText && blocks.isNotEmpty()

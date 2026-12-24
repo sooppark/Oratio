@@ -1,7 +1,6 @@
 package com.soo.oratio.core.designsystem.component
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,17 +17,11 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.soo.oratio.core.designsystem.OratioAccent
 import com.soo.oratio.core.designsystem.OratioTheme
-import com.soo.oratio.core.designsystem.hangingParagraphs
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -131,33 +124,7 @@ class PrayerComponentsSemanticsTest {
         }
     }
 
-    /**
-     * [hangingParagraphs](기도문의 꺾인 줄 들여쓰기)는 화면 폭 때문에 꺾인 줄만 들여 쓰고, 기도서의 새 줄(`\n`)은
-     * 들여 쓰지 않는다. iOS(Skia)는 `TextIndent`만 주면 새 줄까지 들여 써서 줄마다 문단을 나눈다.
-     */
-    @Test
-    fun restLineIndentSkipsHardLineBreaks() = runComposeUiTest {
-        // given
-        val text = "자리표시\n자리표시 문장을 이렇게 직접 써서 화면 폭을 넘도록 길게 이어 둡니다"
-        var layout: TextLayoutResult? = null
-
-        // when
-        setContent {
-            Column(Modifier.width(200.dp)) {
-                BasicText(hangingParagraphs(text, 1.em), style = TextStyle(fontSize = 20.sp), onTextLayout = { layout = it })
-            }
-        }
-        waitForIdle()
-
-        // then
-        val result = assertNotNull(layout)
-        assertTrue(result.lineCount >= 3, "둘째 줄이 꺾여야 한다: ${result.lineCount}줄")
-        assertEquals(0f, result.getLineLeft(0), 0.5f)
-        assertEquals(0f, result.getLineLeft(1), 0.5f, "새 줄은 들여 쓰지 않는다")
-        assertTrue(result.getLineLeft(2) > 10f, "꺾인 줄은 들여 쓴다: ${result.getLineLeft(2)}")
-    }
-
-    /** 줄마다 문단을 나눠도(꺾인 줄 들여쓰기) 기도문 행간(prayerBody 34sp)이 그대로 적용된다. */
+    /** 여러 줄 기도문에 행간(prayerBody 34sp)이 첫 줄과 마지막 줄까지 그대로 적용된다. */
     @Test
     fun prayerTextKeepsItsLineHeight() = runComposeUiTest {
         // given

@@ -1,17 +1,14 @@
 # Oratio — 작업 체크리스트
 
-# 현재 상태 — 2026-11-21 (새 세션은 여기부터)
+# 현재 상태 — 2026-12-24 (새 세션은 여기부터)
 
 - **main**: P0 1단계(앱 기반·F1 오늘), JDK 21, 기도 탭, F2 묵주기도, F3 54일·9일기도, Compose 규칙·Preview, MVI 전환,
   주석 한국어·given-when-then, 기도 목록·기도문 상세와 가독성, 나 탭 설정, 오늘의 한 말씀, 앱 ID·이름·아이콘,
-  Serene Tech 디자인 개편이 모두 병합되어 있다(squash, 마지막은 PR #29).
-  테스트 1049개(README 표, `scripts/test-counts.sh`). 작업 규칙은 저장소 루트 `CLAUDE.md`, 교훈은 `tasks/lessons.md`.
-- **다음 기능**: F5 알림(docs/02 §8-6, docs/04 §5-1).
-  - 범위: 삼종기도 6·12·18시, 묵주기도·54일기도 리마인더, iOS 대기 알림 64개 이하.
-  - F2·F3가 남긴 연결 지점: `RosaryRepository.progress`, `novenas` flow, `reminder_minutes` 열, `NovenaLimits`.
-  - 시작 전에 계획을 세워 사용자 확인을 받는다.
-  - 그 뒤 순서: F4 영적 예물(사용자가 Supabase 프로젝트를 만들어야 함) → F6·F7 → F8(분석 도구 선택 필요).
-- **기도문 본문(로컬, git 제외)**: 사용자가 `content/prayers.local.txt`에 붙여 넣고 `python3 tools/prayers/txt2json.py`로
+  Serene Tech 디자인 개편, F5 알림이 모두 병합되어 있다(squash, 마지막은 PR #31).
+  기도문 본문(`feat/prayer-texts`)은 PR로 올렸다. 테스트 1241개(README 표, `scripts/test-counts.sh`). 작업 규칙은 저장소 루트 `CLAUDE.md`, 교훈은 `tasks/lessons.md`.
+- **다음 기능**: F4 영적 예물(사용자가 Supabase 프로젝트를 만들어야 함) → F6·F7 → F8(분석 도구 선택 필요). 시작 전에 계획을 세워 사용자 확인을 받는다.
+- **기도문 본문(번들)**: 15개 모두 오래된 라틴어 원문을 직접 옮긴 본문이 들어 있다(`licenseStatus: translated`, 2026-12-24). 원문·검증은 docs/12.
+- **공식 기도문 본문(로컬, git 제외)**: 로컬 본문이 번들 본문을 덮어쓴다. 사용자가 `content/prayers.local.txt`에 붙여 넣고 `python3 tools/prayers/txt2json.py`로
   `shared/src/commonMain/composeResources/files/prayers.local.json`을 만든다(README "기도문 본문 채우기").
   저장소에 CBCK 본문을 넣지 않는다 — Claude가 본문을 직접 쓰거나 웹에서 옮겨 적지 않는다(저작권·정확성, 2026-10-10 결정).
 - **기기**: 실기기는 Galaxy S25(SM-S931N, USB), Android 에뮬레이터는 Pixel 3a API 33, iOS는 iPhone 16(iOS 18.5) 시뮬레이터로 확인해 왔다.
@@ -59,7 +56,7 @@
     - 기호는 Canvas로 그리고, 글자 라벨을 같이 붙였다.
     - 실효 배율이 1.5 이상이면 라벨을 글 위로 올린다.
     - 짧은 합송은 작게 그리고, 블록 사이 간격은 배율에 맞춰 늘린다.
-    - 꺾인 줄만 1em 들여 쓴다. iOS는 줄마다 `ParagraphStyle`을 걸어야 해서 `OratioText(restLineIndent)`로 처리했다.
+    - (2026-12-24에 없앴다) 꺾인 줄만 1em 들여 쓴다. iOS는 줄마다 `ParagraphStyle`을 걸어야 해서 `OratioText(restLineIndent)`로 처리했다.
   - [x] 기도문 배율 1.5 이상이면 본문·응답 행간을 1.5배로 줄인다.
   - [x] 상세 화면에 화면 켜짐 유지와 "글자 작게·크게"(10%씩, 전역 `prayerScalePercent`)를 넣었다.
   - [x] 증거
@@ -124,9 +121,14 @@
     - [x] Android 에뮬레이터 API 36: 첫 실행 무권한·켜면 권한 창·거부 안내 카드·기기 설정 열기·알람 하나·콜드 스타트에서 울림·알림 내용·눌러서 앱 열림·그날 완료 시 내일로·정확한 알람 허용 시 `EXACT`·재부팅 뒤 복구·깊은 Doze에서 울림·`TIME_SET` 처리. API 29: 권한 창 없이 `EXACT`.
     - [x] iOS 시뮬레이터(임시 XCUITest, 커밋 안 함): 거부 → 안내 카드 → 설정 앱, 허용 → `pending=3 ids=[angelus-06, angelus-18, rosary]`(두 번 동기화해도 3개).
     - 기기 검증 뒤 두 가지를 고쳤다(문구의 지연 크기 — 비정확 알람은 상한 1시간, 권한 창이 떠 있는 동안 막힘 카드 숨김). 단위 테스트와 전체 재실행으로만 확인했다.
-  - [ ] PR(`main` 대상)을 올리고 사용자가 squash로 병합. 병합한 뒤 맨 위 "현재 상태"의 "다음 기능: F5" 줄을 갱신한다(PR #30과 겹치지 않게 이번 PR에서는 그 줄을 건드리지 않았다).
+  - [x] PR #31을 올렸고 사용자가 squash로 병합했다. 맨 위 "현재 상태"는 `feat/prayer-texts`에서 갱신했다.
+
+- **기도문 본문**(`feat/prayer-texts`, 2026-12-24): 사용자가 기본 기도 본문을 채워 달라고 했다. 저장소가 공개라 CBCK 문장 대신 직접 옮긴 글로 채웠다.
+  - [x] `translated` 상태와 `source`, 본문 15개, 상세 아래 출처 안내, 묵주기도 시작 화면 문구.
+  - [x] 증거: 결과 삭제 후 `allTests --no-build-cache` 1241개 실패 0(1232 → 1241: shared 292→297·279→284, designsystem iOS 119→118), `scripts/test-counts.sh` OK. Galaxy Z Fold7에서 15개 본문을 모두 열어 확인(docs/12).
 
 ## 사용자 확인 대기 (단계별 항목을 모아 둠)
+- [ ] 기도문 본문 15개 번역 검수(docs/12 §4): 지도 신부의 교리·표현 확인, 원문 판본 대조, 아침·저녁 기도 구성, 출시 본문을 이 글로 할지 CBCK 승인본을 기다릴지. 펼친 화면·다크·TalkBack·iOS 화면
 - [ ] F5 알림 기기 확인(docs/11 §6): iPhone 실기기(권한 창·알림 수신·반복 알림 시각·앱을 오래 열지 않았을 때·부활 시기 경계 앞뒤 이름·대기 알림이 64개를 넘을 때 어느 요청이 버려지는지), Galaxy S25(알림·알람 도착 시각, 삼성 절전, "알람 및 리마인더" 문구, 알림 아이콘), TalkBack·VoiceOver(알림 설정 화면과 시각 입력), 54일·9일기도 알림을 켜는 화면, 시간대 변경·앱 업데이트 뒤 알람 재등록
 - [ ] F5 임시 규칙 P1–P15 확인(docs/02 §8-6). 특히 P3(iOS 한계: 부활 시기 경계 7일 전보다 일찍 마지막으로 앱을 열고 계속 열지 않으면 경계 뒤에 이전 이름이 나갈 수 있고, 경계 7일 안에 마지막으로 열었으면 12일치 뒤 알림이 멈출 수 있음), P5(정확한 알람이 없으면 정한 시각에서 몇 분, 길게는 한 시간쯤 지나서 울릴 수 있음), P6(묵주기도 문구는 날마다 같은 정적 문구), P7(알림을 누르면 앱만 연다), P10(기본 시각 20:00). 알림 문구 검수, 지도 신부: 부활 삼종기도 시기 경계(P15)
 - [ ] 결정: 정확한 알람 권한을 거두면 알림이 멈추는 문제(docs/11 §5-2)를 정확한 알람 + 안전망 비정확 알람 둘로 보강할지
