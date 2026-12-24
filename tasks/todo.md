@@ -1,14 +1,21 @@
 # Oratio — 작업 체크리스트
 
-# 현재 상태 — 2026-10-10 (새 세션은 여기부터)
+# 현재 상태 — 2026-11-21 (새 세션은 여기부터)
 
-- **main**: P0 1단계(앱 기반·F1 오늘), JDK 21, 기도 탭 홈, F2 묵주기도, F3 54일·9일기도가 모두 병합되어 있다(PR #12–#18, squash).
-  테스트 971개(README 표, `scripts/test-counts.sh`). 작업 규칙은 저장소 루트 `CLAUDE.md`, 교훈은 `tasks/lessons.md`.
+- **main**: P0 1단계(앱 기반·F1 오늘), JDK 21, 기도 탭, F2 묵주기도, F3 54일·9일기도, Compose 규칙·Preview, MVI 전환,
+  주석 한국어·given-when-then, 기도 목록·기도문 상세와 가독성, 나 탭 설정, 오늘의 한 말씀, 앱 ID·이름·아이콘,
+  Serene Tech 디자인 개편이 모두 병합되어 있다(squash, 마지막은 PR #29).
+  테스트 1049개(README 표, `scripts/test-counts.sh`). 작업 규칙은 저장소 루트 `CLAUDE.md`, 교훈은 `tasks/lessons.md`.
 - **다음 기능**: F5 알림(docs/02 §8-6, docs/04 §5-1).
   - 범위: 삼종기도 6·12·18시, 묵주기도·54일기도 리마인더, iOS 대기 알림 64개 이하.
   - F2·F3가 남긴 연결 지점: `RosaryRepository.progress`, `novenas` flow, `reminder_minutes` 열, `NovenaLimits`.
   - 시작 전에 계획을 세워 사용자 확인을 받는다.
   - 그 뒤 순서: F4 영적 예물(사용자가 Supabase 프로젝트를 만들어야 함) → F6·F7 → F8(분석 도구 선택 필요).
+- **기도문 본문(로컬, git 제외)**: 사용자가 `content/prayers.local.txt`에 붙여 넣고 `python3 tools/prayers/txt2json.py`로
+  `shared/src/commonMain/composeResources/files/prayers.local.json`을 만든다(README "기도문 본문 채우기").
+  저장소에 CBCK 본문을 넣지 않는다 — Claude가 본문을 직접 쓰거나 웹에서 옮겨 적지 않는다(저작권·정확성, 2026-10-10 결정).
+- **기기**: 실기기는 Galaxy S25(SM-S931N, USB), Android 에뮬레이터는 Pixel 3a API 33, iOS는 iPhone 16(iOS 18.5) 시뮬레이터로 확인해 왔다.
+  개편 전 화면 스크린샷은 저장소 밖 `../Oratio-screenshots/2026-10-10/`에 있다(기도 상세에 사용자가 붙여 넣은 본문이 보여서 저장소에 넣지 않는다). 개편 뒤 화면은 `docs/assets/redesign/`.
 - **바로 할 수 있는 정리**: Compose UI 규칙(`CLAUDE.md`, docs/03 §9, 2026-10-05) 적용.
   - [x] `app/ScrollingScreen`(모든 화면의 틀)과 `feature/pray/PrayFeatureCard`(F2·F3 카드)를 `core:designsystem`으로 옮긴다.
     - 증거: `OratioScrollingScreen`·`OratioFeatureCard`(+ 두 기능에 같은 모양이 따로 있던 `OratioSection`·`OratioChipGroup`, 도메인 모르는 `OratioNumberField`·`OratioTextArea`)로 옮김, `allTests` 941개 그대로 통과(0 실패), `:androidApp:assembleDebug`·`linkDebugFrameworkIosSimulatorArm64` 성공. 기능 전용 조각을 남긴 이유는 docs/03 §9-3.
