@@ -83,6 +83,18 @@ class PrayerCatalogTest {
         assertEquals(3, assertNotNull(catalog.find("angelus")).blocks.count { it.type == PrayerBlockType.RUBRIC && "성모송" in it.text })
     }
 
+    /** 폭 360dp 화면의 기본 글자 크기에서 낱말 하나만 다음 줄로 밀리지 않게, 본문은 21자·라벨이 붙는 줄은 17자까지만 쓴다. */
+    @Test
+    fun bundledLinesAreShortEnoughForNarrowScreens() {
+        // when & then
+        catalog.prayers.forEach { prayer ->
+            prayer.blocks.filter { it.type != PrayerBlockType.RUBRIC }.forEach { block ->
+                val limit = if (block.type == PrayerBlockType.BODY) 21 else 17
+                block.text.lines().forEach { assertTrue(it.length <= limit, "${prayer.id}: $it") }
+            }
+        }
+    }
+
     /** 공식 기도서 본문을 실수로 붙여 넣지 않았는지 문체로 거른다: 직접 옮긴 본문은 "-나이다"를 쓰지 않는다. */
     @Test
     fun bundledTextDoesNotUseTheOfficialPrayerBookStyle() {

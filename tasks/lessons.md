@@ -28,4 +28,7 @@
 - **스타일 값 테스트만으로는 렌더링을 보장하지 못한다**(2026-10-11).
   - 무슨 일: `OratioTypography` 테스트는 prayerBody 행간 34sp를 확인했다. 그런데 꺾인 줄 들여쓰기를 위해 줄마다 `ParagraphStyle`을 걸자, 기본 `LineHeightStyle`(Trim.Both)이 한 줄짜리 문단마다 위아래 여백을 잘라 냈다. 실제 행간은 서체 기본값(약 24dp)이었다.
   - 명조체는 기본 행간이 넓어서 한 PR 동안 아무도 몰랐다. 고딕으로 바꾸고 나서야 드러났다.
-  - 규칙: 글자 배치를 바꾸면(문단 나누기·AnnotatedString·TextIndent) 렌더링된 높이나 줄 위치를 재는 iOS 테스트를 함께 둔다. 예: `prayerTextKeepsItsLineHeight`, `restLineIndentSkipsHardLineBreaks`.
+  - 규칙: 글자 배치를 바꾸면(문단 나누기·AnnotatedString·TextIndent) 렌더링된 높이나 줄 위치를 재는 iOS 테스트를 함께 둔다. 예: `prayerTextKeepsItsLineHeight`.
+- **화면을 볼 때 "설계대로"와 "보기에 자연스러움"을 따로 판단한다**(2026-12-24).
+  - 무슨 일: 넘친 줄만 1em 들여 쓰는 규칙 때문에 주님의 기도 셋째 줄 앞에 빈칸이 보였다. 스크린샷을 직접 보고도 설계된 동작이라 넘겼고, 사용자가 이상하다고 알려 줬다.
+  - 규칙: 글을 채우면 좁은 화면에서 낱말 하나만 다음 줄로 밀리는 곳이 없는지 본다. 기도문은 콘텐츠에서 뜻 단위로 줄을 나눈다(`bundledLinesAreShortEnoughForNarrowScreens`).

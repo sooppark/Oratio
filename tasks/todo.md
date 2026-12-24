@@ -5,7 +5,7 @@
 - **main**: P0 1단계(앱 기반·F1 오늘), JDK 21, 기도 탭, F2 묵주기도, F3 54일·9일기도, Compose 규칙·Preview, MVI 전환,
   주석 한국어·given-when-then, 기도 목록·기도문 상세와 가독성, 나 탭 설정, 오늘의 한 말씀, 앱 ID·이름·아이콘,
   Serene Tech 디자인 개편, F5 알림이 모두 병합되어 있다(squash, 마지막은 PR #31).
-  기도문 본문(`feat/prayer-texts`)은 PR로 올렸다. 테스트 1240개(README 표, `scripts/test-counts.sh`). 작업 규칙은 저장소 루트 `CLAUDE.md`, 교훈은 `tasks/lessons.md`.
+  기도문 본문(`feat/prayer-texts`)은 PR로 올렸다. 테스트 1241개(README 표, `scripts/test-counts.sh`). 작업 규칙은 저장소 루트 `CLAUDE.md`, 교훈은 `tasks/lessons.md`.
 - **다음 기능**: F4 영적 예물(사용자가 Supabase 프로젝트를 만들어야 함) → F6·F7 → F8(분석 도구 선택 필요). 시작 전에 계획을 세워 사용자 확인을 받는다.
 - **기도문 본문(번들)**: 15개 모두 오래된 라틴어 원문을 직접 옮긴 본문이 들어 있다(`licenseStatus: translated`, 2026-12-24). 원문·검증은 docs/12.
 - **공식 기도문 본문(로컬, git 제외)**: 로컬 본문이 번들 본문을 덮어쓴다. 사용자가 `content/prayers.local.txt`에 붙여 넣고 `python3 tools/prayers/txt2json.py`로
@@ -56,7 +56,7 @@
     - 기호는 Canvas로 그리고, 글자 라벨을 같이 붙였다.
     - 실효 배율이 1.5 이상이면 라벨을 글 위로 올린다.
     - 짧은 합송은 작게 그리고, 블록 사이 간격은 배율에 맞춰 늘린다.
-    - 꺾인 줄만 1em 들여 쓴다. iOS는 줄마다 `ParagraphStyle`을 걸어야 해서 `OratioText(restLineIndent)`로 처리했다.
+    - (2026-12-24에 없앴다) 꺾인 줄만 1em 들여 쓴다. iOS는 줄마다 `ParagraphStyle`을 걸어야 해서 `OratioText(restLineIndent)`로 처리했다.
   - [x] 기도문 배율 1.5 이상이면 본문·응답 행간을 1.5배로 줄인다.
   - [x] 상세 화면에 화면 켜짐 유지와 "글자 작게·크게"(10%씩, 전역 `prayerScalePercent`)를 넣었다.
   - [x] 증거
@@ -125,7 +125,7 @@
 
 - **기도문 본문**(`feat/prayer-texts`, 2026-12-24): 사용자가 기본 기도 본문을 채워 달라고 했다. 저장소가 공개라 CBCK 문장 대신 직접 옮긴 글로 채웠다.
   - [x] `translated` 상태와 `source`, 본문 15개, 상세 아래 출처 안내, 묵주기도 시작 화면 문구.
-  - [x] 증거: 결과 삭제 후 `allTests --no-build-cache` 1240개 실패 0(1232 → 1240: shared 292→296·279→283), `scripts/test-counts.sh` OK. Galaxy Z Fold7에서 15개 본문을 모두 열어 확인(docs/12).
+  - [x] 증거: 결과 삭제 후 `allTests --no-build-cache` 1241개 실패 0(1232 → 1241: shared 292→297·279→284, designsystem iOS 119→118), `scripts/test-counts.sh` OK. Galaxy Z Fold7에서 15개 본문을 모두 열어 확인(docs/12).
 
 ## 사용자 확인 대기 (단계별 항목을 모아 둠)
 - [ ] 기도문 본문 15개 번역 검수(docs/12 §4): 지도 신부의 교리·표현 확인, 원문 판본 대조, 아침·저녁 기도 구성, 출시 본문을 이 글로 할지 CBCK 승인본을 기다릴지. 펼친 화면·다크·TalkBack·iOS 화면
