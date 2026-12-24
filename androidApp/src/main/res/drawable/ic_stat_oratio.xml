@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  상태 막대 알림 아이콘: 앱 아이콘(ic_launcher_foreground.xml)의 아치 창 + 십자가를 24dp에 맞게 단순화했다.
+  시스템이 알파만 보고 색을 입히므로 흰색 한 가지만 쓴다. 작은 크기에서 읽히도록 선을 굵게 하고,
+  십자가가 아치 안쪽 가장자리에 붙지 않게 줄였다.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M7,21.5V8A5,5 0,0 1,17,8V21.5Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M12,7V15M10,9.5H14"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFF" />
+</vector>

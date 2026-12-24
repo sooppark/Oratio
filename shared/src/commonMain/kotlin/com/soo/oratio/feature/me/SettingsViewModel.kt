@@ -55,6 +55,7 @@ internal class SettingsViewModel(
         when (intent) {
             is SettingsIntent.ThemeModeSelected -> update { it.copy(themeMode = intent.mode) }
             SettingsIntent.OpenLicenses -> sendEffect(SettingsEffect.OpenLicenses)
+            SettingsIntent.OpenReminders -> sendEffect(SettingsEffect.OpenReminders)
             SettingsIntent.OpenDesignCatalog -> sendEffect(SettingsEffect.OpenDesignCatalog)
             is SettingsIntent.ClockPresetSelected -> debug?.apply(intent.preset)
             SettingsIntent.ClockReset -> debug?.resetClock()

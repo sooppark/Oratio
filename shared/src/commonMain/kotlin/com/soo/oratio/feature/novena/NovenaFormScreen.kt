@@ -1,14 +1,10 @@
 package com.soo.oratio.feature.novena
 
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -22,16 +18,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.soo.oratio.app.AppGraph
@@ -50,6 +41,7 @@ import com.soo.oratio.core.designsystem.component.OratioChipGroup
 import com.soo.oratio.core.designsystem.component.OratioNumberField
 import com.soo.oratio.core.designsystem.component.OratioScrollingScreen
 import com.soo.oratio.core.designsystem.component.OratioSection
+import com.soo.oratio.core.designsystem.component.OratioStepButton
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
 
@@ -182,9 +174,9 @@ private fun ImportFields(dayField: TextFieldState, monthField: TextFieldState, d
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             OratioText(NovenaCopy.TODAY_DAY_PREFIX, theme.typography.bodyLarge, Modifier.clearAndSetSemantics {})
-            StepButton("−", NovenaCopy.DAY_DOWN) { step(dayField, -1, kind) }
+            OratioStepButton("−", NovenaCopy.DAY_DOWN, onClick = { step(dayField, -1, kind) })
             OratioNumberField(dayField, NovenaCopy.TODAY_DAY_FIELD)
-            StepButton("+", NovenaCopy.DAY_UP) { step(dayField, +1, kind) }
+            OratioStepButton("+", NovenaCopy.DAY_UP, onClick = { step(dayField, +1, kind) })
             OratioText("일째", theme.typography.bodyLarge, Modifier.clearAndSetSemantics {})
         }
     }
@@ -199,30 +191,6 @@ private fun step(field: TextFieldState, by: Int, kind: NovenaKind) {
         else -> return
     }
     field.setTextAndPlaceCursorAtEnd(next.toString())
-}
-
-/** [symbol]을 보여 주는 48dp 정사각형 버튼. 스크린 리더는 [description]만 읽는다. */
-@Composable
-private fun StepButton(symbol: String, description: String, onClick: () -> Unit) {
-    val theme = OratioTheme
-    val shape = theme.shapes.small
-    Box(
-        modifier = Modifier
-            .size(theme.spacing.minTouchTarget)
-            .clearAndSetSemantics {
-                contentDescription = description
-                role = Role.Button
-                onClick {
-                    onClick()
-                    true
-                }
-            }
-            .clickable(role = Role.Button, onClick = onClick)
-            .border(1.dp, theme.colors.inkSubtle, shape),
-        contentAlignment = Alignment.Center,
-    ) {
-        OratioText(symbol, theme.typography.titleMedium.copy(textAlign = TextAlign.Center), color = theme.colors.accent)
-    }
 }
 
 /**

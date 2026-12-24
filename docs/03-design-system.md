@@ -444,6 +444,14 @@
 | 구현 | `OratioDock(modifier, content: @Composable RowScope.() -> Unit)` — 전폭, 바깥 여백 좌우 16dp·위아래 8dp, `oratioCardSurface()`(흰 면, large 24dp 모서리, 고대비 테두리) + 옅은 그림자(12dp, ink α 0.06). 다크에서는 그림자가 보이지 않으므로 line 윤곽을 더한다. 안쪽 여백 8dp, 자식은 가운데 정렬·8dp 간격. `OratioScrollingScreen(bottomBar = { OratioDock { … } })`로 스크롤 아래에 고정한다 |
 | 접근성 | 막대 자체는 노드가 아니다. 안의 버튼(52dp 이상)이 각자 라벨·역할을 갖는다 |
 
+### 6-21. OratioStepButton · OratioTimeStepper (2026-11-21, F5)
+| 항목 | 내용 |
+|---|---|
+| 목적 | 자판 없이 값을 한 단계씩 맞춘다. 54일기도의 일차 입력과 알림 시각 입력이 쓴다 |
+| 구현 | `OratioStepButton(symbol, description, onClick, modifier, enabled = true)` — 최소 48dp 정사각형, 테두리 inkSubtle, 기호는 accent(비활성이면 inkSubtle). `OratioTimeStepper(label, minutesOfDay, onMinutesOfDayChange, modifier, enabled = true)` — "오후 8시 30분" 한 줄(titleMedium) 아래에 "시 [−][+]"와 "분 [−][+]"를 `FlowRow`로 둔다. 시는 한 시간씩(23시 다음은 0시), 분은 5분씩(55분 다음은 같은 시의 0분, 시는 그대로). 하루 안의 분(0..1439)만 받아 도메인 타입을 모른다. 시각 표기 `formatKoreanTime`: 0분이면 "오후 8시", 0시는 "오전 12시", 12시는 "오후 12시" |
+| 접근성 | 기호는 낭독에서 빠지고 버튼은 설명만 읽는다: 단계 버튼은 "묵주기도 알림 시각 시 줄이기"처럼 라벨을 붙인다(한 화면에 시각 입력이 여럿일 수 있다). 값 노드는 "라벨 + 시각"으로 읽히고 바뀔 때마다 다시 읽힌다(Polite). 글자가 커지면 줄이 바뀐다. 비활성이면 `disabled`로 낭독된다 |
+| 메모 | 카탈로그의 `Stepper`(글자 배율 시연)는 배경이 있는 다른 모양이라 이 버튼으로 바꾸지 않았다(디버그 화면 전용) |
+
 ## 7. 접근성 기준
 
 ### 7-1. 기준

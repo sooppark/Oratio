@@ -35,6 +35,7 @@ import com.soo.oratio.app.navigation.DesignCatalogKey
 import com.soo.oratio.app.navigation.LicensesKey
 import com.soo.oratio.app.navigation.MeKey
 import com.soo.oratio.app.navigation.PrayKey
+import com.soo.oratio.app.navigation.ReminderSettingsKey
 import com.soo.oratio.app.navigation.RosaryPrayingKey
 import com.soo.oratio.app.navigation.SettingsKey
 import com.soo.oratio.app.navigation.TabNavigator
@@ -54,6 +55,7 @@ import com.soo.oratio.feature.novena.novenaEntries
 import com.soo.oratio.feature.pray.prayerEntries
 import com.soo.oratio.feature.placeholder.TogetherPlaceholder
 import com.soo.oratio.feature.pray.PrayHomeRoute
+import com.soo.oratio.feature.reminder.ReminderSettingsRoute
 import com.soo.oratio.feature.rosary.rosaryEntries
 import com.soo.oratio.feature.today.TodayRoute
 
@@ -141,9 +143,11 @@ internal fun appEntryProvider(graph: AppGraph, navigator: TabNavigator): (NavKey
             graph = graph,
             onBack = { navigator.back() },
             onOpenLicenses = { navigator.push(LicensesKey) },
+            onOpenReminders = { navigator.push(ReminderSettingsKey) },
             onOpenDesignCatalog = { navigator.push(DesignCatalogKey) },
         )
     }
+    entry<ReminderSettingsKey> { ReminderSettingsRoute(graph, onBack = { navigator.back() }) }
     entry<LicensesKey> { LicensesRoute(onBack = { navigator.back() }) }
     entry<DesignCatalogKey> { DesignCatalogScreen(onBack = { navigator.back() }) }
 

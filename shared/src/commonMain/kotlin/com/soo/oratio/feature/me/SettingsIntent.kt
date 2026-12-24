@@ -9,6 +9,9 @@ internal sealed interface SettingsIntent {
 
     data object OpenLicenses : SettingsIntent
 
+    /** 알림 설정(F5)을 연다. */
+    data object OpenReminders : SettingsIntent
+
     /** 개발자 섹션(디버그 빌드). */
     data object OpenDesignCatalog : SettingsIntent
 
@@ -22,6 +25,8 @@ internal sealed interface SettingsIntent {
 /** 설정 화면이 Route에 시키는 일회성 일: 연결된 화면을 연다. */
 internal sealed interface SettingsEffect {
     data object OpenLicenses : SettingsEffect
+
+    data object OpenReminders : SettingsEffect
 
     data object OpenDesignCatalog : SettingsEffect
 }

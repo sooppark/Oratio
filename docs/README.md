@@ -16,6 +16,7 @@
 | [08-f1-verification.md](08-f1-verification.md) | F1 오늘 검증 기록([02-product.md](02-product.md) §8-2 수용 기준: Android·iOS, 03:00 경계, 큰 글자, 스크린 리더, 스크린샷 `assets/f1/`) | 구현·QA |
 | [09-f2-verification.md](09-f2-verification.md) | F2 묵주기도 검증 기록([02-product.md](02-product.md) §8-3 수용 기준: Android API 33·29 에뮬레이터, iOS 시뮬레이터, 실행한 명령·결과·스크린샷 `assets/f2/`, 기기 검증 지적 수정 후 재확인 §8) | 구현·QA |
 | [10-f3-verification.md](10-f3-verification.md) | F3 54일·9일기도 검증 기록([02-product.md](02-product.md) §8-4 수용 기준: Room 1 → 2 업그레이드, Android API 36 에뮬레이터, iOS 시뮬레이터, 스크린샷 `assets/f3/`, 기기 검증 지적 수정 후 재확인 §8) | 구현·QA |
+| [11-f5-verification.md](11-f5-verification.md) | F5 알림 검증 기록([02-product.md](02-product.md) §8-6 수용 기준·임시 규칙 P1–P15: Android API 36·29 에뮬레이터(권한 흐름, 알람 하나, 콜드 스타트 알림, 재부팅, 깊은 Doze), iOS 시뮬레이터(임시 XCUITest로 권한 창·대기 목록), 스크린샷 `assets/f5/`, 발견한 문제와 사람이 해야 할 확인) | 구현·QA |
 
 ## 읽는 순서
 1. 02 → 제품이 무엇이고 무엇을 하지 않는지

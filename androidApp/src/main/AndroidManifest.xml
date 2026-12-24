@@ -10,6 +10,16 @@
     <!-- 묵주기도: 알마다 진동(일반 권한이며 묻지 않고 설치 시 허용된다). -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- 알림(F5): 알림 표시. Android 13+는 사용자가 알림을 켤 때 런타임에 요청한다(첫 실행에는 묻지 않는다). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!--
+      알림(F5): 정한 시각에 울리는 알람. Android 12+는 사용자가 "알람 및 리마인더"에서 허용해야 하고(14+는 기본 거부),
+      거부돼 있으면 몇 분 어긋날 수 있는 알람으로 대신한다. USE_EXACT_ALARM은 캘린더·알람시계 앱만 쓸 수 있어 선언하지 않는다.
+    -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- 알림(F5): 재부팅하면 알람이 모두 지워지므로 부팅이 끝나면 다시 건다. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- allowBackup: 자동 백업에 기도 기록과 설정이 포함된다(개인정보 결정은 열어 둠, docs/04 §6-3). -->
     <application
         android:name=".OratioApplication"
@@ -30,6 +40,23 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+          알림 알람과 시스템 방송(알림 기능 F5). 알람은 앱이 거는 명시적 PendingIntent라 필터가 필요 없고, 아래 필터는
+          알람이 사라졌거나 어긋났을 때 다시 거는 시스템 방송이다: 재부팅, 앱 업데이트(알람이 지워진다), 시각·시간대 변경,
+          정확한 알람 권한 변경. 시스템이 보내는 방송이라 exported는 false다.
+        -->
+        <receiver
+            android:name="com.soo.oratio.platform.reminder.ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

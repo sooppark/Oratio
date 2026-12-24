@@ -171,18 +171,18 @@ scripts/test-counts.sh                     # 모듈·타깃별 표. 누락·0개
 ./gradlew :shared:testAndroidHostTest              # 테마 결정·내비게이션 규칙·NavKey 저장·나 설정·바로가기·오늘 화면 상태 — JVM(Android host)
 ```
 
-예상 테스트 수(2026-10-11, `scripts/test-counts.sh`로 확인):
+예상 테스트 수(2026-11-21, `scripts/test-counts.sh`로 확인):
 
 | 모듈 | 타깃 | 테스트 |
 |---|---|---|
 | core/liturgy | jvmTest · iosSimulatorArm64Test | 117 · 111 (jvm에만 검수 문서 동기화·출시 게이트 테스트가 더 있음) |
-| core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 72 · 109 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
-| core/data | jvmTest · iosSimulatorArm64Test | 113 · 108 (jvm에만 java.time 오라클·스키마 파일 테스트가 더 있음) |
-| shared | testAndroidHostTest · iosSimulatorArm64Test | 212 · 207 (Android host에만 진동 계획 테스트와 템플릿·.gitignore 파일 테스트가 더 있음) |
-| 합계 | | 1049 |
+| core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 77 · 119 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
+| core/data | jvmTest · iosSimulatorArm64Test | 121 · 116 (jvm에만 java.time 오라클·스키마 파일 테스트가 더 있음) |
+| shared | testAndroidHostTest · iosSimulatorArm64Test | 292 · 279 (Android host에만 진동 계획 테스트, 템플릿·.gitignore 파일 테스트, 알람·채널·수신 테스트가 더 있고 iOS에는 알림 요청 변환 테스트가 더 있음) |
+| 합계 | | 1232 |
 
 - `BUILD SUCCESSFUL`만 보지 말고 결과 XML의 테스트 수를 확인합니다. 테스트 소스가 없으면 `NO-SOURCE`로도 통과하고, Gradle의 `failOnNoDiscoveredTests`는 iOS 네이티브 테스트를 다루지 않습니다.
-  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=212`처럼 넘깁니다.
+  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=292`처럼 넘깁니다.
 - core:data는 Android host 테스트 대신 `jvm()` 타깃으로 테스트합니다(번들 SQLite 네이티브 라이브러리가 Android host 테스트에서는 로드되지 않음).
 - iOS 시뮬레이터 테스트(`iosSimulatorArm64Test`)는 시뮬레이터를 자동으로 부팅하므로 시간이 더 걸립니다.
 

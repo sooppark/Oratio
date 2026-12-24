@@ -326,6 +326,29 @@ class NovenaRepositoryTest {
         assertEquals(LocalTime(21, 30), read(id).reminderTime)
     }
 
+    /** 알림 시각은 분 단위로 저장하고(초는 버림) null로 끈다. 다른 기도의 시각은 그대로다. */
+    @Test
+    fun reminderTimeIsStoredInMinutesAndCanBeCleared() = runTest {
+        // given
+        val id = start()
+        val other = start()
+
+        // when
+        repository.setReminderTime(id, LocalTime(21, 30, 45))
+
+        // then
+        assertEquals(LocalTime(21, 30), read(id).reminderTime)
+        assertEquals(21 * 60 + 30, assertNotNull(dao.get(id)).novena.reminderMinutes)
+        assertNull(read(other).reminderTime)
+
+        // when
+        repository.setReminderTime(id, null)
+
+        // then
+        assertNull(read(id).reminderTime)
+        assertNull(assertNotNull(dao.get(id)).novena.reminderMinutes)
+    }
+
     /** 삭제하면 그 기도의 일정 이동과 날 기록이 함께 지워지고 다른 기도는 남는다. */
     @Test
     fun deleteCascadesToShiftsAndDays() = runTest {

@@ -17,4 +17,15 @@ class NovenaLimitsTest {
             assertTrue(MAX_ACTIVE >= 1 && ROLLING_DAYS >= 7, "at least one novena with a week of reminders")
         }
     }
+
+    /** 삼종기도 3개와 묵주기도 1개는 평소 반복 요청 하나씩이고, 날짜 지정으로 바뀔 때의 여유분이 있다. */
+    @Test
+    fun usualRepeatingRequestsAndSpareRoomAreReserved() {
+        with(NovenaLimits) {
+            // when & then
+            assertTrue(RESERVED_ANGELUS == 3, "삼종기도 6·12·18시")
+            assertTrue(RESERVED_ROSARY >= 1, "묵주기도 반복 요청 하나")
+            assertTrue(RESERVED_SPARE >= ROLLING_DAYS, "묵주기도 한 흐름이 날짜 지정으로 바뀌어도 들어간다")
+        }
+    }
 }

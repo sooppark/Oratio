@@ -27,12 +27,19 @@ import com.soo.oratio.core.designsystem.component.OratioSection
 
 /** 설정(나 탭 오른쪽 위에서 연다). */
 @Composable
-internal fun SettingsRoute(graph: AppGraph, onBack: () -> Unit, onOpenLicenses: () -> Unit, onOpenDesignCatalog: () -> Unit) {
+internal fun SettingsRoute(
+    graph: AppGraph,
+    onBack: () -> Unit,
+    onOpenLicenses: () -> Unit,
+    onOpenReminders: () -> Unit,
+    onOpenDesignCatalog: () -> Unit,
+) {
     val viewModel = viewModel { SettingsViewModel(graph.settings, graph.debug) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             SettingsEffect.OpenLicenses -> onOpenLicenses()
+            SettingsEffect.OpenReminders -> onOpenReminders()
             SettingsEffect.OpenDesignCatalog -> onOpenDesignCatalog()
         }
     }
@@ -56,8 +63,17 @@ internal fun SettingsScreen(state: SettingsUiState?, onIntent: (SettingsIntent) 
                 }
             }
 
+            OratioSection("알림") {
+                OratioButton(
+                    text = "알림 설정",
+                    onClick = { onIntent(SettingsIntent.OpenReminders) },
+                    variant = OratioButtonVariant.Secondary,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
             OratioCard(Modifier.fillMaxWidth()) {
-                OratioText("글자 크기·알림 같은 다른 설정은 곧 추가됩니다.", theme.typography.bodyMedium, color = theme.colors.inkMuted)
+                OratioText("글자 크기 같은 다른 설정은 곧 추가됩니다.", theme.typography.bodyMedium, color = theme.colors.inkMuted)
             }
         }
 

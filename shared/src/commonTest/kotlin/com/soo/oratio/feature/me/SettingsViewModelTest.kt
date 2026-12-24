@@ -135,4 +135,21 @@ class SettingsViewModelTest {
         assertEquals(listOf(SettingsEffect.OpenLicenses, SettingsEffect.OpenDesignCatalog), effects)
         assertEquals(AppSettings(), settings.stored.value)
     }
+
+    @Test
+    fun openingRemindersIsAnEffectAndChangesNoSetting() = runTest {
+        // given
+        val settings = FakeSettings()
+        val viewModel = viewModel(settings)
+        val effects = mutableListOf<SettingsEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.collect { effects += it } }
+
+        // when
+        viewModel.onIntent(SettingsIntent.OpenReminders)
+        runCurrent()
+
+        // then
+        assertEquals<List<SettingsEffect>>(listOf(SettingsEffect.OpenReminders), effects)
+        assertEquals(AppSettings(), settings.stored.value)
+    }
 }

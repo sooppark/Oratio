@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.soo.oratio.app.AppGraph
 import com.soo.oratio.app.AppShell
+import com.soo.oratio.app.ReminderSyncEffect
 import com.soo.oratio.app.SystemBarsEffect
 import com.soo.oratio.app.rememberReduceMotion
 import com.soo.oratio.app.resolveTheme
@@ -50,6 +51,8 @@ private fun ThemedApp(graph: AppGraph, settings: AppSettings, systemDark: Boolea
         graph.today.refresh()
         onPauseOrDispose { }
     }
+    // 알림 계획을 최신으로 유지한다(설정·기도·체크가 바뀔 때, 앱이 돌아올 때).
+    ReminderSyncEffect(graph)
 
     val theme = resolveTheme(settings, systemDark)
     val reduceMotion = rememberReduceMotion()
