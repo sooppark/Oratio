@@ -7,7 +7,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** 번들 기도 목록 JSON이 앱이 싣는 그대로 읽히는지, 본문이 한 글자도 없는지 확인한다(docs/04 §6-1). */
+/** 번들 기도 목록 JSON이 앱이 싣는 그대로 읽히는지, 모든 기도에 직접 옮긴 본문이 있는지 확인한다(docs/04 §6-1). */
 class PrayerCatalogTest {
 
     private val catalog = parsePrayerCatalog(PRAYER_CATALOG_JSON)
@@ -44,14 +44,52 @@ class PrayerCatalogTest {
         assertEquals(listOf("고백 기도", "통회 기도"), groups[2].second.map { it.title })
     }
 
-    /** 번들 목록은 이름·분류·순서뿐이다: 모든 기도가 placeholder이고 본문 블록이 없다. */
+    /** 모든 기도에 직접 옮긴 본문과 원문 출처가 있고, 아멘으로 끝난다(파티마 기도는 원문에 아멘이 없다). */
     @Test
-    fun bundledCatalogHasNoPrayerText() {
+    fun everyBundledPrayerHasItsOwnTranslationAndSource() {
         // when & then
-        assertTrue(catalog.prayers.all { it.licenseStatus == PrayerLicenseStatus.PLACEHOLDER })
-        assertTrue(catalog.prayers.all { it.blocks.isEmpty() && !it.showsText })
-        assertFalse("\"text\"" in PRAYER_CATALOG_JSON, "번들 JSON에는 본문 키가 없다")
-        assertTrue(catalog.prayers.all { it.title.length <= 20 })
+        catalog.prayers.forEach { prayer ->
+            assertEquals(PrayerLicenseStatus.TRANSLATED, prayer.licenseStatus, prayer.id)
+            assertTrue(prayer.showsText, prayer.id)
+            assertNotNull(prayer.source, prayer.id)
+            assertEquals(prayer.id != "fatima-prayer", prayer.blocks.last().text.endsWith("아멘."), prayer.id)
+            assertTrue(prayer.title.length <= 20, prayer.id)
+        }
+    }
+
+    /** JSON에 적은 블록이 파서에서 하나도 버려지지 않는다(종류 오타·빈 본문 검출). */
+    @Test
+    fun parserKeepsEveryBundledBlock() {
+        // given
+        val written = Regex("\"type\":").findAll(PRAYER_CATALOG_JSON).count()
+
+        // when
+        val parsed = catalog.prayers.sumOf { it.blocks.size }
+
+        // then
+        assertEquals(written, parsed)
+    }
+
+    /** 주고받는 기도에서 선창 다음에는 늘 응답이 온다. 삼종기도에는 성모송 안내가 세 번 있다. */
+    @Test
+    fun everyVersicleIsFollowedByAResponse() {
+        // when & then
+        catalog.prayers.forEach { prayer ->
+            val types = prayer.blocks.map { it.type }
+            types.forEachIndexed { index, type ->
+                if (type == PrayerBlockType.VERSICLE) assertEquals(PrayerBlockType.RESPONSE, types.getOrNull(index + 1), prayer.id)
+            }
+        }
+        assertEquals(3, assertNotNull(catalog.find("angelus")).blocks.count { it.type == PrayerBlockType.RUBRIC && "성모송" in it.text })
+    }
+
+    /** 공식 기도서 본문을 실수로 붙여 넣지 않았는지 문체로 거른다: 직접 옮긴 본문은 "-나이다"를 쓰지 않는다. */
+    @Test
+    fun bundledTextDoesNotUseTheOfficialPrayerBookStyle() {
+        // when & then
+        catalog.prayers.forEach { prayer ->
+            assertFalse(prayer.blocks.any { "나이다" in it.text }, prayer.id)
+        }
     }
 
     /** 깨진 입력은 예외 없이 빈 목록이 된다. */

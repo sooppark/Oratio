@@ -393,20 +393,20 @@ F2 묵주기도 기도 화면만 쓴다(54일·9일기도 화면은 진동·화�
 |---|---|
 | blocks.type | rubric(지시문) / versicle(선창, 기도서 ○) / response(응답, ●) / together(다 함께, ◎) / leader(사제·주송자, 기도서의 ╋·┼·✠) / body(본문) → [03-design-system.md](03-design-system.md) §4-2 스타일에 대응. 옛 값 `sign`은 `leader`로 읽는다(2026-10-10, 기도서에서 십자 표시는 사제·주송자 부분) |
 | blocks.lines · blocks.text | 본문. `lines`(줄 배열, 2026-10-10부터 기본, 빈 줄은 버림) 또는 `text`(줄바꿈 `\n`이 든 문자열). 둘 다 있으면 `lines`. 지시문은 보통 `text` 한 줄 |
-| source | 승인받은 출처(예: 가톨릭 기도서 판차). 승인 전에는 null |
+| source | 본문의 출처. `translated`면 원문 이름(예: 라틴어 전통 기도문 「Pater noster」)이고 상세 화면 아래에 보인다. 승인본이면 승인받은 출처(예: 가톨릭 기도서 판차) |
 | copyright | CBCK가 지정하는 저작권 표기 문구. 승인 전에는 null |
 | locale (추가 제안) | 다국어 확장 대비 |
-| licenseStatus | approved / **local** / pending / placeholder. **approved와 local만 본문을 표시**하고(블록이 하나 이상 있을 때), 나머지는 이름·분류만 보여 주며 "본문은 아직 준비 중이에요" 안내를 띄운다. `local`은 로컬 파일을 합친 결과에만 생기는 상태다(아래) |
+| licenseStatus | approved / **translated** / **local** / pending / placeholder. `translated`는 오래된 원문을 이 저장소에서 직접 옮긴 본문이다(2026-12-24, 공식 기도문 아님). **approved·translated·local만 본문을 표시**하고(블록이 하나 이상 있을 때), 나머지는 이름·분류만 보여 주며 "본문은 아직 준비 중이에요" 안내를 띄운다. `local`은 로컬 파일을 합친 결과에만 생기는 상태다(아래) |
 | copyAllowed (추가 제안) | CBCK 승인 범위에 복사가 들어 있을 때만 true. 기본 false. `licenseStatus = approved`이면서 true일 때만 PrayerText가 "전체 복사" 버튼을 보인다([03-design-system.md](03-design-system.md) §6-2). 허락 여부는 [05-cbck-license-request.md](05-cbck-license-request.md) §9-4에서 문의 중이며, 그 전에는 복사·공유 기능이 없다(05 §4) |
 
-- 본문은 승인 후 탑재한다. 그 전에는 이름과 순서(기도 id 목록)만 번들한다.
+- CBCK 공식 본문은 승인 후 탑재한다. 그 전에는 오래된 라틴어 원문을 직접 옮긴 글만 번들한다. 원문과 검수 상태는 [12](12-prayer-texts-verification.md).
 
 **기도 목록 콘텐츠와 로컬 본문 (기도 탭, 2026-10-10)**
 | 항목 | 내용 |
 |---|---|
-| 번들 목록 | `feature/pray/content/PrayerCatalogJson.kt`의 `PRAYER_CATALOG_JSON`(Kotlin 문자열, 묵주기도 순서 JSON과 같은 방식이라 모든 대상의 테스트가 앱이 싣는 내용을 검사). 항목 = `id`·`title`·`category`(`basic` 기본 기도 / `occasion` 때에 맞는 기도 / `confession` 고백·청원)·`order`·`licenseStatus: "placeholder"`·`blocks: []`. 15개. 같은 기도 id는 묵주기도 순서 JSON과 같은 이름을 쓴다 |
+| 번들 목록 | `feature/pray/content/PrayerCatalogJson.kt`의 `PRAYER_CATALOG_JSON`(Kotlin 문자열, 묵주기도 순서 JSON과 같은 방식이라 모든 대상의 테스트가 앱이 싣는 내용을 검사). 항목 = `id`·`title`·`category`(`basic` 기본 기도 / `occasion` 때에 맞는 기도 / `confession` 고백·청원)·`order`·`licenseStatus: "translated"`·`source`·`blocks`(직접 옮긴 본문). 15개. 같은 기도 id는 묵주기도 순서 JSON과 같은 이름을 쓴다 |
 | 로컬 본문 파일 | `shared/src/commonMain/composeResources/files/prayers.local.json`. **`.gitignore`에 올라 있어** 저장소에 들어가지 않는다. 번들 목록과 같은 스키마이고 `id`·`blocks`만 읽는다. composeResources라서 Android APK 자산과 iOS 앱 번들에 함께 패키징되고(`Res.readBytes("files/prayers.local.json")`), 파일이 없으면 읽기가 실패해 번들 목록만 쓴다 |
-| 합치기 | 앱이 처음 목록을 불러올 때 한 번(`PrayerRepository.load()`): 번들 목록에 로컬 블록을 **`id`로** 덮어쓴다. 합쳐진 항목의 `licenseStatus`는 `local`이 되고 제목·분류·순서는 번들 목록이 정한다. 번들에 없는 `id`, 블록이 없거나 본문이 빈 항목, 모르는 `type`의 블록은 무시한다. 이미 `approved` 본문이 있는 항목은 로컬 파일이 덮어쓰지 않는다 |
+| 합치기 | 앱이 처음 목록을 불러올 때 한 번(`PrayerRepository.load()`): 번들 목록에 로컬 블록을 **`id`로** 덮어쓴다. `translated` 본문도 덮어쓴다. 합쳐진 항목의 `licenseStatus`는 `local`이 되고 `source`는 지워지며 제목·분류·순서는 번들 목록이 정한다. 번들에 없는 `id`, 블록이 없거나 본문이 빈 항목, 모르는 `type`의 블록은 무시한다. 이미 `approved` 본문이 있는 항목은 로컬 파일이 덮어쓰지 않는다 |
 | 오류 | 로컬 파일이 없거나·읽을 수 없거나·JSON이 깨졌거나·항목 하나가 깨졌어도 예외를 던지지 않는다. 깨진 항목만 건너뛰고(파일 전체가 깨졌으면 번들 목록만) 앱은 계속 동작한다 |
 | 템플릿 | 저장소의 `content/prayers.local.template.json` — 모든 `id`와 비어 있는 블록 칸(종류별 `text: ""`). 사용법은 README "기도문 본문 채우기" |
 | 복사·공유 | 없다. 기도 상세는 `copyAllowed`와 무관하게 복사·선택·공유 동작을 두지 않는다(허락 범위가 정해지기 전, 05 §4) |

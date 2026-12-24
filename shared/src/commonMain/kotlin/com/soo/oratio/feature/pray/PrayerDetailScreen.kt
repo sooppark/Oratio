@@ -38,7 +38,7 @@ internal fun PrayerDetailRoute(graph: AppGraph, prayerId: String, onBack: () -> 
 /**
  * 기도 상세(docs/02 §7): 제목이 있는 위 막대와 뒤로 가기, 그 아래 분류 배지와 기도문 전체, 화면 아래에 떠 있는
  * 글자 작게·크게 막대(2026-10-11 Serene Tech). 본문이
- * 앱에 없으면 이름·분류와 안내를 보여 준다. 본문을 보는 동안은 화면이 꺼지지 않는다(기도 중 잠금 해제를 막는다).
+ * 앱에 없으면 이름·분류와 안내를 보여 준다. 직접 옮긴 본문이면 글 아래에 원문 출처와 안내를 붙인다. 본문을 보는 동안은 화면이 꺼지지 않는다(기도 중 잠금 해제를 막는다).
  * 복사·공유는 없다. 스크린 리더를 위해 `Column`이다(CMP-10735).
  */
 @Composable
@@ -59,6 +59,7 @@ internal fun PrayerDetailScreen(state: PrayerDetailUiState, onIntent: (PrayerDet
                 KeepScreenOnEffect()
                 OratioBadge(state.categoryLabel, tone = OratioBadgeTone.Neutral)
                 PrayerText(state.blocks)
+                state.sourceNote?.let { OratioText(it, OratioTheme.typography.caption, color = OratioTheme.colors.inkMuted) }
             }
             is PrayerDetailUiState.Unavailable -> {
                 OratioBadge(state.categoryLabel, tone = OratioBadgeTone.Neutral)
@@ -103,6 +104,7 @@ private val PreviewTextState = PrayerDetailUiState.Text(
         PrayerTextBlock(PrayerTextBlockType.Together, "아멘."),
         PrayerTextBlock(PrayerTextBlockType.Body, "이 문장은 레이아웃을 확인하려고 직접 쓴 자리표시 본문입니다. 줄이 바뀌는 모습을 보려고 조금 길게 이어 놓았어요."),
     ),
+    sourceNote = PrayCopy.translatedNote("자리표시 원문"),
 )
 
 @Preview

@@ -91,7 +91,7 @@ xcrun simctl launch booted com.soo.oratio
 
 ## 기도문 본문 채우기 (내 기기에서만)
 
-기도문 본문(CBCK 저작)은 저장소에 올리지 않습니다. 기도 목록의 이름·분류·순서만 앱에 들어 있고, 본문은 아래 **로컬 파일**에 직접 붙여 넣으면 그 빌드에서만 보입니다.
+기도 목록 15개에는 오래된 라틴어 원문을 이 저장소에서 직접 옮긴 본문이 들어 있습니다(`PrayerCatalogJson.kt`, 원문은 [docs/12](docs/12-prayer-texts-verification.md)). 공식 기도문 본문(CBCK 저작)은 저장소에 올리지 않습니다. 공식 본문을 아래 **로컬 파일**에 직접 붙여 넣으면 그 빌드에서만 직접 옮긴 본문 대신 보입니다.
 
 **텍스트로 붙여 넣기 (쉬운 방법)**
 
@@ -126,7 +126,7 @@ xcrun simctl launch booted com.soo.oratio
    ```
    - `id`가 번들 목록과 같은 항목만 합쳐집니다(제목·분류·순서는 번들 목록이 정합니다). 모르는 `id`, 본문이 빈 칸, 모르는 `type`은 건너뜁니다.
    - 옛 형식처럼 `"text"`에 줄바꿈 `\n`을 넣어 써도 읽습니다. 파일이 깨졌거나 없으면 앱은 번들 목록만으로 동작하고 크래시하지 않습니다.
-3. 다시 빌드합니다(`./gradlew :androidApp:installDebug` 또는 Xcode 실행). 파일은 Android APK와 iOS 앱 번들 양쪽에 들어갑니다. 본문이 합쳐진 기도는 목록에서 "준비 중" 표시가 사라지고 상세에 본문이 나옵니다.
+3. 다시 빌드합니다(`./gradlew :androidApp:installDebug` 또는 Xcode 실행). 파일은 Android APK와 iOS 앱 번들 양쪽에 들어갑니다. 본문이 합쳐진 기도는 상세에 그 본문이 나오고, 직접 옮긴 글이라는 안내는 사라집니다.
 
 - 이 파일이 들어간 빌드(APK·IPA)를 다른 사람에게 배포하지 마세요. 본문 사용 허락이 정해지기 전에는 로컬에서만 씁니다([docs/05](docs/05-cbck-license-request.md)).
 - 본문이 허락되어 저장소에 넣기로 정해지면 `licenseStatus: "approved"`로 번들 목록(`PrayerCatalogJson.kt`)에 옮깁니다([docs/04 §6-1](docs/04-architecture.md)).
@@ -171,18 +171,18 @@ scripts/test-counts.sh                     # 모듈·타깃별 표. 누락·0개
 ./gradlew :shared:testAndroidHostTest              # 테마 결정·내비게이션 규칙·NavKey 저장·나 설정·바로가기·오늘 화면 상태 — JVM(Android host)
 ```
 
-예상 테스트 수(2026-11-21, `scripts/test-counts.sh`로 확인):
+예상 테스트 수(2026-12-24, `scripts/test-counts.sh`로 확인):
 
 | 모듈 | 타깃 | 테스트 |
 |---|---|---|
 | core/liturgy | jvmTest · iosSimulatorArm64Test | 117 · 111 (jvm에만 검수 문서 동기화·출시 게이트 테스트가 더 있음) |
 | core/designsystem | testAndroidHostTest · iosSimulatorArm64Test | 77 · 119 (iOS에는 Compose UI 시맨틱스 테스트가 더 있음) |
 | core/data | jvmTest · iosSimulatorArm64Test | 121 · 116 (jvm에만 java.time 오라클·스키마 파일 테스트가 더 있음) |
-| shared | testAndroidHostTest · iosSimulatorArm64Test | 292 · 279 (Android host에만 진동 계획 테스트, 템플릿·.gitignore 파일 테스트, 알람·채널·수신 테스트가 더 있고 iOS에는 알림 요청 변환 테스트가 더 있음) |
-| 합계 | | 1232 |
+| shared | testAndroidHostTest · iosSimulatorArm64Test | 296 · 283 (Android host에만 진동 계획 테스트, 템플릿·.gitignore 파일 테스트, 알람·채널·수신 테스트가 더 있고 iOS에는 알림 요청 변환 테스트가 더 있음) |
+| 합계 | | 1240 |
 
 - `BUILD SUCCESSFUL`만 보지 말고 결과 XML의 테스트 수를 확인합니다. 테스트 소스가 없으면 `NO-SOURCE`로도 통과하고, Gradle의 `failOnNoDiscoveredTests`는 iOS 네이티브 테스트를 다루지 않습니다.
-  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=292`처럼 넘깁니다.
+  `scripts/test-counts.sh`는 인자 없이 돌리면 위 표의 수와 정확히 같은지까지 확인합니다. 일부만 보려면 `scripts/test-counts.sh shared:testAndroidHostTest=296`처럼 넘깁니다.
 - core:data는 Android host 테스트 대신 `jvm()` 타깃으로 테스트합니다(번들 SQLite 네이티브 라이브러리가 Android host 테스트에서는 로드되지 않음).
 - iOS 시뮬레이터 테스트(`iosSimulatorArm64Test`)는 시뮬레이터를 자동으로 부팅하므로 시간이 더 걸립니다.
 

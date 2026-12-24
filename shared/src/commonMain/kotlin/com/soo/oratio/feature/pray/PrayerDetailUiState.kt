@@ -12,14 +12,16 @@ internal sealed interface PrayerDetailUiState {
     data object Loading : PrayerDetailUiState
 
     /**
-     * 본문을 보여 준다(허락 상태가 approved·local이고 블록이 있다).
+     * 본문을 보여 준다(허락 상태가 approved·translated·local이고 블록이 있다).
      *
+     * @property sourceNote 직접 옮긴 본문의 출처와 "공식 기도문이 아니다"라는 안내. 다른 본문에는 없다.
      * @property scalePercent 지금 기도문 배율(%). 작게·크게 버튼은 범위 끝에서 비활성이다.
      */
     data class Text(
         val title: String,
         val categoryLabel: String,
         val blocks: List<PrayerTextBlock>,
+        val sourceNote: String? = null,
         val scalePercent: Int = AppSettings.DEFAULT_PRAYER_SCALE_PERCENT,
     ) : PrayerDetailUiState {
         val canShrink: Boolean get() = scalePercent > AppSettings.PRAYER_SCALE_RANGE.first
@@ -45,6 +47,7 @@ internal fun buildPrayerDetailUiState(
             title = prayer.title,
             categoryLabel = prayer.category.label,
             blocks = prayer.blocks.map { PrayerTextBlock(it.type.toTextBlockType(), it.text) },
+            sourceNote = prayer.source?.let(PrayCopy::translatedNote),
             scalePercent = scalePercent,
         )
     } else {

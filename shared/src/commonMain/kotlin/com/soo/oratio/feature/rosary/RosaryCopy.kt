@@ -25,7 +25,7 @@ internal object RosaryCopy {
     const val POWER_SAVING = "지금은 절전 모드라 진동이 울리지 않을 수 있어요. 위치는 화면과 스크린 리더로 알려 드려요."
 
     const val ORDER_TITLE = "묵주기도 순서"
-    const val ORDER_NOTE = "기도문은 교회의 사용 허락을 받은 뒤에 함께 보여 드릴게요. 지금은 기도 이름과 순서만 안내해요."
+    const val ORDER_NOTE = "여기서는 기도 이름과 순서만 안내해요. 주요 기도문은 기도 탭의 기도 목록에서 읽을 수 있어요."
 
     const val UNDO = "한 알 되돌리기"
     const val PRAYERS_LABEL = "지금 바칠 기도"

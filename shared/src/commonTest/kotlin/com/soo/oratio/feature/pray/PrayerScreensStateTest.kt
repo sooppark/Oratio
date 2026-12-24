@@ -9,6 +9,7 @@ import com.soo.oratio.feature.pray.content.parseLocalPrayerBlocks
 import com.soo.oratio.feature.pray.content.parsePrayerCatalog
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -16,6 +17,11 @@ import kotlin.test.assertTrue
 class PrayerScreensStateTest {
 
     private val catalog = parsePrayerCatalog(PRAYER_CATALOG_JSON)
+    private val withoutText = parsePrayerCatalog(
+        """{ "prayers": [
+             { "id": "a", "title": "자리표시 기도", "category": "basic", "licenseStatus": "translated", "blocks": [ { "type": "body", "text": "자리표시 본문" } ] },
+             { "id": "b", "title": "본문 없는 기도", "category": "occasion", "licenseStatus": "placeholder", "blocks": [] } ] }""",
+    )
     private val withLocal: PrayerCatalog = catalog.mergedWith(
         parseLocalPrayerBlocks(
             """{ "prayers": [ { "id": "hail-mary", "blocks": [
@@ -26,9 +32,9 @@ class PrayerScreensStateTest {
         ),
     )
 
-    /** 홈 목록은 분류별 구역 세 개이고, 본문이 없는 줄에만 안내 부제가 붙는다. */
+    /** 홈 목록은 분류별 구역 세 개이고, 번들 기도에는 모두 본문이 있어 안내 부제가 없다. */
     @Test
-    fun homeGroupsFollowTheCatalogAndMarkPrayersWithoutText() {
+    fun homeGroupsFollowTheCatalogWithNoPendingSubtitle() {
         // when
         val state = buildPrayHomeUiState(catalog)
 
@@ -36,20 +42,18 @@ class PrayerScreensStateTest {
         assertEquals(listOf("기본 기도", "때에 맞는 기도", "고백·청원"), state.groups.map { it.title })
         assertEquals(listOf(7, 6, 2), state.groups.map { it.rows.size })
         assertEquals("sign-of-the-cross", state.groups[0].rows.first().id)
-        assertTrue(state.groups.flatMap { it.rows }.all { it.subtitle == PrayCopy.TEXT_PENDING_SUBTITLE })
+        assertTrue(state.groups.flatMap { it.rows }.all { it.subtitle == null })
         assertEquals(listOf(true, false, false), state.groups.map { it.numbered })
     }
 
-    /** 로컬 본문이 합쳐진 기도는 부제가 없고, 순서는 그대로다. */
+    /** 본문이 없는 줄에만 안내 부제가 붙는다. */
     @Test
-    fun homeRowWithLocalTextHasNoPendingSubtitle() {
+    fun homeMarksOnlyPrayersWithoutText() {
         // when
-        val rows = buildPrayHomeUiState(withLocal).groups[0].rows
+        val rows = buildPrayHomeUiState(withoutText).groups.flatMap { it.rows }
 
         // then
-        assertEquals(listOf("성호경", "주님의 기도", "성모송", "영광송", "사도신경", "구원을 비는 기도", "성모 찬송"), rows.map { it.title })
-        assertNull(rows.single { it.id == "hail-mary" }.subtitle)
-        assertEquals(6, rows.count { it.subtitle != null })
+        assertEquals(listOf(null, PrayCopy.TEXT_PENDING_SUBTITLE), rows.map { it.subtitle })
     }
 
     /** 목록이 비면 구역도 없다. */
@@ -63,10 +67,23 @@ class PrayerScreensStateTest {
     @Test
     fun detailWithoutTextIsUnavailable() {
         // when
-        val state = buildPrayerDetailUiState(catalog, "angelus")
+        val state = buildPrayerDetailUiState(withoutText, "b")
 
         // then
-        assertEquals(PrayerDetailUiState.Unavailable("삼종기도", "때에 맞는 기도"), state)
+        assertEquals(PrayerDetailUiState.Unavailable("본문 없는 기도", "때에 맞는 기도"), state)
+    }
+
+    /** 직접 옮긴 본문의 상세에는 원문 출처와 공식 기도문이 아니라는 안내가 붙고, 로컬 본문에는 붙지 않는다. */
+    @Test
+    fun detailTellsWhereTheTranslationComesFrom() {
+        // when
+        val translated = buildPrayerDetailUiState(catalog, "hail-mary") as PrayerDetailUiState.Text
+        val local = buildPrayerDetailUiState(withLocal, "hail-mary") as PrayerDetailUiState.Text
+
+        // then
+        val note = assertNotNull(translated.sourceNote)
+        assertTrue("Ave Maria" in note && "공식 기도문과 표현이 다를 수 있어요" in note, note)
+        assertNull(local.sourceNote)
     }
 
     /** 본문이 있는 기도의 상세는 블록을 종류 그대로 옮긴다. */
@@ -105,6 +122,7 @@ class PrayerScreensStateTest {
         val copy = listOf(
             PrayCopy.GUIDED_SECTION_SUPPORTING, PrayCopy.TEXT_PENDING_SUBTITLE, PrayCopy.DETAIL_UNAVAILABLE_TITLE,
             PrayCopy.DETAIL_UNAVAILABLE_MESSAGE, PrayCopy.DETAIL_NOT_FOUND_TITLE, PrayCopy.DETAIL_NOT_FOUND_MESSAGE,
+            PrayCopy.translatedNote("자리표시 원문"),
         )
 
         // when & then

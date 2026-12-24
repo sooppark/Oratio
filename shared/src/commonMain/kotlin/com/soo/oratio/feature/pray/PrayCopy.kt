@@ -14,6 +14,9 @@ internal object PrayCopy {
     const val DETAIL_UNAVAILABLE_TITLE = "본문은 아직 준비 중이에요"
     const val DETAIL_UNAVAILABLE_MESSAGE = "이 기도의 본문은 아직 앱에 담기지 않았어요. 준비되면 이곳에서 읽으실 수 있어요."
 
+    /** 직접 옮긴 본문 아래의 안내. 공식 기도문으로 오해하지 않게 원문과 함께 알린다. */
+    fun translatedNote(source: String): String = "원문: $source\n앱에서 직접 옮긴 글이라 공식 기도문과 표현이 다를 수 있어요."
+
     const val DETAIL_TEXT_SMALLER = "글자 작게"
     const val DETAIL_TEXT_LARGER = "글자 크게"
 
